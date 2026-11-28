@@ -224,6 +224,18 @@ CREATE TABLE protocol_field_reviews (
   evidence_id TEXT NOT NULL REFERENCES evidence(id),
   PRIMARY KEY(protocol_id,field)
 );
+-- A context comparison can be one arm of an otherwise biological task.
+-- Null population means all of that task's mapped populations; a supplied
+-- population restricts the assignment (for example Evo 1 bacteria, not Evo 2 archaea).
+CREATE TABLE protocol_categories (
+  id TEXT PRIMARY KEY,
+  protocol_id TEXT NOT NULL REFERENCES protocols(id),
+  category_id TEXT NOT NULL REFERENCES categories(id),
+  population_id TEXT REFERENCES populations(id),
+  relation TEXT NOT NULL CHECK(relation IN ('primary','additional')),
+  rationale TEXT NOT NULL,
+  evidence_id TEXT NOT NULL REFERENCES evidence(id)
+);
 CREATE TABLE protocol_metrics (
   protocol_id TEXT NOT NULL REFERENCES protocols(id), metric_id TEXT NOT NULL REFERENCES metrics(id),
   aggregation TEXT NOT NULL, is_primary INTEGER NOT NULL CHECK(is_primary IN (0,1)),

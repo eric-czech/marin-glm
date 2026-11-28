@@ -28,6 +28,10 @@ def export_coverage(db):
         taskmaps[m['task_id']].append(value)
     cats=collections.defaultdict(set)
     for c in db['task_categories']:cats[c['task_id']].add(c['category_id'])
+    protocols={r['id']:r for r in db['protocols']}
+    protocol_cats=collections.defaultdict(list)
+    for c in db.get('protocol_categories',[]):
+        protocol_cats[protocols[c['protocol_id']]['task_id']].append(c)
     memberships=collections.defaultdict(set)
     for m in db['evaluation_tasks']:memberships[m['task_id']].add(m['evaluation_id'])
     original_models=collections.defaultdict(set)
@@ -45,7 +49,8 @@ def export_coverage(db):
         'chromatin-organization':{'chromatin-boundary'},
         'rna-features':{'mrna','ncrna','lncrna','rrna','trna','ribozyme','aptamer'},
         'clusters-operons':{'bgc','operon'},'crispr-arrays':{'crispr-array'},'repetitive':{'repeat'},
-        'intergenic-context':{'intergenic'},'broad-context':{'genome','prophage','unspecified'}}
+        'intergenic-context':{'intergenic'},'context-retrieval':{'context-retrieval'},
+        'broad-context':{'genome','prophage','unspecified'}}
     def group_features(features,output,task_id):
         if output['category_id']=='output-linked-structure':
             return ['transcript-structures' if output['structure_scope']=='splice-pattern' else 'gene-structures']
@@ -62,18 +67,28 @@ def export_coverage(db):
         source=next(i for i,s in enumerate(settings['sources'])
             if s.get('fallback') or original_models[t['id']] & set(s.get('originalModels',[]))
             or sids & set(s.get('evaluations',[])))
-        features=[f['id'] for f in settings['features'] if f['id'] in cs] or ['unspecified']
+        assignments=protocol_cats[t['id']]
+        def scoped_features(base,assignments):
+            values=set(base)
+            if any(c['relation']=='primary' for c in assignments):values-={'genome','unspecified'}
+            values.update(c['category_id'] for c in assignments)
+            return [f['id'] for f in settings['features'] if f['id'] in values]
+        base_features=[f['id'] for f in settings['features'] if f['id'] in cs] or ['unspecified']
+        features=scoped_features(base_features,assignments)
         output=outputs[t['id']]
         grouped=group_features(features,output,t['id'])
         for mapping in maps:
             # Where a released manifest resolves species × target composition,
             # do not project all collection-wide features onto every species.
-            mapping['features']=mapping.get('featureIds',features)
+            scoped=[c for c in assignments if c['population_id'] is None or c['population_id']==mapping['population']]
+            mapping['features']=scoped_features(mapping.get('featureIds',base_features),scoped)
             if not set(mapping['features'])<=set(features):raise ValueError('Unknown species-specific feature: '+t['id'])
             mapping['groupedFeatures']=group_features(mapping['features'],output,t['id'])
         if not grouped:raise ValueError('Grouped feature assignment missing: '+t['id'])
         tasks.append(dict(id=t['id'],features=features,mode=mode,source=source,
                           groupedFeatures=grouped,output=output['category_id'],
+                          contextProtocols=[dict(protocol=c['protocol_id'],population=c['population_id'],
+                            relation=c['relation'],rationale=c['rationale'],evidence=c['evidence_id']) for c in assignments],
                           protein=t['input_description'].startswith('PROTEIN'),mappings=maps))
     views={}
     for view,field in [('clade','clade'),('species','row'),('allSpecies','allSpeciesRow')]:

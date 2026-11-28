@@ -20,7 +20,7 @@ python -m http.server 8000
 
 Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.10+ and its standard library; research dependencies are not required.
 
-Optional browser checks (`tests/browser.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
+Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
 
 GitHub Pages serves the repository root. Source, generated HTML and the downloadable database are committed together.
 
@@ -35,7 +35,7 @@ A task is **dataset × prediction target**. Species, cell types, assay tracks, c
 | `evaluations`, `tasks`, `evaluation_tasks`, `variants` | Collections, dataset–target identities and source-specific variants. |
 | `protocols`, `protocol_field_reviews`, `protocol_metrics`, `counts` | Adaptation, interfaces, explicit interpretations of source-null fields, split/selection rules, metrics and qualified counts. |
 | `assay_tracks`, `task_tracks` | Individual released track identities and biological contexts without creating one task per track. |
-| `categories`, `task_categories`, `task_outputs`, `task_feature_scopes` | Application, capability, feature and evaluated-output decisions. |
+| `categories`, `task_categories`, `protocol_categories`, `task_outputs`, `task_feature_scopes` | Application, capability, feature and evaluated-output decisions; cited protocol-specific features can be restricted to a population. |
 | `source_reviews`, `source_limits` | Completed review scope and precise unreported, unreleased, inaccessible or conflicting fields. |
 | `data_resources`, `task_resources`, `evaluation_resources` | Explicit dataset, manifest, code and result links. |
 | `project_reviews`, `projects`, `project_summaries`, `project_adoptions` | Dedicated benchmark qualification, cited scope/method comparisons and independent use. |
@@ -108,6 +108,8 @@ Scored output describes what the evaluation measures, independently of the model
 A cell-type vector has no genomic position axis. Dense splice labels do not establish a valid transcript chain. A whole-gene or splice-pattern match does not establish UTR, transcript-end, coding-phase, abundance or all-isoform accuracy unless those are actually scored.
 
 Coverage retains **coding sequence** separately from mixed gene elements. Joint gene structures and spliced transcript structures have their own columns. UTRs, translation boundaries, splice sites/junctions and regulatory elements remain distinguishable in the detailed feature view. Complete-structure tasks are not repeated under every constituent feature in the grouped view.
+
+**Retrieval / context length**, under Sequence context, identifies within-input retrieval, distant perturbation diagnostics and explicit comparisons of actual input context. Biological comparisons also retain their target-feature columns. The classification is linked to the qualifying protocol, with population restrictions where necessary: Evo 1 bacterial essentiality comparisons do not extend to the added Evo 2 archaeal cohort. Long inputs, embedding-database retrieval and training-context checkpoint comparisons alone do not qualify. Protocol details and heatmap tooltips distinguish generated recovery, masked reconstruction, influence diagnostics, and comparisons that change architecture or checkpoint together with context. [Assignments and exclusions](docs/context-evaluations.md).
 
 [Output audit and source decisions](docs/output-audit.md) explains the important distinctions, including SpliceAI/SpliceAI2, GeneCAD, NTv3, BEND, routing/SAE analyses and sequence diagnostics.
 
