@@ -5,14 +5,17 @@ window.coveragePopulationIds=function(id,populations,groups){
   for(const [group,members] of Object.entries(groups||{}))if(members.some(id=>seen.has(id))&&!seen.has(group))out.push(group);
   return out;
 };
+window.coverageSymbolSVG=(()=>{
+  const shapes={circle:'<circle cx="6" cy="6" r="4.5"/>',square:'<rect x="1.5" y="1.5" width="9" height="9"/>',triangle:'<path d="M6 1 11 11H1Z"/>',diamond:'<path d="m6 0 6 6-6 6-6-6Z"/>',hexagon:'<path d="M3 1h6l3 5-3 5H3L0 6Z"/>',cross:'<path d="M4 0h4v4h4v4H8v4H4V8H0V4h4Z"/>'};
+  return (name,cls='')=>`<svg viewBox="0 0 12 12" aria-hidden="true" class="${cls}">${shapes[name]}</svg>`;
+})();
 // Coverage is a presentation of canonical task IDs, not a second catalogue.
 window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect){
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   const taxonLink=(url,label)=>url?`<a class="coverage-taxon-link" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(label+' — taxonomy source')}">${esc(label)}</a>`:esc(label);
   const tree=db.presentation,nodes=Object.fromEntries(tree.nodes.map(n=>[n.id,n]));
-  const shapes={circle:'<circle cx="6" cy="6" r="4.5"/>',square:'<rect x="1.5" y="1.5" width="9" height="9"/>',triangle:'<path d="M6 1 11 11H1Z"/>',diamond:'<path d="m6 0 6 6-6 6-6-6Z"/>',hexagon:'<path d="M3 1h6l3 5-3 5H3L0 6Z"/>',cross:'<path d="M4 0h4v4h4v4H8v4H4V8H0V4h4Z"/>'};
-  const shape=(name,cls='')=>`<svg viewBox="0 0 12 12" aria-hidden="true" class="${cls}">${shapes[name]}</svg>`;
+  const shape=coverageSymbolSVG;
   let state={},matching=[],rowTasks={},cells={},rows=[],features=[],currentCell=null;
   let lineageRows=[],lineageKey='',lineageFrame=null;
   const parentIncludes=(id,ancestor)=>coveragePopulationIds(id,populations,db.populationGroups).includes(ancestor);
@@ -186,5 +189,19 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const filtered=indices===null?matching:indices.map(i=>taskLookup[db.tasks[i].id]);
     return {tasks:filtered,rows:rows.length,associations:Object.values(cells).reduce((n,a)=>n+a.length,0),cell:currentCell};
   }
-  return {render,close:()=>expand(false),getCell:()=>currentCell};
+  // Plan uses the actual default projection: same rows, grouped features,
+  // task IDs and source/mode assignments. It changes only presentation/selection.
+  function defaultSnapshot(allTasks){
+    render({taxonDetail:'species',featureDetail:'grouped'},allTasks,true);
+    return {
+      features:features.map(f=>({...f})),
+      rows:[...table.querySelectorAll('tr[data-taxon]')].map(tr=>{
+        const id=tr.dataset.taxon,r=rows.find(r=>r.id===id);
+        return {...r,parent:r.displayParent,name:tr.querySelector('.coverage-row-name').textContent,
+          source:tr.querySelector('.coverage-row-name a')?.href,
+          count:rowTasks[id].length,cells:features.map(f=>({feature:f.id,tasks:(cells[id+'|'+f.id]||[]).map(i=>db.tasks[i].id)}))};
+      })
+    };
+  }
+  return {render,defaultSnapshot,close:()=>expand(false),getCell:()=>currentCell};
 };

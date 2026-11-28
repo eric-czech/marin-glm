@@ -1,0 +1,1879 @@
+{
+  "inspected": "2026-11-28",
+  "scope": "Release manifests, public documentation and small input/label samples. No gated payloads, whole genomes, large HDF5/BigWig arrays, or model tensors were downloaded. Gated release status is distinct from absence of evaluation data.",
+  "repositories": [
+    {
+      "repo": "InstaDeepAI/NTv3_benchmark_dataset",
+      "url": "https://huggingface.co/api/datasets/InstaDeepAI/NTv3_benchmark_dataset",
+      "status": 200,
+      "sha": "c413d679624f2399d2b4a9030a801032823c56bd",
+      "gated": "auto",
+      "card": {
+        "language": [
+          "en"
+        ],
+        "pretty_name": "NTv3 tutorial dataset - Genome & functional tracks",
+        "tags": [
+          "🧬 genomics",
+          "📊 bigwig / functional tracks",
+          "🎯 regression",
+          "⚡ fine-tuning",
+          "🧪 sequence-to-signal",
+          "📐 functional-genomics",
+          "🔬 bioinformatics"
+        ],
+        "task_categories": [
+          "other"
+        ],
+        "size_categories": [
+          "100K<n<1M"
+        ],
+        "license": "cc-by-nc-4.0"
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "arabidopsis/functional_tracks/SRR13808079.bigwig",
+        "arabidopsis/functional_tracks/SRR13808080.bigwig",
+        "arabidopsis/functional_tracks/SRR13808081.bigwig",
+        "arabidopsis/functional_tracks/SRR13808084.bigwig",
+        "arabidopsis/genome.fasta",
+        "arabidopsis/splits.bed",
+        "benchmark_metadata.tsv",
+        "cattle/genome.fasta",
+        "cattle/genome_annotation/exon.bed",
+        "cattle/genome_annotation/intron.bed",
+        "cattle/genome_annotation/splice_acceptor.bed",
+        "cattle/genome_annotation/start_codon.bed",
+        "cattle/splits.bed",
+        "chicken/functional_tracks/ERX9662174.bigwig",
+        "chicken/functional_tracks/ERX9662177.bigwig",
+        "chicken/functional_tracks/ERX9662178.bigwig",
+        "chicken/functional_tracks/ERX9662180.bigwig",
+        "chicken/functional_tracks/ERX9662183.bigwig",
+        "chicken/functional_tracks/ERX9662185.bigwig",
+        "chicken/functional_tracks/ERX9662186.bigwig",
+        "chicken/functional_tracks/ERX9662188.bigwig",
+        "chicken/functional_tracks/ERX9662190.bigwig",
+        "chicken/functional_tracks/ERX9662192.bigwig",
+        "chicken/functional_tracks/ERX9662194.bigwig",
+        "chicken/functional_tracks/ERX9662196.bigwig",
+        "chicken/functional_tracks/ERX9662198.bigwig",
+        "chicken/functional_tracks/ERX9662200.bigwig",
+        "chicken/genome.fasta",
+        "chicken/splits.bed",
+        "human/functional_tracks/ENCSR046BCI_M.bigwig",
+        "human/functional_tracks/ENCSR046BCI_P.bigwig",
+        "human/functional_tracks/ENCSR100LIJ_M.bigwig",
+        "human/functional_tracks/ENCSR100LIJ_P.bigwig",
+        "human/functional_tracks/ENCSR114HGS_M.bigwig",
+        "human/functional_tracks/ENCSR114HGS_P.bigwig",
+        "human/functional_tracks/ENCSR154HRN_M.bigwig",
+        "human/functional_tracks/ENCSR154HRN_P.bigwig",
+        "human/functional_tracks/ENCSR249ROI_M.bigwig",
+        "human/functional_tracks/ENCSR249ROI_P.bigwig",
+        "human/functional_tracks/ENCSR321PWZ_M.bigwig",
+        "human/functional_tracks/ENCSR321PWZ_P.bigwig",
+        "human/functional_tracks/ENCSR325NFE.bigwig",
+        "human/functional_tracks/ENCSR410DWV.bigwig",
+        "human/functional_tracks/ENCSR484LTQ_M.bigwig",
+        "human/functional_tracks/ENCSR484LTQ_P.bigwig",
+        "human/functional_tracks/ENCSR487QSB.bigwig",
+        "human/functional_tracks/ENCSR527JGN_M.bigwig",
+        "human/functional_tracks/ENCSR527JGN_P.bigwig",
+        "human/functional_tracks/ENCSR619DQO_M.bigwig",
+        "human/functional_tracks/ENCSR619DQO_P.bigwig",
+        "human/functional_tracks/ENCSR628PLS.bigwig",
+        "human/functional_tracks/ENCSR682BFG.bigwig",
+        "human/functional_tracks/ENCSR701YIC.bigwig",
+        "human/functional_tracks/ENCSR754DRC.bigwig",
+        "human/functional_tracks/ENCSR799DGV_M.bigwig",
+        "human/functional_tracks/ENCSR799DGV_P.bigwig",
+        "human/functional_tracks/ENCSR814RGG.bigwig",
+        "human/functional_tracks/ENCSR862QCH_M.bigwig",
+        "human/functional_tracks/ENCSR862QCH_P.bigwig",
+        "human/functional_tracks/ENCSR863PSM.bigwig",
+        "human/functional_tracks/ENCSR935RNW_M.bigwig",
+        "human/functional_tracks/ENCSR935RNW_P.bigwig",
+        "human/functional_tracks/ENCSR962OTG.bigwig",
+        "human/genome.fasta",
+        "human/genome_annotation/exon.bed",
+        "human/genome_annotation/intron.bed",
+        "human/genome_annotation/splice_acceptor.bed",
+        "human/genome_annotation/start_codon.bed",
+        "human/splits.bed",
+        "maize/functional_tracks/SRR13808051.bigwig",
+        "maize/functional_tracks/SRR13808052.bigwig",
+        "maize/functional_tracks/SRR13808056.bigwig",
+        "maize/functional_tracks/SRR13808058.bigwig",
+        "maize/functional_tracks/SRR13808059.bigwig",
+        "maize/functional_tracks/SRR13808061.bigwig",
+        "maize/functional_tracks/SRR13808062.bigwig",
+        "maize/functional_tracks/SRR13808063.bigwig",
+        "maize/genome.fasta",
+        "maize/splits.bed",
+        "rice/functional_tracks/SRR13808064.bigwig",
+        "rice/functional_tracks/SRR13808065.bigwig",
+        "rice/functional_tracks/SRR13808066.bigwig",
+        "rice/functional_tracks/SRR13808067.bigwig",
+        "rice/functional_tracks/SRR13808068.bigwig",
+        "rice/functional_tracks/SRR13808069.bigwig",
+        "rice/functional_tracks/SRR13808070.bigwig",
+        "rice/functional_tracks/SRR13808072.bigwig",
+        "rice/functional_tracks/SRR13808073.bigwig",
+        "rice/functional_tracks/SRR13808074.bigwig",
+        "rice/functional_tracks/SRR13808075.bigwig",
+        "rice/functional_tracks/SRR13808076.bigwig",
+        "rice/functional_tracks/SRR13808077.bigwig",
+        "rice/functional_tracks/SRR13808078.bigwig",
+        "rice/genome.fasta",
+        "rice/splits.bed",
+        "tomato/functional_tracks/SRX27799703.bigwig",
+        "tomato/functional_tracks/SRX27799718.bigwig",
+        "tomato/functional_tracks/SRX27799719.bigwig",
+        "tomato/functional_tracks/SRX27799722.bigwig",
+        "tomato/functional_tracks/SRX27799727.bigwig",
+        "tomato/functional_tracks/SRX27799731.bigwig",
+        "tomato/functional_tracks/SRX27799733.bigwig",
+        "tomato/functional_tracks/SRX29291430.bigwig",
+        "tomato/functional_tracks/SRX29291431.bigwig",
+        "tomato/functional_tracks/SRX29291438.bigwig",
+        "tomato/functional_tracks/SRX29291439.bigwig",
+        "tomato/functional_tracks/SRX29291440.bigwig",
+        "tomato/functional_tracks/SRX29291441.bigwig",
+        "tomato/functional_tracks/SRX29291442.bigwig",
+        "tomato/functional_tracks/SRX29291443.bigwig",
+        "tomato/functional_tracks/SRX29291444.bigwig",
+        "tomato/functional_tracks/SRX29291445.bigwig",
+        "tomato/functional_tracks/SRX29291446.bigwig",
+        "tomato/functional_tracks/SRX29291447.bigwig",
+        "tomato/functional_tracks/SRX29291448.bigwig",
+        "tomato/genome.fasta",
+        "tomato/genome_annotation/exon.bed",
+        "tomato/genome_annotation/intron.bed",
+        "tomato/genome_annotation/splice_acceptor.bed",
+        "tomato/genome_annotation/start_codon.bed",
+        "tomato/splits.bed"
+      ]
+    },
+    {
+      "repo": "InstaDeepAI/NTv3_enhancer_generation",
+      "url": "https://huggingface.co/api/datasets/InstaDeepAI/NTv3_enhancer_generation",
+      "status": 200,
+      "sha": "a82b6f3198fa0524af554863203d18628af83e07",
+      "gated": "auto",
+      "card": {
+        "dataset_info": {
+          "features": [
+            {
+              "name": "full_sequence",
+              "dtype": "string"
+            },
+            {
+              "name": "enhancer_sequence",
+              "dtype": "string"
+            },
+            {
+              "name": "promoter",
+              "dtype": "string"
+            },
+            {
+              "name": "discrete_label",
+              "dtype": {
+                "class_label": {
+                  "names": {
+                    "0": 0,
+                    "1": 1,
+                    "2": 2,
+                    "3": 3,
+                    "4": 4
+                  }
+                }
+              }
+            },
+            {
+              "name": "activity",
+              "dtype": "float32"
+            }
+          ],
+          "splits": [
+            {
+              "name": "train",
+              "num_bytes": 3518883112,
+              "num_examples": 804592
+            },
+            {
+              "name": "validation",
+              "num_bytes": 354865790,
+              "num_examples": 81140
+            },
+            {
+              "name": "test",
+              "num_bytes": 360253942,
+              "num_examples": 82372
+            }
+          ],
+          "download_size": 611028266,
+          "dataset_size": 4234002844
+        },
+        "configs": [
+          {
+            "config_name": "default",
+            "data_files": [
+              {
+                "split": "train",
+                "path": "data/train-*"
+              },
+              {
+                "split": "validation",
+                "path": "data/validation-*"
+              },
+              {
+                "split": "test",
+                "path": "data/test-*"
+              }
+            ]
+          }
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "backbones/backbone_metadata.json",
+        "data/test-00000-of-00001.parquet",
+        "data/train-00000-of-00008.parquet",
+        "data/train-00001-of-00008.parquet",
+        "data/train-00002-of-00008.parquet",
+        "data/train-00003-of-00008.parquet",
+        "data/train-00004-of-00008.parquet",
+        "data/train-00005-of-00008.parquet",
+        "data/train-00006-of-00008.parquet",
+        "data/train-00007-of-00008.parquet",
+        "data/validation-00000-of-00001.parquet"
+      ]
+    },
+    {
+      "repo": "InstaDeepAI/NTv3_annot_dataset",
+      "url": "https://huggingface.co/api/datasets/InstaDeepAI/NTv3_annot_dataset",
+      "status": 200,
+      "sha": "0e40719d6fe2e6becf0fdf7f7f35728f557260bf",
+      "gated": false,
+      "card": {
+        "language": [
+          "en"
+        ],
+        "pretty_name": "NTv3 annotation dataset - Genomes & reference gene annotations",
+        "tags": [
+          "🧬 genomics",
+          "🏷️ gene annotation",
+          "🎯 benchmark",
+          "⚡ fine-tuning",
+          "🔬 bioinformatics"
+        ],
+        "task_categories": [
+          "other"
+        ],
+        "size_categories": [
+          "n<1K"
+        ],
+        "license": "cc-by-nc-4.0"
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/genome.fa.gz",
+        "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/pseudogenes.bed",
+        "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_018135715.1_MEX_DaPlex/genome.fa.gz",
+        "insects/test_species/GCF_018135715.1_MEX_DaPlex/genome.fa.gz.fai",
+        "insects/test_species/GCF_018135715.1_MEX_DaPlex/genome.fa.gz.gzi",
+        "insects/test_species/GCF_018135715.1_MEX_DaPlex/pseudogenes.bed",
+        "insects/test_species/GCF_018135715.1_MEX_DaPlex/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_018135715.1_MEX_DaPlex/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_021464435.1_ULB_Chis1_1.0/genome.fa.gz",
+        "insects/test_species/GCF_021464435.1_ULB_Chis1_1.0/genome.fa.gz.fai",
+        "insects/test_species/GCF_021464435.1_ULB_Chis1_1.0/genome.fa.gz.gzi",
+        "insects/test_species/GCF_021464435.1_ULB_Chis1_1.0/pseudogenes.bed",
+        "insects/test_species/GCF_021464435.1_ULB_Chis1_1.0/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_021464435.1_ULB_Chis1_1.0/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_030269925.1_ASM3026992v2/genome.fa.gz",
+        "insects/test_species/GCF_030269925.1_ASM3026992v2/genome.fa.gz.fai",
+        "insects/test_species/GCF_030269925.1_ASM3026992v2/genome.fa.gz.gzi",
+        "insects/test_species/GCF_030269925.1_ASM3026992v2/pseudogenes.bed",
+        "insects/test_species/GCF_030269925.1_ASM3026992v2/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_030269925.1_ASM3026992v2/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_031307605.1_icTriCast1.1/genome.fa.gz",
+        "insects/test_species/GCF_031307605.1_icTriCast1.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_031307605.1_icTriCast1.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_031307605.1_icTriCast1.1/pseudogenes.bed",
+        "insects/test_species/GCF_031307605.1_icTriCast1.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_031307605.1_icTriCast1.1/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_905147045.1_ilAglIoxx1.1/genome.fa.gz",
+        "insects/test_species/GCF_905147045.1_ilAglIoxx1.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_905147045.1_ilAglIoxx1.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_905147045.1_ilAglIoxx1.1/pseudogenes.bed",
+        "insects/test_species/GCF_905147045.1_ilAglIoxx1.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_905147045.1_ilAglIoxx1.1/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_905220365.1_ilVanCard2.1/genome.fa.gz",
+        "insects/test_species/GCF_905220365.1_ilVanCard2.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_905220365.1_ilVanCard2.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_905220365.1_ilVanCard2.1/pseudogenes.bed",
+        "insects/test_species/GCF_905220365.1_ilVanCard2.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_905220365.1_ilVanCard2.1/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_905220415.1_ilColCroc2.1/genome.fa.gz",
+        "insects/test_species/GCF_905220415.1_ilColCroc2.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_905220415.1_ilColCroc2.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_905220415.1_ilColCroc2.1/pseudogenes.bed",
+        "insects/test_species/GCF_905220415.1_ilColCroc2.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_905220415.1_ilColCroc2.1/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_905404315.1_ilLepSina1.1/genome.fa.gz",
+        "insects/test_species/GCF_905404315.1_ilLepSina1.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_905404315.1_ilLepSina1.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_905404315.1_ilLepSina1.1/pseudogenes.bed",
+        "insects/test_species/GCF_905404315.1_ilLepSina1.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_905404315.1_ilLepSina1.1/reference_longest_isoform.gff3.gz",
+        "insects/test_species/GCF_907164935.1_iOsmBic2.1/genome.fa.gz",
+        "insects/test_species/GCF_907164935.1_iOsmBic2.1/genome.fa.gz.fai",
+        "insects/test_species/GCF_907164935.1_iOsmBic2.1/genome.fa.gz.gzi",
+        "insects/test_species/GCF_907164935.1_iOsmBic2.1/pseudogenes.bed",
+        "insects/test_species/GCF_907164935.1_iOsmBic2.1/reference_all_isoforms.gff3.gz",
+        "insects/test_species/GCF_907164935.1_iOsmBic2.1/reference_longest_isoform.gff3.gz",
+        "mammals/test_species/GCF_002263795.3_ARS-UCD2.0/genome.fa.gz",
+        "mammals/test_species/GCF_002263795.3_ARS-UCD2.0/genome.fa.gz.fai",
+        "mammals/test_species/GCF_002263795.3_ARS-UCD2.0/genome.fa.gz.gzi",
+        "mammals/test_species/GCF_002263795.3_ARS-UCD2.0/pseudogenes.bed",
+        "mammals/test_species/GCF_002263795.3_ARS-UCD2.0/reference_all_isoforms.gff3.gz",
+        "mammals/test_species/GCF_002263795.3_ARS-UCD2.0/reference_longest_isoform.gff3.gz",
+        "mammals/test_species/GCF_002288925.2_ASM228892v3/genome.fa.gz",
+        "mammals/test_species/GCF_002288925.2_ASM228892v3/genome.fa.gz.fai",
+        "mammals/test_species/GCF_002288925.2_ASM228892v3/genome.fa.gz.gzi",
+        "mammals/test_species/GCF_002288925.2_ASM228892v3/pseudogenes.bed",
+        "mammals/test_species/GCF_002288925.2_ASM228892v3/reference_all_isoforms.gff3.gz",
+        "mammals/test_species/GCF_002288925.2_ASM228892v3/reference_longest_isoform.gff3.gz",
+        "plants/class_counts.json",
+        "plants/class_weights.json",
+        "plants/metadata.tsv",
+        "plants/test_species/EcalifornicavarOrangeKingHAP1v1.1/genome.fa.gz",
+        "plants/test_species/EcalifornicavarOrangeKingHAP1v1.1/genome.fa.gz.fai",
+        "plants/test_species/EcalifornicavarOrangeKingHAP1v1.1/genome.fa.gz.gzi",
+        "plants/test_species/EcalifornicavarOrangeKingHAP1v1.1/pseudogenes.bed",
+        "plants/test_species/EcalifornicavarOrangeKingHAP1v1.1/reference_all_isoforms.gff3.gz",
+        "plants/test_species/EcalifornicavarOrangeKingHAP1v1.1/reference_longest_isoform.gff3.gz",
+        "plants/test_species/FmultifloravarABG20040013HAP1v1.1/genome.fa.gz",
+        "plants/test_species/FmultifloravarABG20040013HAP1v1.1/genome.fa.gz.fai",
+        "plants/test_species/FmultifloravarABG20040013HAP1v1.1/genome.fa.gz.gzi",
+        "plants/test_species/FmultifloravarABG20040013HAP1v1.1/pseudogenes.bed",
+        "plants/test_species/FmultifloravarABG20040013HAP1v1.1/reference_all_isoforms.gff3.gz",
+        "plants/test_species/FmultifloravarABG20040013HAP1v1.1/reference_longest_isoform.gff3.gz",
+        "plants/test_species/GCF_000005505.3_Brachypodium_distachyon_v3.0/genome.fa.gz",
+        "plants/test_species/GCF_000005505.3_Brachypodium_distachyon_v3.0/genome.fa.gz.fai",
+        "plants/test_species/GCF_000005505.3_Brachypodium_distachyon_v3.0/genome.fa.gz.gzi",
+        "plants/test_species/GCF_000005505.3_Brachypodium_distachyon_v3.0/pseudogenes.bed",
+        "plants/test_species/GCF_000005505.3_Brachypodium_distachyon_v3.0/reference_all_isoforms.gff3.gz",
+        "plants/test_species/GCF_000005505.3_Brachypodium_distachyon_v3.0/reference_longest_isoform.gff3.gz",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/demo_log_probs/log_probs.npz",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/demo_log_probs/meta.json",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/genome.fa.gz",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/genome.fa.gz.fai",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/genome.fa.gz.gzi",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/labels.bed.gz",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/pseudogenes.bed",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/reference_all_isoforms.gff3.gz",
+        "plants/test_species/GCF_003473485.1_MtrunA17r5.0-ANR/reference_longest_isoform.gff3.gz",
+        "plants/test_species/MguttatusvarIM62v3.1/genome.fa.gz",
+        "plants/test_species/MguttatusvarIM62v3.1/genome.fa.gz.fai",
+        "plants/test_species/MguttatusvarIM62v3.1/genome.fa.gz.gzi",
+        "plants/test_species/MguttatusvarIM62v3.1/labels.bed.gz",
+        "plants/test_species/MguttatusvarIM62v3.1/pseudogenes.bed",
+        "plants/test_species/MguttatusvarIM62v3.1/reference_all_isoforms.gff3.gz",
+        "plants/test_species/MguttatusvarIM62v3.1/reference_longest_isoform.gff3.gz",
+        "plants/train_species/GCF_000004075.3_Cucumber_9930_V3/genome.fa.gz",
+        "plants/train_species/GCF_000004075.3_Cucumber_9930_V3/genome.fa.gz.fai",
+        "plants/train_species/GCF_000004075.3_Cucumber_9930_V3/genome.fa.gz.gzi",
+        "plants/train_species/GCF_000004075.3_Cucumber_9930_V3/labels.bed.gz",
+        "plants/train_species/GCF_005286985.2_Setaria_viridis_v4.0/genome.fa.gz",
+        "plants/train_species/GCF_005286985.2_Setaria_viridis_v4.0/genome.fa.gz.fai",
+        "plants/train_species/GCF_005286985.2_Setaria_viridis_v4.0/genome.fa.gz.gzi",
+        "plants/train_species/GCF_005286985.2_Setaria_viridis_v4.0/labels.bed.gz",
+        "plants/train_species/GCF_016808095.1_ASM1680809v1/genome.fa.gz",
+        "plants/train_species/GCF_016808095.1_ASM1680809v1/genome.fa.gz.fai",
+        "plants/train_species/GCF_016808095.1_ASM1680809v1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_016808095.1_ASM1680809v1/labels.bed.gz",
+        "plants/train_species/GCF_018687715.1_C.illinoinensisPawnee_v1/genome.fa.gz",
+        "plants/train_species/GCF_018687715.1_C.illinoinensisPawnee_v1/genome.fa.gz.fai",
+        "plants/train_species/GCF_018687715.1_C.illinoinensisPawnee_v1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_018687715.1_C.illinoinensisPawnee_v1/labels.bed.gz",
+        "plants/train_species/GCF_019578655.1_ASM1957865v1/genome.fa.gz",
+        "plants/train_species/GCF_019578655.1_ASM1957865v1/genome.fa.gz.fai",
+        "plants/train_species/GCF_019578655.1_ASM1957865v1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_019578655.1_ASM1957865v1/labels.bed.gz",
+        "plants/train_species/GCF_020921035.1_ASM2092103v1/genome.fa.gz",
+        "plants/train_species/GCF_020921035.1_ASM2092103v1/genome.fa.gz.fai",
+        "plants/train_species/GCF_020921035.1_ASM2092103v1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_020921035.1_ASM2092103v1/labels.bed.gz",
+        "plants/train_species/GCF_022201045.2_DVS_A1.0/genome.fa.gz",
+        "plants/train_species/GCF_022201045.2_DVS_A1.0/genome.fa.gz.fai",
+        "plants/train_species/GCF_022201045.2_DVS_A1.0/genome.fa.gz.gzi",
+        "plants/train_species/GCF_022201045.2_DVS_A1.0/labels.bed.gz",
+        "plants/train_species/GCF_030704535.1_ASM3070453v1/genome.fa.gz",
+        "plants/train_species/GCF_030704535.1_ASM3070453v1/genome.fa.gz.fai",
+        "plants/train_species/GCF_030704535.1_ASM3070453v1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_030704535.1_ASM3070453v1/labels.bed.gz",
+        "plants/train_species/GCF_031755915.1_ASM3175591v1/genome.fa.gz",
+        "plants/train_species/GCF_031755915.1_ASM3175591v1/genome.fa.gz.fai",
+        "plants/train_species/GCF_031755915.1_ASM3175591v1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_031755915.1_ASM3175591v1/labels.bed.gz",
+        "plants/train_species/GCF_036884655.1_Cavendish_Baxijiao_AAA/genome.fa.gz",
+        "plants/train_species/GCF_036884655.1_Cavendish_Baxijiao_AAA/genome.fa.gz.fai",
+        "plants/train_species/GCF_036884655.1_Cavendish_Baxijiao_AAA/genome.fa.gz.gzi",
+        "plants/train_species/GCF_036884655.1_Cavendish_Baxijiao_AAA/labels.bed.gz",
+        "plants/train_species/GCF_958298935.1_lpPhrAust1.1/genome.fa.gz",
+        "plants/train_species/GCF_958298935.1_lpPhrAust1.1/genome.fa.gz.fai",
+        "plants/train_species/GCF_958298935.1_lpPhrAust1.1/genome.fa.gz.gzi",
+        "plants/train_species/GCF_958298935.1_lpPhrAust1.1/labels.bed.gz",
+        "plants/train_species/IRGSP-1.0/genome.fa.gz",
+        "plants/train_species/IRGSP-1.0/genome.fa.gz.fai",
+        "plants/train_species/IRGSP-1.0/genome.fa.gz.gzi",
+        "plants/train_species/IRGSP-1.0/labels.bed.gz",
+        "plants/train_species/TAIR10/genome.fa.gz",
+        "plants/train_species/TAIR10/genome.fa.gz.fai",
+        "plants/train_species/TAIR10/genome.fa.gz.gzi",
+        "plants/train_species/TAIR10/labels.bed.gz",
+        "plants/val_species/GCF_000002775.5_P.trichocarpa_v4.1/genome.fa.gz",
+        "plants/val_species/GCF_000002775.5_P.trichocarpa_v4.1/genome.fa.gz.fai",
+        "plants/val_species/GCF_000002775.5_P.trichocarpa_v4.1/genome.fa.gz.gzi",
+        "plants/val_species/GCF_000002775.5_P.trichocarpa_v4.1/labels.bed.gz",
+        "plants/val_species/GCF_000002775.5_P.trichocarpa_v4.1/pseudogenes.bed",
+        "plants/val_species/GCF_000002775.5_P.trichocarpa_v4.1/reference_longest_isoform.gff3.gz",
+        "plants/val_species/Tlatifoliav1.1/genome.fa.gz",
+        "plants/val_species/Tlatifoliav1.1/genome.fa.gz.fai",
+        "plants/val_species/Tlatifoliav1.1/genome.fa.gz.gzi",
+        "plants/val_species/Tlatifoliav1.1/labels.bed.gz",
+        "plants/val_species/Tlatifoliav1.1/pseudogenes.bed",
+        "plants/val_species/Tlatifoliav1.1/reference_longest_isoform.gff3.gz"
+      ]
+    },
+    {
+      "repo": "InstaDeepAI/NTv3_benchmark_dataset_revised",
+      "url": "https://huggingface.co/api/datasets/InstaDeepAI/NTv3_benchmark_dataset_revised",
+      "status": 200,
+      "sha": "a2ecf1ecd03cc5029a6b5558bbdd3b7a92addcc4",
+      "gated": false,
+      "card": {
+        "language": [
+          "en"
+        ],
+        "pretty_name": "NTv3 benchmark dataset (revised) - Genomes & functional tracks",
+        "tags": [
+          "🧬 genomics",
+          "📊 bigwig / functional tracks",
+          "🎯 regression",
+          "⚡ fine-tuning",
+          "🧪 sequence-to-signal",
+          "📐 functional-genomics",
+          "🔬 bioinformatics"
+        ],
+        "task_categories": [
+          "other"
+        ],
+        "size_categories": [
+          "n<1K"
+        ],
+        "license": "cc-by-nc-4.0"
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "arabidopsis/functional_tracks/SRR13808079.bigwig",
+        "arabidopsis/functional_tracks/SRR13808080.bigwig",
+        "arabidopsis/functional_tracks/SRR13808081.bigwig",
+        "arabidopsis/functional_tracks/SRR13808084.bigwig",
+        "arabidopsis/genome.fasta",
+        "arabidopsis/splits.bed",
+        "benchmark_metadata.tsv",
+        "cattle/functional_tracks/ERR1464174.bigwig",
+        "cattle/functional_tracks/ERR1464175.bigwig",
+        "cattle/functional_tracks/ERR1464180.bigwig",
+        "cattle/functional_tracks/ERR1464183.bigwig",
+        "cattle/functional_tracks/ERR2664213.bigwig",
+        "cattle/functional_tracks/ERX2628478.bigwig",
+        "cattle/functional_tracks/ERX2628481.bigwig",
+        "cattle/functional_tracks/ERX3800751.bigwig",
+        "cattle/functional_tracks/ERX4794967.bigwig",
+        "cattle/functional_tracks/ERX4794981.bigwig",
+        "cattle/functional_tracks/ERX4794984.bigwig",
+        "cattle/functional_tracks/ERX4794986.bigwig",
+        "cattle/functional_tracks/ERX4795019.bigwig",
+        "cattle/functional_tracks/ERX4795023.bigwig",
+        "cattle/functional_tracks/ERX4795026.bigwig",
+        "cattle/functional_tracks/ERX4795038.bigwig",
+        "cattle/functional_tracks/ERX4795054.bigwig",
+        "cattle/functional_tracks/ERX4795059.bigwig",
+        "cattle/functional_tracks/ERX4795088.bigwig",
+        "cattle/functional_tracks/ERX5798616.bigwig",
+        "cattle/functional_tracks/ERX5798621.bigwig",
+        "cattle/functional_tracks/ERX5798633.bigwig",
+        "cattle/functional_tracks/ERX5798687.bigwig",
+        "cattle/functional_tracks/ERX5798711.bigwig",
+        "cattle/functional_tracks/ERX5798749.bigwig",
+        "cattle/functional_tracks/SRX5649072.bigwig",
+        "cattle/functional_tracks/SRX7703304.bigwig",
+        "cattle/functional_tracks/SRX9176795.bigwig",
+        "cattle/functional_tracks/SRX9176799.bigwig",
+        "cattle/functional_tracks/SRX9176803.bigwig",
+        "cattle/genome.fasta",
+        "cattle/splits.bed",
+        "fission_yeast/functional_tracks/ERR1162944.bigwig",
+        "fission_yeast/functional_tracks/ERR1162946.bigwig",
+        "fission_yeast/functional_tracks/SRX893731.bigwig",
+        "fission_yeast/functional_tracks/SRX893732.bigwig",
+        "fission_yeast/functional_tracks/SRX893733.bigwig",
+        "fission_yeast/functional_tracks/SRX893734.bigwig",
+        "fission_yeast/functional_tracks/SRX893735.bigwig",
+        "fission_yeast/genome.fasta",
+        "fission_yeast/splits.bed",
+        "human/functional_tracks/ENCSR046BCI_M.bigwig",
+        "human/functional_tracks/ENCSR046BCI_P.bigwig",
+        "human/functional_tracks/ENCSR100LIJ_M.bigwig",
+        "human/functional_tracks/ENCSR100LIJ_P.bigwig",
+        "human/functional_tracks/ENCSR114HGS_M.bigwig",
+        "human/functional_tracks/ENCSR114HGS_P.bigwig",
+        "human/functional_tracks/ENCSR154HRN_M.bigwig",
+        "human/functional_tracks/ENCSR154HRN_P.bigwig",
+        "human/functional_tracks/ENCSR249ROI_M.bigwig",
+        "human/functional_tracks/ENCSR249ROI_P.bigwig",
+        "human/functional_tracks/ENCSR321PWZ_M.bigwig",
+        "human/functional_tracks/ENCSR321PWZ_P.bigwig",
+        "human/functional_tracks/ENCSR325NFE.bigwig",
+        "human/functional_tracks/ENCSR410DWV.bigwig",
+        "human/functional_tracks/ENCSR484LTQ_M.bigwig",
+        "human/functional_tracks/ENCSR484LTQ_P.bigwig",
+        "human/functional_tracks/ENCSR487QSB.bigwig",
+        "human/functional_tracks/ENCSR527JGN_M.bigwig",
+        "human/functional_tracks/ENCSR527JGN_P.bigwig",
+        "human/functional_tracks/ENCSR619DQO_M.bigwig",
+        "human/functional_tracks/ENCSR619DQO_P.bigwig",
+        "human/functional_tracks/ENCSR628PLS.bigwig",
+        "human/functional_tracks/ENCSR682BFG.bigwig",
+        "human/functional_tracks/ENCSR701YIC.bigwig",
+        "human/functional_tracks/ENCSR754DRC.bigwig",
+        "human/functional_tracks/ENCSR799DGV_M.bigwig",
+        "human/functional_tracks/ENCSR799DGV_P.bigwig",
+        "human/functional_tracks/ENCSR814RGG.bigwig",
+        "human/functional_tracks/ENCSR862QCH_M.bigwig",
+        "human/functional_tracks/ENCSR862QCH_P.bigwig",
+        "human/functional_tracks/ENCSR863PSM.bigwig",
+        "human/functional_tracks/ENCSR935RNW_M.bigwig",
+        "human/functional_tracks/ENCSR935RNW_P.bigwig",
+        "human/functional_tracks/ENCSR962OTG.bigwig",
+        "human/genome.fasta",
+        "human/splits.bed",
+        "maize/functional_tracks/SRR13808051.bigwig",
+        "maize/functional_tracks/SRR13808052.bigwig",
+        "maize/functional_tracks/SRR13808056.bigwig",
+        "maize/functional_tracks/SRR13808058.bigwig",
+        "maize/functional_tracks/SRR13808059.bigwig",
+        "maize/functional_tracks/SRR13808061.bigwig",
+        "maize/functional_tracks/SRR13808062.bigwig",
+        "maize/functional_tracks/SRR13808063.bigwig",
+        "maize/genome.fasta",
+        "maize/splits.bed",
+        "malaria_parasite/functional_tracks/SRR16019126.bigwig",
+        "malaria_parasite/functional_tracks/SRR16019130.bigwig",
+        "malaria_parasite/functional_tracks/SRR16019133.bigwig",
+        "malaria_parasite/functional_tracks/SRX5494564.bigwig",
+        "malaria_parasite/functional_tracks/SRX5494565.bigwig",
+        "malaria_parasite/functional_tracks/SRX5494566.bigwig",
+        "malaria_parasite/functional_tracks/SRX5494567.bigwig",
+        "malaria_parasite/genome.fasta",
+        "malaria_parasite/splits.bed",
+        "rat/functional_tracks/SRR594428.bigwig",
+        "rat/functional_tracks/SRR594429.bigwig",
+        "rat/functional_tracks/SRR594430.bigwig",
+        "rat/functional_tracks/SRR594431.bigwig",
+        "rat/functional_tracks/SRR594432.bigwig",
+        "rat/functional_tracks/SRR594433.bigwig",
+        "rat/functional_tracks/SRR594434.bigwig",
+        "rat/functional_tracks/SRR594435.bigwig",
+        "rat/functional_tracks/SRR594436.bigwig",
+        "rat/functional_tracks/SRX9339411.bigwig",
+        "rat/functional_tracks/SRX9339415.bigwig",
+        "rat/functional_tracks/SRX9339416.bigwig",
+        "rat/genome.fasta",
+        "rat/splits.bed",
+        "rice/functional_tracks/SRR13808064.bigwig",
+        "rice/functional_tracks/SRR13808065.bigwig",
+        "rice/functional_tracks/SRR13808066.bigwig",
+        "rice/functional_tracks/SRR13808067.bigwig",
+        "rice/functional_tracks/SRR13808068.bigwig",
+        "rice/functional_tracks/SRR13808069.bigwig",
+        "rice/functional_tracks/SRR13808070.bigwig",
+        "rice/functional_tracks/SRR13808072.bigwig",
+        "rice/functional_tracks/SRR13808073.bigwig",
+        "rice/functional_tracks/SRR13808074.bigwig",
+        "rice/functional_tracks/SRR13808075.bigwig",
+        "rice/functional_tracks/SRR13808076.bigwig",
+        "rice/functional_tracks/SRR13808077.bigwig",
+        "rice/functional_tracks/SRR13808078.bigwig",
+        "rice/genome.fasta",
+        "rice/splits.bed",
+        "soil_amoeba/functional_tracks/SRR12055126.bigwig",
+        "soil_amoeba/functional_tracks/SRR12055127.bigwig",
+        "soil_amoeba/functional_tracks/SRR12055128.bigwig",
+        "soil_amoeba/functional_tracks/SRR12055129.bigwig",
+        "soil_amoeba/functional_tracks/SRR12055130.bigwig",
+        "soil_amoeba/functional_tracks/SRR12055131.bigwig",
+        "soil_amoeba/functional_tracks/SRR12055132.bigwig",
+        "soil_amoeba/genome.fasta",
+        "soil_amoeba/splits.bed",
+        "tomato/functional_tracks/SRX27799703.bigwig",
+        "tomato/functional_tracks/SRX27799718.bigwig",
+        "tomato/functional_tracks/SRX27799719.bigwig",
+        "tomato/functional_tracks/SRX27799722.bigwig",
+        "tomato/functional_tracks/SRX27799727.bigwig",
+        "tomato/functional_tracks/SRX27799731.bigwig",
+        "tomato/functional_tracks/SRX27799733.bigwig",
+        "tomato/functional_tracks/SRX29291430.bigwig",
+        "tomato/functional_tracks/SRX29291431.bigwig",
+        "tomato/functional_tracks/SRX29291438.bigwig",
+        "tomato/functional_tracks/SRX29291439.bigwig",
+        "tomato/functional_tracks/SRX29291440.bigwig",
+        "tomato/functional_tracks/SRX29291441.bigwig",
+        "tomato/functional_tracks/SRX29291442.bigwig",
+        "tomato/functional_tracks/SRX29291443.bigwig",
+        "tomato/functional_tracks/SRX29291444.bigwig",
+        "tomato/functional_tracks/SRX29291445.bigwig",
+        "tomato/functional_tracks/SRX29291446.bigwig",
+        "tomato/functional_tracks/SRX29291447.bigwig",
+        "tomato/functional_tracks/SRX29291448.bigwig",
+        "tomato/genome.fasta",
+        "tomato/splits.bed",
+        "yeast/functional_tracks/ERR3772428.bigwig",
+        "yeast/functional_tracks/ERR3772430.bigwig",
+        "yeast/functional_tracks/ERR3772434.bigwig",
+        "yeast/functional_tracks/ERR3772436.bigwig",
+        "yeast/functional_tracks/ERR3772438.bigwig",
+        "yeast/functional_tracks/ERR3772439.bigwig",
+        "yeast/functional_tracks/ERR3772440.bigwig",
+        "yeast/functional_tracks/SRX893737.bigwig",
+        "yeast/functional_tracks/SRX893741.bigwig",
+        "yeast/functional_tracks/SRX893743.bigwig",
+        "yeast/functional_tracks/SRX893745.bigwig",
+        "yeast/functional_tracks/SRX893747.bigwig",
+        "yeast/genome.fasta",
+        "yeast/splits.bed"
+      ]
+    },
+    {
+      "repo": "living-models/Botanic1-pretraining",
+      "url": "https://huggingface.co/api/datasets/living-models/Botanic1-pretraining",
+      "status": 200,
+      "sha": "dba6a9b62adde66db404e939f544c8fae361139d",
+      "gated": "auto",
+      "card": {
+        "pretty_name": "Botanic1 pretraining data",
+        "license": "other",
+        "license_name": "livingmodels-research",
+        "license_link": "LICENSE",
+        "task_categories": [
+          "fill-mask"
+        ],
+        "tags": [
+          "biology",
+          "genomics",
+          "plants",
+          "pretraining"
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "8k/provenance/_annotation_qc_audit.csv",
+        "8k/provenance/_merged_genome_df_enriched.csv",
+        "8k/provenance/manifest.yaml",
+        "8k/release_manifest.json",
+        "8k/test_chunk0.jsonl.zstd",
+        "8k/test_chunk1.jsonl.zstd",
+        "8k/test_chunk2.jsonl.zstd",
+        "8k/test_chunk3.jsonl.zstd",
+        "8k/test_chunk4.jsonl.zstd",
+        "8k/test_chunk5.jsonl.zstd",
+        "8k/test_chunk6.jsonl.zstd",
+        "8k/test_chunk7.jsonl.zstd",
+        "8k/train_chunk0.jsonl.zstd",
+        "8k/train_chunk1.jsonl.zstd",
+        "8k/train_chunk2.jsonl.zstd",
+        "8k/train_chunk3.jsonl.zstd",
+        "8k/train_chunk4.jsonl.zstd",
+        "8k/train_chunk5.jsonl.zstd",
+        "8k/train_chunk6.jsonl.zstd",
+        "8k/train_chunk7.jsonl.zstd",
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "repo": "GenerTeam/variant-effect-prediction",
+      "url": "https://huggingface.co/api/datasets/GenerTeam/variant-effect-prediction",
+      "status": 200,
+      "sha": "23d6eaeaafbd6d88dbf120991d7c8d9cd08d6ecb",
+      "gated": false,
+      "card": {
+        "task_categories": [
+          "zero-shot-classification"
+        ],
+        "tags": [
+          "biology",
+          "genomics",
+          "long-context"
+        ],
+        "configs": [
+          {
+            "config_name": "hg38",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "hg38.parquet"
+              }
+            ]
+          },
+          {
+            "config_name": "ClinVar_VEP_results",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "ClinVar_VEP_results.parquet"
+              }
+            ]
+          }
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "ClinVar_VEP_results.parquet",
+        "README.md",
+        "hg38.parquet"
+      ]
+    },
+    {
+      "repo": "GenerTeam/cytochrome-p450-cds",
+      "url": "https://huggingface.co/api/datasets/GenerTeam/cytochrome-p450-cds",
+      "status": 200,
+      "sha": "cc28961b2089ac4d973cd568706f597850b2615d",
+      "gated": false,
+      "card": {
+        "task_categories": [
+          "text-generation"
+        ],
+        "tags": [
+          "biology",
+          "genomics"
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "train.parquet"
+      ]
+    },
+    {
+      "repo": "GenerTeam/histone-cds",
+      "url": "https://huggingface.co/api/datasets/GenerTeam/histone-cds",
+      "status": 200,
+      "sha": "74b9632411595e7b681f25874bae933ea4dd7755",
+      "gated": false,
+      "card": {
+        "task_categories": [
+          "text-generation"
+        ],
+        "tags": [
+          "biology",
+          "genomics"
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "train.parquet"
+      ]
+    },
+    {
+      "repo": "GenerTeam/sequence-recovery",
+      "url": "https://huggingface.co/api/datasets/GenerTeam/sequence-recovery",
+      "status": 200,
+      "sha": "3ac1de1be0e4c55dd180c719c1f3805a2cdb9be9",
+      "gated": false,
+      "card": {
+        "license": "mit",
+        "task_categories": [
+          "text-generation"
+        ],
+        "tags": [
+          "biology",
+          "genomics",
+          "long-context"
+        ],
+        "configs": [
+          {
+            "config_name": "bacteria",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "bacteria/test.parquet"
+              }
+            ]
+          },
+          {
+            "config_name": "eukaryote",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "eukaryote/test.parquet"
+              }
+            ]
+          },
+          {
+            "config_name": "others",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "others/test.parquet"
+              }
+            ]
+          }
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "bacteria/test.parquet",
+        "eukaryote/test.parquet",
+        "eukaryote/test_new.parquet",
+        "others/test.parquet"
+      ]
+    },
+    {
+      "repo": "illumina-ai/SpliceAI2-data",
+      "url": "https://huggingface.co/api/datasets/illumina-ai/SpliceAI2-data",
+      "status": 200,
+      "sha": "cd1b8b82bcef9c97ac3b3b9a24f0de3a5bbf77f9",
+      "gated": "auto",
+      "card": {
+        "license": "other",
+        "license_name": "spliceai2-model-terms-of-use",
+        "license_link": "LICENSE",
+        "viewer": false,
+        "extra_gated_prompt": "SPLICEAI2 MODEL TERMS OF USE\n\nCAREFULLY READ ALL THE TERMS AND CONDITIONS OF THESE TERMS OF USE BEFORE PROCEEDING WITH DOWNLOADING, ACCESSING, AND/OR USING SPLICEAI2 (defined below). YOU ARE NOT PERMITTED TO DOWNLOAD, ACCESS, AND/OR USE SPLICEAI2 UNTIL YOU HAVE AGREED TO BE BOUND BY ALL OF THESE TERMS OF USE.  YOU REPRESENT AND WARRANT THAT YOU ARE DULY AUTHORIZED TO ACCEPT THESE TERMS OF USE ON YOUR OWN BEHALF AND ON BEHALF OF THE NON-COMMERCIAL ORGANIZATION YOU ARE EMPLOYED BY OR ASSOCIATED WITH.\n\nSpliceAI2 is an AI model developed by Illumina.  SpliceAI2 is licensed, not sold, to you, and is only made available for non-commercial use by, or on behalf of, non-commercial organizations such as universities, academic research institutions, and government entities.  For clarity, non-commercial organizations specifically excludes for-profit companies, commercial affiliates of otherwise non-commercial entities, contract research organizations, healthcare providers or laboratories acting for commercial purposes, industry consortia controlled by commercial entities, or organizations performing industry-sponsored research for the benefit of a commercial entity. You may not be an employee of or otherwise affiliated with a commercial organization or acting on behalf of a commercial organization.  \n\nYour use of SpliceAI2 is subject to your prior acceptance of these SpliceAI2 Model Terms of Use (the “Agreement”).  By clicking to accept the terms of this Agreement, or by otherwise accessing, using, reproducing, modifying, performing, distributing, or displaying any portion or element of the SpliceAI2 Materials, you agree that the terms and conditions of this Agreement will apply to and govern your use of the SpliceAI2 Materials.  \n\nThis Agreement is made and entered into by and between Illumina, Inc., a Delaware corporation, having offices at 5200 Illumina Way, San Diego, CA 92122 (“Illumina”) and you as the end-user of SpliceAI2 (hereinafter, “you”).  \n\n1.\tDefinitions:\n\na.\t“Commercial Use” means your use for direct or indirect financial, commercial, or strategic gain or advantage, including without limitation: (a) bundling or integrating any SpliceAI2 Material with any hardware or software product for transfer, sale or license to a third party; (b) providing customers with access to any SpliceAI2 Material or Output for use with any hardware or software product purchased by that customer; (c) use in connection with the performance of services (including cloud computing services) for which you are compensated; and (d) creating publicly available tools or software, such as lookup tools, that use, incorporate, or otherwise rely on the SpliceAI2 Materials or Output.\nb.\t“Derivatives” means a modification or improvement created by or on behalf of you that directly modifies the source code, model architecture, or executable implementation of SpliceAI2.  Derivatives do not include Output or any independently developed software methods, models, tools, or other materials that do not incorporate, modify, or use the source code, model architecture, or executable implementation of SpliceAI2. \nc.\t“Derivatives Patent” means any patent or patent application owned or controlled by, or otherwise licensable by, you that specifically claims or covers a Derivative.\nd.\t“Output” means the predictions and all related information provided by SpliceAI2 or otherwise using the SpliceAI2 Materials, together with any visual representations, computational predictions, descriptions, modifications, copies, or adaptations that are substantially derived from Output.  Notwithstanding the foregoing, Output does not include any modification, improvement, adaptation, or other material that incorporates, modifies, or enables reconstruction of any SpliceAI2 Materials, each of which constitutes a Derivative.\ne.\t“SpliceAI2 Information” means the model weights, precomputed scores, and any portion thereof, relating to SpliceAI2 that are made available by Illumina for use in accordance with this Agreement, together with (i) modifications to those weights and scores, (ii) works based on those weights and scores, or (iii) other code or machine learning models which incorporate, in full or in part, those weights and scores.  \nf.\t“SpliceAI2” means Illumina’s artificial intelligence model known as SpliceAI2, including the source code for such model.  \ng.\t“SpliceAI2 Materials” means, collectively, SpliceAI2 and the SpliceAI2 Information. \n\n2.\tUse of SpliceAI2.  Subject to the terms and conditions of this Agreement, Illumina hereby grants to you a non-exclusive, royalty-free, revocable, non-transferable, non-sublicensable license under Illumina’s intellectual property rights in the SpliceAI2 Materials to (a) access and use the SpliceAI2 Materials, (b) make modifications to the SpliceAI2 Materials solely for your internal non-commercial research purposes, and (c) use or create publications using the minimum Output reasonably necessary to support reported research findings, in each case solely for your non-commercial purposes and specifically excluding any Commercial Use. You may not distribute, sublicense, provide access to, or otherwise make available any SpliceAI2 Materials or Derivatives to any third party without Illumina’s prior written consent. Any distribution of Output must be limited to non-commercial purposes and remain subject to the attribution, legal compliance, and use restrictions set forth in this Agreement.  You will use the SpliceAI2 Materials, Derivatives, and Output only in strict compliance with all applicable laws, rules, and regulations in the jurisdiction in which you and any sample provider are located. You are solely responsible for ensuring that any human-subjects, genomic, health, personal, or other regulated data used in connection with the SpliceAI2 Materials is collected, processed, used, disclosed, and retained in compliance with all applicable consents, authorizations, institutional review board or ethics committee approvals, privacy notices, data-use restrictions, and data protection laws. The rights granted under this Section 2 are subject to Sections 3 through 5.\n\n3.\tRestrictions on Use of SpliceAI2. The right to access and use the SpliceAI2 Materials specifically excludes any sublicense, resale, hosting, managed service, redistribution, or third-party access rights. Except as expressly permitted in Section 2, you specifically agree not to:\n\n(i)\tAccess or use the SpliceAI2 Materials on behalf of a commercial organization or in connection with any Commercial Use, including research on behalf of a commercial organization; or otherwise make available or share the SpliceAI2 Materials with a commercial organization; \n(ii)\tsub-license, rent, sell, lease, distribute, provide access to, or otherwise transfer the SpliceAI2 Materials or any part thereof or downstream use of the SpliceAI2 Materials, including any download link to the SpliceAI2 Materials;\n(iii)\tuse the SpliceAI2 Materials,  Derivatives, Output, or any information generated from any of the foregoing (A) as or as a component of any commercial software, product, service, database, tool, or other commercial offering, or (B) to develop, train, improve, or commercialize any machine-learning model or related technology, including any competing genomic prediction model or other substitute for the SpliceAI2 Materials or any Illumina product or service; \n(iv)\tdistribute, disclose, make available, or provide access to any Derivatives or other materials incorporating or derived from the SpliceAI2 Materials for any Commercial Use, except with Illumina’s prior written consent;\n(v)\tuse the SpliceAI2 Materials (or information generated from the use of the SpliceAI2 Materials) that is either in violation of applicable law or regulation, or contrary to ethical guidelines promulgated by established national and international ethics bodies;\n(vi)\tremove or modify any acknowledgements, credits, or legal notices contained on the SpliceAI2 Materials or any part thereof; \n(vii)\tfile copyright or patent applications that include the SpliceAI2 Materials or any portion thereof, except that you may file a patent application claiming a Derivative provided that all applicable patent claims are subject to the license granted in Section 4;\n(viii)\tuse the SpliceAI2 Materials for any purpose other than set forth in Section 2;\n(ix)\tmisinform, misrepresent, or mislead regarding your access to or use of the SpliceAI2 Materials for non-commercial purposes; and \n(x)\tpublish, disclose, distribute, or otherwise make available all or substantially all of the SpliceAI2 Information, including by permitting reconstruction of the SpliceAI2 Information, without Illumina’s prior written consent.\n\n4.\tDerivatives.  You may create Derivatives only as expressly permitted under Section 2 and solely for your internal non-commercial research purposes. Your use of all Derivatives will be subject to all of the same terms and conditions under this Agreement that apply to SpliceAI2 Materials. For clarity, the license described below applies only if you file, control, or obtain a Derivatives Patent.  Simply creating or using a Derivative does not, by itself, make the following license apply or give Illumina ownership of the Derivative.  You hereby grant to Illumina and its affiliates a perpetual, worldwide, non-exclusive, royalty-free, fully paid-up, transferable, sublicensable license under any Derivatives Patent, solely to make, have made, use, sell, offer for sale, import, distribute, and otherwise commercialize SpliceAI2 (including future versions), and any product or service incorporating or using SpliceAI2 (including future versions). The license granted under this Section 4 will survive expiration or termination of this Agreement.  You represent and warrant that you have obtained, and will maintain, all rights, consents, and approvals necessary to grant the foregoing license, including from any collaborating institution, research sponsor, funding agency, or other third party. \n\n5.\tAttribution. Any external publication or disclosure relating to your use of the SpliceAI2 Materials or generation of Output must cite Illumina, Inc. and its publication: Jaganathan K, Chen J, Liu X, Zhang Y, et al. A unified framework for quantitative splicing and transcript prediction. Unpublished manuscript (2026).\n\n6.\tOwnership. The SpliceAI2 Materials are and shall remain the proprietary material of Illumina.  All right, title, and interest in and to the SpliceAI2 Materials (including associated intellectual property rights) are and will remain vested in Illumina or Illumina’s affiliated companies or licensors. You acknowledge that no rights, license or interest to any Illumina trademarks are granted hereunder. You acknowledge that unauthorized reproduction or distribution of the SpliceAI2 Materials, or any portion of it, may result in severe civil and criminal penalties.  Illumina reserves all rights in and to the SpliceAI2 Materials not expressly granted to you under this Agreement.  \n\n7.\tSuspension or Termination.  Without prejudice to any other right or remedy available to Illumina, Illumina may suspend or terminate your access to the SpliceAI2 Materials without liability if (a) you breach this Agreement, or (b) if you become insolvent, cease to do business as a going concern or if a petition has been filed by or against you under any bankruptcy, insolvency or similar law or you make an assignment for the benefit of creditors.  If Illumina suspends or terminates your right to access or use the SpliceAI2 Materials, you must immediately delete and cease use and distribution of all copies of the SpliceAI2 Materials in your possession or control and are prohibited from using the SpliceAI2 Materials. \n\n8.\tData Integrity/Loss. You are responsible for the integrity and availability, including preventing the loss of Output and any other data that you generate, use, analyze, manage, or store in connection with or through your use of the SpliceAI2 Materials, including without limitation, investigating and implementing industry appropriate policies and procedures regarding the provision of access to your data, monitoring access and use of your data, conducting routine backups and archiving of your data, and ensuring the adequacy of anti-virus software. Accordingly, you agree that Illumina is not responsible for any inability to access, loss or corruption of data as a result of your use of the SpliceAI2 Materials, and Illumina has no liability to you in connection with such inability to access, loss or corruption of data.\n\n9.\tTerm of License. This Agreement will be in effect from the time you expressly accept the terms and conditions of this Agreement, or otherwise download, access, or use the SpliceAI2 Materials, thereby accepting the terms and conditions of this Agreement, and will remain in effect until terminated. This Agreement will otherwise terminate upon the conditions set forth in this Agreement, if you uninstall or delete all copies of the SpliceAI2 Materials, if the license is revoked by Illumina, or if you fail to comply with any term or condition of this Agreement.  You shall, upon termination of this Agreement for any reason, immediately discontinue use of and uninstall the SpliceAI2 Materials and destroy all copies of the SpliceAI2 Materials in your possession and/or under your control, and return or destroy, at Illumina’s option, any copies of the SpliceAI2 Materials in your possession or control.\n\n10.\tNo Warranties.  TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, THE SPLICEAI2 MATERIALS ARE PROVIDED “AS IS” AND ILLUMINA EXPRESSLY DISCLAIMS ALL WARRANTIES AND CONDITIONS REGARDING THE SPLICEAI2 MATERIALS AND OUTPUT, INCLUDING WITHOUT LIMITATION, TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, ALL OTHER EXPRESS OR IMPLIED WARRANTIES OR CONDITIONS OF MERCHANTABLE QUALITY, NON-INFRINGEMENT, AND FITNESS FOR A PARTICULAR PURPOSE, AND THOSE ARISING BY STATUTE OR OTHERWISE IN LAW OR FROM A COURSE OF DEALING OR USAGE OF TRADE.  ILLUMINA DOES NOT WARRANT THAT THE FUNCTIONS CONTAINED IN THE SPLICEAI2 MATERIALS WILL MEET YOUR REQUIREMENTS, OR THAT THE OPERATION OF THE SPLICEAI2 MATERIALS WILL BE ERROR FREE OR UNINTERRUPTED.\n\n11.\tLimitation of Liability.  TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT WILL ILLUMINA BE LIABLE UNDER ANY THEORY OF CONTRACT, TORT, STRICT LIABILITY OR OTHER LEGAL OR EQUITABLE THEORY FOR ANY PERSONAL INJURY OR ANY INDIRECT, CONSEQUENTIAL, OR INCIDENTAL DAMAGES, EVEN IF ILLUMINA HAS BEEN ADVISED OF THE POSSIBILITY THEREOF INCLUDING, WITHOUT LIMITATION, LOST PROFITS, LOST DATA, INTERRUPTION OF BUSINESS, LOST BUSINESS REVENUE, OTHER ECONOMIC LOSS, OR ANY LOSS OF RECORDED DATA ARISING OUT OF THE USE OF OR INABILITY TO USE THE SPLICEAI2 MATERIALS. EXCEPT AND TO THE EXTENT OTHERWISE PERMITTED BY LAW, IN NO EVENT WILL ILLUMINA’S TOTAL LIABILITY TO YOU FOR ALL DAMAGES (OTHER THAN AS MAY BE REQUIRED BY APPLICABLE LAW IN CASES INVOLVING PERSONAL INJURY) EXCEED THE AMOUNT OF $500 USD.  THE FOREGOING LIMITATIONS WILL APPLY EVEN IF THE ABOVE STATED REMEDY FAILS OF ITS ESSENTIAL PURPOSE.\n\n12.\tSurvival. The limitations of liability and ownership rights of Illumina contained herein and your obligations following termination of this Agreement will survive the termination of this Agreement for any reason.\n\n13.\tResearch Use Only.  The SpliceAI2 Materials are labeled with a For Research Use Only or similar labeling statement and the performance characteristics of the SpliceAI2 Materials have not been established and the SpliceAI2 Materials are not for use in diagnostic procedures. You acknowledge that the SpliceAI2 Materials and Output may be inaccurate, incomplete, biased, or unsuitable for particular variants, populations, datasets, or use cases, and have not been validated for all populations, variants, datasets, or intended applications.  You acknowledge and agree that (a) the SpliceAI2 Materials have not been approved, cleared, or licensed by the United States Food and Drug Administration or any other regulatory entity whether foreign or domestic for any specific intended use, whether research, commercial, diagnostic, or otherwise, and (b) you must ensure that you have any regulatory approvals that are necessary for your intended uses of the SpliceAI2 Materials.  You will comply with all applicable laws and regulations when using and maintaining the SpliceAI2 Materials.\n\n14.\tGeneral. You may not sublicense, assign, share, pledge, rent or transfer any of your rights under this Agreement in relation to the SpliceAI2 Materials or any portion thereof including documentation. If one or more provisions of this Agreement are found to be invalid or unenforceable, this Agreement will not be rendered inoperative but the remaining provisions will continue in full force and effect.  This Agreement constitutes the entire agreement between the parties with respect to the subject matter of this Agreement and merges all prior communications except that a “hard-copy” form of licensing agreement relating to the SpliceAI2 Materials previously agreed to in writing by Illumina and you will supersede and govern in the event of any conflicting provisions.\n\n15.\tChanges to Agreement.  Illumina may revise this Agreement from time to time. Illumina will provide notice of any revisions by email, through the website in which you access the SpliceAI2 Materials, or by other reasonable means. Unless otherwise stated in the notice, revisions will become effective thirty (30) days after notice is provided. Continued use of the SpliceAI2 Materials following the effective date constitutes acceptance of the revised Agreement. Notwithstanding the foregoing, if a revision materially adversely affects your rights or obligations, Illumina may require you to affirmatively accept the revised Agreement before continued access to or use of the SpliceAI2 Materials is permitted.\n\n16.\tGoverning Law. This Agreement will be governed by and construed in accordance with the laws of the state of California, USA, without regard to its conflicts of laws principles, and independent of where a suit or action hereunder may be filed.\n\n17.\tU.S. Government End Users.  If you are a branch agency or instrumentality of the United States Government, the following provision applies.  The SpliceAI2 Materials are a “commercial item” as that term is defined at 48 C.F.R. 2.101, consisting of “commercial computer software” and “commercial computer software documentation,” as such terms are used in 48 C.F.R. 12.212 or 48 C.F.R. 227.7202 (as applicable).  Consistent with 48 C.F.R. 12.212 and 48 C.F.R. 227.7202-1 through 227.7202-4, all United States Government end users acquire the SpliceAI2 Materials with only those rights set forth herein.\n\n18.\tExport Law.  The SpliceAI2 Materials, any related technology, or information provided to you are subject to restrictions and controls imposed by U.S. export control laws and regulations and may be subject to applicable export or import laws and regulations in other countries. You agree to strictly comply with all such laws and regulations and acknowledge that you have the sole responsibility to obtain any licenses as may be required for its proper enjoyment of the SpliceAI2 Materials.\n\n19.\tThird Party Programs.  The SpliceAI2 Materials may include third party software (“Third Party Programs”). Some of the Third Party Programs are available under open source or free software licenses. This Agreement does not alter any rights or obligations you may have under those open source or free software licenses for the Third Party Programs.  The licenses that govern the terms and conditions of use of the Third Party Programs included in the SpliceAI2 Materials are provided in the README file provided with the SpliceAI2 Materials.  The README file also contains copyright statements for the various open source software components (or portions thereof) that are distributed with the SpliceAI2 Materials.\n\nLast Updated: October 8, 2026\n",
+        "extra_gated_fields": {
+          "Printed name": "text",
+          "Academic affiliation": "text",
+          "Academic email address": "text"
+        }
+      },
+      "files": [
+        ".gitattributes",
+        "LICENSE",
+        "README.md",
+        "benchmarks/GTEx_GTAG.tsv",
+        "benchmarks/GTEx_sQTL.tsv",
+        "benchmarks/OpenSplice_MPRA.tsv",
+        "benchmarks/README.md",
+        "precomputed_scores_v2.0/GRCh38/indel/chr1.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr10.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr11.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr12.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr13.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr14.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr15.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr16.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr17.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr18.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr19.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr2.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr20.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr21.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr22.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr3.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr4.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr5.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr6.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr7.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr8.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chr9.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/indel/chrX.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/protein_coding_genes.tsv",
+        "precomputed_scores_v2.0/GRCh38/snv/chr1.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr10.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr11.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr12.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr13.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr14.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr15.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr16.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr17.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr18.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr19.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr2.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr20.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr21.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr22.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr3.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr4.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr5.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr6.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr7.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr8.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chr9.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chrX.tsv.gz",
+        "precomputed_scores_v2.0/GRCh38/snv/chrY.tsv.gz",
+        "precomputed_scores_v2.0/README.md"
+      ]
+    },
+    {
+      "repo": "HuggingFaceBio/brca2-vep",
+      "url": "https://huggingface.co/api/datasets/HuggingFaceBio/brca2-vep",
+      "status": 401,
+      "sha": null,
+      "gated": null,
+      "card": null,
+      "files": []
+    },
+    {
+      "repo": "HuggingFaceBio/clinvar-vep",
+      "url": "https://huggingface.co/api/datasets/HuggingFaceBio/clinvar-vep",
+      "status": 200,
+      "sha": "8bb56328a144030c718cd430610ce601a0cd57c0",
+      "gated": false,
+      "card": {
+        "license": "apache-2.0",
+        "task_categories": [
+          "text-classification"
+        ],
+        "language": [
+          "en"
+        ],
+        "tags": [
+          "dna",
+          "genomics",
+          "variant-effect-prediction",
+          "clinvar"
+        ],
+        "size_categories": [
+          "10K<n<100K"
+        ],
+        "configs": [
+          {
+            "config_name": "coding",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "coding/*.parquet"
+              }
+            ]
+          },
+          {
+            "config_name": "non_coding",
+            "data_files": [
+              {
+                "split": "test",
+                "path": "non_coding/*.parquet"
+              }
+            ]
+          }
+        ]
+      },
+      "files": [
+        ".gitattributes",
+        "README.md",
+        "coding/clinvar_coding.parquet",
+        "non_coding/clinvar_non_coding.parquet"
+      ]
+    }
+  ],
+  "generation_components": {
+    "anonymous-3E42/DeepSTARR_oracle": {
+      "id": "anonymous-3E42/DeepSTARR_oracle",
+      "sha": "b7e08291c0ce2e7aaf4339bebd1697bb1cece3a7",
+      "gated": false,
+      "cardData": {
+        "license": "cc-by-nc-nd-4.0"
+      },
+      "siblings": [
+        {
+          "rfilename": ".gitattributes"
+        },
+        {
+          "rfilename": "README.md"
+        },
+        {
+          "rfilename": "oracle_DeepSTARR_DeepSTARR_data.ckpt"
+        }
+      ]
+    },
+    "anonymous-3E42/DeepSTARR_preprocessed": {
+      "id": "anonymous-3E42/DeepSTARR_preprocessed",
+      "sha": "5afe46cd282a0e18d6abeb6ae8a7baea0f0bfb84",
+      "gated": false,
+      "cardData": {
+        "license": "cc-by-nc-nd-4.0"
+      },
+      "siblings": [
+        {
+          "rfilename": ".gitattributes"
+        },
+        {
+          "rfilename": "DeepSTARR_data.h5"
+        },
+        {
+          "rfilename": "README.md"
+        }
+      ]
+    },
+    "InstaDeepAI/NTv3_generative_plant_promoter": {
+      "id": "InstaDeepAI/NTv3_generative_plant_promoter",
+      "sha": "1915e48ffb8991d6e556c3157991a69d9ce04334",
+      "gated": "manual",
+      "cardData": {
+        "library_name": "transformers",
+        "tags": [
+          "genomics",
+          "dna",
+          "biology",
+          "ntv3",
+          "generative",
+          "diffusion",
+          "mdlm",
+          "promoter-design",
+          "plants"
+        ],
+        "license": "other",
+        "license_name": "instadeep-open-model-licence",
+        "license_link": "https://github.com/instadeepai/nucleotide-transformer/blob/main/MODEL-LICENSE.md",
+        "extra_gated_heading": "Request access to the NTv3 models",
+        "extra_gated_description": "One approval grants access to every gated NTv3 model. Requests are reviewed manually.",
+        "extra_gated_prompt": "The NTv3 weights are released under the [InstaDeep Open Model Licence](https://github.com/instadeepai/nucleotide-transformer/blob/main/MODEL-LICENSE.md) for non-commercial use only, and its terms also cover the models' outputs. For commercial use, contact legal@instadeep.com.",
+        "extra_gated_fields": {
+          "Full name": "text",
+          "Affiliation": "text",
+          "Institutional email": "text",
+          "Organisation type": {
+            "type": "select",
+            "options": [
+              "University",
+              "Public research institute",
+              "Non-profit",
+              "Hospital",
+              "Company",
+              "Other"
+            ]
+          },
+          "Country": "country",
+          "Intended use": "text",
+          "I will use NTv3 and its outputs for non-commercial purposes only, under the InstaDeep Open Model Licence": "checkbox"
+        },
+        "extra_gated_button_content": "Request access"
+      },
+      "siblings": [
+        {
+          "rfilename": ".gitattributes"
+        },
+        {
+          "rfilename": "MODEL-LICENSE.md"
+        },
+        {
+          "rfilename": "README.md"
+        },
+        {
+          "rfilename": "backbone_metadata.json"
+        },
+        {
+          "rfilename": "config.json"
+        },
+        {
+          "rfilename": "model.safetensors"
+        },
+        {
+          "rfilename": "tokenizer_config.json"
+        },
+        {
+          "rfilename": "vocab.json"
+        }
+      ]
+    }
+  },
+  "annotation_small_files": [
+    {
+      "file": "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/pseudogenes.bed",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "prefix": ""
+    },
+    {
+      "file": "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/reference_all_isoforms.gff3.gz",
+      "bytes": 1614972,
+      "sha256": "bb809e32b8a7e9cf2989223313300ebc2680b4d07f39fc14ef6c43bec707f484",
+      "prefix": "##gff-version 3\nNC_052102.1\tGnomon\tgene\t4796\t8380\t.\t+\t.\tID=gene-LOC119831237\nNC_052102.1\tGnomon\tmRNA\t4796\t8380\t.\t+\t.\tID=rna-XM_038354539.1;Parent=gene-LOC119831237\nNC_052102.1\tGnomon\tCDS\t4915\t5119\t.\t+\t0\tID=cds-XP_038210467.1;Parent=rna-XM_038354539.1\nNC_052102.1\tGnomon\tCDS\t5203\t5346\t.\t+\t2\tID=cds-XP_038210467.1;Parent=rna-XM_038354539.1\nNC_052102.1\tGnomon\tCDS\t7560\t7606\t.\t+\t2\tID=cds-XP_038210467.1;Parent=rna-XM_038354539.1\nNC_052102.1\tGnomon\tCDS\t7784\t7914\t.\t+\t0\tID=cds-XP_038210467.1;Parent=rna-XM_"
+    },
+    {
+      "file": "insects/test_species/GCF_012273895.1_Zerene_cesonia_1.1/genome.fa.gz.fai",
+      "bytes": 9928,
+      "sha256": "89110311b946e11c20ce0e1910ed2058658eeabfc7f65ee340a0417c58db0cb5",
+      "prefix": "NC_052102.1\t11457159\t13\t80\t81\nNC_052103.1\t5140456\t11600400\t80\t81\nNC_052104.1\t9514026\t16805125\t80\t81\nNC_052105.1\t7018640\t26438090\t80\t81\nNC_052106.1\t8880244\t33544476\t80\t81\nNC_052107.1\t6445984\t42535737\t80\t81\nNC_052108.1\t9516495\t49062309\t80\t81\nNC_052109.1\t8820740\t58697774\t80\t81\nNC_052110.1\t6750825\t67628787\t80\t81\nNC_052111.1\t9579629\t74464011\t80\t81\nNC_052112.1\t10965134\t84163399\t80\t81\nNC_052113.1\t6714888\t95265611\t80\t81\nNC_052114.1\t10643726\t102064449\t80\t81\nNC_052115.1\t8811578\t112841235\t80\t81\nNC_052116.1"
+    }
+  ],
+  "generator_dataset_sizes": {
+    "GenerTeam/variant-effect-prediction": {
+      "size": {
+        "dataset": {
+          "dataset": "GenerTeam/variant-effect-prediction",
+          "num_bytes_original_files": 1350586892,
+          "num_bytes_parquet_files": 1350586892,
+          "num_bytes_memory": 3092922038,
+          "num_rows": 41000,
+          "estimated_num_rows": null
+        },
+        "configs": [
+          {
+            "dataset": "GenerTeam/variant-effect-prediction",
+            "config": "ClinVar_VEP_results",
+            "num_bytes_original_files": 4483879,
+            "num_bytes_parquet_files": 4483879,
+            "num_bytes_memory": 4651732,
+            "num_rows": 40976,
+            "num_columns": 22,
+            "estimated_num_rows": null
+          },
+          {
+            "dataset": "GenerTeam/variant-effect-prediction",
+            "config": "hg38",
+            "num_bytes_original_files": 1346103013,
+            "num_bytes_parquet_files": 1346103013,
+            "num_bytes_memory": 3088270306,
+            "num_rows": 24,
+            "num_columns": 2,
+            "estimated_num_rows": null
+          }
+        ],
+        "splits": [
+          {
+            "dataset": "GenerTeam/variant-effect-prediction",
+            "config": "ClinVar_VEP_results",
+            "split": "test",
+            "num_bytes_parquet_files": 4483879,
+            "num_bytes_memory": 4651732,
+            "num_rows": 40976,
+            "num_columns": 22,
+            "estimated_num_rows": null
+          },
+          {
+            "dataset": "GenerTeam/variant-effect-prediction",
+            "config": "hg38",
+            "split": "test",
+            "num_bytes_parquet_files": 1346103013,
+            "num_bytes_memory": 3088270306,
+            "num_rows": 24,
+            "num_columns": 2,
+            "estimated_num_rows": null
+          }
+        ]
+      },
+      "pending": [],
+      "failed": [],
+      "partial": false
+    },
+    "GenerTeam/histone-cds": {
+      "size": {
+        "dataset": {
+          "dataset": "GenerTeam/histone-cds",
+          "num_bytes_original_files": 62111893,
+          "num_bytes_parquet_files": 62111893,
+          "num_bytes_memory": 121452313,
+          "num_rows": 156480,
+          "estimated_num_rows": null
+        },
+        "configs": [
+          {
+            "dataset": "GenerTeam/histone-cds",
+            "config": "default",
+            "num_bytes_original_files": 62111893,
+            "num_bytes_parquet_files": 62111893,
+            "num_bytes_memory": 121452313,
+            "num_rows": 156480,
+            "num_columns": 4,
+            "estimated_num_rows": null
+          }
+        ],
+        "splits": [
+          {
+            "dataset": "GenerTeam/histone-cds",
+            "config": "default",
+            "split": "train",
+            "num_bytes_parquet_files": 62111893,
+            "num_bytes_memory": 121452313,
+            "num_rows": 156480,
+            "num_columns": 4,
+            "estimated_num_rows": null
+          }
+        ]
+      },
+      "pending": [],
+      "failed": [],
+      "partial": false
+    },
+    "GenerTeam/cytochrome-p450-cds": {
+      "size": {
+        "dataset": {
+          "dataset": "GenerTeam/cytochrome-p450-cds",
+          "num_bytes_original_files": null,
+          "num_bytes_parquet_files": 315865298,
+          "num_bytes_memory": 549603693,
+          "num_rows": 293721,
+          "estimated_num_rows": null
+        },
+        "configs": [
+          {
+            "dataset": "GenerTeam/cytochrome-p450-cds",
+            "config": "default",
+            "num_bytes_original_files": null,
+            "num_bytes_parquet_files": 315865298,
+            "num_bytes_memory": 549603693,
+            "num_rows": 293721,
+            "num_columns": 4,
+            "estimated_num_rows": null
+          }
+        ],
+        "splits": [
+          {
+            "dataset": "GenerTeam/cytochrome-p450-cds",
+            "config": "default",
+            "split": "train",
+            "num_bytes_parquet_files": 315865298,
+            "num_bytes_memory": 549603693,
+            "num_rows": 293721,
+            "num_columns": 4,
+            "estimated_num_rows": null
+          }
+        ]
+      },
+      "pending": [],
+      "failed": [],
+      "partial": false
+    }
+  },
+  "samples": {
+    "generator-vep": {
+      "features": [
+        {
+          "feature_idx": 0,
+          "name": "chrom",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 1,
+          "name": "pos",
+          "type": {
+            "dtype": "int64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 2,
+          "name": "ref",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 3,
+          "name": "alt",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 4,
+          "name": "label",
+          "type": {
+            "dtype": "int64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 5,
+          "name": "CADD",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 6,
+          "name": "phyloP-100v",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 7,
+          "name": "phyloP-241m",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 8,
+          "name": "phastCons-100v",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 9,
+          "name": "GPN-MSA",
+          "type": {
+            "dtype": "float32",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 10,
+          "name": "NT",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 11,
+          "name": "NT-v2",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 12,
+          "name": "HyenaDNA",
+          "type": {
+            "dtype": "float32",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 13,
+          "name": "Evo2-1B-Base",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 14,
+          "name": "Evo2-7B-Base",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 15,
+          "name": "Evo2-7B",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 16,
+          "name": "GENERator-1B",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 17,
+          "name": "GENERator-3B",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 18,
+          "name": "GENERator-v2-1B",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 19,
+          "name": "GENERator-v2-3B",
+          "type": {
+            "dtype": "float64",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 20,
+          "name": "type",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 21,
+          "name": "refseq_id",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        }
+      ],
+      "returned_rows": 100,
+      "first_row_keys": [
+        "chrom",
+        "pos",
+        "ref",
+        "alt",
+        "label",
+        "CADD",
+        "phyloP-100v",
+        "phyloP-241m",
+        "phastCons-100v",
+        "GPN-MSA",
+        "NT",
+        "NT-v2",
+        "HyenaDNA",
+        "Evo2-1B-Base",
+        "Evo2-7B-Base",
+        "Evo2-7B",
+        "GENERator-1B",
+        "GENERator-3B",
+        "GENERator-v2-1B",
+        "GENERator-v2-3B",
+        "type",
+        "refseq_id"
+      ],
+      "sha256": "fece58a90b8ffe470e7b345b185cb62f7551d3c73ca820f13970409a71df3f67",
+      "method": "Official dataset viewer first rows; sample only, not full content scan"
+    },
+    "cytochrome-p450-cds": {
+      "features": [
+        {
+          "feature_idx": 0,
+          "name": "protein_id",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 1,
+          "name": "dna_sequence",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 2,
+          "name": "protein_sequence",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 3,
+          "name": "__index_level_0__",
+          "type": {
+            "dtype": "int64",
+            "_type": "Value"
+          }
+        }
+      ],
+      "returned_rows": 96,
+      "first_row_keys": [
+        "protein_id",
+        "dna_sequence",
+        "protein_sequence",
+        "__index_level_0__"
+      ],
+      "sha256": "83c4022eb8b24813d40a280c1ebb295e676efa8ab13dc3c152a6f06548c64654",
+      "method": "Official dataset viewer first rows; sample only, not full content scan"
+    },
+    "histone-cds": {
+      "features": [
+        {
+          "feature_idx": 0,
+          "name": "protein_id",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 1,
+          "name": "dna_sequence",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 2,
+          "name": "protein_sequence",
+          "type": {
+            "dtype": "string",
+            "_type": "Value"
+          }
+        },
+        {
+          "feature_idx": 3,
+          "name": "__index_level_0__",
+          "type": {
+            "dtype": "int64",
+            "_type": "Value"
+          }
+        }
+      ],
+      "returned_rows": 100,
+      "first_row_keys": [
+        "protein_id",
+        "dna_sequence",
+        "protein_sequence",
+        "__index_level_0__"
+      ],
+      "sha256": "aedb3a46f1c799d4eaa45742b98ea995b32410b3644f6f99d631613bbdceeda5",
+      "method": "Official dataset viewer first rows; sample only, not full content scan"
+    }
+  },
+  "annotation_test_species": [
+    {
+      "clade": "mammals",
+      "assembly": "GCF_002263795.3_ARS-UCD2.0",
+      "species": "Bos taurus (cow)",
+      "contigs": 1958,
+      "genes": 21577,
+      "transcripts": 49639,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq GCF_002263795.3-RS_2024_12"
+    },
+    {
+      "clade": "mammals",
+      "assembly": "GCF_002288925.2_ASM228892v3",
+      "species": "Delphinapterus leucas (beluga whale)",
+      "contigs": 5905,
+      "genes": 18389,
+      "transcripts": 40864,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 101"
+    },
+    {
+      "clade": "plants",
+      "assembly": "GCF_000005505.3_Brachypodium_distachyon_v3.0",
+      "species": "Brachypodium distachyon",
+      "contigs": 11,
+      "genes": 25477,
+      "transcripts": 32269,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 103"
+    },
+    {
+      "clade": "plants",
+      "assembly": "EcalifornicavarOrangeKingHAP1v1.1",
+      "species": "Eschscholzia californica 'Orange King' HAP1",
+      "contigs": 6,
+      "genes": 29562,
+      "transcripts": 42970,
+      "genome_source": "Phytozome 828",
+      "annotation": "Phytozome v1.1"
+    },
+    {
+      "clade": "plants",
+      "assembly": "FmultifloravarABG20040013HAP1v1.1",
+      "species": "Freycinetia multiflora ABG20040013 HAP1",
+      "contigs": 30,
+      "genes": 28264,
+      "transcripts": 38805,
+      "genome_source": "Phytozome 868",
+      "annotation": "Phytozome v1.1"
+    },
+    {
+      "clade": "plants",
+      "assembly": "GCF_003473485.1_MtrunA17r5.0-ANR",
+      "species": "Medicago truncatula",
+      "contigs": 42,
+      "genes": 31794,
+      "transcripts": 37660,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq GCF_003473485.1-RS_2025_04"
+    },
+    {
+      "clade": "plants",
+      "assembly": "MguttatusvarIM62v3.1",
+      "species": "Mimulus guttatus IM62",
+      "contigs": 23,
+      "genes": 25096,
+      "transcripts": 31078,
+      "genome_source": "Phytozome 797",
+      "annotation": "Phytozome v3.1"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_030269925.1_ASM3026992v2",
+      "species": "Bombyx mori",
+      "contigs": 30,
+      "genes": 13251,
+      "transcripts": 22941,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq GCF_030269925.1-RS_2024_01"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_021464435.1_ULB_Chis1_1.0",
+      "species": "Cataglyphis hispanica",
+      "contigs": 453,
+      "genes": 10380,
+      "transcripts": 17463,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 100"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_905220415.1_ilColCroc2.1",
+      "species": "Colias croceus",
+      "contigs": 32,
+      "genes": 13364,
+      "transcripts": 18775,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 100"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_018135715.1_MEX_DaPlex",
+      "species": "Danaus plexippus",
+      "contigs": 66,
+      "genes": 12669,
+      "transcripts": 19058,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq GCF_018135715.1-RS_2023_11"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_905404315.1_ilLepSina1.1",
+      "species": "Leptidea sinapis",
+      "contigs": 49,
+      "genes": 12276,
+      "transcripts": 19563,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 100"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_905147045.1_ilAglIoxx1.1",
+      "species": "Nymphalis io (syn. Aglais io)",
+      "contigs": 41,
+      "genes": 12024,
+      "transcripts": 18680,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 100"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_907164935.1_iOsmBic2.1",
+      "species": "Osmia bicornis",
+      "contigs": 441,
+      "genes": 11262,
+      "transcripts": 18822,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 101"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_031307605.1_icTriCast1.1",
+      "species": "Tribolium castaneum",
+      "contigs": 149,
+      "genes": 11953,
+      "transcripts": 19088,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq GCF_031307605.1-RS_2024_04"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_905220365.1_ilVanCard2.1",
+      "species": "Vanessa cardui",
+      "contigs": 36,
+      "genes": 13070,
+      "transcripts": 17975,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 100"
+    },
+    {
+      "clade": "insects",
+      "assembly": "GCF_012273895.1_Zerene_cesonia_1.1",
+      "species": "Zerene cesonia",
+      "contigs": 275,
+      "genes": 11791,
+      "transcripts": 15989,
+      "genome_source": "NCBI RefSeq",
+      "annotation": "NCBI RefSeq Annotation Release 100"
+    }
+  ],
+  "abi5": {
+    "study": "ABI5",
+    "species": "Arabidopsis thaliana",
+    "assembly": "TAIR10",
+    "chrom": "2",
+    "start": 15155931,
+    "end": 15255931,
+    "model": "Botanic1-XL",
+    "context_bp": 4096,
+    "provenance": {
+      "scores_sha256": "7a13754a126f2dafaf580554a936b3deacddf744b23f3798fbdf2c96b843d203",
+      "score_transform": "absolute value of the score column; matches report absolute-LLR rank 23 of 5948",
+      "annotation": "Araport11 canonical transcripts via Ensembl REST",
+      "annotation_url": "https://rest.ensembl.org/overlap/region/arabidopsis_thaliana/2:15155931-15255931?feature=gene;feature=transcript;feature=exon",
+      "study_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3676515/",
+      "report_url": "https://www.biorxiv.org/content/10.64898/2026.09.04.749355v3"
+    },
+    "candidate_rows": 5948,
+    "causal_rows": [
+      {
+        "pos": 15205931,
+        "ref": "G",
+        "alt": "C",
+        "abs_llr": 7.703125,
+        "causal": true,
+        "rank": 23,
+        "ties": 1
+      }
+    ],
+    "columns": [
+      "pos",
+      "ref",
+      "alt",
+      "abs_llr",
+      "causal",
+      "rank",
+      "ties"
+    ]
+  },
+  "re2g": {
+    "url": "https://raw.githubusercontent.com/EngreitzLab/ENCODE_Test_Dataset_Analysis/b6acebfb8a32d9be93430766196ace8d94e39efe/resources/combine_val_data_and_format/EPCrisprBenchmark_ensemble_data_GRCh38.tsv",
+    "bytes": 2696226,
+    "sha256": "ebe701875c0768c2e047aed9d57ee4e70c37c08e6aece2587b0f7a2d8e3317ff",
+    "rows": 10412,
+    "columns": [
+      "dataset",
+      "chrom",
+      "chromStart",
+      "chromEnd",
+      "name",
+      "EffectSize",
+      "chrTSS",
+      "startTSS",
+      "endTSS",
+      "measuredGeneSymbol",
+      "Significant",
+      "pValueAdjusted",
+      "PowerAtEffectSize25",
+      "ValidConnection",
+      "CellType",
+      "Reference",
+      "Regulated",
+      "PowerAtEffectSize10",
+      "PowerAtEffectSize15",
+      "PowerAtEffectSize20",
+      "PowerAtEffectSize50",
+      "pair_uid",
+      "merged_uid",
+      "merged_start",
+      "merged_end"
+    ],
+    "sample": [
+      {
+        "dataset": "FlowFISH_K562",
+        "chrom": "chr1",
+        "chromStart": "3774714",
+        "chromEnd": "3775214",
+        "name": "CEP104|chr1:3691278-3691778:*",
+        "EffectSize": "-0.293431866",
+        "chrTSS": "chr1",
+        "startTSS": "3857213",
+        "endTSS": "3857214",
+        "measuredGeneSymbol": "CEP104",
+        "Significant": "TRUE",
+        "pValueAdjusted": "0.004023984",
+        "PowerAtEffectSize25": "0.825093632",
+        "ValidConnection": "TRUE",
+        "CellType": "K562",
+        "Reference": "Ulirsch2016",
+        "Regulated": "TRUE",
+        "PowerAtEffectSize10": "NA",
+        "PowerAtEffectSize15": "NA",
+        "PowerAtEffectSize20": "NA",
+        "PowerAtEffectSize50": "NA",
+        "pair_uid": "FlowFISH_K562|CEP104|chr1:3691278-3691778:*",
+        "merged_uid": "1",
+        "merged_start": "3774714",
+        "merged_end": "3775214"
+      },
+      {
+        "dataset": "FlowFISH_K562",
+        "chrom": "chr1",
+        "chromStart": "3774714",
+        "chromEnd": "3775214",
+        "name": "LRRC47|chr1:3691278-3691778:*",
+        "EffectSize": "-0.331178093",
+        "chrTSS": "chr1",
+        "startTSS": "3796503",
+        "endTSS": "3796504",
+        "measuredGeneSymbol": "LRRC47",
+        "Significant": "TRUE",
+        "pValueAdjusted": "0.007771168",
+        "PowerAtEffectSize25": "0.608994236",
+        "ValidConnection": "TRUE",
+        "CellType": "K562",
+        "Reference": "Ulirsch2016",
+        "Regulated": "TRUE",
+        "PowerAtEffectSize10": "NA",
+        "PowerAtEffectSize15": "NA",
+        "PowerAtEffectSize20": "NA",
+        "PowerAtEffectSize50": "NA",
+        "pair_uid": "FlowFISH_K562|LRRC47|chr1:3691278-3691778:*",
+        "merged_uid": "2",
+        "merged_start": "3774714",
+        "merged_end": "3775214"
+      }
+    ],
+    "cell_types": {
+      "K562": 10412
+    },
+    "k562_rows": 10412,
+    "k562_significant": 569
+  },
+  "space_revisions": {
+    "InstaDeepAI/ntv3": "36d62b3ae97ad66f5e154da12dd628e9f6ddbbf6",
+    "living-models/botanic1-report": "1a1826804938e6320e20f037956b3818b9c40700"
+  },
+  "requester_pays": {
+    "url": "https://github.com/calico/borzoi/blob/f10f8c799639dd2cfc0c1eb09499bfc47ab9cf8a/README.md#training-data-availability",
+    "data": "https://storage.googleapis.com/borzoi-paper/data/",
+    "access": "Requester Pays GCS; requires a billing project, not an absent release. Anonymous 400 responses do not indicate missing data.",
+    "inspection": "Author release documentation and checked-in fold/target identities; bucket objects not downloaded."
+  }
+}

@@ -60,7 +60,7 @@ with sync_playwright() as p:
     repeated='Pinned configuration and data artifacts support specified fields; original training was not independently rerun.'
     assert page.locator('#model-detail-evo2').inner_text().count(repeated) == 1
     # A model-to-paper link selects the matching paper without losing the table.
-    page.locator('[data-model-id="aido2"] a[href^="#view=papers"]').click()
+    page.locator('[data-model-id="aido2"] a[href^="#view=sources&sourceView=papers"]').click()
     page.wait_for_selector('.paper-table')
     assert page.locator('.paper-table .catalogue-row').count() == len(DATA['papers'])
     assert page.locator('.paper-table .catalogue-expanded').count() == 1

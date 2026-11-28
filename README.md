@@ -2,13 +2,13 @@
 
 A technical catalogue of genomic language models, papers, benchmark projects, evaluation collections, tasks and protocols.
 
-[Public site](https://eric-czech.github.io/marin-glm/) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits) · [SQLite](data/catalogue.sqlite) · [Authoring JSON](data/catalogue.json)
+[Public site](https://eric-czech.github.io/marin-glm/) · [Plan](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits) · [SQLite](data/catalogue.sqlite) · [Authoring JSON](data/catalogue.json)
 
 The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
 
 All indexed task definitions and collections have completed source reviews. A review can establish that a publication omits a field or that a release is inaccessible; it cannot supply missing evidence. Those limitations remain explicit. [Resolved fields and source findings](docs/source-review.md) document protocol choices, target identification and dataset consolidation. The catalogue does not assign ID/OD categories or rank models, and record counts are not counts of independent biological assays.
 
-Projects, Models and Papers use compact tables with expandable, directly linkable source records. Project comparisons cover biological tasks, evaluation methods, releases and documented external use; adoption summaries identify the subset actually used. `model_summaries` stores the short comparison fields; `field_evidence` cites architecture, encoding, training data and context separately. Detailed model properties, source limits and task associations remain available in the expanded row.
+Sources groups Models, Papers and Projects as subpages with compact tables with expandable, directly linkable source records. Project comparisons cover biological tasks, evaluation methods, releases and documented external use; adoption summaries identify the subset actually used. `model_summaries` stores the short comparison fields; `field_evidence` cites architecture, encoding, training data and context separately. Detailed model properties, source limits and task associations remain available in the expanded row.
 
 ## Build and verification
 
@@ -20,7 +20,7 @@ python -m http.server 8000
 
 Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.10+ and its standard library; research dependencies are not required.
 
-Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
+Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`, `tests/browser_plan.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
 
 GitHub Pages serves the repository root. Source, generated HTML and the downloadable database are committed together.
 
@@ -43,6 +43,7 @@ A task is **dataset × prediction target**. Species, cell types, assay tracks, c
 | `split_synthesis_*` | Strategy summary table, explanations and primary-source citations. |
 | `split_audits`, `split_audit_tasks`, `split_partitions`, `split_comparisons` | Release/cohort scope, denominators and measured separation axes. |
 | `split_audit_files`, `split_examples` | File hashes, revisions and illustrative overlapping pairs. |
+| `plan_steps`, `evaluation_policies`, `policy_collections`, `policy_task_decisions`, `policy_tasks`, `policy_constructions` | Plan steps and source-specific task selections, with scoped release decisions and separate construction annotations. |
 | `coverage_nodes`, `coverage_rows`, `coverage_mappings`, `coverage_settings` | Cited taxonomy assignments and simplified presentation. |
 
 [data/schema.sql](data/schema.sql) defines keys and constraints. [data/catalogue.json](data/catalogue.json) is the committed authoring document; the build inserts it into SQLite and queries SQLite to produce the page payload. Research helpers in `scripts/curation/` are authoring operations, not a chain of migrations run during a normal build.
@@ -141,3 +142,9 @@ FROM source_limits;
 ```
 
 Original repository code and catalogue prose are MIT-licensed. Referenced papers, datasets and code retain their respective terms.
+
+## Plan and navigation
+
+[Plan](https://eric-czech.github.io/marin-glm/#view=plan) contains **1. Define evaluation policy**, linked from a contents row. Its condensed matrix uses the default Evaluations renderer and adds selection borders. Summary counts refer to organism × genomic feature combinations and distinct selected tasks. Only the explicitly identified mouse chromatin-boundary comparison requires benchmark construction. Gated HF releases remain eligible. [Selection and release scope](docs/evaluation-policy.md) describes the retained variants and source limits.
+
+Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. These use the same secondary navigation. Older model, paper, project and split-detail URLs remain supported.

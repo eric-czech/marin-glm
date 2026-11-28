@@ -435,6 +435,20 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(sources[-1]['fallback'])
         self.assertEqual(len({s['shape'] for s in sources}),len(sources))
 
+    def test_policy_release_decisions_cover_each_reviewed_source_membership(self):
+        reviewed=self.db.execute('SELECT DISTINCT policy_id,evaluation_id FROM policy_task_decisions').fetchall()
+        self.assertTrue(reviewed)
+        rows={r['id'] for r in self.payload['coverage']['presentation']['views']['species']['rows']}
+        features={f['id'] for f in self.payload['coverage']['groupedFeatures']}
+        for policy,collection in reviewed:
+            decisions=self.db.execute('SELECT * FROM policy_task_decisions WHERE policy_id=? AND evaluation_id=?',(policy,collection)).fetchall()
+            members={r[0] for r in self.db.execute('SELECT task_id FROM evaluation_tasks WHERE evaluation_id=?',(collection,))}
+            self.assertEqual({r['task_id'] for r in decisions},members)
+            for d in decisions:
+                self.assertTrue(json.loads(d['evidence_urls_json']),d['task_id'])
+                if d['rows_json']:self.assertLessEqual(set(json.loads(d['rows_json'])),rows)
+                if d['features_json']:self.assertLessEqual(set(json.loads(d['features_json'])),features)
+
     def test_data_resources_distinguish_data_code_manifests_and_results(self):
         resources={r['id']:dict(r) for r in self.db.execute('SELECT * FROM data_resources')}
         self.assertTrue(resources)
@@ -443,7 +457,11 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(parsed.scheme,'https',row['id'])
             if row['host']=='huggingface':
                 self.assertEqual(parsed.netloc,'huggingface.co',row['id'])
-                self.assertTrue(parsed.path.startswith(('/datasets/','/spaces/')) or row['kind']=='results',row['id'])
+                # A scoring checkpoint or a fixed template file can live in a
+                # model repository; neither is a general-purpose dataset repo.
+                self.assertTrue(parsed.path.startswith(('/datasets/','/spaces/'))
+                    or row['kind'] in {'results','evaluation-code'}
+                    or parsed.path.endswith('/backbone_metadata.json'),row['id'])
             elif row['host']=='github':
                 self.assertIn(parsed.netloc,{'github.com','raw.githubusercontent.com'},row['id'])
             elif row['host']=='zenodo':
