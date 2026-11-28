@@ -19193,6 +19193,18 @@
       "local_path": null,
       "availability": "available",
       "notes": null
+    },
+    {
+      "id": "dnafoundation-tad-inspection",
+      "title": "DNA Foundation TAD archive member inspection",
+      "kind": "inspection",
+      "url": "https://github.com/eric-czech/marin-glm/blob/810f03091d7c45dfe8caa11fbe4398e0649ee29f/data/dnafoundation-artifact-inspections.json#L3691",
+      "version": "810f03091d7c45dfe8caa11fbe4398e0649ee29f",
+      "retrieved": "2026-11-28",
+      "sha256": "392df59c8b6e41caa40f04dbd97f0653f55999c7ecdd77379c7931f9364773fd",
+      "local_path": "data/dnafoundation-artifact-inspections.json",
+      "availability": "available",
+      "notes": "Retained complete archive scan: member paths, byte sizes, sequence/coordinate counts and hashes. Raw archive is not redistributed."
     }
   ],
   "papers": [
@@ -45982,6 +45994,24 @@
       "basis": "paper",
       "statement": "On the lincRNA evaluation cohort, SpliceAI-80nt/400nt/2k/10k top-k accuracies are 0.51/0.70/0.82/0.84 and PR-AUC values 0.52/0.77/0.89/0.90. These compare the separately trained coding-gene architectures on noncoding transcripts, not a lincRNA-specific training-context ablation.",
       "inspected": "2026-11-28"
+    },
+    {
+      "id": "dnafoundation-tad-release-files",
+      "source_id": "dnafoundation-tad-inspection",
+      "locator": "files[] entries under data/TAD/; archive revision 1a3a47ef2de823de858a2e26bad510fab513648d",
+      "url": "https://github.com/eric-czech/marin-glm/blob/810f03091d7c45dfe8caa11fbe4398e0649ee29f/data/dnafoundation-artifact-inspections.json#L3691",
+      "basis": "data",
+      "statement": "The public 1,110,455,538-byte data_processed.zip contains tad_6kb_sequences.fa and background_6kb_sequences.fa under data/TAD/: 1500 records each, all 6000 bp. tad_6kb_intervals.bed and background_6kb_intervals.bed each contain 1500 coordinate records. The retained whole-archive SHA-256 matches the public HF LFS identity; anonymous archive access returned HTTP 200 on 2026-11-28.",
+      "inspected": "2026-11-28"
+    },
+    {
+      "id": "dnafoundation-tad-extraction-code",
+      "source_id": "dnafoundation-code",
+      "locator": "job_scripts/tad_ntv2.py: FASTA loading, tokenizer max_length=1000, output_attentions=True, mean over layers/heads/sequences",
+      "url": "https://github.com/ChongWuLab/dna_foundation_benchmark/blob/3f4c81ce066f3c47422a83466b085aac1a6be902/job_scripts/tad_ntv2.py",
+      "basis": "code",
+      "statement": "The supplied runner reads one FASTA group, loads a local NT-v2 checkpoint, requests native attention, averages layers/heads and then sequences, and saves the mean matrix. Model/checkpoint, input/output paths and the NT-v2-specific 1000-token limit require adaptation for another model and for the other group.",
+      "inspected": "2026-11-28"
     }
   ],
   "models": [
@@ -59473,14 +59503,14 @@
       "name": "TAD-centered attention contrast",
       "dataset_name": "IMR90 insulation-derived TAD boundaries",
       "target": "Average attention difference between TAD-centered and background sequences",
-      "description": "Source-specific evaluation of average attention difference between tad-centered and background sequences.",
+      "description": "Human IMR90 TAD attention diagnostic with released inputs: 1,500 TAD-centered and 1,500 background sequences, each 6,000 bp, plus corresponding BED coordinates. Compare group-averaged attention without fitting a predictor.",
       "task_type": "diagnostic analysis",
-      "label_basis": "GTEx observed expression / fine-mapping, curated variant labels or reference insulation boundaries, as specified by the task.",
+      "label_basis": "IMR90 insulation-derived TAD cohort versus source-selected genomic background controls.",
       "status": "artifact-audited",
       "evidence_id": "dnafoundation-tad-attention-method",
-      "limitations": "Reported biological target and actual scoring unit are distinguished from the length of the supplied sequence.",
-      "input_description": "Human genomic sequence; nominal 6 kb and up to 196,608 bp contexts for prediction; 6 kb for attention analysis.",
-      "output_description": "Average attention difference between TAD-centered and background sequences"
+      "limitations": "Requires accessible native attention matrices. The released analysis has no scalar benchmark score, held-out prediction metric or context-length sweep.",
+      "input_description": "3,000 human 6,000-bp FASTA records in two groups of 1,500; each group has a matching 1,500-row BED file.",
+      "output_description": "Heatmap of TAD-group mean attention minus background-group mean attention."
     },
     {
       "id": "evo-viral-a0a2z5u3z0-9infa-wu-2014",
@@ -164517,12 +164547,12 @@
       "adaptation": "unfitted diagnostic analysis",
       "requires_embeddings": 0,
       "model_interface": "NT-v2 attention matrices, averaged across layers, heads and sequences; not hidden embeddings or model predictions.",
-      "fitted_component": "No additional component fitted for this evaluation; use the cited pretrained/post-trained model or native score.",
+      "fitted_component": "None; use native attention without fitting a downstream predictor.",
       "selection": null,
       "split_rule": "1,500 source-selected TAD-centered sequences and 1,500 random matched-length controls; no fitted train/test split.",
       "split_unit": "sequence group",
       "source_evidence_id": "dnafoundation-tad-attention-code",
-      "notes": "Qualitative heatmap comparison; the source defines no scalar held-out prediction metric."
+      "notes": "For a new attention-based model, adapt model loading, tokenization, the NT-v2-specific 1,000-token limit and attention aggregation. Run both FASTA groups with the same model, then plot their mean-attention difference. Models without accessible attention require a different readout; defining a scalar score is additional work."
     },
     {
       "id": "dart-ccre-lora",
@@ -175332,8 +175362,8 @@
       "protocol_id": "dnafoundation-tad-attention",
       "field": "selection",
       "state": "not-applicable",
-      "detail": "No new downstream predictor is fitted in this evaluation. The score, representation or generation conditions are defined by the cited protocol; this does not assert that the base model was trained without validation.",
-      "evidence_id": "dnafoundation-tad-attention-code"
+      "detail": "No downstream fitting or tuning step; compare the fixed released TAD/background cohorts using the same model.",
+      "evidence_id": "dnafoundation-tad-extraction-code"
     },
     {
       "protocol_id": "evo-viral-a0a2z5u3z0-9infa-wu-2014-evo2-viral-score",
@@ -215952,9 +215982,9 @@
       "split": "tad",
       "value": 1500,
       "unit": "sequences",
-      "qualifier": "Complete deposited FASTA scan; 6,000 bp per sequence.",
+      "qualifier": "Complete archive scan: 1,500 FASTA records of 6,000 bp; corresponding BED has 1,500 rows. These are input groups, not train/test partitions.",
       "method": "measured",
-      "evidence_id": "dnafoundation-complete-archive"
+      "evidence_id": "dnafoundation-tad-release-files"
     },
     {
       "id": "dnafoundation-tad-source-background-1500-sequences",
@@ -215964,9 +215994,9 @@
       "split": "background",
       "value": 1500,
       "unit": "sequences",
-      "qualifier": "Complete deposited FASTA scan; 6,000 bp per sequence.",
+      "qualifier": "Complete archive scan: 1,500 FASTA records of 6,000 bp; corresponding BED has 1,500 rows. These are input groups, not train/test partitions.",
       "method": "measured",
-      "evidence_id": "dnafoundation-complete-archive"
+      "evidence_id": "dnafoundation-tad-release-files"
     },
     {
       "id": "final-dgeb-bacarch_bigene-bac_arch_bigene-train",
@@ -254072,9 +254102,9 @@
       "id": "tasks-dnafoundation-tad-review",
       "entity_table": "tasks",
       "entity_id": "dnafoundation-tad",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-11-28",
       "scope": "Complete primary methods, pinned implementation, all corresponding public archive members and exact resource availability.",
-      "evidence_ids_json": "[\"dnafoundation-complete-archive\", \"dnafoundation-tad-attention-code\", \"dnafoundation-tad-attention-method\"]",
+      "evidence_ids_json": "[\"dnafoundation-complete-archive\", \"dnafoundation-tad-attention-code\", \"dnafoundation-tad-attention-method\", \"dnafoundation-tad-extraction-code\", \"dnafoundation-tad-release-files\"]",
       "limitations": "No model inference is rerun. Source input tables, reported cohorts and actually scored intersections remain distinct."
     },
     {
@@ -268184,9 +268214,9 @@
       "id": "protocols-dnafoundation-tad-attention-review",
       "entity_table": "protocols",
       "entity_id": "dnafoundation-tad-attention",
-      "reviewed": "2026-11-27",
+      "reviewed": "2026-11-28",
       "scope": "Protocol is included in the completed task-source review: adaptation, interface, partition/scoring rule and any stated selection. Primary locator is retained separately.",
-      "evidence_ids_json": "[\"dnafoundation-complete-archive\", \"dnafoundation-tad-attention-code\", \"dnafoundation-tad-attention-method\"]",
+      "evidence_ids_json": "[\"dnafoundation-complete-archive\", \"dnafoundation-tad-attention-code\", \"dnafoundation-tad-attention-method\", \"dnafoundation-tad-extraction-code\", \"dnafoundation-tad-release-files\"]",
       "limitations": "Reported definitions are distinguished from recounted artifacts; source limits on the task and protocol remain applicable."
     },
     {
@@ -291913,6 +291943,42 @@
       "availability": "restricted",
       "evidence_id": "completion-dart-synapse-access",
       "notes": "Project metadata is public; tested file access requires more than anonymous READ permission. No claim that all project files were downloaded."
+    },
+    {
+      "id": "dnafoundation-tad-data",
+      "source_id": "dnafoundation-release",
+      "title": "TAD FASTA and BED files in data_processed.zip",
+      "kind": "dataset",
+      "host": "huggingface",
+      "url": "https://huggingface.co/datasets/hfeng3/dna_foundation_benchmark_dataset/blob/1a3a47ef2de823de858a2e26bad510fab513648d/data_processed.zip",
+      "revision": "1a3a47ef2de823de858a2e26bad510fab513648d",
+      "availability": "public",
+      "evidence_id": "dnafoundation-tad-release-files",
+      "notes": "Public 1.11-GB archive; under data/TAD/: tad_6kb_sequences.fa, background_6kb_sequences.fa, tad_6kb_intervals.bed, background_6kb_intervals.bed. Each file contains 1,500 records; FASTA sequences are 6,000 bp."
+    },
+    {
+      "id": "dnafoundation-tad-extract",
+      "source_id": "dnafoundation-code",
+      "title": "TAD attention extraction: tad_ntv2.py",
+      "kind": "evaluation-code",
+      "host": "github",
+      "url": "https://github.com/ChongWuLab/dna_foundation_benchmark/blob/3f4c81ce066f3c47422a83466b085aac1a6be902/job_scripts/tad_ntv2.py",
+      "revision": "3f4c81ce066f3c47422a83466b085aac1a6be902",
+      "availability": "public",
+      "evidence_id": "dnafoundation-tad-extraction-code",
+      "notes": "Loads one FASTA group and saves its mean attention matrix. Set checkpoint, input FASTA and output name for each group."
+    },
+    {
+      "id": "dnafoundation-tad-plot",
+      "source_id": "dnafoundation-code",
+      "title": "TAD/background contrast: tad_interpret.py",
+      "kind": "evaluation-code",
+      "host": "github",
+      "url": "https://github.com/ChongWuLab/dna_foundation_benchmark/blob/3f4c81ce066f3c47422a83466b085aac1a6be902/analysis/tad_interpret.py",
+      "revision": "3f4c81ce066f3c47422a83466b085aac1a6be902",
+      "availability": "public",
+      "evidence_id": "dnafoundation-tad-attention-code",
+      "notes": "Subtracts background mean attention from TAD mean attention and plots the difference."
     }
   ],
   "task_resources": [
@@ -296182,22 +296248,6 @@
     },
     {
       "task_id": "dnafoundation-paqtl",
-      "resource_id": "dnafoundation-data",
-      "relation": "evaluation-data",
-      "variant_id": null,
-      "evidence_id": "dnafoundation-complete-archive",
-      "note": "Exact archive scope: TAD/ attention inputs, pathogenic/ variant table or causal/ named QTL VCFs."
-    },
-    {
-      "task_id": "dnafoundation-tad",
-      "resource_id": "dnafoundation-code",
-      "relation": "evaluation-code",
-      "variant_id": null,
-      "evidence_id": "dnafoundation-tad-attention-code",
-      "note": ""
-    },
-    {
-      "task_id": "dnafoundation-tad",
       "resource_id": "dnafoundation-data",
       "relation": "evaluation-data",
       "variant_id": null,
@@ -306803,6 +306853,30 @@
       "variant_id": null,
       "evidence_id": "completion-dart-synapse-access",
       "note": "Whole project; task5 input versions and access responses are documented separately from historical paper cohorts."
+    },
+    {
+      "task_id": "dnafoundation-tad",
+      "resource_id": "dnafoundation-tad-data",
+      "relation": "evaluation-data",
+      "variant_id": null,
+      "evidence_id": "dnafoundation-tad-release-files",
+      "note": ""
+    },
+    {
+      "task_id": "dnafoundation-tad",
+      "resource_id": "dnafoundation-tad-extract",
+      "relation": "evaluation-code",
+      "variant_id": null,
+      "evidence_id": "dnafoundation-tad-extraction-code",
+      "note": ""
+    },
+    {
+      "task_id": "dnafoundation-tad",
+      "resource_id": "dnafoundation-tad-plot",
+      "relation": "evaluation-code",
+      "variant_id": null,
+      "evidence_id": "dnafoundation-tad-attention-code",
+      "note": ""
     }
   ],
   "evaluation_resources": [
@@ -364327,6 +364401,48 @@
       "entity_id": "ceno-niah",
       "field": "input_description",
       "evidence_id": "final-ceno-niah-protocol",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "dnafoundation-tad",
+      "field": "description",
+      "evidence_id": "dnafoundation-tad-release-files",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "dnafoundation-tad",
+      "field": "input_description",
+      "evidence_id": "dnafoundation-tad-release-files",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "dnafoundation-tad",
+      "field": "label_basis",
+      "evidence_id": "dnafoundation-tad-attention-method",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "dnafoundation-tad",
+      "field": "output_description",
+      "evidence_id": "dnafoundation-tad-attention-code",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "dnafoundation-tad-attention",
+      "field": "notes",
+      "evidence_id": "dnafoundation-tad-extraction-code",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "dnafoundation-tad-attention",
+      "field": "notes",
+      "evidence_id": "dnafoundation-tad-attention-code",
       "note": null
     }
   ],
