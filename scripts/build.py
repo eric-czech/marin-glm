@@ -14,7 +14,8 @@ INSERT_ORDER=['metadata','sources','papers','evidence','models','model_propertie
               'split_strategies','split_protocol_strategies','split_designs','split_design_evaluations',
               'split_design_protocols','split_design_strategies','split_design_evidence',
               'split_synthesis_sections','split_synthesis_paragraphs','split_synthesis_evidence','split_synthesis_summary_evidence','split_audits','split_audit_tasks',
-              'split_partitions','split_comparisons','split_audit_files','split_examples']
+              'split_partitions','split_comparisons','split_audit_files','split_examples',
+              'plan_steps','evaluation_policies','policy_collections','policy_task_decisions','policy_tasks','policy_constructions']
 
 def load_catalogue(data, db):
     """Insert and validate an authoring document in a supplied SQLite connection."""
@@ -199,8 +200,9 @@ def build():
     temporary.replace(ROOT/'data/catalogue.sqlite')
     compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     template=(ROOT/'site/template.html').read_text()
-    script='\n'.join((ROOT/path).read_text() for path in ['site/coverage.js','site/splits.js','site/app.js'])
-    html=template.replace('/*__STYLE__*/',(ROOT/'site/style.css').read_text()).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
+    script='\n'.join((ROOT/path).read_text() for path in ['site/coverage.js','site/splits.js','site/plan.js','site/app.js'])
+    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css'])
+    html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     (ROOT/'index.html').write_text(html)
     (ROOT/'data/site-data.json').write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
     print(f'Built {len(payload["tasks"])} task records, {len(payload["evaluations"])} collections, {len(payload["evidence"])} evidence records.')

@@ -14,7 +14,7 @@ with sync_playwright() as p:
     page.goto(url+'#view=splits');page.wait_for_selector('.split-chart-row')
     assert page.locator('#page-title').inner_text()=='Splits'
     assert page.locator('.splits h2').first.inner_text()=='Overlap in selected splits'
-    assert page.locator('#split-strategies').bounding_box()['y']>page.locator('.split-methods').bounding_box()['y']
+    assert page.locator('[data-split-page="strategies"]').is_hidden()
     assert page.locator('#design-filters,.split-design-table,.split-strategy-guide').count()==0
     assert page.locator('.split-synthesis-section.strategy').count()==11
     assert page.locator('[data-strategy-summary]').count()==11
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     for el in page.locator('[data-synthesis-paragraph]').all():
         assert el.locator('a.citation[href^="https://"]').count()>0
     # Navigation uses shareable SPA-compatible anchors, including keyboard/reload.
-    strategy_link=page.locator('.split-page-links a[data-split-section="strategies"]')
+    strategy_link=page.locator('#section-navigation a[href="#view=splits&splitSection=strategies"]')
     assert strategy_link.get_attribute('href')=='#view=splits&splitSection=strategies'
     strategy_link.focus();page.keyboard.press('Enter')
     assert 'splitSection=strategies' in page.url
