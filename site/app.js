@@ -11,6 +11,7 @@
   const taskProjectIds=ids=>[...new Set(ids.flatMap(id=>(projectMemberships[id]??[]).map(r=>projectsByReview[r.review_id].id)))];
   const taskCategories=group(db.task_categories,"task_id"), taskPops=group(db.task_populations,"task_id"), memberships=group(db.evaluation_tasks,"task_id"), protocols=group(db.protocols,"task_id"), variants=group(db.variants,"task_id"), counts=group(db.counts,"task_id"), uses=group(db.model_evaluations,"task_id"), metricLinks=group(db.protocol_metrics,"protocol_id"), fields=group(db.field_evidence,"entity_id");
   const coverageByTask=index(db.coverage.tasks);
+  const protocolCategories=group(db.protocol_categories,"protocol_id");
   const protocolReviews=group(db.protocol_field_reviews,"protocol_id"),collectionUses=group(db.model_collection_evaluations,"evaluation_id");
   const outputByTask=Object.fromEntries(db.task_outputs.map(r=>[r.task_id,r]));
   const featureScopes=group(db.task_feature_scopes,'task_id');
@@ -24,9 +25,11 @@
   const tags = (values,cls="") => values.map(v=>`<span class="tag ${cls}">${esc(v)}</span>`).join("");
   const fieldEvidence = (id,field,fallback) => {const rows=(fields[id]??[]).filter(r=>r.field===field);return citations(rows.length?rows.map(r=>r.evidence_id):[fallback]);};
   const ancestors = id => coveragePopulationIds(id,populations,db.coverage.populationGroups);
-  const categoryNames=(t,dimension)=>(taskCategories[t.id]??[]).filter(r=>categories[r.category_id].dimension===dimension).map(r=>categories[r.category_id].name);
+  const categoryNames=(t,dimension)=>t._cats.filter(id=>categories[id].dimension===dimension).map(id=>categories[id].name);
   const taskList=db.tasks.map(t=>{
-    t._cats=(taskCategories[t.id]??[]).map(r=>r.category_id);
+    // Feature scope is derived once, including protocol/population qualifiers.
+    t._cats=[...new Set([...(taskCategories[t.id]??[]).map(r=>r.category_id).filter(id=>categories[id].dimension!=='region'),...coverageByTask[t.id].features.filter(id=>categories[id])])];
+    t._protocols=protocols[t.id]??[];
     t._output=outputByTask[t.id];t._outputLabel=categories[t._output.category_id].name;
     const mapped=coverageByTask[t.id].mappings.filter(m=>m.population).map(m=>m.population);
     t._pops=[...new Set(mapped.flatMap(ancestors))];
@@ -124,6 +127,7 @@
     if(state.q&&!state.q.toLowerCase().trim().split(/\s+/).every(word=>t._search.includes(word)))return false;
     for(const dim of ["application","capability","region","output"])if(state[dim]&&!t._cats.includes(state[dim]))return false;
     if(state.population&&!t._pops.includes(state.population))return false;
+    if(state.region&&!coverageByTask[t.id].mappings.some(m=>m.features.includes(state.region)&&(!state.population||state.population==='synthetic'||(m.population&&ancestors(m.population).includes(state.population)))))return false;
     if(state.suite&&!t._suites.includes(state.suite))return false;
     if(state.project&&!t._projects.includes(state.project))return false;
     return true;
@@ -246,7 +250,9 @@
     if(t._projects.length)html+='<p>Benchmark project: '+t._projects.map(id=>`<a href="#view=projects&amp;project=${encodeURIComponent(id)}">${esc(projects[id].name)}</a>`).join('; ')+'</p>';
     if(t.limitations)html+=`<p class="note">${esc(t.limitations)}${cite(t.evidence_id)}</p>`;
     html+='<h4>Classification</h4><dl class="facts">';
-    for(const dim of ["application","capability","region"]){const rs=(taskCategories[t.id]??[]).filter(r=>categories[r.category_id].dimension===dim);if(!rs.length)continue;html+=`<dt>${{application:"Application",capability:"Model capability",region:"Genomic feature",output:"Output type"}[dim]}</dt><dd>${rs.map(r=>`${esc(categories[r.category_id].name)} <span class="muted">(${esc(r.relation)}; editorial mapping)</span>${cite(r.evidence_id)}`).join("<br>")}</dd>`;}
+    for(const dim of ["application","capability","region"]){const rs=(taskCategories[t.id]??[]).filter(r=>categories[r.category_id].dimension===dim&&t._cats.includes(r.category_id));if(!rs.length)continue;html+=`<dt>${{application:"Application",capability:"Model capability",region:"Genomic feature",output:"Output type"}[dim]}</dt><dd>${rs.map(r=>`${esc(categories[r.category_id].name)} <span class="muted">(${esc(r.relation)}; editorial mapping)</span>${cite(r.evidence_id)}`).join("<br>")}</dd>`;}
+    const pcs=ps.flatMap(p=>protocolCategories[p.id]??[]);
+    if(pcs.length)html+='<dt>Protocol-specific feature</dt><dd>'+[...new Set(pcs.map(r=>r.category_id))].map(id=>esc(categories[id].name)).join('; ')+'. Applies only to the protocol and organism assignments cited below.'+citations(pcs.map(r=>r.evidence_id))+'</dd>';
     html+='<dt>Organism / context</dt><dd>'+((taskPops[t.id]??[]).map(p=>`${esc(populations[p.population_id].name)} — ${esc(p.relation)}. ${esc(p.coverage)}${cite(p.evidence_id)}`).join("<br>")||"The cited source does not provide an organism assignment for this cohort. Coverage placement and source limits below identify the available context.")+'</dd></dl>';
     if(ps.length)html+='<h4>Evaluation protocols</h4>'+ps.map(p=>renderProtocol(p)).join("");else html+='<p class="note">The cited source does not define an executable evaluation protocol. See the source limits for the reported claim.</p>';
     if(ns.length){html+='<h4>Scale and released-file counts</h4><p class="muted">Reported totals, artifact rows and final scored examples may differ. Counts below are not additive; variants and filtering qualifiers matter.</p><div class="table-wrap"><table><thead><tr><th>Partition / variant</th><th>Count</th><th>Unit</th><th>Basis and qualification</th></tr></thead><tbody>'+ns.map(n=>`<tr><td>${esc(n.split)}${n.variant_id?'<br><span class="muted">'+esc(vs.find(v=>v.id===n.variant_id)?.name??n.variant_id)+'</span>':""}${n.protocol_id?'<br><span class="muted">'+esc(ps.find(p=>p.id===n.protocol_id)?.name??n.protocol_id)+'</span>':""}</td><td class="count-number">${Number(n.value).toLocaleString()}</td><td>${esc(n.unit)}</td><td>${esc(n.method)}. ${esc(n.qualifier)}${fieldEvidence(n.id,"value",n.evidence_id)}</td></tr>`).join("")+'</tbody></table></div>';}
@@ -256,18 +262,19 @@
     const fs=db.findings.filter(f=>f.task_id===t.id);if(fs.length)html+='<h4>Audit findings</h4>'+fs.map(f=>`<p class="finding note">${esc(f.description)}${cite(f.evidence_id)}</p>`).join("");
     const mapping=coverageByTask[t.id].mappings;
     html+='<details class="coverage-mapping-evidence"><summary>Coverage placement and evidence</summary><p>Organism labels identify the source of DNA or target proteins, not merely the experimental host. Organism and feature labels do not guarantee separately released data or results for that combination.</p><ul>'+mapping.map(m=>`<li><strong>${esc(m.name)}</strong> · ${esc(m.basis)}. ${esc(m.note||'')}${cite(m.evidence)}${citations(m.supporting)}</li>`).join('')+'</ul></details>';
-    const ids=new Set([t.evidence_id,o.evidence_id,...(fields[o.id]??[]).map(f=>f.evidence_id),...ps.map(p=>p.source_evidence_id),...ns.map(n=>n.evidence_id),...vs.map(v=>v.evidence_id),...us.map(u=>u.evidence_id),...fs.map(f=>f.evidence_id),...(fields[t.id]??[]).map(f=>f.evidence_id),...mapping.flatMap(m=>[m.evidence,...m.supporting])]);
+    const ids=new Set([t.evidence_id,o.evidence_id,...pcs.map(c=>c.evidence_id),...(fields[o.id]??[]).map(f=>f.evidence_id),...ps.map(p=>p.source_evidence_id),...ns.map(n=>n.evidence_id),...vs.map(v=>v.evidence_id),...us.map(u=>u.evidence_id),...fs.map(f=>f.evidence_id),...(fields[t.id]??[]).map(f=>f.evidence_id),...mapping.flatMap(m=>[m.evidence,...m.supporting])]);
     html+=renderReferences([...ids]);
     html+=`<p class="muted">Record: <code>${esc(t.id)}</code> · <a href="#view=evaluations&amp;task=${encodeURIComponent(t.id)}">Permanent task link</a></p>`;
     return html;
   }
   function renderProtocol(p){
+    const assignments=(protocolCategories[p.id]??[]).map(c=>`<p class="protocol-feature"><strong>${esc(categories[c.category_id].name)}</strong>${c.population_id?' · '+esc(populations[c.population_id].name):''}: ${esc(c.rationale)}${cite(c.evidence_id)}</p>`).join('');
     const ms=(metricLinks[p.id]??[]).map(m=>metrics[m.metric_id].name+(m.is_primary?" (primary)":"")+" — "+m.aggregation).join("; ");
     const field=(name,label,value)=>{
       const r=(protocolReviews[p.id]??[]).find(r=>r.field===name);
       return r?fact(label,r.detail,citations([r.evidence_id,...(fields[p.id]??[]).filter(f=>f.field===name).map(f=>f.evidence_id)])):fact(label,value,fieldEvidence(p.id,name,p.source_evidence_id));
     };
-    return `<article class="protocol"><h4>${esc(p.name)}${cite(p.source_evidence_id)}</h4><dl class="facts">${fact("Adaptation",p.adaptation)}${fact("Model interface",p.model_interface,fieldEvidence(p.id,"model_interface",p.source_evidence_id))}${field("requires_embeddings","Embeddings",p.requires_embeddings?"Required":"No separate embedding export required")}${field("fitted_component","Fitted component",p.fitted_component)}${fact("Partition rule",p.split_rule,fieldEvidence(p.id,"split_rule",p.source_evidence_id))}${fact("Split unit",p.split_unit)}${field("selection","Selection",p.selection)}${fact("Metrics",ms||"The cited source does not specify a metric",fieldEvidence(p.id,"metrics",p.source_evidence_id))}</dl>${p.notes?'<p>'+esc(p.notes)+fieldEvidence(p.id,'notes',p.source_evidence_id)+'</p>':""}</article>`;
+    return `<article class="protocol"><h4>${esc(p.name)}${cite(p.source_evidence_id)}</h4>${assignments}<dl class="facts">${fact("Adaptation",p.adaptation)}${fact("Model interface",p.model_interface,fieldEvidence(p.id,"model_interface",p.source_evidence_id))}${field("requires_embeddings","Embeddings",p.requires_embeddings?"Required":"No separate embedding export required")}${field("fitted_component","Fitted component",p.fitted_component)}${fact("Partition rule",p.split_rule,fieldEvidence(p.id,"split_rule",p.source_evidence_id))}${fact("Split unit",p.split_unit)}${field("selection","Selection",p.selection)}${fact("Metrics",ms||"The cited source does not specify a metric",fieldEvidence(p.id,"metrics",p.source_evidence_id))}</dl>${p.notes?'<p>'+esc(p.notes)+fieldEvidence(p.id,'notes',p.source_evidence_id)+'</p>':""}</article>`;
   }
 
   function renderReferences(ids){return `<details class="references"><summary>Evidence and source locators (${ids.length})</summary><ol>${ids.map(id=>{const e=evidence[id];if(!e)return"";const s=sources[e.source_id];return `<li value="${e.number}"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> · ${esc(e.basis)}<br>${esc(e.locator)}. ${esc(e.statement)}<br><span class="muted">${esc(s.version??"")} · inspected ${esc(e.inspected)}${s.sha256?' · SHA-256 <code>'+esc(s.sha256)+'</code>':""}</span></li>`;}).join("")}</ol></details>`;}

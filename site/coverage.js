@@ -60,7 +60,11 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const concise=values=>esc(values.slice(0,2).join('; ')+(values.length>2?' +'+(values.length-2):''));
     const note=meta.protein?'Outlined: this evaluation uses protein inputs rather than DNA.':'';
     const limits=t.status==='source-limited'?'Faded: the source omits target, cohort or protocol details; see the task record.':'';
-    placeTooltip(dot,`<strong>${esc(t.name)}</strong><br>${esc(db.modes[meta.mode])} · ${esc(t._outputLabel)}<dl><dt>Evaluation</dt><dd>${concise(t._collectionNames)}</dd><dt>Paper</dt><dd>${concise(t._paperNames)||'Source in task details'}</dd><dt>Models</dt><dd>${concise(t._modelNames)|| (t._collectionModelNames.length?concise(t._collectionModelNames)+' (collection participants; assay runs not specified)':'Dataset source; no task-specific model run cited')}</dd></dl><span>${esc(rows.find(r=>r.id===dot.dataset.row)?.label)} × ${esc(features.find(f=>f.id===dot.dataset.feature)?.label)}</span>${note||limits?`<p>${esc([note,limits].filter(Boolean).join(' '))}</p>`:''}`,x,y);
+    const viewField={clade:'clade',species:'row',allSpecies:'allSpeciesRow'}[state.taxonDetail||'species'];
+    const pops=new Set(meta.mappings.filter(m=>m[viewField]===dot.dataset.row).map(m=>m.population));
+    const context=dot.dataset.feature==='context-retrieval'?(meta.contextProtocols??[]).filter(c=>!c.population||pops.has(c.population)):[];
+    const contextNames=[...new Set(context.map(c=>t._protocols.find(p=>p.id===c.protocol)?.name).filter(Boolean))];
+    placeTooltip(dot,`<strong>${esc(t.name)}</strong><br>${esc(db.modes[meta.mode])} · ${esc(t._outputLabel)}<dl><dt>Evaluation</dt><dd>${concise(t._collectionNames)}</dd><dt>Paper</dt><dd>${concise(t._paperNames)||'Source in task details'}</dd><dt>Models</dt><dd>${concise(t._modelNames)|| (t._collectionModelNames.length?concise(t._collectionModelNames)+' (collection participants; assay runs not specified)':'Dataset source; no task-specific model run cited')}</dd>${contextNames.length?`<dt>Protocol</dt><dd>${concise(contextNames)}</dd>`:''}</dl><span>${esc(rows.find(r=>r.id===dot.dataset.row)?.label)} × ${esc(features.find(f=>f.id===dot.dataset.feature)?.label)}</span>${context.length?`<p>${esc(context[0].rationale)}</p>`:''}${note||limits?`<p>${esc([note,limits].filter(Boolean).join(' '))}</p>`:''}`,x,y);
   }
   tooltip.id='coverage-task-tooltip';
   function describe(target,x,y){if(target.hasAttribute('data-coverage-feature'))showFeatureTooltip(target,x,y);else showTooltip(target,x,y);}

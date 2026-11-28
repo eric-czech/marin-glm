@@ -12,12 +12,13 @@ def populate(d):
         'transcript-structures': 'Recover which splice junctions connect into a transcript. Tasks may score the splice pattern without testing transcript ends or recovery of every isoform.',
         'splice-elements': 'Predict splice donor or acceptor sites, or individual junctions between exons. Connecting them into a transcript is evaluated under Splice isoforms.',
         'regulatory-elements': 'Tasks on promoters, enhancers, transcription-factor binding sites and other sequences that regulate gene expression. Outputs include activity scores, labels, measurements along a sequence and designed sequences.',
-        'chromatin-organization': 'Classify or design sequences at boundaries between chromatin domains, including topologically associating domains (TADs).',
+        'chromatin-organization': 'Predict, design or analyze sequences at boundaries between chromatin domains, including topologically associating domains (TADs). Attention enrichment is a diagnostic, not boundary detection.',
         'rna-features': 'Tasks on mature or reporter mRNA, noncoding RNA and functional RNA sequences. Reconstructing transcripts from genomic DNA is shown under Splice isoforms.',
         'clusters-operons': 'Tasks on biosynthetic gene clusters or operons: groups of genes involved in a biosynthetic pathway or transcribed together. Some tasks use supplied regions or gene pairs.',
         'crispr-arrays': 'Tasks on CRISPR repeat–spacer arrays or their components, including sequence generation and analysis of model scores.',
         'repetitive': 'Tasks on repetitive DNA or transposable elements (TEs), which can move or copy themselves within a genome.',
         'intergenic-context': 'Tasks on DNA between genes, including region classification and analysis of model scores.',
+        'context-retrieval': 'Retrieve information from earlier in the same input sequence, measure a distant perturbation response, or explicitly compare evaluation outcomes across input context lengths. Only the cited protocol arms qualify. Long inputs, model size or checkpoint training context alone do not qualify. Biological context comparisons also retain their target-feature classifications.',
         'broad-context': 'Whole-genome, mixed-region or other tasks that do not isolate a specific genomic feature. Presence here does not establish coverage of each feature.',
     }
     setting = next(r for r in d['coverage_settings'] if r['key'] == 'groupedFeatures')

@@ -7,7 +7,7 @@ from coverage_data import export_coverage
 ROOT=Path(__file__).resolve().parents[1]
 INSERT_ORDER=['metadata','sources','papers','evidence','models','model_properties','model_summaries','populations','categories','metrics',
               'evaluations','tasks','task_outputs','task_feature_scopes','variants','assay_tracks','task_tracks','evaluation_tasks','task_populations','task_categories',
-              'protocols','protocol_field_reviews','protocol_metrics','counts','model_evaluations','model_collection_evaluations','findings',
+              'protocols','protocol_categories','protocol_field_reviews','protocol_metrics','counts','model_evaluations','model_collection_evaluations','findings',
               'source_reviews','source_limits','data_resources','task_resources','evaluation_resources','task_redirects',
               'project_reviews','projects','project_summaries','project_review_papers','project_review_evaluations','project_adoptions','field_evidence',
               'coverage_nodes','coverage_rows','coverage_mappings','coverage_notes','coverage_settings',
@@ -26,6 +26,11 @@ def load_catalogue(data, db):
                 columns=list(row)
                 db.execute(f'INSERT INTO {table} ({",".join(columns)}) VALUES ({",".join("?" for _ in columns)})',[row[k] for k in columns])
     assert not db.execute('PRAGMA foreign_key_check').fetchall()
+    bad=db.execute('''SELECT c.id FROM protocol_categories c JOIN categories k ON k.id=c.category_id
+      WHERE k.dimension!='region' OR (c.population_id IS NOT NULL AND NOT EXISTS
+        (SELECT 1 FROM coverage_mappings m JOIN protocols p ON p.task_id=m.task_id
+         WHERE p.id=c.protocol_id AND m.population_id=c.population_id))''').fetchall()
+    if bad:raise ValueError(f'Invalid protocol feature or population scope: {[r[0] for r in bad]}')
     # A publication can omit data; the catalogue cannot omit its review. Source
     # limits are explicit records, never a queue of unfinished catalogue tasks.
     for table in ['tasks','evaluations','models','papers','protocols']:

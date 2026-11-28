@@ -47043,6 +47043,42 @@
       "basis": "code",
       "url": "https://github.com/google-deepmind/alphagenome_research/blob/3eecf48e58d7babbbc53525a8a0cf29a179e20a6/src/alphagenome_research/model/one_hot_encoder.py#L21-L54",
       "inspected": "2026-11-28"
+    },
+    {
+      "id": "context-ceno-tad-attention",
+      "source_id": "ceno-paper",
+      "locator": "Methods 4.5, pp24–25",
+      "statement": "At matched human/mouse TAD loci, compare 8192 and 131072 token contexts. Mean-pool Q/K within 128-bp bins, compute causal QK softmax attention, average heads/layers and score log2(mean within-boundary attention / mean across-boundary attention). Five human cell types and five mouse cell/tissue settings; report species means and SEM. Retain Strong 4DN boundaries with score >=0.5; sample up to 128 positive windows per source, not a reported actual retained total. CENO 300M/600M/1B and Evo 2 7B have base/extended checkpoint controls. Both checkpoint and input context vary, so this is not an isolated inference-context intervention.",
+      "basis": "paper",
+      "url": "https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf#page=25",
+      "inspected": "2026-11-28"
+    },
+    {
+      "id": "context-ntv3-native-lengths",
+      "source_id": "ntv3-paper",
+      "locator": "Methods 4.3.9; Supplementary Fig. A.4a",
+      "statement": "Single-length and mixed-length NTv3 checkpoints evaluated at seven input lengths, 16 kb–1 Mb. Identical scored regions are 393216-bp supervised centers of 1-Mb inputs. At shorter lengths, abut the supervised 37.5% centers of consecutive tiles, scoring the same bases at every length. Pearson correlation of predicted/observed log1p tracks at 1-bp resolution, pooled over regions, averaged over tracks/species. Select the mixed-length checkpoint after 5B tokens by validation accuracy averaged over six shorter lengths; test performance is separate. The reported curve is aggregated, not a released modality-by-species curve for each task.",
+      "basis": "paper",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13733737/",
+      "inspected": "2026-11-28"
+    },
+    {
+      "id": "context-spliceai-flanks",
+      "source_id": "spliceai-paper",
+      "locator": "Fig. 1E; STAR Methods, model architecture and model training/testing, PDF p17",
+      "statement": "On the same held-out coding transcripts, compare SpliceAI predictors with 80, 400, 2000 and 10000 total flanking nucleotides, half on each side of each predicted position. Score top-k splice-site accuracy and precision–recall AUC. Predictors are separately trained with different receptive-field architectures; this is a context/architecture comparison, not same-checkpoint input cropping.",
+      "basis": "paper",
+      "url": "https://www.scn2a.org/pdf/ARTICLE%20PAP_Splicing_Cell_2019.pdf#page=17",
+      "inspected": "2026-11-28"
+    },
+    {
+      "id": "context-spliceai-linc-flanks",
+      "source_id": "spliceai-paper",
+      "locator": "Supplementary Fig. S2A, PDF p33; STAR Methods lincRNA evaluation",
+      "statement": "On the lincRNA evaluation cohort, SpliceAI-80nt/400nt/2k/10k top-k accuracies are 0.51/0.70/0.82/0.84 and PR-AUC values 0.52/0.77/0.89/0.90. These compare the separately trained coding-gene architectures on noncoding transcripts, not a lincRNA-specific training-context ablation.",
+      "basis": "paper",
+      "url": "https://www.scn2a.org/pdf/ARTICLE%20PAP_Splicing_Cell_2019.pdf#page=33",
+      "inspected": "2026-11-28"
     }
   ],
   "evaluations": [
@@ -52247,13 +52283,13 @@
       "name": "Long-range perturbation influence",
       "dataset_name": "CENO synthetic repeated-query assay",
       "target": "Long-range perturbation influence",
-      "description": "Measure how an inserted perturbation influences a repeated query in genomic background; this is not Carbon’s exact key–value recovery target.",
+      "description": "Measure how mutations in an inserted random-DNA needle influence an identical terminal query in random DNA; this is not exact generated key/value recovery.",
       "task_type": "controlled context diagnostic",
       "label_basis": "Synthetic identical-needle/query intervention with shuffled insertion null",
       "evidence_id": "ceno-eval-methods",
       "status": "paper-audited",
       "limitations": "Full synthetic construction, trial counts, perturbation statistic and shuffled controls reviewed. Only three positive samples per context/depth are independent trials;100 positions × 3 substitutions are dependent within those prompts. The paper-specific random seeds/input strings and score tables are absent from the inspected code-only release.",
-      "input_description": "Likelihood/response to query perturbations",
+      "input_description": "Random 100-bp needle inserted into random DNA at controlled depths; identical 100-bp terminal query; 32k/64k/131k/1M-bp contexts.",
       "output_description": "Mean effect of inserted-base perturbations on aligned terminal-query log probabilities; not generated key/value string accuracy."
     },
     {
@@ -58009,6 +58045,20 @@
       "limitations": "Abstract specifies AF, gene-expression and phenotype-specific positional matching; exact PIP thresholds, sample sizes and scorers are not retrievable.",
       "input_description": "1,048,576-bp DNA plus biological condition → source-defined model readout",
       "output_description": "Fine-mapped causal versus matched noncausal molecular-QTL variant"
+    },
+    {
+      "id": "ceno-tad-attention",
+      "name": "TAD attention enrichment by context length",
+      "dataset_name": "Human/mouse Hi-C TAD panels",
+      "target": "Within-boundary versus across-boundary attention enrichment",
+      "description": "Compare matched-locus attention enrichment across short and extended contexts. This is an attention diagnostic, distinct from boundary-centered sequence classification.",
+      "task_type": "attention diagnostic analysis",
+      "label_basis": "Source Hi-C boundary intervals and within/across masks",
+      "status": "paper-audited",
+      "evidence_id": "context-ceno-tad-attention",
+      "limitations": "The report supplies processing and model/context comparisons but not a frozen complete locus list, input windows or score table. Input length and checkpoint training stage vary together; attention enrichment does not establish boundary detection or causality.",
+      "input_description": "Matched boundary-centered genomic loci; 8192/131072 token model contexts",
+      "output_description": "Log2 within/across-boundary mean-attention ratio per locus; species means and SEM"
     }
   ],
   "evaluation_tasks": [
@@ -65830,6 +65880,13 @@
       "evidence_id": "s2f-cerberus-qtl",
       "variant_id": null,
       "note": "Source-defined dataset × target; conditions/channels/model configurations are linked variants or protocol details."
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "evaluation_id": "ceno-evals",
+      "evidence_id": "context-ceno-tad-attention",
+      "variant_id": null,
+      "note": null
     }
   ],
   "variants": [
@@ -103248,6 +103305,30 @@
       "relation": "sequence-origin",
       "variant_id": null,
       "coverage": "The study identifies the bacterial Azoarcus group-I ribozyme. The genus belongs to Pseudomonadota; no exact species accession for Evo’s retained cohort is inferred from the separate Peri study."
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "population_id": "human",
+      "evidence_id": "context-ceno-tad-attention",
+      "relation": "sequence-origin",
+      "variant_id": null,
+      "coverage": "Five source-defined cell/tissue conditions per species."
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "population_id": "mouse",
+      "evidence_id": "context-ceno-tad-attention",
+      "relation": "sequence-origin",
+      "variant_id": null,
+      "coverage": "Five source-defined cell/tissue conditions per species."
+    },
+    {
+      "task_id": "ceno-niah",
+      "population_id": "synthetic",
+      "evidence_id": "final-ceno-niah-protocol",
+      "relation": "sequence-origin",
+      "variant_id": null,
+      "coverage": "Random DNA needle and random DNA haystack; no biological source species (Methods 4.4)."
     }
   ],
   "categories": [
@@ -103788,6 +103869,13 @@
       "dimension": "region",
       "name": "Prophage regions",
       "definition": "Integrated bacteriophage regions explicitly supplied or labelled by the task source. Not synonymous with repetitive DNA.",
+      "accommodation": null
+    },
+    {
+      "id": "context-retrieval",
+      "dimension": "region",
+      "name": "Retrieval / context length",
+      "definition": "Retrieve information from earlier in the same input sequence, measure a distant perturbation response, or explicitly compare evaluation outcomes across input context lengths. Only the cited protocol arms qualify. Long inputs, model size or checkpoint training context alone do not qualify. Biological context comparisons also retain their target-feature classifications.",
       "accommodation": null
     }
   ],
@@ -135343,6 +135431,46 @@
       "rationale": "149 variants are explicitly missense, synonymous or nonsense; other positional labels can also include coding positions.",
       "relation": "subset",
       "attribution": "curatorial"
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "category_id": "chromatin-boundary",
+      "evidence_id": "context-ceno-tad-attention",
+      "rationale": "Source-defined TAD intervals.",
+      "relation": "target",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "category_id": "long-context",
+      "evidence_id": "context-ceno-tad-attention",
+      "rationale": "Explicit matched-locus context comparison.",
+      "relation": "relevance",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "category_id": "interpretability",
+      "evidence_id": "context-ceno-tad-attention",
+      "rationale": "Attention enrichment diagnostic.",
+      "relation": "relevance",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "category_id": "model-development",
+      "evidence_id": "context-ceno-tad-attention",
+      "rationale": "Assess sequence-context use.",
+      "relation": "relevance",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "ceno-tad-attention",
+      "category_id": "output-diagnostic",
+      "evidence_id": "context-ceno-tad-attention",
+      "rationale": "Attention-derived region statistic, not a predicted boundary label.",
+      "relation": "measured",
+      "attribution": "curatorial"
     }
   ],
   "protocols": [
@@ -140885,7 +141013,7 @@
       "id": "ceno-niah-protocol",
       "task_id": "ceno-niah",
       "variant_id": null,
-      "name": "ceno paper protocol",
+      "name": "CENO needle/query perturbation diagnostic",
       "adaptation": "zero-shot",
       "requires_embeddings": false,
       "model_interface": "A/T/C/G log probabilities at aligned query positions; re-evaluate after each inserted-base mutation",
@@ -156600,6 +156728,156 @@
       "selection": "One epoch; three seeds; uniform/random pool initialization, pooling-rate multipliers 1/10/100 and reverse-complement input controls are separate conditions. Input contexts extend to 128,000 bp.",
       "notes": "Study-specific adaptation/context condition on the PlantCAD2 maize cell-type accessibility dataset; no new biological target is introduced.",
       "variant_id": "botanic1-long-atac-paper-cohort"
+    },
+    {
+      "id": "ceno-tad-attention-context",
+      "task_id": "ceno-tad-attention",
+      "name": "Matched-locus TAD attention context comparison",
+      "adaptation": "zero-shot attention diagnostic",
+      "model_interface": "128-bp pooled Q/K; causal attention averaged over selected heads/layers",
+      "split_rule": "Matched loci across source cell/tissue conditions and model/context settings; no fitted readout.",
+      "split_unit": "TAD locus",
+      "source_evidence_id": "context-ceno-tad-attention",
+      "requires_embeddings": false,
+      "fitted_component": "No fitted downstream component",
+      "selection": "Source-selected layers/heads and TAD loci; no independent selection cohort is released.",
+      "notes": "8k and 131k input contexts use different training-stage checkpoints; distinguish from a same-checkpoint context ablation.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-atac-context-length",
+      "task_id": "ntv3-tracks-atac",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-dnase-context-length",
+      "task_id": "ntv3-tracks-dnase",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-cage-context-length",
+      "task_id": "ntv3-tracks-cage",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-rna-context-length",
+      "task_id": "ntv3-tracks-rna",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-histone-context-length",
+      "task_id": "ntv3-tracks-histone",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-tf-context-length",
+      "task_id": "ntv3-tracks-tf",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "ntv3-tracks-gro-context-length",
+      "task_id": "ntv3-tracks-gro",
+      "name": "Matched-region functional-track context comparison",
+      "adaptation": "pretrained functional-track inference",
+      "model_interface": "Native track outputs; seven input lengths 16 kb–1 Mb; same scored bases",
+      "split_rule": "Native validation regions select the checkpoint; test regions report accuracy. Each shorter context tiles the same scored centers; regions follow the native genome partitions.",
+      "split_unit": "scored nucleotide / assay track",
+      "source_evidence_id": "context-ntv3-native-lengths",
+      "requires_embeddings": false,
+      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "variant_id": null
+    },
+    {
+      "id": "spliceai-sites-context-comparison",
+      "task_id": "spliceai-sites-coding",
+      "name": "SpliceAI flanking-context architecture comparison",
+      "adaptation": "separately supervised context architectures",
+      "model_interface": "Native dense donor/acceptor/neither probabilities; 80/400/2000/10000 total flanking nt",
+      "split_rule": "Train chr2/4/6/8/10–22/X/Y; random 10% training-gene early stopping; test chr1/3/5/7/9, genes without any annotated paralog. GENCODE V24lift37/hg19.",
+      "split_unit": "gene / chromosome",
+      "source_evidence_id": "context-spliceai-flanks",
+      "requires_embeddings": false,
+      "fitted_component": "All predictor weights trained separately at each context/architecture setting.",
+      "selection": "Original training-gene early-stopping partition; test genes and paralog exclusions held fixed.",
+      "notes": "Same held-out targets; network architecture and training differ with context. This arm is distinct from the linked GenBench fine-tuning protocol.",
+      "variant_id": null
+    },
+    {
+      "id": "spliceai-linc-context-comparison",
+      "task_id": "spliceai-sites-linc",
+      "name": "SpliceAI lincRNA flanking-context architecture comparison",
+      "adaptation": "coding-gene-trained supervised predictors; no lincRNA adaptation",
+      "model_interface": "Native dense splice-site probabilities; 80/400/2000/10000 total flanking nt",
+      "split_rule": "lincRNA genes not used for coding-gene training; longest transcript and GTEx junction-support filters. Not an independently chromosome-held-out lincRNA panel.",
+      "split_unit": "lincRNA gene",
+      "source_evidence_id": "context-spliceai-linc-flanks",
+      "requires_embeddings": false,
+      "fitted_component": "No additional lincRNA component fitted; use separately trained coding-gene architectures.",
+      "selection": "Original lincRNA eligibility filters; no lincRNA checkpoint tuning described.",
+      "notes": "Context and receptive-field architecture vary together; lincRNA cohort is not independently chromosome-held out.",
+      "variant_id": null
     }
   ],
   "metrics": [
@@ -157045,6 +157323,12 @@
       "id": "sign-accuracy-recall-auc",
       "name": "Sign accuracy–recall AUC",
       "definition": "Area under cumulative effect-direction accuracy versus fraction of examples retained after ranking by predicted absolute effect magnitude.",
+      "direction": "higher"
+    },
+    {
+      "id": "attention-log-enrichment",
+      "name": "Log2 attention enrichment",
+      "definition": "Log2 ratio of mean within-boundary attention to mean across-boundary attention.",
       "direction": "higher"
     }
   ],
@@ -172972,6 +173256,90 @@
       "metric_id": "pseudo-perplexity",
       "evidence_id": "botanic-final-pppl",
       "aggregation": "Repeat-weighted corpus PPPL; paired sequence bootstrap",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ceno-tad-attention-context",
+      "metric_id": "attention-log-enrichment",
+      "evidence_id": "context-ceno-tad-attention",
+      "aggregation": "Species mean and standard error over loci/conditions",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-atac-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-dnase-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-cage-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-rna-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-histone-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-tf-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "ntv3-tracks-gro-context-length",
+      "metric_id": "pearson",
+      "evidence_id": "context-ntv3-native-lengths",
+      "aggregation": "Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "spliceai-sites-context-comparison",
+      "metric_id": "top-k-site-accuracy",
+      "evidence_id": "context-spliceai-flanks",
+      "aggregation": "Known true-site count fixes k; average donor/acceptor accuracy",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "spliceai-sites-context-comparison",
+      "metric_id": "auprc",
+      "evidence_id": "context-spliceai-flanks",
+      "aggregation": "Area under donor/acceptor precision–recall curves",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "spliceai-linc-context-comparison",
+      "metric_id": "top-k-site-accuracy",
+      "evidence_id": "context-spliceai-linc-flanks",
+      "aggregation": "Known true-site count fixes k",
+      "is_primary": true
+    },
+    {
+      "protocol_id": "spliceai-linc-context-comparison",
+      "metric_id": "auprc",
+      "evidence_id": "context-spliceai-linc-flanks",
+      "aggregation": "LincRNA donor/acceptor site PR-AUC",
       "is_primary": true
     }
   ],
@@ -220459,6 +220827,18 @@
       "variant_id": null,
       "qualifier": "Mutually exclusive source-table consequence labels within the287-row cohort; not additional independent examples.",
       "method": "measured"
+    },
+    {
+      "id": "ceno-tad-attention-ceno-tad-attention-context-sampling-cap-128-positive-windows-per-source-(upper-cap)",
+      "task_id": "ceno-tad-attention",
+      "value": 128,
+      "unit": "positive windows per source (upper cap)",
+      "evidence_id": "context-ceno-tad-attention",
+      "split": "sampling cap",
+      "protocol_id": "ceno-tad-attention-context",
+      "variant_id": null,
+      "qualifier": "At most 128 positives per source; five human and five mouse sources. Actual retained counts and full windows are not released; do not treat this cap as a measured denominator.",
+      "method": "reported"
     }
   ],
   "model_evaluations": [
@@ -230551,6 +230931,116 @@
       "protocol_id": "botanic1-long-atac-frozen-learned",
       "provenance": "original-paper",
       "note": "Distinct adaptation/pooling protocol on the same source peak dataset."
+    },
+    {
+      "id": "ceno-ceno-ceno-tad-attention-ceno-tad-attention-context",
+      "task_id": "ceno-tad-attention",
+      "model_id": "ceno",
+      "paper_id": "ceno",
+      "evidence_id": "context-ceno-tad-attention",
+      "protocol_id": "ceno-tad-attention-context",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ceno-evo2-ceno-tad-attention-ceno-tad-attention-context",
+      "task_id": "ceno-tad-attention",
+      "model_id": "evo2",
+      "paper_id": "ceno",
+      "evidence_id": "context-ceno-tad-attention",
+      "protocol_id": "ceno-tad-attention-context",
+      "provenance": "external-evaluation",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-atac-ntv3-tracks-atac-context-length",
+      "task_id": "ntv3-tracks-atac",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-atac-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-dnase-ntv3-tracks-dnase-context-length",
+      "task_id": "ntv3-tracks-dnase",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-dnase-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-cage-ntv3-tracks-cage-context-length",
+      "task_id": "ntv3-tracks-cage",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-cage-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-rna-ntv3-tracks-rna-context-length",
+      "task_id": "ntv3-tracks-rna",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-rna-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-histone-ntv3-tracks-histone-context-length",
+      "task_id": "ntv3-tracks-histone",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-histone-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-tf-ntv3-tracks-tf-context-length",
+      "task_id": "ntv3-tracks-tf",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-tf-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "ntv3-ntv3-ntv3-tracks-gro-ntv3-tracks-gro-context-length",
+      "task_id": "ntv3-tracks-gro",
+      "model_id": "ntv3",
+      "paper_id": "ntv3",
+      "evidence_id": "context-ntv3-native-lengths",
+      "protocol_id": "ntv3-tracks-gro-context-length",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "spliceai-spliceai-spliceai-sites-coding-spliceai-sites-context-comparison",
+      "task_id": "spliceai-sites-coding",
+      "model_id": "spliceai",
+      "paper_id": "spliceai",
+      "evidence_id": "context-spliceai-flanks",
+      "protocol_id": "spliceai-sites-context-comparison",
+      "provenance": "original-paper",
+      "note": ""
+    },
+    {
+      "id": "spliceai-spliceai-spliceai-sites-linc-spliceai-linc-context-comparison",
+      "task_id": "spliceai-sites-linc",
+      "model_id": "spliceai",
+      "paper_id": "spliceai",
+      "evidence_id": "context-spliceai-linc-flanks",
+      "protocol_id": "spliceai-linc-context-comparison",
+      "provenance": "original-paper",
+      "note": ""
     }
   ],
   "findings": [
@@ -276061,6 +276551,20 @@
       "field": "procedures",
       "evidence_id": "project-chunker-dnalong",
       "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "ceno-niah",
+      "field": "description",
+      "evidence_id": "final-ceno-niah-protocol",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "ceno-niah",
+      "field": "input_description",
+      "evidence_id": "final-ceno-niah-protocol",
+      "note": null
     }
   ],
   "project_reviews": [
@@ -282779,18 +283283,6 @@
       "species_row": "species:mammalia-sp-10090",
       "all_species_row": "allSpecies:mammalia-sp-10090",
       "metadata_json": "{\"row\": \"mammalia-sp-10090\", \"name\": \"Mus musculus\", \"basis\": \"catalogue sequence origin\", \"url\": \"https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf\", \"taxonomy\": \"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=10090\", \"species\": \"Mus musculus\", \"speciesId\": 10090, \"clade\": \"mammalia\", \"allSpeciesRow\": \"mammalia-sp-10090\"}"
-    },
-    {
-      "id": "ceno-niah-mapping-0",
-      "task_id": "ceno-niah",
-      "population_id": null,
-      "basis": "metadata gap",
-      "evidence_id": "coverage-74830cdec5adddbca4",
-      "supporting_json": "[]",
-      "clade_row": "clade:unknown",
-      "species_row": "species:unknown",
-      "all_species_row": "allSpecies:unknown",
-      "metadata_json": "{\"row\": \"unknown\", \"name\": \"Taxa not specified by source\", \"basis\": \"metadata gap\", \"url\": \"https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf\", \"clade\": \"unknown\", \"allSpeciesRow\": \"unknown\"}"
     },
     {
       "id": "ceno-enhancer-design-mapping-0",
@@ -295739,6 +296231,42 @@
       "species_row": "species:pseudomonadota-other",
       "all_species_row": "allSpecies:pseudomonadota-sp-671",
       "metadata_json": "{\"row\": \"pseudomonadota-other\", \"name\": \"Vibrio proteolyticus\", \"clade\": \"pseudomonadota\", \"allSpeciesRow\": \"pseudomonadota-sp-671\", \"species\": \"Vibrio proteolyticus\", \"speciesId\": 671, \"taxonomy\": \"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=671\", \"basis\": \"source-defined population\", \"url\": \"https://zdzlab.einsteinmed.edu/m/publications/19041908.pdf#page=2\", \"note\": \"The assayed 5S rRNA reference is Vibrio proteolyticus. The compensatory construct retains E.coli promoters/terminator and is assayed in an E.coli knockout host; the mutated 5S reference is not E.coli.\"}"
+    },
+    {
+      "id": "ceno-tad-attention-mapping-human",
+      "task_id": "ceno-tad-attention",
+      "population_id": "human",
+      "basis": "source-defined population",
+      "evidence_id": "context-ceno-tad-attention",
+      "supporting_json": "[\"context-ceno-tad-attention\"]",
+      "clade_row": "clade:mammalia",
+      "species_row": "species:mammalia-sp-9606",
+      "all_species_row": "allSpecies:mammalia-sp-9606",
+      "metadata_json": "{\"row\": \"mammalia-sp-9606\", \"name\": \"Homo sapiens\", \"taxonomy\": \"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=9606\", \"species\": \"Homo sapiens\", \"speciesId\": 9606, \"clade\": \"mammalia\", \"allSpeciesRow\": \"mammalia-sp-9606\", \"basis\": \"source-defined population\", \"url\": \"https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf#page=25\", \"note\": \"Five source-defined cell/tissue conditions per species.\"}"
+    },
+    {
+      "id": "ceno-tad-attention-mapping-mouse",
+      "task_id": "ceno-tad-attention",
+      "population_id": "mouse",
+      "basis": "source-defined population",
+      "evidence_id": "context-ceno-tad-attention",
+      "supporting_json": "[\"context-ceno-tad-attention\"]",
+      "clade_row": "clade:mammalia",
+      "species_row": "species:mammalia-sp-10090",
+      "all_species_row": "allSpecies:mammalia-sp-10090",
+      "metadata_json": "{\"row\": \"mammalia-sp-10090\", \"name\": \"Mus musculus\", \"taxonomy\": \"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=10090\", \"species\": \"Mus musculus\", \"speciesId\": 10090, \"clade\": \"mammalia\", \"allSpeciesRow\": \"mammalia-sp-10090\", \"basis\": \"source-defined population\", \"url\": \"https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf#page=25\", \"note\": \"Five source-defined cell/tissue conditions per species.\"}"
+    },
+    {
+      "id": "ceno-niah-mapping-synthetic",
+      "task_id": "ceno-niah",
+      "population_id": "synthetic",
+      "basis": "source-defined population",
+      "evidence_id": "final-ceno-niah-protocol",
+      "supporting_json": "[\"final-ceno-niah-protocol\"]",
+      "clade_row": "clade:synthetic",
+      "species_row": "species:synthetic",
+      "all_species_row": "allSpecies:synthetic",
+      "metadata_json": "{\"row\": \"synthetic\", \"name\": \"Synthetic constructs\", \"taxonomy\": null, \"species\": null, \"speciesId\": null, \"clade\": \"synthetic\", \"allSpeciesRow\": \"synthetic\", \"basis\": \"source-defined population\", \"url\": \"https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf#page=24\", \"note\": \"Random DNA needle and random DNA haystack; no biological source species (Methods 4.4).\"}"
     }
   ],
   "coverage_rows": [
@@ -298370,11 +298898,11 @@
   "coverage_settings": [
     {
       "key": "features",
-      "value_json": "[{\"id\": \"gene\", \"label\": \"Genes / gene bodies\", \"group\": \"Gene structure\", \"definition\": \"Gene-level sequence or gene-body context. Does not by itself establish full gene-structure recovery.\"}, {\"id\": \"transcript\", \"label\": \"Transcript structures\", \"group\": \"Gene structure\", \"definition\": \"Linked spliced transcript or coding-transcript coordinates. Coverage does not imply alternate-isoform recall, abundance, TSS/TES accuracy or UTR inclusion.\"}, {\"id\": \"cds\", \"label\": \"CDS\", \"group\": \"Gene structure\", \"definition\": \"Protein-coding sequence, including synonymous and nonsynonymous variants.\"}, {\"id\": \"exon\", \"label\": \"Exons\", \"group\": \"Gene structure\", \"definition\": \"Exonic sequence, intervals or labels. Correct exon classification/detection does not establish a complete transcript chain.\"}, {\"id\": \"intron\", \"label\": \"Introns\", \"group\": \"Gene structure\", \"definition\": \"Intronic sequence, intervals or labels. Supplied intron windows and recovered intron chains are different evaluations.\"}, {\"id\": \"splice\", \"label\": \"Splice sites\", \"group\": \"Gene structure\", \"definition\": \"Donor/acceptor boundary identities or local splice-region effects. Junction pairing and complete isoforms are separate features.\"}, {\"id\": \"splice-junction\", \"label\": \"Splice junctions\", \"group\": \"Gene structure\", \"definition\": \"Donor–acceptor connections or intron chains; distinct from independent splice-site identity and from complete transcript recovery.\"}, {\"id\": \"utr5\", \"label\": \"5′ UTR\", \"group\": \"Gene structure\", \"definition\": \"Untranslated sequence upstream of the translated CDS.\"}, {\"id\": \"utr3\", \"label\": \"3′ UTR\", \"group\": \"Gene structure\", \"definition\": \"Untranslated sequence downstream of the translated CDS.\"}, {\"id\": \"utr\", \"label\": \"UTRs (unspecified)\", \"group\": \"Gene structure\", \"definition\": \"Source evaluates an undivided UTR label and does not distinguish 5′ from 3′ UTRs.\"}, {\"id\": \"translation-start\", \"label\": \"Translation initiation site\", \"group\": \"Gene structure\", \"definition\": \"Translation start codon and its genomic context.\"}, {\"id\": \"translation-stop\", \"label\": \"Translation termination site\", \"group\": \"Gene structure\", \"definition\": \"Translation stop codon and its genomic context.\"}, {\"id\": \"promoter\", \"label\": \"Promoters\", \"group\": \"Regulation\", \"definition\": \"Promoter sequence or promoter annotation.\"}, {\"id\": \"enhancer\", \"label\": \"Enhancers\", \"group\": \"Regulation\", \"definition\": \"Enhancer sequence or enhancer annotation.\"}, {\"id\": \"tfbs\", \"label\": \"TF binding sites\", \"group\": \"Regulation\", \"definition\": \"Transcription-factor binding motifs or intervals.\"}, {\"id\": \"regulatory\", \"label\": \"Regulatory DNA\", \"group\": \"Regulation\", \"definition\": \"Regulatory intervals without a narrower universal element assignment.\"}, {\"id\": \"polya\", \"label\": \"Polyadenylation sites\", \"group\": \"Regulation\", \"definition\": \"Polyadenylation sites or associated signal regions.\"}, {\"id\": \"terminator\", \"label\": \"Terminators\", \"group\": \"Regulation\", \"definition\": \"Transcription termination regions or experimental terminator constructs.\"}, {\"id\": \"chromatin-boundary\", \"label\": \"Chromatin boundaries\", \"group\": \"Regulation\", \"definition\": \"TAD/insulation boundaries and associated genomic intervals.\"}, {\"id\": \"mrna\", \"label\": \"Mature / reporter mRNA\", \"group\": \"RNA\", \"definition\": \"Mature transcript or reporter sequence as input/construct; does not imply reconstruction of a transcript from genomic DNA.\"}, {\"id\": \"lncrna\", \"label\": \"lncRNA\", \"group\": \"RNA\", \"definition\": \"Long noncoding RNA.\"}, {\"id\": \"ncrna\", \"label\": \"ncRNA (broad)\", \"group\": \"RNA\", \"definition\": \"Non-protein-coding RNA without a narrower universal class. Broad ncRNA assignments are not automatically “other than lncRNA/rRNA/tRNA”.\"}, {\"id\": \"rrna\", \"label\": \"rRNA\", \"group\": \"RNA\", \"definition\": \"Ribosomal RNA.\"}, {\"id\": \"trna\", \"label\": \"tRNA\", \"group\": \"RNA\", \"definition\": \"Transfer RNA.\"}, {\"id\": \"ribozyme\", \"label\": \"Ribozymes\", \"group\": \"RNA\", \"definition\": \"Catalytic RNA.\"}, {\"id\": \"aptamer\", \"label\": \"Aptamers\", \"group\": \"RNA\", \"definition\": \"Nucleic-acid binding constructs.\"}, {\"id\": \"bgc\", \"label\": \"Biosynthetic gene clusters\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Multi-gene biosynthetic clusters.\"}, {\"id\": \"operon\", \"label\": \"Operons\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Co-transcribed bacterial gene groups or boundaries.\"}, {\"id\": \"crispr-array\", \"label\": \"CRISPR arrays\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"CRISPR repeat–spacer arrays. Repeat identity and spacer identity are distinct component targets; no complete adaptive-immune-system function is implied.\"}, {\"id\": \"prophage\", \"label\": \"Prophage regions\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Integrated bacteriophage regions explicitly supplied or labelled by the task source. Not synonymous with repetitive DNA.\"}, {\"id\": \"repeat\", \"label\": \"Repeats / transposable elements\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Repeated sequence or transposable-element annotations.\"}, {\"id\": \"intergenic\", \"label\": \"Intergenic DNA\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Sequence between annotated genes.\"}, {\"id\": \"genome\", \"label\": \"Broad genomic sequence\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Whole-genome or broadly sampled sequence context; does not imply genome-wide validation or coverage of every element.\"}, {\"id\": \"unspecified\", \"label\": \"Unspecified\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"No specific feature assignment.\"}]"
+      "value_json": "[{\"id\": \"gene\", \"label\": \"Genes / gene bodies\", \"group\": \"Gene structure\", \"definition\": \"Gene-level sequence or gene-body context. Does not by itself establish full gene-structure recovery.\"}, {\"id\": \"transcript\", \"label\": \"Transcript structures\", \"group\": \"Gene structure\", \"definition\": \"Linked spliced transcript or coding-transcript coordinates. Coverage does not imply alternate-isoform recall, abundance, TSS/TES accuracy or UTR inclusion.\"}, {\"id\": \"cds\", \"label\": \"CDS\", \"group\": \"Gene structure\", \"definition\": \"Protein-coding sequence, including synonymous and nonsynonymous variants.\"}, {\"id\": \"exon\", \"label\": \"Exons\", \"group\": \"Gene structure\", \"definition\": \"Exonic sequence, intervals or labels. Correct exon classification/detection does not establish a complete transcript chain.\"}, {\"id\": \"intron\", \"label\": \"Introns\", \"group\": \"Gene structure\", \"definition\": \"Intronic sequence, intervals or labels. Supplied intron windows and recovered intron chains are different evaluations.\"}, {\"id\": \"splice\", \"label\": \"Splice sites\", \"group\": \"Gene structure\", \"definition\": \"Donor/acceptor boundary identities or local splice-region effects. Junction pairing and complete isoforms are separate features.\"}, {\"id\": \"splice-junction\", \"label\": \"Splice junctions\", \"group\": \"Gene structure\", \"definition\": \"Donor–acceptor connections or intron chains; distinct from independent splice-site identity and from complete transcript recovery.\"}, {\"id\": \"utr5\", \"label\": \"5′ UTR\", \"group\": \"Gene structure\", \"definition\": \"Untranslated sequence upstream of the translated CDS.\"}, {\"id\": \"utr3\", \"label\": \"3′ UTR\", \"group\": \"Gene structure\", \"definition\": \"Untranslated sequence downstream of the translated CDS.\"}, {\"id\": \"utr\", \"label\": \"UTRs (unspecified)\", \"group\": \"Gene structure\", \"definition\": \"Source evaluates an undivided UTR label and does not distinguish 5′ from 3′ UTRs.\"}, {\"id\": \"translation-start\", \"label\": \"Translation initiation site\", \"group\": \"Gene structure\", \"definition\": \"Translation start codon and its genomic context.\"}, {\"id\": \"translation-stop\", \"label\": \"Translation termination site\", \"group\": \"Gene structure\", \"definition\": \"Translation stop codon and its genomic context.\"}, {\"id\": \"promoter\", \"label\": \"Promoters\", \"group\": \"Regulation\", \"definition\": \"Promoter sequence or promoter annotation.\"}, {\"id\": \"enhancer\", \"label\": \"Enhancers\", \"group\": \"Regulation\", \"definition\": \"Enhancer sequence or enhancer annotation.\"}, {\"id\": \"tfbs\", \"label\": \"TF binding sites\", \"group\": \"Regulation\", \"definition\": \"Transcription-factor binding motifs or intervals.\"}, {\"id\": \"regulatory\", \"label\": \"Regulatory DNA\", \"group\": \"Regulation\", \"definition\": \"Regulatory intervals without a narrower universal element assignment.\"}, {\"id\": \"polya\", \"label\": \"Polyadenylation sites\", \"group\": \"Regulation\", \"definition\": \"Polyadenylation sites or associated signal regions.\"}, {\"id\": \"terminator\", \"label\": \"Terminators\", \"group\": \"Regulation\", \"definition\": \"Transcription termination regions or experimental terminator constructs.\"}, {\"id\": \"chromatin-boundary\", \"label\": \"Chromatin boundaries\", \"group\": \"Regulation\", \"definition\": \"TAD/insulation boundaries and associated genomic intervals.\"}, {\"id\": \"mrna\", \"label\": \"Mature / reporter mRNA\", \"group\": \"RNA\", \"definition\": \"Mature transcript or reporter sequence as input/construct; does not imply reconstruction of a transcript from genomic DNA.\"}, {\"id\": \"lncrna\", \"label\": \"lncRNA\", \"group\": \"RNA\", \"definition\": \"Long noncoding RNA.\"}, {\"id\": \"ncrna\", \"label\": \"ncRNA (broad)\", \"group\": \"RNA\", \"definition\": \"Non-protein-coding RNA without a narrower universal class. Broad ncRNA assignments are not automatically “other than lncRNA/rRNA/tRNA”.\"}, {\"id\": \"rrna\", \"label\": \"rRNA\", \"group\": \"RNA\", \"definition\": \"Ribosomal RNA.\"}, {\"id\": \"trna\", \"label\": \"tRNA\", \"group\": \"RNA\", \"definition\": \"Transfer RNA.\"}, {\"id\": \"ribozyme\", \"label\": \"Ribozymes\", \"group\": \"RNA\", \"definition\": \"Catalytic RNA.\"}, {\"id\": \"aptamer\", \"label\": \"Aptamers\", \"group\": \"RNA\", \"definition\": \"Nucleic-acid binding constructs.\"}, {\"id\": \"bgc\", \"label\": \"Biosynthetic gene clusters\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Multi-gene biosynthetic clusters.\"}, {\"id\": \"operon\", \"label\": \"Operons\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Co-transcribed bacterial gene groups or boundaries.\"}, {\"id\": \"crispr-array\", \"label\": \"CRISPR arrays\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"CRISPR repeat–spacer arrays. Repeat identity and spacer identity are distinct component targets; no complete adaptive-immune-system function is implied.\"}, {\"id\": \"prophage\", \"label\": \"Prophage regions\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Integrated bacteriophage regions explicitly supplied or labelled by the task source. Not synonymous with repetitive DNA.\"}, {\"id\": \"repeat\", \"label\": \"Repeats / transposable elements\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Repeated sequence or transposable-element annotations.\"}, {\"id\": \"intergenic\", \"label\": \"Intergenic DNA\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Sequence between annotated genes.\"}, {\"id\": \"context-retrieval\", \"label\": \"Retrieval / context length\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Retrieve information from earlier in the same input sequence, measure a distant perturbation response, or explicitly compare evaluation outcomes across input context lengths. Only the cited protocol arms qualify. Long inputs, model size or checkpoint training context alone do not qualify. Biological context comparisons also retain their target-feature classifications.\"}, {\"id\": \"genome\", \"label\": \"Broad genomic sequence\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"Whole-genome or broadly sampled sequence context; does not imply genome-wide validation or coverage of every element.\"}, {\"id\": \"unspecified\", \"label\": \"Unspecified\", \"group\": \"Sequence context / multi-gene regions\", \"definition\": \"No specific feature assignment.\"}]"
     },
     {
       "key": "featureGroups",
-      "value_json": "[{\"label\": \"Gene structure\", \"ids\": [\"gene\", \"transcript\", \"cds\", \"exon\", \"intron\", \"splice\", \"splice-junction\", \"utr5\", \"utr3\", \"utr\", \"translation-start\", \"translation-stop\"]}, {\"label\": \"Regulation\", \"ids\": [\"promoter\", \"enhancer\", \"tfbs\", \"regulatory\", \"polya\", \"terminator\", \"chromatin-boundary\"]}, {\"label\": \"RNA\", \"ids\": [\"mrna\", \"lncrna\", \"ncrna\", \"rrna\", \"trna\", \"ribozyme\", \"aptamer\"]}, {\"label\": \"Sequence context / multi-gene regions\", \"ids\": [\"bgc\", \"operon\", \"crispr-array\", \"prophage\", \"repeat\", \"intergenic\", \"genome\", \"unspecified\"]}]"
+      "value_json": "[{\"label\": \"Gene structure\", \"ids\": [\"gene\", \"transcript\", \"cds\", \"exon\", \"intron\", \"splice\", \"splice-junction\", \"utr5\", \"utr3\", \"utr\", \"translation-start\", \"translation-stop\"]}, {\"label\": \"Regulation\", \"ids\": [\"promoter\", \"enhancer\", \"tfbs\", \"regulatory\", \"polya\", \"terminator\", \"chromatin-boundary\"]}, {\"label\": \"RNA\", \"ids\": [\"mrna\", \"lncrna\", \"ncrna\", \"rrna\", \"trna\", \"ribozyme\", \"aptamer\"]}, {\"label\": \"Sequence context / multi-gene regions\", \"ids\": [\"bgc\", \"operon\", \"crispr-array\", \"prophage\", \"repeat\", \"intergenic\", \"context-retrieval\", \"genome\", \"unspecified\"]}]"
     },
     {
       "key": "modes",
@@ -298398,7 +298926,7 @@
     },
     {
       "key": "groupedFeatures",
-      "value_json": "[{\"id\": \"gene-structures\", \"label\": \"Gene structures\", \"group\": \"Gene annotation\", \"definition\": \"Recover a gene’s connected exon–intron structure and score the structure as a whole. Requirements for coding boundaries, reading frame and untranslated regions vary by task.\"}, {\"id\": \"coding-sequence\", \"label\": \"Coding sequence\", \"group\": \"Gene annotation\", \"definition\": \"Tasks restricted to protein-coding DNA: coding-region classification, variant effects, coding function or sequence generation. Outlined symbols are protein-input reference tasks.\"}, {\"id\": \"gene-elements\", \"label\": \"Gene elements\", \"group\": \"Gene annotation\", \"definition\": \"Identify or classify gene components, such as exons and introns. These tasks score individual regions, intervals or base labels rather than a connected gene structure.\"}, {\"id\": \"utrs\", \"label\": \"UTRs\", \"group\": \"Gene annotation\", \"definition\": \"Tasks on 5′ or 3′ untranslated regions (UTRs): the parts of a transcript before or after its protein-coding sequence.\"}, {\"id\": \"translation-boundaries\", \"label\": \"Translation start / stop\", \"group\": \"Gene annotation\", \"definition\": \"Locate or evaluate the start and stop codons of protein translation. These differ from the positions where a transcript starts and ends.\"}, {\"id\": \"transcript-structures\", \"label\": \"Splice isoforms\", \"group\": \"Splicing\", \"definition\": \"Recover which splice junctions connect into a transcript. Tasks may score the splice pattern without testing transcript ends or recovery of every isoform.\"}, {\"id\": \"splice-elements\", \"label\": \"Splice sites / junctions\", \"group\": \"Splicing\", \"definition\": \"Predict splice donor or acceptor sites, or individual junctions between exons. Connecting them into a transcript is evaluated under Splice isoforms.\"}, {\"id\": \"regulatory-elements\", \"label\": \"Regulatory elements\", \"group\": \"Regulation\", \"definition\": \"Tasks on promoters, enhancers, transcription-factor binding sites and other sequences that regulate gene expression. Outputs include activity scores, labels, measurements along a sequence and designed sequences.\"}, {\"id\": \"chromatin-organization\", \"label\": \"Chromatin boundaries\", \"group\": \"Regulation\", \"definition\": \"Classify or design sequences at boundaries between chromatin domains, including topologically associating domains (TADs).\"}, {\"id\": \"rna-features\", \"label\": \"RNA features\", \"group\": \"RNA\", \"definition\": \"Tasks on mature or reporter mRNA, noncoding RNA and functional RNA sequences. Reconstructing transcripts from genomic DNA is shown under Splice isoforms.\"}, {\"id\": \"clusters-operons\", \"label\": \"Gene clusters / operons\", \"group\": \"Microbial regions\", \"definition\": \"Tasks on biosynthetic gene clusters or operons: groups of genes involved in a biosynthetic pathway or transcribed together. Some tasks use supplied regions or gene pairs.\"}, {\"id\": \"crispr-arrays\", \"label\": \"CRISPR arrays\", \"group\": \"Microbial regions\", \"definition\": \"Tasks on CRISPR repeat–spacer arrays or their components, including sequence generation and analysis of model scores.\"}, {\"id\": \"repetitive\", \"label\": \"Repeats / TEs\", \"group\": \"Sequence context\", \"definition\": \"Tasks on repetitive DNA or transposable elements (TEs), which can move or copy themselves within a genome.\"}, {\"id\": \"intergenic-context\", \"label\": \"Intergenic DNA\", \"group\": \"Sequence context\", \"definition\": \"Tasks on DNA between genes, including region classification and analysis of model scores.\"}, {\"id\": \"broad-context\", \"label\": \"Broad / unspecified\", \"group\": \"Sequence context\", \"definition\": \"Whole-genome, mixed-region or other tasks that do not isolate a specific genomic feature. Presence here does not establish coverage of each feature.\"}]"
+      "value_json": "[{\"id\": \"gene-structures\", \"label\": \"Gene structures\", \"group\": \"Gene annotation\", \"definition\": \"Recover a gene’s connected exon–intron structure and score the structure as a whole. Requirements for coding boundaries, reading frame and untranslated regions vary by task.\"}, {\"id\": \"coding-sequence\", \"label\": \"Coding sequence\", \"group\": \"Gene annotation\", \"definition\": \"Tasks restricted to protein-coding DNA: coding-region classification, variant effects, coding function or sequence generation. Outlined symbols are protein-input reference tasks.\"}, {\"id\": \"gene-elements\", \"label\": \"Gene elements\", \"group\": \"Gene annotation\", \"definition\": \"Identify or classify gene components, such as exons and introns. These tasks score individual regions, intervals or base labels rather than a connected gene structure.\"}, {\"id\": \"utrs\", \"label\": \"UTRs\", \"group\": \"Gene annotation\", \"definition\": \"Tasks on 5′ or 3′ untranslated regions (UTRs): the parts of a transcript before or after its protein-coding sequence.\"}, {\"id\": \"translation-boundaries\", \"label\": \"Translation start / stop\", \"group\": \"Gene annotation\", \"definition\": \"Locate or evaluate the start and stop codons of protein translation. These differ from the positions where a transcript starts and ends.\"}, {\"id\": \"transcript-structures\", \"label\": \"Splice isoforms\", \"group\": \"Splicing\", \"definition\": \"Recover which splice junctions connect into a transcript. Tasks may score the splice pattern without testing transcript ends or recovery of every isoform.\"}, {\"id\": \"splice-elements\", \"label\": \"Splice sites / junctions\", \"group\": \"Splicing\", \"definition\": \"Predict splice donor or acceptor sites, or individual junctions between exons. Connecting them into a transcript is evaluated under Splice isoforms.\"}, {\"id\": \"regulatory-elements\", \"label\": \"Regulatory elements\", \"group\": \"Regulation\", \"definition\": \"Tasks on promoters, enhancers, transcription-factor binding sites and other sequences that regulate gene expression. Outputs include activity scores, labels, measurements along a sequence and designed sequences.\"}, {\"id\": \"chromatin-organization\", \"label\": \"Chromatin boundaries\", \"group\": \"Regulation\", \"definition\": \"Predict, design or analyze sequences at boundaries between chromatin domains, including topologically associating domains (TADs). Attention enrichment is a diagnostic, not boundary detection.\"}, {\"id\": \"rna-features\", \"label\": \"RNA features\", \"group\": \"RNA\", \"definition\": \"Tasks on mature or reporter mRNA, noncoding RNA and functional RNA sequences. Reconstructing transcripts from genomic DNA is shown under Splice isoforms.\"}, {\"id\": \"clusters-operons\", \"label\": \"Gene clusters / operons\", \"group\": \"Microbial regions\", \"definition\": \"Tasks on biosynthetic gene clusters or operons: groups of genes involved in a biosynthetic pathway or transcribed together. Some tasks use supplied regions or gene pairs.\"}, {\"id\": \"crispr-arrays\", \"label\": \"CRISPR arrays\", \"group\": \"Microbial regions\", \"definition\": \"Tasks on CRISPR repeat–spacer arrays or their components, including sequence generation and analysis of model scores.\"}, {\"id\": \"repetitive\", \"label\": \"Repeats / TEs\", \"group\": \"Sequence context\", \"definition\": \"Tasks on repetitive DNA or transposable elements (TEs), which can move or copy themselves within a genome.\"}, {\"id\": \"intergenic-context\", \"label\": \"Intergenic DNA\", \"group\": \"Sequence context\", \"definition\": \"Tasks on DNA between genes, including region classification and analysis of model scores.\"}, {\"id\": \"context-retrieval\", \"label\": \"Retrieval / context length\", \"group\": \"Sequence context\", \"definition\": \"Retrieve information from earlier in the same input sequence, measure a distant perturbation response, or explicitly compare evaluation outcomes across input context lengths. Only the cited protocol arms qualify. Long inputs, model size or checkpoint training context alone do not qualify. Biological context comparisons also retain their target-feature classifications.\"}, {\"id\": \"broad-context\", \"label\": \"Broad / unspecified\", \"group\": \"Sequence context\", \"definition\": \"Whole-genome, mixed-region or other tasks that do not isolate a specific genomic feature. Presence here does not establish coverage of each feature.\"}]"
     }
   ],
   "task_outputs": [
@@ -308008,6 +308536,19 @@
       "status": "supported",
       "rationale": "Assess a supplied variant’s association with splicing or polyadenylation phenotype; no full-isoform recovery is claimed by this endpoint.",
       "limitations": "Abstract specifies AF, gene-expression and phenotype-specific positional matching; exact PIP thresholds, sample sizes and scorers are not retrievable."
+    },
+    {
+      "id": "ceno-tad-attention-output-review",
+      "task_id": "ceno-tad-attention",
+      "category_id": "output-diagnostic",
+      "evidence_id": "context-ceno-tad-attention",
+      "prediction_form": "Log2 within/across attention enrichment",
+      "scoring_unit": "TAD locus; species aggregate",
+      "position_axis": "none",
+      "structure_scope": "none",
+      "status": "supported",
+      "rationale": "Attention-derived region statistic, not a predicted boundary label.",
+      "limitations": ""
     }
   ],
   "task_feature_scopes": [
@@ -356131,6 +356672,15 @@
       "reason": "not-reported",
       "detail": "The assayed construct is a type-III hammerhead ribozyme. The paper compares it with sTRSV structural data but supplies no organism accession for this exact 45-nt reference; structural comparison alone does not establish its natural taxon.",
       "evidence_id": "rna-origin-roberts-hammerhead"
+    },
+    {
+      "id": "tasks-ceno-tad-attention-evaluation-data-not-released",
+      "entity_table": "tasks",
+      "entity_id": "ceno-tad-attention",
+      "field": "evaluation-data",
+      "reason": "not-released",
+      "detail": "Complete retained locus/input/score manifest is absent from the inspected release.",
+      "evidence_id": "context-ceno-tad-attention"
     }
   ],
   "source_reviews": [
@@ -376752,6 +377302,105 @@
       "scope": "Reviewed full source-specific scoring/adaptation/split definition.",
       "evidence_ids_json": "[\"botanic-final-long-atac\"]",
       "limitations": ""
+    },
+    {
+      "id": "tasks-ceno-tad-attention-review",
+      "entity_table": "tasks",
+      "entity_id": "ceno-tad-attention",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.5; distinct attention target, species, metric and context/checkpoint qualifications.",
+      "evidence_ids_json": "[\"context-ceno-tad-attention\"]",
+      "limitations": "Original full locus manifest and numerical score table are not released."
+    },
+    {
+      "id": "protocols-ceno-tad-attention-context-review",
+      "entity_table": "protocols",
+      "entity_id": "ceno-tad-attention-context",
+      "reviewed": "2026-11-28",
+      "scope": "Matched-locus attention computation and reported aggregation.",
+      "evidence_ids_json": "[\"context-ceno-tad-attention\"]",
+      "limitations": "Context and checkpoint stage vary together; published model inference was not rerun."
+    },
+    {
+      "id": "protocols-ntv3-tracks-atac-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-atac-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-ntv3-tracks-dnase-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-dnase-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-ntv3-tracks-cage-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-cage-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-ntv3-tracks-rna-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-rna-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-ntv3-tracks-histone-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-histone-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-ntv3-tracks-tf-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-tf-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-ntv3-tracks-gro-context-length-review",
+      "entity_table": "protocols",
+      "entity_id": "ntv3-tracks-gro-context-length",
+      "reviewed": "2026-11-28",
+      "scope": "Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.",
+      "evidence_ids_json": "[\"context-ntv3-native-lengths\"]",
+      "limitations": "Exact sampled regions and assay-specific context curves are not released as a processed benchmark table."
+    },
+    {
+      "id": "protocols-spliceai-sites-context-comparison-review",
+      "entity_table": "protocols",
+      "entity_id": "spliceai-sites-context-comparison",
+      "reviewed": "2026-11-28",
+      "scope": "Full Fig. 1E and STAR Methods; actual flanking input and architecture conditions, fixed test cohort and site metrics.",
+      "evidence_ids_json": "[\"context-spliceai-flanks\"]",
+      "limitations": "Context and architecture are changed together; not an isolated inference-context effect."
+    },
+    {
+      "id": "protocols-spliceai-linc-context-comparison-review",
+      "entity_table": "protocols",
+      "entity_id": "spliceai-linc-context-comparison",
+      "reviewed": "2026-11-28",
+      "scope": "Visual inspection of Supplementary Fig. S2A confirms all four context conditions and metrics; lincRNA methods define cohort.",
+      "evidence_ids_json": "[\"context-spliceai-linc-flanks\", \"spliceai-linc-eval\"]",
+      "limitations": "Architecture and training differ with context; no isolated inference-context intervention."
     }
   ],
   "task_redirects": [
@@ -993540,6 +994189,314 @@
       "id": "bacbench",
       "coverage": "Bacterial gene essentiality, operons, protein interactions, antibiotic resistance and organism phenotypes. Input modality varies by task.",
       "procedures": "Embedding-based probes/classifiers and zero-shot comparisons. Essentiality and phenotype protocols group genomes by genus; other tasks use different splits."
+    }
+  ],
+  "protocol_categories": [
+    {
+      "id": "carbon-niah-protocol-context-retrieval",
+      "protocol_id": "carbon-niah-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "primary",
+      "rationale": "Generated exact key/value retrieval across length, depth and distractors.",
+      "evidence_id": "carbon-final-niah-code"
+    },
+    {
+      "id": "carbon-niah-likelihood-diagnostic-context-retrieval",
+      "protocol_id": "carbon-niah-likelihood-diagnostic",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "primary",
+      "rationale": "Auxiliary positive/negative likelihood preference on the same retrieval inputs; not exact generated recovery.",
+      "evidence_id": "carbon-final-niah-code"
+    },
+    {
+      "id": "botanic1-niah-protocol-context-retrieval",
+      "protocol_id": "botanic1-niah-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "primary",
+      "rationale": "Parallel masked-value recovery across sequence lengths and insertion depths.",
+      "evidence_id": "botanic-final-niah"
+    },
+    {
+      "id": "evo-needle-haystack-protocol-context-retrieval",
+      "protocol_id": "evo-needle-haystack-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "primary",
+      "rationale": "Categorical-Jacobian repeated-pattern influence across length and insertion depth; not decoded accuracy.",
+      "evidence_id": "evo2-needle-diagnostic-method"
+    },
+    {
+      "id": "ceno-niah-protocol-context-retrieval",
+      "protocol_id": "ceno-niah-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "primary",
+      "rationale": "Distant needle/query perturbation response across length and insertion depth; not exact key/value recovery.",
+      "evidence_id": "final-ceno-niah-protocol"
+    },
+    {
+      "id": "botanic1-pseudo-perplexity-protocol-context-retrieval",
+      "protocol_id": "botanic1-pseudo-perplexity-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "primary",
+      "rationale": "Matched masked positions and nested contexts; the source also reports fixed-length checkpoint comparisons.",
+      "evidence_id": "botanic-final-pppl"
+    },
+    {
+      "id": "plantcad2-pretraining-mlm-central-context-retrieval",
+      "protocol_id": "plantcad2-pretraining-mlm-central",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Fixed central masked target; contexts 512/1024/2048/4096/8192 bp. Random-mask protocol is excluded.",
+      "evidence_id": "plantcad2-mlm-diagnostic"
+    },
+    {
+      "id": "evo-genetic-code-preferences-protocol-context-retrieval",
+      "protocol_id": "evo-genetic-code-preferences-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Codon-likelihood comparisons across input lengths; plotted ciliate contexts include 50 bp. Source taxon/code and 50 versus 100 bp minimum discrepancies remain in the task evidence.",
+      "evidence_id": "evo2-genetic-code-figure-contexts"
+    },
+    {
+      "id": "evo1-evo-deg-score-context-retrieval-bacteria",
+      "protocol_id": "evo1-evo-deg-score",
+      "category_id": "context-retrieval",
+      "population_id": "bacteria",
+      "relation": "additional",
+      "rationale": "Gene-only versus 8192/65536-bp context; original Evo 1 bacterial cohorts only.",
+      "evidence_id": "evo1-essentiality"
+    },
+    {
+      "id": "evo1-evo-phage-essential-score-context-retrieval",
+      "protocol_id": "evo1-evo-phage-essential-score",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Gene-only versus 8192/65536-bp context in the two original phage cohorts.",
+      "evidence_id": "evo1-essentiality"
+    },
+    {
+      "id": "plantcad2-conservation_within_andropogoneae-mlm-context-retrieval",
+      "protocol_id": "plantcad2-conservation_within_andropogoneae-mlm",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Fixed central conservation target scored after 512–8192-bp centered input crops.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "plantcad2-conservation_within_poaceae_non_tis-mlm-context-retrieval",
+      "protocol_id": "plantcad2-conservation_within_poaceae_non_tis-mlm",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Fixed central conservation target scored after 512–8192-bp centered input crops.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "plantcad2-conservation_within_poaceae_tis-mlm-context-retrieval",
+      "protocol_id": "plantcad2-conservation_within_poaceae_tis-mlm",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Fixed central conservation target scored after 512–8192-bp centered input crops.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "plantcad2-ft-cross_species_acr_train_on_nine_species-lora-context-retrieval",
+      "protocol_id": "plantcad2-ft-cross_species_acr_train_on_nine_species-lora",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "600–4600-bp context comparison with the central 600-bp accessibility target retained.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "plantcad2-ft-cell_type_specific_acr-lora-context-retrieval",
+      "protocol_id": "plantcad2-ft-cell_type_specific_acr-lora",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "600–4600-bp context comparison with the central 600-bp accessibility target retained.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "plantcad2-ft-cross_species_leaf_on_off_expression-lora-context-retrieval",
+      "protocol_id": "plantcad2-ft-cross_species_leaf_on_off_expression-lora",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Source expression context comparison increases upstream/downstream sequence from 1 to 4 kb while retaining the gene target.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "plantcad2-ft-cross_species_leaf_absolute_expression-lora-context-retrieval",
+      "protocol_id": "plantcad2-ft-cross_species_leaf_absolute_expression-lora",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Source expression context comparison increases upstream/downstream sequence from 1 to 4 kb while retaining the gene target.",
+      "evidence_id": "plantcad2-context"
+    },
+    {
+      "id": "botanic1-long-atac-protocol-context-retrieval",
+      "protocol_id": "botanic1-long-atac-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Context-length sweep on matched maize accessibility targets. Pooling/adaptation differ by arm; effective LoRA learning rate changes with context in the reported recipe, so length is not the only intervention.",
+      "evidence_id": "botanic-final-long-atac"
+    },
+    {
+      "id": "botanic1-long-atac-central-lora-context-retrieval",
+      "protocol_id": "botanic1-long-atac-central-lora",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Context-length sweep on matched maize accessibility targets. Pooling/adaptation differ by arm; effective LoRA learning rate changes with context in the reported recipe, so length is not the only intervention.",
+      "evidence_id": "botanic-final-long-atac"
+    },
+    {
+      "id": "botanic1-long-atac-frozen-fixed-context-retrieval",
+      "protocol_id": "botanic1-long-atac-frozen-fixed",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Context-length sweep on matched maize accessibility targets. Pooling/adaptation differ by arm; effective LoRA learning rate changes with context in the reported recipe, so length is not the only intervention.",
+      "evidence_id": "botanic-final-long-atac"
+    },
+    {
+      "id": "botanic1-long-atac-frozen-learned-context-retrieval",
+      "protocol_id": "botanic1-long-atac-frozen-learned",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Context-length sweep on matched maize accessibility targets. Pooling/adaptation differ by arm; effective LoRA learning rate changes with context in the reported recipe, so length is not the only intervention.",
+      "evidence_id": "botanic-final-long-atac"
+    },
+    {
+      "id": "ntv3-agro-expression-protocol-context-retrieval",
+      "protocol_id": "ntv3-agro-expression-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Matched gene cohorts across TSS-centered input lengths; labels and homology-based partitions retained. Ribo-seq TPM is a translation proxy, not measured protein abundance.",
+      "evidence_id": "ntv3-final-agro"
+    },
+    {
+      "id": "ntv3-agro-translation-protocol-context-retrieval",
+      "protocol_id": "ntv3-agro-translation-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Matched gene cohorts across TSS-centered input lengths; labels and homology-based partitions retained. Ribo-seq TPM is a translation proxy, not measured protein abundance.",
+      "evidence_id": "ntv3-final-agro"
+    },
+    {
+      "id": "ntv3-tracks-atac-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-atac-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ntv3-tracks-dnase-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-dnase-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ntv3-tracks-cage-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-cage-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ntv3-tracks-rna-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-rna-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ntv3-tracks-histone-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-histone-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ntv3-tracks-tf-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-tf-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ntv3-tracks-gro-context-length-context-retrieval",
+      "protocol_id": "ntv3-tracks-gro-context-length",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "evidence_id": "context-ntv3-native-lengths"
+    },
+    {
+      "id": "ceno-tad-attention-context-context-retrieval",
+      "protocol_id": "ceno-tad-attention-context",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Matched TAD loci under 8k/131k input and checkpoint settings; retain the checkpoint confounding qualification.",
+      "evidence_id": "context-ceno-tad-attention"
+    },
+    {
+      "id": "spliceai-sites-context-comparison-context-retrieval",
+      "protocol_id": "spliceai-sites-context-comparison",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same held-out coding transcripts under 80/400/2000/10000 total flanking nt; separately trained receptive fields, not same-checkpoint cropping.",
+      "evidence_id": "context-spliceai-flanks"
+    },
+    {
+      "id": "spliceai-native-length-response-protocol-context-retrieval",
+      "protocol_id": "spliceai-native-length-response-protocol",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Native boundary-score response on unedited held-out exon/intron intervals under 80-nt and 10-kb flanking architectures. Context and architecture vary together; this is not a length-edit outcome.",
+      "evidence_id": "spliceai-length-response-method"
+    },
+    {
+      "id": "spliceai-linc-context-comparison-context-retrieval",
+      "protocol_id": "spliceai-linc-context-comparison",
+      "category_id": "context-retrieval",
+      "population_id": null,
+      "relation": "additional",
+      "rationale": "Same lincRNA cohort under 80/400/2000/10000 total flanking nt; coding-trained architecture comparison with no lincRNA adaptation.",
+      "evidence_id": "context-spliceai-linc-flanks"
     }
   ]
 }
