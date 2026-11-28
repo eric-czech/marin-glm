@@ -47056,8 +47056,8 @@
     {
       "id": "context-ntv3-native-lengths",
       "source_id": "ntv3-paper",
-      "locator": "Methods 4.3.9; Supplementary Fig. A.4a",
-      "statement": "Single-length and mixed-length NTv3 checkpoints evaluated at seven input lengths, 16 kb–1 Mb. Identical scored regions are 393216-bp supervised centers of 1-Mb inputs. At shorter lengths, abut the supervised 37.5% centers of consecutive tiles, scoring the same bases at every length. Pearson correlation of predicted/observed log1p tracks at 1-bp resolution, pooled over regions, averaged over tracks/species. Select the mixed-length checkpoint after 5B tokens by validation accuracy averaged over six shorter lengths; test performance is separate. The reported curve is aggregated, not a released modality-by-species curve for each task.",
+      "locator": "Methods 4.3.9; Supplementary Fig. A.4a; Data availability",
+      "statement": "Single-length and mixed-length NTv3 checkpoints evaluated at seven input lengths, 16 kb–1 Mb. Identical scored regions are 393216-bp supervised centers of 1-Mb inputs. At shorter lengths, abut the supervised 37.5% centers of consecutive tiles, scoring the same bases at every length. Pearson correlation of predicted/observed log1p tracks at 1-bp resolution, pooled over regions, averaged over tracks/species. Select the mixed-length checkpoint after 5B tokens by validation accuracy averaged over six shorter lengths; test performance is separate. The reported curve is aggregated, not a released modality-by-species curve for each task. This uses the native fifteen-species post-training corpus. Data availability supplies upstream track accessions and a distinct released eleven-species NTv3 Benchmark; the latter uses 32-kb matched inputs and is not the native context-length experiment. The inspected releases provide native track identities and results, not a packaged input/target bundle for this experiment.",
       "basis": "paper",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13733737/",
       "inspected": "2026-11-28"
@@ -156754,9 +156754,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -156769,9 +156769,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -156784,9 +156784,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -156799,9 +156799,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -156814,9 +156814,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -156829,9 +156829,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -156844,9 +156844,9 @@
       "split_unit": "scored nucleotide / assay track",
       "source_evidence_id": "context-ntv3-native-lengths",
       "requires_embeddings": false,
-      "fitted_component": "No task-specific head fitted for this comparison; use the native post-trained head.",
+      "fitted_component": "A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.",
       "selection": "Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.",
-      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. The source reports the pooled curve; it does not release a separate context curve for every assay target/species.",
+      "notes": "Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. Score correlation against the same measured targets at every length. The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.",
       "variant_id": null
     },
     {
@@ -994405,7 +994405,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
@@ -994414,7 +994414,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
@@ -994423,7 +994423,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
@@ -994432,7 +994432,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
@@ -994441,7 +994441,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
@@ -994450,7 +994450,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
@@ -994459,7 +994459,7 @@
       "category_id": "context-retrieval",
       "population_id": null,
       "relation": "additional",
-      "rationale": "Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.",
+      "rationale": "Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.",
       "evidence_id": "context-ntv3-native-lengths"
     },
     {
