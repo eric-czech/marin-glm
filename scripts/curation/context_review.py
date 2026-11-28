@@ -145,14 +145,18 @@ def populate(d):
             'Ribo-seq TPM is a translation proxy, not measured protein abundance.')
     # Native profile tasks retain their dataset × assay target identity. Add
     # the length-comparison arm instead of relabeling ordinary 1-Mb prediction.
-    native=c.evidence('context-ntv3-native-lengths','ntv3-paper','Methods 4.3.9; Supplementary Fig. A.4a',
+    native=c.evidence('context-ntv3-native-lengths','ntv3-paper','Methods 4.3.9; Supplementary Fig. A.4a; Data availability',
         'Single-length and mixed-length NTv3 checkpoints evaluated at seven input lengths, 16 kb–1 Mb. '
         'Identical scored regions are 393216-bp supervised centers of 1-Mb inputs. At shorter lengths, '
         'abut the supervised 37.5% centers of consecutive tiles, scoring the same bases at every length. '
         'Pearson correlation of predicted/observed log1p tracks at 1-bp resolution, pooled over regions, '
         'averaged over tracks/species. Select the mixed-length checkpoint after 5B tokens by validation '
         'accuracy averaged over six shorter lengths; test performance is separate. The reported curve '
-        'is aggregated, not a released modality-by-species curve for each task.',
+        'is aggregated, not a released modality-by-species curve for each task. '
+        'This uses the native fifteen-species post-training corpus. Data availability supplies upstream '
+        'track accessions and a distinct released eleven-species NTv3 Benchmark; the latter uses '
+        '32-kb matched inputs and is not the native context-length experiment. The inspected releases '
+        'provide native track identities and results, not a packaged input/target bundle for this experiment.',
         url=c.get('sources','ntv3-paper')['url'])
     for task in [t for t in d['tasks'] if t['id'].startswith('ntv3-tracks-')]:
         pid=task['id']+'-context-length'
@@ -161,14 +165,17 @@ def populate(d):
             'Native validation regions select the checkpoint; test regions report accuracy. '
             'Each shorter context tiles the same scored centers; regions follow the native genome partitions.',
             'scored nucleotide / assay track',native,metrics=[('pearson','Pearson(log1p predicted, log1p observed), pooled over regions; published curve averages tracks/species')],
-            fitted='No task-specific head fitted for this comparison; use the native post-trained head.',
+            fitted='A fitted functional-track prediction head is required. NTv3 uses its native post-trained head; a new base model requires functional-track adaptation before this comparison.',
             selection='Mixed-length checkpoint selected on validation accuracy averaged across six lengths below 1 Mb.',
             notes='Seven context conditions: 16384,32768,65536,131072,262144,524288,1048576 bp. '
-                  'The source reports the pooled curve; it does not release a separate context curve for every assay target/species.')
+                  'Score correlation against the same measured targets at every length. '
+                  'The source reports a pooled fifteen-species curve, not a separate context curve for every assay target/species. '
+                  'Native track identities and results are available, but the inspected releases do not package this experiment’s exact input/target evaluation bundle. '
+                  'The released eleven-species NTv3 Benchmark uses 32-kb inputs and is a different experiment.')
         c.review('protocols',pid,'Full Methods 4.3.9 matched-base tiling, checkpoint selection and aggregation.',[native],
             'Exact sampled regions and assay-specific context curves are not released as a processed benchmark table.')
         c.use(task['id'],'ntv3','ntv3',native,protocol=pid)
-        assign(pid,native,'Same scored bases across seven input lengths; ordinary native 1-Mb evaluation remains a separate protocol.')
+        assign(pid,native,'Test whether prediction improves with more context: score the same genomic positions at seven input lengths, 16 kb–1 Mb. Requires a fitted functional-track head; this experiment’s exact input/target evaluation bundle is not packaged in the inspected releases.')
     assign(cp,attention,'Matched TAD loci under 8k/131k input and checkpoint settings; retain the checkpoint confounding qualification.')
 
     splice=c.evidence('context-spliceai-flanks','spliceai-paper','Fig. 1E; STAR Methods, model architecture and model training/testing, PDF p17',

@@ -21,7 +21,7 @@ with sync_playwright() as p:
     assert page.locator('.coverage-dot[data-coverage-task="ceno-niah"][data-row="synthetic"]').count()==1
     assert page.locator('.coverage-dot[data-coverage-task="evo-deg"][data-row="archaea-unresolved"][data-feature="context-retrieval"]').count()==0
     for tid,phrase in [('evo-deg','Gene-only'),('ceno-tad-attention','checkpoint'),
-                       ('ntv3-tracks-rna','Same scored bases'),('spliceai-sites-coding','separately trained')]:
+                       ('ntv3-tracks-rna','Test whether prediction improves with more context'),('spliceai-sites-coding','separately trained')]:
         page.locator(f'.coverage-dot[data-feature="context-retrieval"][data-coverage-task="{tid}"]').first.focus()
         page.wait_for_function('(phrase)=>!document.querySelector(".coverage-tooltip").hidden && document.querySelector(".coverage-tooltip").textContent.includes(phrase)',arg=phrase)
         assert 'Protocol' in page.locator('.coverage-tooltip').inner_text()
