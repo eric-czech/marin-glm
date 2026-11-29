@@ -95,7 +95,13 @@
     state.view??="evaluations";
     if(!["evaluations","splits","sources","plan","audit"].includes(state.view))state.view="evaluations";
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
-    if(!["species","allSpecies","clade"].includes(state.taxonDetail))state.taxonDetail="species";
+    if(!["species","allSpecies","clade"].includes(state.taxonDetail)){
+      state.taxonDetail=db.coverage.organismViews.default;
+      if(state.cellRow&&!db.coverage.presentation.views[state.taxonDetail].rows.some(r=>r.id===state.cellRow)){
+        const compatible=['species','allSpecies'].find(v=>db.coverage.presentation.views[v].rows.some(r=>r.id===state.cellRow));
+        if(compatible)state.taxonDetail=compatible;
+      }
+    }
     for(const key of filterKeys)$(controls[key]).value=state[key]??"";
     // Reveal active secondary controls on shared links and history navigation.
     if(additionalFilterKeys.some(key=>state[key]&&state[key]!==previous[key]))$("more-filters").open=true;
@@ -169,7 +175,7 @@
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);
-    const cellLabel=()=>{const r=db.coverage.presentation.views[state.taxonDetail||'species'].rows.find(r=>r.id===state.cellRow),f=[...db.coverage.features,...db.coverage.groupedFeatures].find(f=>f.id===state.cellFeature);return (r?.displayLabel||state.cellRow)+(f?' × '+f.label:' — all features');};
+    const cellLabel=()=>{const r=db.coverage.presentation.views[state.taxonDetail||'clade'].rows.find(r=>r.id===state.cellRow),f=[...db.coverage.features,...db.coverage.trainingFeatures].find(f=>f.id===state.cellFeature);return (r?.displayLabel||state.cellRow)+(f?' × '+f.label:' — all features');};
     $("active-filters").hidden=!active.length;
     $("clear-filters").disabled=!active.length;
     const secondaryCount=additionalFilterKeys.filter(key=>state[key]).length;

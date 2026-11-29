@@ -116,5 +116,6 @@ def export_coverage(db):
     return dict(tasks=tasks,features=settings['features'],featureGroups=settings['featureGroups'],
                 groupedFeatures=settings['groupedFeatures'],trainingFeatures=training_features,
                 modes=settings['modes'],sources=settings['sources'],references=settings['references'],populationGroups=settings.get('populationGroups',{}),
+                organismViews=settings['organismViews'],
                 presentation=dict(nodes=nodes,views=views,sections=settings['sections'],
                                   gaps=notes['gap'],known=notes['known'],context=notes['context']))

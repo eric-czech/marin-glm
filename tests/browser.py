@@ -148,7 +148,7 @@ with sync_playwright() as p:
     assert page.locator('.coverage-feature').count()==1 and page.locator('.coverage-feature').inner_text()=='CDS'
     reset();page.select_option('#population','phages')
     assert page.locator('.coverage-dot[data-coverage-task="evo-phage-essential"]').count()>0
-    reset();page.locator('.coverage-feature-detail').select_option('individual')
+    reset();page.locator('.coverage-feature-detail').select_option('individual');page.locator('.coverage-detail').select_option('species')
     dots=page.locator('.coverage-dot[data-row="pseudomonadota-sp-562"][data-feature="cds"]')
     expected=set(dots.evaluate_all('(els)=>els.map(e=>e.dataset.coverageTask)'))
     dots.first.click();assert set(rows())==expected
@@ -189,23 +189,16 @@ with sync_playwright() as p:
     for detail in ['allSpecies','clade','species']:
         page.locator('.coverage-detail').select_option(detail)
         assert page.evaluate('new Set([...document.querySelectorAll(".coverage-dot")].map(e=>e.dataset.coverageTask)).size')==TOTAL
-    nodes=page.locator('.coverage-division').evaluate_all('(els)=>els.map(e=>({id:e.dataset.node,parent:e.dataset.displayParent}))')
-    lookup={r['id']:r for r in nodes}
-    assert lookup['bacillota']['parent']=='bacteria'
-    assert lookup['poaceae']['parent']=='monocots'
-    assert lookup['animals']['parent']=='eukaryota'
-    assert not {'obazoa','opisthokonta','bilateria','deuterostomia'}&set(lookup)
-    # Broad groups remain identifiable after their parent headings scroll away.
+    assert page.locator('.coverage-division,.coverage-section').count()==0
+    assert page.locator('.coverage-matrix thead .matrix-division').inner_text().startswith('Division')
+    assert page.locator('.coverage-matrix tbody .matrix-division').count()>5
     assert 'Cellular life' not in page.locator('.coverage-matrix tbody').inner_text()
-    assert page.locator('[data-node="eukaryota"].coverage-domain').count()==1
-    assert page.locator('[data-node="plants"].coverage-major').count()==1
-    assert page.locator('[data-node="plants"] .coverage-branch').count()==0
     page.locator('[data-jump="plants"]').click()
     page.wait_for_function('document.querySelector(".coverage-lineage").textContent==="Eukaryota › Green plants"')
     page.locator('.coverage-scroll').evaluate('(e)=>e.scrollTop+=180')
     page.wait_for_timeout(100)
     assert page.locator('.coverage-lineage').inner_text()=='Eukaryota › Green plants'
-    assert page.locator('[data-node="plants"]').bounding_box()['y']<page.locator('.coverage-scroll').bounding_box()['y']
+    assert page.locator('tr[data-groups~="plants"]').first.bounding_box()['y']<page.locator('.coverage-scroll').bounding_box()['y']
     page.locator('[data-jump="bacteria"]').click()
     page.wait_for_function('document.querySelector(".coverage-lineage").textContent.includes("Bacteria")')
     assert 'Eukaryota' not in page.locator('.coverage-lineage').inner_text()
