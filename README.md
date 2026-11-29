@@ -36,6 +36,7 @@ A task is **dataset × prediction target**. Species, cell types, assay tracks, c
 | `protocols`, `protocol_field_reviews`, `protocol_metrics`, `counts` | Adaptation, interfaces, explicit interpretations of source-null fields, split/selection rules, metrics and qualified counts. |
 | `assay_tracks`, `task_tracks` | Individual released track identities and biological contexts without creating one task per track. |
 | `categories`, `task_categories`, `protocol_categories`, `task_outputs`, `task_feature_scopes` | Application, capability, feature and evaluated-output decisions; cited protocol-specific features can be restricted to a population. |
+| `training_stages`, `training_groups`, `training_components`, `protocol_training_components`, `protocol_collections` | Shared curriculum/data hierarchy, cited protocol/population assignments and source-specific protocol participation. |
 | `source_reviews`, `source_limits` | Completed review scope and precise unreported, unreleased, inaccessible or conflicting fields. |
 | `data_resources`, `task_resources`, `evaluation_resources` | Explicit dataset, manifest, code and result links. |
 | `project_reviews`, `projects`, `project_summaries`, `project_adoptions` | Dedicated benchmark qualification, cited scope/method comparisons and independent use. |
@@ -43,7 +44,7 @@ A task is **dataset × prediction target**. Species, cell types, assay tracks, c
 | `split_synthesis_*` | Strategy summary table, explanations and primary-source citations. |
 | `split_audits`, `split_audit_tasks`, `split_partitions`, `split_comparisons` | Release/cohort scope, denominators and measured separation axes. |
 | `split_audit_files`, `split_examples` | File hashes, revisions and illustrative overlapping pairs. |
-| `plan_steps`, `evaluation_policies`, `policy_collections`, `policy_task_decisions`, `policy_tasks`, `policy_constructions` | Plan steps and source-specific task selections, with scoped release decisions and separate construction annotations. |
+| `plan_steps`, `evaluation_policies`, `policy_collections`, `policy_task_decisions`, `policy_tasks`, `policy_constructions`, `policy_protocols` | Plan steps and source-specific task selections, with scoped release decisions and separate construction annotations. |
 | `coverage_nodes`, `coverage_rows`, `coverage_mappings`, `coverage_settings` | Cited taxonomy assignments and simplified presentation. |
 
 [data/schema.sql](data/schema.sql) defines keys and constraints. [data/catalogue.json](data/catalogue.json) is the committed authoring document; the build inserts it into SQLite and queries SQLite to produce the page payload. Research helpers in `scripts/curation/` are authoring operations, not a chain of migrations run during a normal build.
@@ -108,9 +109,11 @@ Scored output describes what the evaluation measures, independently of the model
 
 A cell-type vector has no genomic position axis. Dense splice labels do not establish a valid transcript chain. A whole-gene or splice-pattern match does not establish UTR, transcript-end, coding-phase, abundance or all-isoform accuracy unless those are actually scored.
 
-Coverage retains **coding sequence** separately from mixed gene elements. Joint gene structures and spliced transcript structures have their own columns. UTRs, translation boundaries, splice sites/junctions and regulatory elements remain distinguishable in the detailed feature view. Complete-structure tasks are not repeated under every constituent feature in the grouped view.
+Coverage defaults to twenty columns organized as **training stage → data group → training-data component**. Pretraining distinguishes sequence content; midtraining distinguishes natural gene/genomic context and synthetic dependencies; posttraining distinguishes MSA conditioning, functional measurements, cellular/activity conditions and DNA/text instructions. The same definitions and protocol-scoped associations drive Plan. Earlier evaluations remain monitored later without duplicated columns. [Definitions and scientific boundaries](docs/training-data.md).
 
-**Retrieval / context length**, under Sequence context, identifies within-input retrieval, distant perturbation diagnostics and explicit comparisons of actual input context. Biological comparisons also retain their target-feature columns. The classification is linked to the qualifying protocol, with population restrictions where necessary: Evo 1 bacterial essentiality comparisons do not extend to the added Evo 2 archaeal cohort. Long inputs, embedding-database retrieval and training-context checkpoint comparisons alone do not qualify. Protocol details and heatmap tooltips distinguish generated recovery, masked reconstruction, influence diagnostics, and comparisons that change architecture or checkpoint together with context. [Assignments and exclusions](docs/context-evaluations.md).
+**Columns: Genomic features** and the Genomic feature filter preserve the biological classifications, including CDS-only versus mixed gene elements, full structures versus individual elements, UTRs, translation boundaries and splice sites/junctions. Output types retain dense/isolated/structured distinctions independently of curriculum stage.
+
+The detailed **Retrieval / context length** feature remains linked to qualifying protocols, with population restrictions. Sequence-only context arms populate midtraining; native functional-track comparisons retain their posttraining measurement columns. Long inputs, embedding-database retrieval and training-context checkpoint comparisons alone do not qualify. [Assignments and exclusions](docs/context-evaluations.md).
 
 [Output audit and source decisions](docs/output-audit.md) explains the important distinctions, including SpliceAI/SpliceAI2, GeneCAD, NTv3, BEND, routing/SAE analyses and sequence diagnostics.
 

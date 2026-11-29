@@ -9,6 +9,35 @@ window.coverageSymbolSVG=(()=>{
   const shapes={circle:'<circle cx="6" cy="6" r="4.5"/>',square:'<rect x="1.5" y="1.5" width="9" height="9"/>',triangle:'<path d="M6 1 11 11H1Z"/>',diamond:'<path d="m6 0 6 6-6 6-6-6Z"/>',hexagon:'<path d="M3 1h6l3 5-3 5H3L0 6Z"/>',cross:'<path d="M4 0h4v4h4v4H8v4H4V8H0V4h4Z"/>'};
   return (name,cls='')=>`<svg viewBox="0 0 12 12" aria-hidden="true" class="${cls}">${shapes[name]}</svg>`;
 })();
+// Both graphics use the same contiguous stage/group spans and leaf ordering.
+window.coverageHeaderBands=function(features){
+  const bands=[];
+  for(const field of (features.some(f=>f.stage)?['stage','group']:['group'])){
+    const out=[];
+    for(const f of features){const id=field==='stage'?f.stage:(f.groupId||f.group),label=field==='stage'?f.stageLabel:f.group,previous=out.at(-1);if(previous?.id===id)previous.n++;else out.push({id,label,n:1,stage:f.stage});}
+    bands.push({field,groups:out});
+  }
+  return bands;
+};
+window.coverageHeaderHTML=function(features,corner,prefix){
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const bands=coverageHeaderBands(features);
+  return '<thead>'+bands.map((b,i)=>`<tr>${i===0?corner.replaceAll('__ROWSPAN__',bands.length+1):''}${b.groups.map(g=>`<th class="${prefix}-${b.field==='stage'?'phase':'feature-group'} group-start" data-header-${b.field}="${esc(g.id)}" colspan="${g.n}" scope="colgroup">${esc(g.label)}</th>`).join('')}</tr>`).join('')+'<tr>'+features.map((f,i)=>`<th class="${prefix==='coverage'?'coverage-feature ':''}${!i||f.group!==features[i-1].group?'group-start ':''}${!i||f.stage!==features[i-1].stage?'stage-start':''}" scope="col"><button type="button" data-${prefix}-feature="${esc(f.id)}" aria-description="${esc(f.definition)}">${esc(f.label)}</button></th>`).join('')+'</tr></thead>';
+};
+window.coverageCellAssignments=function(meta,row,component,field='row'){
+  const found=meta.mappings.filter(m=>m[field]===row).flatMap(m=>m.trainingAssignments||[]).filter(a=>a.component===component);
+  return found.filter((a,i)=>found.findIndex(b=>b.protocol===a.protocol&&b.component===a.component&&b.population===a.population)===i);
+};
+window.coverageProtocolSources=function(task,assignments){
+  return {collections:[...new Set(assignments.flatMap(a=>a.collections||[]).map(id=>task._collectionLabels[id]).filter(Boolean))],models:[...new Set(assignments.flatMap(a=>task._protocolSources[a.protocol]?.models||[]))],papers:[...new Set(assignments.flatMap(a=>task._protocolSources[a.protocol]?.papers||[]))]};
+};
+window.coverageSizeColumns=function(table,available,fixedWidths,minimum){
+  const buttons=[...table.querySelectorAll('thead tr:last-child button')],ctx=document.createElement('canvas').getContext('2d');
+  const widths=buttons.map(b=>{const s=getComputedStyle(b);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;return Math.max(minimum,...b.textContent.split(/[\s/()+-]+/).map(w=>ctx.measureText(w).width+12));});
+  const fixed=fixedWidths.reduce((a,b)=>a+b,0),base=widths.reduce((a,b)=>a+b,0),width=Math.max(fixed+base,available),extra=widths.length?(width-fixed-base)/widths.length:0;
+  table.style.width=width+'px';table.style.minWidth=(fixed+base)+'px';
+  table.querySelectorAll('col').forEach((col,i)=>col.style.width=(i<fixedWidths.length?fixedWidths[i]:widths[i-fixedWidths.length]+extra)+'px');
+};
 // Coverage is a presentation of canonical task IDs, not a second catalogue.
 window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect){
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,15 +48,14 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   let state={},matching=[],rowTasks={},cells={},rows=[],features=[],currentCell=null;
   let lineageRows=[],lineageKey='',lineageFrame=null;
   const parentIncludes=(id,ancestor)=>coveragePopulationIds(id,populations,db.populationGroups).includes(ancestor);
-  element.innerHTML=`<div class="coverage-pane"><div class="coverage-tools"><div class="coverage-nav" aria-label="Jump to a biological division"></div><div class="coverage-controls"><label>Features<select class="coverage-feature-detail"><option value="grouped">Grouped</option><option value="individual">Individual</option></select></label><label>Taxon detail<select class="coverage-detail"><option value="species">Selected organisms</option><option value="allSpecies">Every named species</option><option value="clade">Clades only</option></select></label><button type="button" class="secondary coverage-expand" aria-pressed="false">Expand matrix</button></div></div><div class="coverage-legends"></div><p class="coverage-key">Rows group organisms; columns describe the genomic features tested. Each symbol is one task. A single task can appear in several cells. Hover or focus on a column heading for its definition or a symbol for task details. Select a cell to list its tasks.</p><div class="coverage-scroll" role="region" aria-label="Scrollable organism by genomic feature matrix"><table class="coverage-matrix" aria-label="Task associations by biological division and genomic feature"></table></div><div class="coverage-selection" role="status" aria-live="polite"></div></div><div class="coverage-notes"></div><div class="coverage-tooltip" role="tooltip" hidden></div>`;
+  element.innerHTML=`<div class="coverage-pane"><div class="coverage-tools"><div class="coverage-nav" aria-label="Jump to a biological division"></div><div class="coverage-controls"><label>Columns<select class="coverage-feature-detail"><option value="grouped">Training data</option><option value="individual">Genomic features</option></select></label><label>Taxon detail<select class="coverage-detail"><option value="species">Selected organisms</option><option value="allSpecies">Every named species</option><option value="clade">Clades only</option></select></label><button type="button" class="secondary coverage-expand" aria-pressed="false">Expand matrix</button></div></div><div class="coverage-legends"></div><p class="coverage-key">Rows group organisms; columns describe the genomic features tested. Each symbol is one task. A single task can appear in several cells. Hover or focus on a column heading for its definition or a symbol for task details. Select a cell to list its tasks.</p><div class="coverage-scroll" role="region" aria-label="Scrollable organism by genomic feature matrix"><table class="coverage-matrix" aria-label="Task associations by biological division and genomic feature"></table></div><div class="coverage-selection" role="status" aria-live="polite"></div></div><div class="coverage-notes"></div><div class="coverage-tooltip" role="tooltip" hidden></div>`;
   const $=selector=>element.querySelector(selector),wrap=$('.coverage-scroll'),table=$('.coverage-matrix');
   function resizeColumns(){
     if(!features.length)return;
-    const first=matchMedia('(max-width:850px)').matches?250:300;
-    const featureWidth=state.featureDetail==='individual'?58:76;
-    const width=Math.max(first+features.length*featureWidth,wrap.clientWidth);
-    table.style.width=width+'px';table.style.minWidth=(first+features.length*featureWidth)+'px';
-    table.querySelectorAll('col').forEach((col,i)=>col.style.width=(i?(width-first)/features.length:first)+'px');
+    const first=matchMedia('(max-width:850px)').matches?250:260;
+    coverageSizeColumns(table,wrap.clientWidth,[first],state.featureDetail==='individual'?58:74);
+    const headerRows=table.tHead?.rows;
+    if(headerRows?.length===3){table.style.setProperty('--stage-header-height',headerRows[0].getBoundingClientRect().height+'px');table.style.setProperty('--leaf-header-offset',(headerRows[0].getBoundingClientRect().height+headerRows[1].getBoundingClientRect().height)+'px');}
     queueLineage();
   }
   if(window.ResizeObserver)new ResizeObserver(resizeColumns).observe(wrap);
@@ -56,7 +84,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   }
   function showFeatureTooltip(heading,x,y){
     const f=features.find(f=>f.id===heading.dataset.coverageFeature);
-    placeTooltip(heading,`<strong>${esc(f.label)}</strong><p>${esc(f.definition)}</p>`,x,y);
+    placeTooltip(heading,`<strong>${esc(f.label)}</strong><p>${esc(f.definition)}</p>${f.sampling?`<p><strong>Mixture:</strong> ${esc(f.sampling)}</p>`:""}`,x,y);
   }
   function showTooltip(dot,x,y){
     const t=taskLookup[dot.dataset.coverageTask],meta=db.tasks.find(t=>t.id===dot.dataset.coverageTask);
@@ -66,8 +94,11 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const viewField={clade:'clade',species:'row',allSpecies:'allSpeciesRow'}[state.taxonDetail||'species'];
     const pops=new Set(meta.mappings.filter(m=>m[viewField]===dot.dataset.row).map(m=>m.population));
     const context=dot.dataset.feature==='context-retrieval'?(meta.contextProtocols??[]).filter(c=>!c.population||pops.has(c.population)):[];
-    const contextNames=[...new Set(context.map(c=>t._protocols.find(p=>p.id===c.protocol)?.name).filter(Boolean))];
-    placeTooltip(dot,`<strong>${esc(t.name)}</strong><br>${esc(db.modes[meta.mode])} · ${esc(t._outputLabel)}<dl><dt>Evaluation</dt><dd>${concise(t._collectionNames)}</dd><dt>Paper</dt><dd>${concise(t._paperNames)||'Source in task details'}</dd><dt>Models</dt><dd>${concise(t._modelNames)|| (t._collectionModelNames.length?concise(t._collectionModelNames)+' (collection participants; assay runs not specified)':'Dataset source; no task-specific model run cited')}</dd>${contextNames.length?`<dt>Protocol</dt><dd>${concise(contextNames)}</dd>`:''}</dl><span>${esc(rows.find(r=>r.id===dot.dataset.row)?.label)} × ${esc(features.find(f=>f.id===dot.dataset.feature)?.label)}</span>${context.length?`<p>${esc(context[0].rationale)}</p>`:''}${note||limits?`<p>${esc([note,limits].filter(Boolean).join(' '))}</p>`:''}`,x,y);
+    const training=coverageCellAssignments(meta,dot.dataset.row,dot.dataset.feature,viewField);
+    const qualified=training.length?training:context;
+    const scopedSources=coverageProtocolSources(t,qualified);
+    const contextNames=[...new Set(qualified.map(c=>t._protocols.find(p=>p.id===c.protocol)?.name).filter(Boolean))];
+    placeTooltip(dot,`<strong>${esc(t.name)}</strong><br>${esc(db.modes[meta.mode])} · ${esc(t._outputLabel)}<dl><dt>Evaluation</dt><dd>${concise(scopedSources.collections.length?scopedSources.collections:t._collectionNames)}</dd><dt>Paper</dt><dd>${concise(scopedSources.papers.length?scopedSources.papers:t._paperNames)||'Source in task details'}</dd><dt>Models</dt><dd>${concise(scopedSources.models.length?scopedSources.models:t._modelNames)|| (t._collectionModelNames.length?concise(t._collectionModelNames)+' (collection participants; assay runs not specified)':'Dataset source; no task-specific model run cited')}</dd>${contextNames.length?`<dt>Protocol</dt><dd>${concise(contextNames)}</dd>`:''}</dl><span>${esc(rows.find(r=>r.id===dot.dataset.row)?.label)} × ${esc(features.find(f=>f.id===dot.dataset.feature)?.label)}</span>${qualified.length?`<p>${esc(qualified[0].rationale)}</p>`:''}${note||limits?`<p>${esc([note,limits].filter(Boolean).join(' '))}</p>`:''}`,x,y);
   }
   tooltip.id='coverage-task-tooltip';
   function describe(target,x,y){if(target.hasAttribute('data-coverage-feature'))showFeatureTooltip(target,x,y);else showTooltip(target,x,y);}
@@ -102,7 +133,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const view=state.taxonDetail||'species',field={clade:'clade',species:'row',allSpecies:'allSpeciesRow'}[view];
     const sourceView=tree.views[view]||tree.views.species;
     $('.coverage-detail').value=view;
-    const grouped=state.featureDetail!=='individual',featureSpecs=grouped?db.groupedFeatures:db.features;
+    const grouped=state.featureDetail!=='individual',featureSpecs=grouped?db.trainingFeatures:db.features.map(f=>({...f,group:db.featureGroups.find(g=>g.ids.includes(f.id))?.label||'Genomic features'}));
     $('.coverage-feature-detail').value=grouped?'grouped':'individual';
     const ids=new Set(matching.map(t=>t.id));rowTasks={};cells={};
     for(const [i,meta] of db.tasks.entries()){
@@ -112,7 +143,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
       if(assigned.has('synthetic')&&[...assigned].some(r=>!['synthetic','unknown'].includes(r)))assigned.delete('synthetic');
       for(const rid of assigned){
         (rowTasks[rid]??=[]).push(i);
-        const mappedFeatures=new Set(maps.filter(m=>m[field]===rid).flatMap(m=>grouped?m.groupedFeatures:m.features));
+        const mappedFeatures=new Set(maps.filter(m=>m[field]===rid).flatMap(m=>grouped?m.trainingComponents:m.features));
         for(const f of mappedFeatures)if(grouped||!state.region||state.region===f)(cells[rid+'|'+f]??=[]).push(i);
       }
     }
@@ -167,9 +198,10 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
       for(const r of rows.filter(r=>r.displayParent===parent&&r.placementStatus))out+=dataRow(r,depth,null,displayParent);
       return out;
     }
-    const groups=grouped?[...new Set(featureSpecs.map(f=>f.group))].map(label=>({label,ids:featureSpecs.filter(f=>f.group===label).map(f=>f.id)})):db.featureGroups;
-    const featureGroups=groups.map(g=>({...g,ids:g.ids.filter(id=>features.some(f=>f.id===id))})).filter(g=>g.ids.length);
-    let html='<colgroup><col style="width:300px">'+features.map(()=>'<col style="width:76px">').join('')+'</colgroup><thead><tr><th class="coverage-corner" rowspan="2" scope="col">Biological division / species<br><small>Unique tasks per row</small><span class="coverage-lineage" role="group" aria-label="Current taxonomy group"></span></th>'+featureGroups.map(g=>`<th class="coverage-feature-group" colspan="${g.ids.length}">${esc(g.label)}</th>`).join('')+'</tr><tr>'+features.map(f=>`<th class="coverage-feature" scope="col"><button type="button" data-coverage-feature="${esc(f.id)}" aria-description="${esc(f.definition)}">${esc(f.label)}</button></th>`).join('')+'</tr></thead><tbody>';
+    table.classList.toggle('training-columns',grouped);
+    $('.coverage-key').textContent=grouped?'Rows group organisms. Columns group training data by stage; earlier-stage evaluations remain monitored later without repeated columns. Each symbol is one task with a qualifying protocol. Hover or focus for definitions and protocol details; select a cell to list its tasks.':'Rows group organisms; columns describe genomic features. Each symbol is one task and can appear in several cells. Hover or focus for definitions and details; select a cell to list its tasks.';
+    table.setAttribute('aria-label',grouped?'Tasks by biological division, training stage and training data':'Tasks by biological division and genomic feature');
+    let html='<colgroup><col style="width:300px">'+features.map(()=>'<col style="width:76px">').join('')+'</colgroup>'+coverageHeaderHTML(features,'<th class="coverage-corner" rowspan="__ROWSPAN__" scope="col">Biological division / species<br><small>Unique tasks per row</small><span class="coverage-lineage" role="group" aria-label="Current taxonomy group"></span></th>','coverage')+'<tbody>';
     for(const section of tree.sections){
       if(!rows.some(r=>nodes[r.displayParent].section===section.id))continue;
       if(section.root)html+=`<tr class="coverage-section" data-lineage="${section.root}" data-group="${nodes[section.root].jump}"><th scope="rowgroup" colspan="${features.length+1}">${taxonLink(nodes[section.root].sources[0],section.label)}</th></tr>`;

@@ -15,7 +15,8 @@ INSERT_ORDER=['metadata','sources','papers','evidence','models','model_propertie
               'split_design_protocols','split_design_strategies','split_design_evidence',
               'split_synthesis_sections','split_synthesis_paragraphs','split_synthesis_evidence','split_synthesis_summary_evidence','split_audits','split_audit_tasks',
               'split_partitions','split_comparisons','split_audit_files','split_examples',
-              'plan_steps','evaluation_policies','policy_collections','policy_task_decisions','policy_tasks','policy_constructions']
+              'plan_steps','evaluation_policies','policy_collections','policy_task_decisions','policy_tasks','policy_constructions',
+              'training_stages','training_groups','training_components','protocol_collections','protocol_training_components','policy_protocols']
 
 def load_catalogue(data, db):
     """Insert and validate an authoring document in a supplied SQLite connection."""
@@ -32,6 +33,23 @@ def load_catalogue(data, db):
         (SELECT 1 FROM coverage_mappings m JOIN protocols p ON p.task_id=m.task_id
          WHERE p.id=c.protocol_id AND m.population_id=c.population_id))''').fetchall()
     if bad:raise ValueError(f'Invalid protocol feature or population scope: {[r[0] for r in bad]}')
+    if data.get('training_components'):
+        bad=db.execute('''SELECT p.id FROM protocols p LEFT JOIN protocol_training_components a
+          ON a.protocol_id=p.id WHERE a.id IS NULL''').fetchall()
+        if bad:raise ValueError('Protocol training-data assignment missing: '+str([r[0] for r in bad]))
+        bad=db.execute('''SELECT a.id FROM protocol_training_components a JOIN protocols p ON p.id=a.protocol_id
+          WHERE a.population_id IS NOT NULL AND NOT EXISTS
+          (SELECT 1 FROM coverage_mappings m WHERE m.task_id=p.task_id AND m.population_id=a.population_id)''').fetchall()
+        if bad:raise ValueError('Training-data population outside task: '+str([r[0] for r in bad]))
+        bad=db.execute('''SELECT l.protocol_id FROM protocol_collections l JOIN protocols p ON p.id=l.protocol_id
+          WHERE NOT EXISTS (SELECT 1 FROM evaluation_tasks t WHERE t.task_id=p.task_id AND t.evaluation_id=l.evaluation_id)''').fetchall()
+        if bad:raise ValueError('Protocol collection outside task membership: '+str([r[0] for r in bad]))
+        if db.execute('SELECT COUNT(*) FROM training_components').fetchone()[0]!=20:
+            raise ValueError('The reviewed training-data hierarchy has twenty columns')
+        bad=db.execute('''SELECT l.protocol_id FROM policy_protocols l JOIN protocols p ON p.id=l.protocol_id
+          JOIN policy_task_decisions d ON d.policy_id=l.policy_id AND d.evaluation_id=l.evaluation_id AND d.task_id=l.task_id
+          WHERE p.task_id!=l.task_id OR d.eligible!=1''').fetchall()
+        if bad:raise ValueError('Invalid released protocol scope: '+str([r[0] for r in bad]))
     # A publication can omit data; the catalogue cannot omit its review. Source
     # limits are explicit records, never a queue of unfinished catalogue tasks.
     for table in ['tasks','evaluations','models','papers','protocols']:
