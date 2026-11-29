@@ -460,7 +460,7 @@ class CatalogueTests(unittest.TestCase):
                 # A scoring checkpoint or a fixed template file can live in a
                 # model repository; neither is a general-purpose dataset repo.
                 self.assertTrue(parsed.path.startswith(('/datasets/','/spaces/'))
-                    or row['kind'] in {'results','evaluation-code'}
+                    or row['kind'] in {'results','evaluation-code','manifest'}
                     or parsed.path.endswith('/backbone_metadata.json'),row['id'])
             elif row['host']=='github':
                 self.assertIn(parsed.netloc,{'github.com','raw.githubusercontent.com'},row['id'])

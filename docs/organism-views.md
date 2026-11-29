@@ -8,9 +8,9 @@ The index has three columns: **Division**, **Clade / group**, and **Organism / s
 
 | View | Row definition |
 | --- | --- |
-| Clade | Forty-four recorded biological groups/targets, plus ten broad-population or context entries. Humans remain separate; rodents, non-human primates and remaining mammals have distinct groups. Common names describe examples of recorded members. |
-| Model species | Selected experimental models and production organisms have individual rows, with common and full scientific names. Other identified organisms remain grouped within the same scaffold; selecting a remainder opens Identified organisms at that group. Single-organism groups also show their organism directly. Currently 90 rows. |
-| Identified organisms | Every organism explicitly resolved in the catalogue has a row. This includes operational bacterial names, identifiable strains and subviral targets; it is not an exhaustive inventory of every organism in every evaluation. Broad source populations remain explicit. Currently 189 rows, including 177 explicit taxon IDs. |
+| Clade | Forty-seven recorded biological groups/targets, plus nine broad-population or context entries. Humans remain separate; rodents, non-human primates and remaining mammals have distinct groups. Common names describe examples of recorded members. |
+| Model species | Selected experimental models and production organisms have individual rows, with common and full scientific names. Other identified organisms remain grouped within the same scaffold; selecting a remainder opens Identified organisms at that group. Single-organism groups also show their organism directly. Currently 91 rows. |
+| Identified organisms | Organisms resolved in the catalogue have individual rows. This includes operational bacterial names, identifiable strains and subviral targets; inventories are not exhaustive. Other records remain at their supported resolution. Currently 234 rows, including 224 distinct explicit taxon IDs. |
 
 Resolution comes from released metadata, cited source identities, documented accessions and reviewed taxonomy. An experimental host is not the origin of its target sequence. Pretraining organisms are not automatically evaluation organisms. The view does not require inferring organism identity from all released DNA strings.
 
@@ -21,7 +21,7 @@ The explicit taxon IDs are not a count of formally named species. In particular,
 | Division | Compact biological rows |
 | --- | --- |
 | Eukaryota / Animals | Humans; rodents; non-human primates; other mammals; birds; teleost fishes; amphibians; insects; roundworms; cnidarians. |
-| Eukaryota / Green plants | Grasses, palms and screwpine relatives within flowering plants / monocots; eudicots within flowering plants; mosses and liverworts; lycophytes; chlorophyte algae; streptophyte algae. |
+| Eukaryota / Green plants | Grasses, palms, screwpine relatives and remaining monocots within flowering plants / monocots; eudicots, magnoliids and water lilies within flowering plants; mosses and liverworts; lycophytes; chlorophyte algae; streptophyte algae. |
 | Eukaryota / Fungi | Budding yeasts and fission yeasts within ascomycetes; basidiomycetes. The recorded basidiomycete target is from Rhodotorula yeast. |
 | Eukaryota / Other eukaryotic lineages | Ciliates; apicomplexans; diatoms; amoebozoans; red algae. This navigation group is not a clade. Red algae are not green plants. |
 | Bacteria | Proteobacteria/Pseudomonadota; Firmicutes/Bacillota; Actinobacteria/Actinomycetota; Cyanobacteria; Bacteroidota; Spirochaetota; Mycoplasmatota; Chlorobiota; Thermodesulfobacteriota. |
@@ -34,11 +34,17 @@ Eight identified species previously placed directly under flowering plants are n
 
 ## Scope and aggregation
 
-A source that identifies only mammals, flowering plants, fungi, bacteria, archaea or eukaryotes stays at that supported ancestor, with **Species not specified** as its row label. It does not populate every descendant. Source names remain in row titles and task tooltips/details: for example, the grass source population includes Andropogoneae and Poaceae labels; the viral source population includes unspecified bacteriophages as well as broad virus claims.
+A record resolved only to mammals, flowering plants, fungi, bacteria, archaea or eukaryotes stays at that supported ancestor, with **Species not identified** as its row label. This describes the catalogue's resolution, rather than asserting that the source omitted identifiable species. It does not populate every descendant. Source population names remain in row titles and task tooltips/details.
 
-When a broad population is exactly within a compact leaf group, it can aggregate there in Clade view. For example, a Poaceae-only claim rolls into Grasses. Its separate population entry returns in expanded views. Synthetic constructs without a more informative origin and records whose organisms are not specified appear under Other records. Empty template rows are not retained.
+When a broad population is exactly within a compact leaf group, it can aggregate there in Clade view. For example, a Poaceae-only claim rolls into Grasses. Its separate population entry returns in expanded views. Synthetic constructs without a more informative origin and records whose organisms have not been identified appear under Other records. Empty template rows are not retained.
 
 Each task appears once per displayed row and column. The same task can appear in multiple rows or training-data columns when its cited assignments support them. Aggregation preserves species-specific feature and protocol restrictions. Unique task totals are not numbers of independent assays or released organism-specific cohorts.
+
+## PlantCAD2 species resolution
+
+The MLM diagnostic includes all 65 species with positive test nucleotide counts and model scores in [Table S2](https://pmc.ncbi.nlm.nih.gov/articles/PMC13576720/#mmc3). The [central-token loader](https://github.com/plantcad/plantcad2/blob/badeff54189cbc3011d6a530947e2601c73f4582/pipelines/evolutionary_constraint/run_pretraining_test/main.py#L69) consumes the complete test table; its context metrics are pooled, rather than per-species. [Retained table inspection](../data/plantcad-organism-inspections.json) records all 65 rows and the independently checked manifest checksum. Historical partition-revision uncertainty does not make these organism identities unknown. Non-grass monocots, magnoliids and water lilies retain their actual placements.
+
+Both Poaceae conservation tasks use **Pharus latifolius**: [preparation code](https://github.com/plantcad/plantcad2/blob/badeff54189cbc3011d6a530947e2601c73f4582/pipelines/Poaceae_CDS_PhyloP/0_data_prep/process.R#L3) identifies ASM1935983, which [NCBI resolves to GCA_019359835.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_019359835.1/). Alignment-label taxa are not additional evaluated input species. Expression coverage uses the 26 maize NAM test genomes; fitting and validation species are retained separately. Supplemental rice/tomato transfer protocols have different label definitions and no released processed test cohorts, so they appear in Evaluations without inheriting the released NAM selection in Plan. The maximum-expression task also stays outside the released-data selection: Table S9 supplies aggregate results, not per-example evaluation data.
 
 ## Policy selection
 
@@ -52,4 +58,4 @@ Summary coverage counts combinations with at least one selected task. It does no
 
 `scripts/curation/organism_views.py` authors the row definitions and destinations in `data/catalogue.json`. It is an idempotent curation operation, not a migration chain invoked by builds. SQLite retains the view metadata, population links and cited mappings. `coverageProjection` and the shared index helpers in `site/coverage.js` provide both graphics.
 
-Tests verify that all 740 tasks survive every view; all 1,422 source mappings and 177 organism keys are retained; broad claims do not spread to species; remainders match their identified members; Plan matches every default marker and preserves organism/protocol selection; and the index remains scrollable on narrow screens.
+Tests verify that all 740 tasks survive every view; the 1,487 source mappings cover 224 distinct explicit taxon IDs; broad claims do not spread to species; remainders match their identified members; Plan matches every default marker and preserves organism/protocol selection; and the index remains scrollable on narrow screens. PlantCAD-specific tests check the complete test-species inventory, reference assembly, expression protocol scopes, label overrides and release restrictions.

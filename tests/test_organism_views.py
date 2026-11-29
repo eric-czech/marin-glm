@@ -17,7 +17,7 @@ class OrganismViews(unittest.TestCase):
     def test_three_views_share_group_scaffold_and_preserve_each_task(self):
         self.assertEqual(self.c['organismViews']['default'],'clade')
         self.assertEqual([v['label'] for v in self.c['organismViews']['views']],['Clade','Model species','Identified organisms'])
-        self.assertEqual(len(self.groups),44)
+        self.assertEqual(len(self.groups),47)
         all_tasks={t['id'] for t in self.c['tasks']}
         for view,x in self.views.items():
             self.assertEqual({self.c['tasks'][i]['id'] for ids in x['rowTasks'].values() for i in ids},all_tasks)
