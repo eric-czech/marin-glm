@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri()
     page.goto(url);page.wait_for_selector('.coverage-dot')
-    assert page.locator('.coverage-feature').count()==20
+    assert page.locator('.coverage-feature').count()==22
     assert page.locator('.coverage-phase').all_text_contents()==['Pretraining','Midtraining','Posttraining']
     assert page.locator('.coverage-matrix thead tr').count()==3
     assert page.locator('[data-coverage-feature="post-msa"]').count()==1

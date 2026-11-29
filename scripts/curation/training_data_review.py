@@ -14,9 +14,10 @@ CENO = 'https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_R
 HIERARCHY = [
  ('pretraining', 'Pretraining', 'Sequence content and diversity; conventional downstream probes and fine-tunes evaluate the sequence-pretrained backbone.', [
   ('pre-gene-rna', 'Gene and RNA sequence', [
-   ('pre-coding', 'Coding DNA', 'Protein-coding sequence, coding variation and coding-sequence generation. CDS-only tasks remain separate from mixed gene annotation.', 'Vary the share and diversity of CDS sequences; preserve complete coding regions when the target requires them.'),
+   ('pre-coding', 'Coding sequences (CDS)', 'Protein-coding nucleotide sequence, coding variation and coding-sequence generation, supplied in DNA or RNA alphabet. CDS-only tasks remain separate from mixed gene annotation.', 'Vary the share and diversity of CDS sequences; preserve complete coding regions when the target requires them and record DNA/RNA alphabet conversion.'),
    ('pre-genes', 'Gene bodies / splice boundaries', 'Genomic gene sequence retaining introns, exon and splice boundaries, and translation boundaries; includes dense annotation and complete gene-structure recovery.', 'Vary gene-body and boundary-containing sequence, rather than replacing it with extracted CDS alone.'),
-   ('pre-mrna', 'UTRs / mature mRNA', 'Untranslated regions and mature or reporter transcripts; sequence-based stability, translation, localization and binding readouts remain pretraining evaluations.', 'Vary UTR and spliced-transcript content, retaining coding/UTR relationships where the evaluated input supports them.'),
+   ('pre-utr', 'UTR sequences', '5′/3′ untranslated-region sequence, variants and annotations. Includes variable UTR reporter libraries with fixed backbones; a supplied reporter backbone does not establish evaluation across complete transcripts.', 'Vary natural and synthetic UTR sequence and its relevant flanks. Preserve whether a UTR is an input, a perturbed region or an annotation target.'),
+   ('pre-mrna', 'Mature mRNA', 'Assembled mature transcripts and variable transcript constructs, preserving CDS–UTR relationships where supplied. Sequence-based stability, translation, localization and binding probes remain pretraining evaluations. Short isolated exons and UTR-only reporter variation are separate.', 'Vary mature-transcript content and preserved regional relationships. Record truncation, region selection and auxiliary CDS/splice input annotations; supplying a transcript does not test its reconstruction from genomic DNA.'),
    ('pre-ncrna', 'Noncoding RNA', 'Functional noncoding RNA, including rRNA, tRNA, ribozymes, aptamers, lncRNA and other ncRNA classes.', 'Vary functional RNA families and sequence diversity without equating RNA fitness labels with functional-track posttraining.'),
   ]),
   ('pre-regulatory', 'Regulatory and chromatin-associated sequence', [
@@ -32,16 +33,19 @@ HIERARCHY = [
  ]),
  ('midtraining', 'Midtraining', 'Context extension: explicit comparisons of context use or controlled long-range dependencies. These evaluations remain monitored after posttraining.', [
   ('mid-natural', 'Natural sequence context', [
-   ('mid-gene', 'Long gene-centered sequence', 'Qualifying context comparisons centered on genes or gene-linked targets, with the source target/readout and architecture/checkpoint confounds retained.', 'Vary long gene-centered windows preserving internal structure and increasingly distant flanks. Long input alone is insufficient.'),
+   ('mid-gene', 'Long genes / transcripts', 'Qualifying context comparisons on genomic gene-centered sequence or assembled transcripts, with the source target/readout and architecture/checkpoint confounds retained. Genomic and mature-transcript inputs remain distinct protocols.', 'Vary gene-centered windows or transcript context while preserving the scored target and internal relationships. Long input, continuation or infilling alone is insufficient.'),
    ('mid-genomic', 'Long contiguous genomic sequence', 'Matched-target sequence prediction/conservation or chromatin-context comparisons using increasingly wide natural genomic windows.', 'Vary longer natural genomic intervals and preserved continuity across loci; distinguish a length intervention from changing checkpoints or architectures.'),
   ]),
   ('mid-synthetic', 'Synthetic sequence context', [
    ('mid-synthetic', 'Synthetic long-range dependencies', 'Controlled repeated patterns, key/value associations, distractors and dependency distances. Decoded retrieval, masked reconstruction and perturbation influence remain distinct protocols.', 'Synthetic training examples are an optional mixture experiment; benchmark examples are evaluation inputs, not a proposed training corpus.'),
   ]),
  ]),
- ('posttraining', 'Posttraining', 'Additional aligned context, functional measurements or conditioning interfaces used to train the intended system. This does not reclassify ordinary backbone benchmarks as posttraining.', [
+ ('posttraining', 'Posttraining', 'Additional aligned context, structural data, functional measurements or conditioning interfaces used to train the intended system. This does not reclassify ordinary backbone benchmarks as posttraining.', [
   ('post-evolution', 'Evolutionary context', [
    ('post-msa', 'Sequence + homologous alignments (MSAs)', 'Target sequences processed together with aligned homologous rows. Includes CENO-P adaptation and alignment-native GPN-Star reference protocols; GPN-Star is not described as a posttrained single-sequence model.', 'Vary alignment depth, evolutionary distance, genomic coverage and row/column processing. Independently sampled homologs are pretraining diversity, not this interface.'),
+  ]),
+  ('post-structure', 'Structural information', [
+   ('post-rna-structure', 'RNA sequence + structural data', 'RNA sequence paired with secondary structure, reactivity measurements or 3D coordinates for dedicated structural adaptation or conditioning, including inverse folding and imputation with observed structural inputs. Ordinary sequence-only structure probes or benchmark fine-tunes remain with their sequence component.', 'Vary paired RNA–structure data and structural input coverage. Record measured versus predicted annotations, 2D versus 3D targets, and which structural information is supplied at inference. An external folding score alone does not establish this interface.'),
   ]),
   ('post-measurements', 'Functional measurements', [
    ('post-expression', 'DNA + expression profiles', 'Native prediction of quantitative transcription/expression profiles and effects derived from those functional predictors.', 'Pair DNA with measured RNA-seq, CAGE, PRO-cap, GRO-seq or related expression targets and their assay/context metadata.'),
@@ -50,7 +54,7 @@ HIERARCHY = [
   ]),
   ('post-conditions', 'Conditions and instructions', [
    ('post-cell', 'Sequence + cell-state information', 'Additional cellular-state information conditions functional predictions, such as single-cell or RBP-expression signatures. Auxiliary cell-encoder-only diagnostics do not use DNA.', 'Vary matched cellular conditions and expression/signature inputs; fixed cell labels used only for an ordinary probe do not qualify.'),
-   ('post-activity', 'Sequence + activity conditions', 'Generation trained with requested activity or selectivity conditions and corresponding functional measurements.', 'Vary measured activity/conditioned design data. External-oracle ranking or inference-only optimization alone does not qualify.'),
+   ('post-activity', 'Sequence + design conditions', 'Generation trained with requested activity, selectivity, RNA-class or taxonomic conditions. Record whether controls are functional measurements or biological identity labels; a label-prediction probe is not conditional design.', 'Vary sequence paired with learned design conditions and record the actual condition type. Requested activity requires functional evidence. External-oracle ranking or inference-only optimization alone does not qualify; structural, cell-state and text interfaces retain separate columns.'),
    ('post-text', 'Sequence + text instructions', 'DNA-containing instructions/questions and trained textual or sequence responses, including Carbon-X task protocols.', 'Vary sequence/text instruction examples and response objectives rather than treating chat-form answers as ordinary likelihood scores.'),
   ]),
  ]),
@@ -111,9 +115,9 @@ def add_ceno_p(c, d):
         ['ceno-eval-methods','ceno-p-evaluations','ceno-p-architecture'],'MSA score/alignment manifests and other source-specific cohorts remain explicitly unreleased; a shared task does not establish a shared scored subset.')
 
 
-def populate(d):
+def populate_hierarchy(d):
+    """Update shared definitions independently of protocol and policy authoring."""
     c=Catalogue(d)
-    add_ceno_p(c,d)
     d['training_stages']=[];d['training_groups']=[];d['training_components']=[]
     for si,(sid,name,description,groups) in enumerate(HIERARCHY):
         c.put('training_stages',dict(id=sid,name=name,sort_order=si,description=description))
@@ -121,6 +125,13 @@ def populate(d):
             c.put('training_groups',dict(id=gid,stage_id=sid,label=label,sort_order=gi))
             for fi,(fid,flabel,definition,sampling) in enumerate(components):
                 c.put('training_components',dict(id=fid,group_id=gid,label=flabel,definition=definition,sampling_note=sampling,sort_order=fi))
+    return d
+
+
+def populate(d):
+    c=Catalogue(d)
+    add_ceno_p(c,d)
+    populate_hierarchy(d)
     tasks={t['id']:t for t in d['tasks']};cats=collections.defaultdict(set)
     for r in d['task_categories']:cats[r['task_id']].add(r['category_id'])
     cds={r['task_id']:r['scope'] for r in d['task_feature_scopes'] if r['feature_id']=='cds'}
@@ -150,7 +161,8 @@ def populate(d):
         if outputs[t['id']]['category_id']=='output-linked-structure':out.append('pre-genes')
         elif cds.get(t['id']) in ('restricted-target','protein-reference'):out.append('pre-coding')
         elif cs&{'gene','cds','exon','intron','splice','transcript','splice-junction','translation-start','translation-stop'}:out.append('pre-genes')
-        if cs&{'utr','utr5','utr3','mrna'}:out.append('pre-mrna')
+        if cs&{'utr','utr5','utr3'}:out.append('pre-utr')
+        if 'mrna' in cs:out.append('pre-mrna')
         if cs&{'ncrna','lncrna','rrna','trna','ribozyme','aptamer'}:out.append('pre-ncrna')
         if cs&{'promoter','terminator','polya'}:out.append('pre-promoters')
         if cs&{'enhancer','tfbs'}:out.append('pre-enhancers')

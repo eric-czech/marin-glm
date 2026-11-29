@@ -21017,6 +21017,54 @@
       "availability": "available",
       "sha256": null,
       "notes": "Bibliographic citation in the official model release. Dataset and split statements use the inspected release/evaluator, not an abstract or inferred paper content."
+    },
+    {
+      "id": "rna-column-input-utr-variants-bohn-utr3-source",
+      "title": "mRNABench transcript input annotations: utr-variants-bohn-utr3.parquet",
+      "url": "https://huggingface.co/datasets/morrislab/utr-variants-bohn/blob/d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f/utr-variants-bohn-utr3.parquet",
+      "kind": "inspection",
+      "version": "d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f",
+      "local_path": "data/rna-column-inspections.json",
+      "retrieved": "2026-11-29",
+      "availability": "available",
+      "sha256": "b5c6844320c258ca39f78be2b1366ba33abd4ef32446d7964edda89e3f6db1a3",
+      "notes": null
+    },
+    {
+      "id": "rna-column-input-utr-variants-bohn-utr5-source",
+      "title": "mRNABench transcript input annotations: utr-variants-bohn-utr5.parquet",
+      "url": "https://huggingface.co/datasets/morrislab/utr-variants-bohn/blob/d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f/utr-variants-bohn-utr5.parquet",
+      "kind": "inspection",
+      "version": "d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f",
+      "local_path": "data/rna-column-inspections.json",
+      "retrieved": "2026-11-29",
+      "availability": "available",
+      "sha256": "b5c6844320c258ca39f78be2b1366ba33abd4ef32446d7964edda89e3f6db1a3",
+      "notes": null
+    },
+    {
+      "id": "rna-column-input-vep-traitgym-complex-source",
+      "title": "mRNABench transcript input annotations: vep-traitgym-complex.parquet",
+      "url": "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/blob/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-complex.parquet",
+      "kind": "inspection",
+      "version": "a085525d5f6cadb50122c3b6b5b8e5e63c2a868a",
+      "local_path": "data/rna-column-inspections.json",
+      "retrieved": "2026-11-29",
+      "availability": "available",
+      "sha256": "b5c6844320c258ca39f78be2b1366ba33abd4ef32446d7964edda89e3f6db1a3",
+      "notes": null
+    },
+    {
+      "id": "rna-column-input-vep-traitgym-mendelian-source",
+      "title": "mRNABench transcript input annotations: vep-traitgym-mendelian.parquet",
+      "url": "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/blob/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-mendelian.parquet",
+      "kind": "inspection",
+      "version": "a085525d5f6cadb50122c3b6b5b8e5e63c2a868a",
+      "local_path": "data/rna-column-inspections.json",
+      "retrieved": "2026-11-29",
+      "availability": "available",
+      "sha256": "b5c6844320c258ca39f78be2b1366ba33abd4ef32446d7964edda89e3f6db1a3",
+      "notes": null
     }
   ],
   "papers": [
@@ -50906,6 +50954,60 @@
       "statement": "All 1,175 genome IDs needed by the five selected GIDEON targets occur in the public DNA release; zero labeled genomes lack a matching input ID. The complete genome_name columns were read using bounded HTTP ranges (3,449,723 bytes); dna_sequence columns were not read. Whole-genome storage and inference cost remains material.",
       "basis": "data",
       "url": "https://huggingface.co/datasets/macwiatrak/bacbench-phenotypic-traits-dna/tree/ab25b3a84dc5022757ff6230e5b84135af195510",
+      "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-column-sample-construct",
+      "source_id": "src-mrna-mrl-sample-egfp-data",
+      "locator": "MRLSample docstring; PRIMER_SEQ/EGFP_CDS/MCHERRY_CDS; _process_raw_data",
+      "statement": "Each Sample library varies a 5′ UTR while adding a fixed primer and EGFP or mCherry backbone. The released full reporter strings therefore support UTR variation, not variation across complete mature transcripts. UTR, full-reporter and model-truncated inputs must be distinguished.",
+      "basis": "code",
+      "url": "https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/mrl_sample.py",
+      "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-column-traitgym-transcripts",
+      "source_id": "src-mrna-vep-traitgym-complex-data",
+      "locator": "_generate_dataset_from_scratch; _generate_sequence_context; _convert_zero_shot_to_lp",
+      "statement": "The mRNABench TraitGym adapter restricts variants to 5′/3′ UTRs but supplies assembled reference/variant transcript sequences and CDS/splice input annotations. This is UTR-target evaluation in mature-transcript context; it is distinct from the genomic-window TraitGym protocols.",
+      "basis": "code",
+      "url": "https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/vep_traitgym.py",
+      "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-column-input-utr-variants-bohn-utr3",
+      "source_id": "rna-column-input-utr-variants-bohn-utr3-source",
+      "locator": "Complete pinned sequence/cds/splice/transcript_id columns",
+      "statement": "All 107 released rows have transcript IDs, CDS and splice annotations, with both input-track lengths equal to sequence length. The target remains UTR-specific; transcript context and auxiliary annotations are supplied inputs, not gene/splice reconstruction outputs.",
+      "basis": "data",
+      "url": "https://huggingface.co/datasets/morrislab/utr-variants-bohn/blob/d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f/utr-variants-bohn-utr3.parquet",
+      "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-column-input-utr-variants-bohn-utr5",
+      "source_id": "rna-column-input-utr-variants-bohn-utr5-source",
+      "locator": "Complete pinned sequence/cds/splice/transcript_id columns",
+      "statement": "All 128 released rows have transcript IDs, CDS and splice annotations, with both input-track lengths equal to sequence length. The target remains UTR-specific; transcript context and auxiliary annotations are supplied inputs, not gene/splice reconstruction outputs.",
+      "basis": "data",
+      "url": "https://huggingface.co/datasets/morrislab/utr-variants-bohn/blob/d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f/utr-variants-bohn-utr5.parquet",
+      "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-column-input-vep-traitgym-complex",
+      "source_id": "rna-column-input-vep-traitgym-complex-source",
+      "locator": "Complete pinned sequence/cds/splice/transcript_id columns",
+      "statement": "All 1,707 released rows have transcript IDs, CDS and splice annotations, with both input-track lengths equal to sequence length. The target remains UTR-specific; transcript context and auxiliary annotations are supplied inputs, not gene/splice reconstruction outputs.",
+      "basis": "data",
+      "url": "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/blob/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-complex.parquet",
+      "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-column-input-vep-traitgym-mendelian",
+      "source_id": "rna-column-input-vep-traitgym-mendelian-source",
+      "locator": "Complete pinned sequence/cds/splice/transcript_id columns",
+      "statement": "All 2,616 released rows have transcript IDs, CDS and splice annotations, with both input-track lengths equal to sequence length. The target remains UTR-specific; transcript context and auxiliary annotations are supplied inputs, not gene/splice reconstruction outputs.",
+      "basis": "data",
+      "url": "https://huggingface.co/datasets/morrislab/vep-traitgym-mrna/blob/a085525d5f6cadb50122c3b6b5b8e5e63c2a868a/vep-traitgym-mendelian.parquet",
       "inspected": "2026-11-29"
     }
   ],
@@ -289366,6 +289468,132 @@
       "field": "training_data",
       "evidence_id": "ceno-p-architecture",
       "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "mrna-vep-traitgym-complex-protocol",
+      "field": "training_components",
+      "evidence_id": "rna-column-traitgym-transcripts",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "mrna-vep-traitgym-mendelian-protocol",
+      "field": "training_components",
+      "evidence_id": "rna-column-traitgym-transcripts",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-rnagym",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-cv-min_similarity-protocol",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-cv-random-protocol",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-nabench-zero",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-nabench-random",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-nabench-position",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-nabench-few-shot",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-julien-2016-mrna-nabench-transfer",
+      "field": "training_components",
+      "evidence_id": "completion-julien",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-rnagym",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-cv-min_similarity-protocol",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-cv-random-protocol",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-nabench-zero",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-nabench-random",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-nabench-position",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-nabench-few-shot",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "rnagym-ke-2017-mrna-nabench-transfer",
+      "field": "training_components",
+      "evidence_id": "completion-ke",
+      "note": "Short exon assay; excluded from mature-transcript coverage."
     }
   ],
   "project_reviews": [
@@ -1017421,7 +1017649,7 @@
       "id": "posttraining",
       "name": "Posttraining",
       "sort_order": 2,
-      "description": "Additional aligned context, functional measurements or conditioning interfaces used to train the intended system. This does not reclassify ordinary backbone benchmarks as posttraining."
+      "description": "Additional aligned context, structural data, functional measurements or conditioning interfaces used to train the intended system. This does not reclassify ordinary backbone benchmarks as posttraining."
     }
   ],
   "training_groups": [
@@ -1017462,25 +1017690,31 @@
       "sort_order": 0
     },
     {
+      "id": "post-structure",
+      "stage_id": "posttraining",
+      "label": "Structural information",
+      "sort_order": 1
+    },
+    {
       "id": "post-measurements",
       "stage_id": "posttraining",
       "label": "Functional measurements",
-      "sort_order": 1
+      "sort_order": 2
     },
     {
       "id": "post-conditions",
       "stage_id": "posttraining",
       "label": "Conditions and instructions",
-      "sort_order": 2
+      "sort_order": 3
     }
   ],
   "training_components": [
     {
       "id": "pre-coding",
       "group_id": "pre-gene-rna",
-      "label": "Coding DNA",
-      "definition": "Protein-coding sequence, coding variation and coding-sequence generation. CDS-only tasks remain separate from mixed gene annotation.",
-      "sampling_note": "Vary the share and diversity of CDS sequences; preserve complete coding regions when the target requires them.",
+      "label": "Coding sequences (CDS)",
+      "definition": "Protein-coding nucleotide sequence, coding variation and coding-sequence generation, supplied in DNA or RNA alphabet. CDS-only tasks remain separate from mixed gene annotation.",
+      "sampling_note": "Vary the share and diversity of CDS sequences; preserve complete coding regions when the target requires them and record DNA/RNA alphabet conversion.",
       "sort_order": 0
     },
     {
@@ -1017492,12 +1017726,20 @@
       "sort_order": 1
     },
     {
+      "id": "pre-utr",
+      "group_id": "pre-gene-rna",
+      "label": "UTR sequences",
+      "definition": "5′/3′ untranslated-region sequence, variants and annotations. Includes variable UTR reporter libraries with fixed backbones; a supplied reporter backbone does not establish evaluation across complete transcripts.",
+      "sampling_note": "Vary natural and synthetic UTR sequence and its relevant flanks. Preserve whether a UTR is an input, a perturbed region or an annotation target.",
+      "sort_order": 2
+    },
+    {
       "id": "pre-mrna",
       "group_id": "pre-gene-rna",
-      "label": "UTRs / mature mRNA",
-      "definition": "Untranslated regions and mature or reporter transcripts; sequence-based stability, translation, localization and binding readouts remain pretraining evaluations.",
-      "sampling_note": "Vary UTR and spliced-transcript content, retaining coding/UTR relationships where the evaluated input supports them.",
-      "sort_order": 2
+      "label": "Mature mRNA",
+      "definition": "Assembled mature transcripts and variable transcript constructs, preserving CDS–UTR relationships where supplied. Sequence-based stability, translation, localization and binding probes remain pretraining evaluations. Short isolated exons and UTR-only reporter variation are separate.",
+      "sampling_note": "Vary mature-transcript content and preserved regional relationships. Record truncation, region selection and auxiliary CDS/splice input annotations; supplying a transcript does not test its reconstruction from genomic DNA.",
+      "sort_order": 3
     },
     {
       "id": "pre-ncrna",
@@ -1017505,7 +1017747,7 @@
       "label": "Noncoding RNA",
       "definition": "Functional noncoding RNA, including rRNA, tRNA, ribozymes, aptamers, lncRNA and other ncRNA classes.",
       "sampling_note": "Vary functional RNA families and sequence diversity without equating RNA fitness labels with functional-track posttraining.",
-      "sort_order": 3
+      "sort_order": 4
     },
     {
       "id": "pre-promoters",
@@ -1017558,9 +1017800,9 @@
     {
       "id": "mid-gene",
       "group_id": "mid-natural",
-      "label": "Long gene-centered sequence",
-      "definition": "Qualifying context comparisons centered on genes or gene-linked targets, with the source target/readout and architecture/checkpoint confounds retained.",
-      "sampling_note": "Vary long gene-centered windows preserving internal structure and increasingly distant flanks. Long input alone is insufficient.",
+      "label": "Long genes / transcripts",
+      "definition": "Qualifying context comparisons on genomic gene-centered sequence or assembled transcripts, with the source target/readout and architecture/checkpoint confounds retained. Genomic and mature-transcript inputs remain distinct protocols.",
+      "sampling_note": "Vary gene-centered windows or transcript context while preserving the scored target and internal relationships. Long input, continuation or infilling alone is insufficient.",
       "sort_order": 0
     },
     {
@@ -1017585,6 +1017827,14 @@
       "label": "Sequence + homologous alignments (MSAs)",
       "definition": "Target sequences processed together with aligned homologous rows. Includes CENO-P adaptation and alignment-native GPN-Star reference protocols; GPN-Star is not described as a posttrained single-sequence model.",
       "sampling_note": "Vary alignment depth, evolutionary distance, genomic coverage and row/column processing. Independently sampled homologs are pretraining diversity, not this interface.",
+      "sort_order": 0
+    },
+    {
+      "id": "post-rna-structure",
+      "group_id": "post-structure",
+      "label": "RNA sequence + structural data",
+      "definition": "RNA sequence paired with secondary structure, reactivity measurements or 3D coordinates for dedicated structural adaptation or conditioning, including inverse folding and imputation with observed structural inputs. Ordinary sequence-only structure probes or benchmark fine-tunes remain with their sequence component.",
+      "sampling_note": "Vary paired RNA–structure data and structural input coverage. Record measured versus predicted annotations, 2D versus 3D targets, and which structural information is supplied at inference. An external folding score alone does not establish this interface.",
       "sort_order": 0
     },
     {
@@ -1017622,9 +1017872,9 @@
     {
       "id": "post-activity",
       "group_id": "post-conditions",
-      "label": "Sequence + activity conditions",
-      "definition": "Generation trained with requested activity or selectivity conditions and corresponding functional measurements.",
-      "sampling_note": "Vary measured activity/conditioned design data. External-oracle ranking or inference-only optimization alone does not qualify.",
+      "label": "Sequence + design conditions",
+      "definition": "Generation trained with requested activity, selectivity, RNA-class or taxonomic conditions. Record whether controls are functional measurements or biological identity labels; a label-prediction probe is not conditional design.",
+      "sampling_note": "Vary sequence paired with learned design conditions and record the actual condition type. Requested activity requires functional evidence. External-oracle ranking or inference-only optimization alone does not qualify; structural, cell-state and text interfaces retain separate columns.",
       "sort_order": 1
     },
     {
@@ -1017698,15 +1017948,6 @@
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "evo2-review-depmap",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "evo-mrna-decay-zero--pre-mrna--all",
-      "protocol_id": "evo-mrna-decay-zero",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "evo2-review-decay",
       "attribution": "curatorial"
     },
     {
@@ -1018106,15 +1018347,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "traitgym-mendelian-zero--pre-mrna--all",
-      "protocol_id": "traitgym-mendelian-zero",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "traitgym-definition",
-      "attribution": "curatorial"
-    },
-    {
       "id": "traitgym-mendelian-zero--pre-promoters--all",
       "protocol_id": "traitgym-mendelian-zero",
       "component_id": "pre-promoters",
@@ -1018145,15 +1018377,6 @@
       "id": "traitgym-mendelian-probe--pre-genes--all",
       "protocol_id": "traitgym-mendelian-probe",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "traitgym-mendelian-model",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "traitgym-mendelian-probe--pre-mrna--all",
-      "protocol_id": "traitgym-mendelian-probe",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "traitgym-mendelian-model",
@@ -1018196,15 +1018419,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "traitgym-complex-zero--pre-mrna--all",
-      "protocol_id": "traitgym-complex-zero",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "traitgym-definition",
-      "attribution": "curatorial"
-    },
-    {
       "id": "traitgym-complex-zero--pre-promoters--all",
       "protocol_id": "traitgym-complex-zero",
       "component_id": "pre-promoters",
@@ -1018235,15 +1018449,6 @@
       "id": "traitgym-complex-probe--pre-genes--all",
       "protocol_id": "traitgym-complex-probe",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "traitgym-complex-model",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "traitgym-complex-probe--pre-mrna--all",
-      "protocol_id": "traitgym-complex-probe",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "traitgym-complex-model",
@@ -1019933,15 +1020138,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "pgb-lncrna-protocol--pre-mrna--all",
-      "protocol_id": "pgb-lncrna-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-pgb-primary-methods",
-      "attribution": "curatorial"
-    },
-    {
       "id": "pgb-lncrna-protocol--pre-ncrna--all",
       "protocol_id": "pgb-lncrna-protocol",
       "component_id": "pre-ncrna",
@@ -1020032,15 +1020228,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "pgb-lncrna-agro-methods--pre-mrna--all",
-      "protocol_id": "pgb-lncrna-agro-methods",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-pgb-primary-methods",
-      "attribution": "curatorial"
-    },
-    {
       "id": "pgb-lncrna-agro-methods--pre-ncrna--all",
       "protocol_id": "pgb-lncrna-agro-methods",
       "component_id": "pre-ncrna",
@@ -1020104,36 +1020291,9 @@
       "attribution": "curatorial"
     },
     {
-      "id": "mrna-eclip-binding-k562-protocol--pre-mrna--all",
-      "protocol_id": "mrna-eclip-binding-k562-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-eclip-binding-hepg2-protocol--pre-mrna--all",
-      "protocol_id": "mrna-eclip-binding-hepg2-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
       "id": "mrna-go-bp-protocol--pre-genes--all",
       "protocol_id": "mrna-go-bp-protocol",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-go-bp-protocol--pre-mrna--all",
-      "protocol_id": "mrna-go-bp-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "final-mrna-probe-semantics",
@@ -1020149,15 +1020309,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "mrna-go-cc-protocol--pre-mrna--all",
-      "protocol_id": "mrna-go-cc-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
       "id": "mrna-go-mf-protocol--pre-genes--all",
       "protocol_id": "mrna-go-mf-protocol",
       "component_id": "pre-genes",
@@ -1020167,189 +1020318,9 @@
       "attribution": "curatorial"
     },
     {
-      "id": "mrna-go-mf-protocol--pre-mrna--all",
-      "protocol_id": "mrna-go-mf-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-rnahl-human-protocol--pre-mrna--all",
-      "protocol_id": "mrna-rnahl-human-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-rnahl-mouse-protocol--pre-mrna--all",
-      "protocol_id": "mrna-rnahl-mouse-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-rna-loc-fazal-protocol--pre-mrna--all",
-      "protocol_id": "mrna-rna-loc-fazal-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "mrna-catalog",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-rna-lifecycle-ietswaart-protocol--pre-mrna--all",
-      "protocol_id": "mrna-rna-lifecycle-ietswaart-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
       "id": "mrna-prot-loc-protocol--pre-genes--all",
       "protocol_id": "mrna-prot-loc-protocol",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-prot-loc-protocol--pre-mrna--all",
-      "protocol_id": "mrna-prot-loc-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mirna-target-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mirna-target-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "mrna-catalog",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-sugimoto-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-sugimoto-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-hl-lbkwk-hl-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-hl-lbkwk-hl-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-hl-lbkwk-mrl-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-hl-lbkwk-mrl-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-sample-egfp-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-sample-egfp-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-sample-mcherry-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-sample-mcherry-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-sample-designed-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-sample-designed-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-mrl-sample-varying-protocol--pre-mrna--all",
-      "protocol_id": "mrna-mrl-sample-varying-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-translation-efficiency-human-protocol--pre-mrna--all",
-      "protocol_id": "mrna-translation-efficiency-human-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-translation-efficiency-mouse-protocol--pre-mrna--all",
-      "protocol_id": "mrna-translation-efficiency-mouse-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-utr-variants-bohn-utr5-protocol--pre-mrna--all",
-      "protocol_id": "mrna-utr-variants-bohn-utr5-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-utr-variants-bohn-utr3-protocol--pre-mrna--all",
-      "protocol_id": "mrna-utr-variants-bohn-utr3-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-vep-traitgym-complex-protocol--pre-mrna--all",
-      "protocol_id": "mrna-vep-traitgym-complex-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "final-mrna-probe-semantics",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "mrna-vep-traitgym-mendelian-protocol--pre-mrna--all",
-      "protocol_id": "mrna-vep-traitgym-mendelian-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "final-mrna-probe-semantics",
@@ -1021112,15 +1021083,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "carbon-clinvar-noncoding-protocol--pre-mrna--all",
-      "protocol_id": "carbon-clinvar-noncoding-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "carbon-final-clinvar-scorer",
-      "attribution": "curatorial"
-    },
-    {
       "id": "carbon-clinvar-noncoding-protocol--pre-chromatin--all",
       "protocol_id": "carbon-clinvar-noncoding-protocol",
       "component_id": "pre-chromatin",
@@ -1021169,15 +1021131,6 @@
       "id": "carbon-traitgym-mendelian--pre-genes--all",
       "protocol_id": "carbon-traitgym-mendelian",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "carbon-final-shared-vep-scorer",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "carbon-traitgym-mendelian--pre-mrna--all",
-      "protocol_id": "carbon-traitgym-mendelian",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "carbon-final-shared-vep-scorer",
@@ -1021265,15 +1021218,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "ceno-traitgym-mendelian--pre-mrna--all",
-      "protocol_id": "ceno-traitgym-mendelian",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "ceno-eval-methods",
-      "attribution": "curatorial"
-    },
-    {
       "id": "ceno-traitgym-mendelian--pre-promoters--all",
       "protocol_id": "ceno-traitgym-mendelian",
       "component_id": "pre-promoters",
@@ -1021304,15 +1021248,6 @@
       "id": "ceno-traitgym-complex--pre-genes--all",
       "protocol_id": "ceno-traitgym-complex",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "ceno-eval-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "ceno-traitgym-complex--pre-mrna--all",
-      "protocol_id": "ceno-traitgym-complex",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "ceno-eval-methods",
@@ -1021538,15 +1021473,6 @@
       "id": "botanic1-regions-protocol--pre-genes--all",
       "protocol_id": "botanic1-regions-protocol",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "botanic-final-pooling",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "botanic1-regions-protocol--pre-mrna--all",
-      "protocol_id": "botanic1-regions-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "botanic-final-pooling",
@@ -1022525,15 +1022451,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "aido2-human-elements-umap--pre-mrna--all",
-      "protocol_id": "aido2-human-elements-umap",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "aido2-embeddings",
-      "attribution": "curatorial"
-    },
-    {
       "id": "aido2-human-elements-umap--pre-ncrna--all",
       "protocol_id": "aido2-human-elements-umap",
       "component_id": "pre-ncrna",
@@ -1023398,15 +1023315,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "genecad-legacy-nucleotide-frozen--pre-mrna--all",
-      "protocol_id": "genecad-legacy-nucleotide-frozen",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "genecad-paper-methods",
-      "attribution": "curatorial"
-    },
-    {
       "id": "genecad-legacy-nucleotide-frozen--pre-genome--all",
       "protocol_id": "genecad-legacy-nucleotide-frozen",
       "component_id": "pre-genome",
@@ -1023425,15 +1023333,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "genecad-legacy-exon-frozen--pre-mrna--all",
-      "protocol_id": "genecad-legacy-exon-frozen",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "genecad-paper-methods",
-      "attribution": "curatorial"
-    },
-    {
       "id": "genecad-legacy-cds-frozen--pre-genes--all",
       "protocol_id": "genecad-legacy-cds-frozen",
       "component_id": "pre-genes",
@@ -1023446,15 +1023345,6 @@
       "id": "genecad-legacy-transcript-frozen--pre-genes--all",
       "protocol_id": "genecad-legacy-transcript-frozen",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "genecad-paper-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "genecad-legacy-transcript-frozen--pre-mrna--all",
-      "protocol_id": "genecad-legacy-transcript-frozen",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "genecad-paper-methods",
@@ -1023753,17 +1023643,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-rnagym",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-scorer-audit",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-rnagym--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-rnagym",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-scorer-audit",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1023771,17 +1023652,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-cv-min_similarity-protocol",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-cv-min_similarity-protocol--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-cv-min_similarity-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1023789,17 +1023661,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-cv-random-protocol",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-cv-random-protocol--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-cv-random-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1023807,17 +1023670,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-rnagym",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-scorer-audit",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-rnagym--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-rnagym",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-scorer-audit",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1023825,17 +1023679,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-cv-min_similarity-protocol",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-cv-min_similarity-protocol--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-cv-min_similarity-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1023843,17 +1023688,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-cv-random-protocol",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-cv-random-protocol--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-cv-random-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "rnagym-split-audit",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1025117,15 +1024953,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "bend1-expression-variant-protocol--pre-mrna--all",
-      "protocol_id": "bend1-expression-variant-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "bend1-variant-readout",
-      "attribution": "curatorial"
-    },
-    {
       "id": "bend1-expression-variant-protocol--pre-ncrna--all",
       "protocol_id": "bend1-expression-variant-protocol",
       "component_id": "pre-ncrna",
@@ -1025156,15 +1024983,6 @@
       "id": "bend1-disease-variant-protocol--pre-genes--all",
       "protocol_id": "bend1-disease-variant-protocol",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "bend1-variant-readout",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "bend1-disease-variant-protocol--pre-mrna--all",
-      "protocol_id": "bend1-disease-variant-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "bend1-variant-readout",
@@ -1025516,15 +1025334,6 @@
       "id": "evo1-expression-kosuri-cnn--pre-promoters--all",
       "protocol_id": "evo1-expression-kosuri-cnn",
       "component_id": "pre-promoters",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "evo1-regulatory",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "evo1-kosuri-protein-score--pre-mrna--all",
-      "protocol_id": "evo1-kosuri-protein-score",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "evo1-regulatory",
@@ -1026309,17 +1026118,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-nabench-zero",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-nabench-zero--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-nabench-zero",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1026327,17 +1026127,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-nabench-random",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-nabench-random--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-nabench-random",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1026345,17 +1026136,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-nabench-position",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-nabench-position--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-nabench-position",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1026363,17 +1026145,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-nabench-few-shot",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-nabench-few-shot--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-nabench-few-shot",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1026381,17 +1026154,8 @@
       "protocol_id": "rnagym-julien-2016-mrna-nabench-transfer",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-julien-2016-mrna-nabench-transfer--pre-mrna--all",
-      "protocol_id": "rnagym-julien-2016-mrna-nabench-transfer",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-julien",
       "attribution": "curatorial"
     },
     {
@@ -1026399,17 +1026163,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-nabench-zero",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-nabench-zero--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-nabench-zero",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1026417,17 +1026172,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-nabench-random",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-nabench-random--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-nabench-random",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1026435,17 +1026181,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-nabench-position",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-nabench-position--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-nabench-position",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1026453,17 +1026190,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-nabench-few-shot",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-nabench-few-shot--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-nabench-few-shot",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1026471,17 +1026199,8 @@
       "protocol_id": "rnagym-ke-2017-mrna-nabench-transfer",
       "component_id": "pre-genes",
       "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "rnagym-ke-2017-mrna-nabench-transfer--pre-mrna--all",
-      "protocol_id": "rnagym-ke-2017-mrna-nabench-transfer",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "nabench-complete-methods",
+      "rationale": "The source assay scores a supplied short exon/minigene fragment and its splice effect. It does not supply a complete mature transcript or assess transcript reconstruction.",
+      "evidence_id": "completion-ke",
       "attribution": "curatorial"
     },
     {
@@ -1028510,15 +1028229,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "deepd-maize-routing-utr-protocol--pre-mrna--all",
-      "protocol_id": "deepd-maize-routing-utr-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "model-final-deepd-maize-targets",
-      "attribution": "curatorial"
-    },
-    {
       "id": "deepd-maize-routing-cre-protocol--pre-chromatin--all",
       "protocol_id": "deepd-maize-routing-cre-protocol",
       "component_id": "pre-chromatin",
@@ -1028648,15 +1028358,6 @@
       "id": "evo-euk-mutation-preferences-protocol--pre-genes--all",
       "protocol_id": "evo-euk-mutation-preferences-protocol",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "evo2-euk-mutation-diagnostic-method",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "evo-euk-mutation-preferences-protocol--pre-mrna--all",
-      "protocol_id": "evo-euk-mutation-preferences-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "evo2-euk-mutation-diagnostic-method",
@@ -1029782,15 +1029483,6 @@
       "id": "botanic1-sae-region-concepts-protocol--pre-genes--all",
       "protocol_id": "botanic1-sae-region-concepts-protocol",
       "component_id": "pre-genes",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "botanic-final-sae",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "botanic1-sae-region-concepts-protocol--pre-mrna--all",
-      "protocol_id": "botanic1-sae-region-concepts-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "botanic-final-sae",
@@ -1030949,15 +1030641,6 @@
       "attribution": "curatorial"
     },
     {
-      "id": "pgb-lncrna-botanic-full-protocol--pre-mrna--all",
-      "protocol_id": "pgb-lncrna-botanic-full-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "botanic-final-pgb-adaptation",
-      "attribution": "curatorial"
-    },
-    {
       "id": "pgb-lncrna-botanic-full-protocol--pre-ncrna--all",
       "protocol_id": "pgb-lncrna-botanic-full-protocol",
       "component_id": "pre-ncrna",
@@ -1030967,27 +1030650,9 @@
       "attribution": "curatorial"
     },
     {
-      "id": "pgb-lncrna-botanic-lora-protocol--pre-mrna--all",
-      "protocol_id": "pgb-lncrna-botanic-lora-protocol",
-      "component_id": "pre-mrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "botanic-final-pgb-adaptation",
-      "attribution": "curatorial"
-    },
-    {
       "id": "pgb-lncrna-botanic-lora-protocol--pre-ncrna--all",
       "protocol_id": "pgb-lncrna-botanic-lora-protocol",
       "component_id": "pre-ncrna",
-      "population_id": null,
-      "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
-      "evidence_id": "botanic-final-pgb-adaptation",
-      "attribution": "curatorial"
-    },
-    {
-      "id": "pgb-lncrna-botanic-ia3-protocol--pre-mrna--all",
-      "protocol_id": "pgb-lncrna-botanic-ia3-protocol",
-      "component_id": "pre-mrna",
       "population_id": null,
       "rationale": "Conventional sequence-pretrained-backbone evaluation; labels/probes, dense outputs or downstream fine-tuning alone do not imply posttraining.",
       "evidence_id": "botanic-final-pgb-adaptation",
@@ -1032764,6 +1032429,483 @@
       "population_id": null,
       "rationale": "Released native dataset and target; downstream readout fitting does not change the sequence-pretraining evaluation category.",
       "evidence_id": "microbial-policy-bacbench-gideon",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "evo-mrna-decay-zero--pre-mrna--all",
+      "protocol_id": "evo-mrna-decay-zero",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "evo-mrna-decay-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "traitgym-mendelian-zero--pre-utr--all",
+      "protocol_id": "traitgym-mendelian-zero",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-067-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "traitgym-mendelian-probe--pre-utr--all",
+      "protocol_id": "traitgym-mendelian-probe",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-067-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "traitgym-complex-zero--pre-utr--all",
+      "protocol_id": "traitgym-complex-zero",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-066-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "traitgym-complex-probe--pre-utr--all",
+      "protocol_id": "traitgym-complex-probe",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-066-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "pgb-lncrna-protocol--pre-mrna--all",
+      "protocol_id": "pgb-lncrna-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "final-pgb-primary-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "pgb-lncrna-agro-methods--pre-mrna--all",
+      "protocol_id": "pgb-lncrna-agro-methods",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "final-pgb-primary-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-eclip-binding-k562-protocol--pre-mrna--all",
+      "protocol_id": "mrna-eclip-binding-k562-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-eclip-binding-k562-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-eclip-binding-hepg2-protocol--pre-mrna--all",
+      "protocol_id": "mrna-eclip-binding-hepg2-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-eclip-binding-hepg2-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-go-bp-protocol--pre-mrna--all",
+      "protocol_id": "mrna-go-bp-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-go-bp-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-go-cc-protocol--pre-mrna--all",
+      "protocol_id": "mrna-go-cc-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-go-cc-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-go-mf-protocol--pre-mrna--all",
+      "protocol_id": "mrna-go-mf-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-go-mf-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-rnahl-human-protocol--pre-mrna--all",
+      "protocol_id": "mrna-rnahl-human-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-rnahl-human-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-rnahl-mouse-protocol--pre-mrna--all",
+      "protocol_id": "mrna-rnahl-mouse-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-rnahl-mouse-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-rna-loc-fazal-protocol--pre-mrna--all",
+      "protocol_id": "mrna-rna-loc-fazal-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-rna-loc-fazal-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-rna-lifecycle-ietswaart-protocol--pre-mrna--all",
+      "protocol_id": "mrna-rna-lifecycle-ietswaart-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-rna-lifecycle-ietswaart-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-prot-loc-protocol--pre-mrna--all",
+      "protocol_id": "mrna-prot-loc-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-prot-loc-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mirna-target-protocol--pre-mrna--all",
+      "protocol_id": "mrna-mirna-target-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-mirna-target-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-sugimoto-protocol--pre-mrna--all",
+      "protocol_id": "mrna-mrl-sugimoto-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-mrl-sugimoto-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-hl-lbkwk-hl-protocol--pre-mrna--all",
+      "protocol_id": "mrna-mrl-hl-lbkwk-hl-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-mrl-hl-lbkwk-hl-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-hl-lbkwk-mrl-protocol--pre-mrna--all",
+      "protocol_id": "mrna-mrl-hl-lbkwk-mrl-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-mrl-hl-lbkwk-mrl-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-sample-egfp-protocol--pre-utr--all",
+      "protocol_id": "mrna-mrl-sample-egfp-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "Variable 5′ UTR with a fixed reporter backbone. The complete supplied reporter is not evidence of evaluation across variable mature transcripts.",
+      "evidence_id": "rna-column-sample-construct",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-sample-mcherry-protocol--pre-utr--all",
+      "protocol_id": "mrna-mrl-sample-mcherry-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "Variable 5′ UTR with a fixed reporter backbone. The complete supplied reporter is not evidence of evaluation across variable mature transcripts.",
+      "evidence_id": "rna-column-sample-construct",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-sample-designed-protocol--pre-utr--all",
+      "protocol_id": "mrna-mrl-sample-designed-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "Variable 5′ UTR with a fixed reporter backbone. The complete supplied reporter is not evidence of evaluation across variable mature transcripts.",
+      "evidence_id": "rna-column-sample-construct",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-mrl-sample-varying-protocol--pre-utr--all",
+      "protocol_id": "mrna-mrl-sample-varying-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "Variable 5′ UTR with a fixed reporter backbone. The complete supplied reporter is not evidence of evaluation across variable mature transcripts.",
+      "evidence_id": "rna-column-sample-construct",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-translation-efficiency-human-protocol--pre-mrna--all",
+      "protocol_id": "mrna-translation-efficiency-human-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-translation-efficiency-human-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-translation-efficiency-mouse-protocol--pre-mrna--all",
+      "protocol_id": "mrna-translation-efficiency-mouse-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "mrna-translation-efficiency-mouse-data",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-utr-variants-bohn-utr5-protocol--pre-utr--all",
+      "protocol_id": "mrna-utr-variants-bohn-utr5-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The perturbation/target is a 5′/3′ UTR variant; released rows supply assembled transcript context with CDS/splice input annotations.",
+      "evidence_id": "rna-column-input-utr-variants-bohn-utr5",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-utr-variants-bohn-utr5-protocol--pre-mrna--all",
+      "protocol_id": "mrna-utr-variants-bohn-utr5-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "Released reference/variant mature-transcript context is supplied with CDS/splice input annotations. The measured target remains a UTR variant effect; no genomic transcript reconstruction is tested.",
+      "evidence_id": "rna-column-input-utr-variants-bohn-utr5",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-utr-variants-bohn-utr3-protocol--pre-utr--all",
+      "protocol_id": "mrna-utr-variants-bohn-utr3-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The perturbation/target is a 5′/3′ UTR variant; released rows supply assembled transcript context with CDS/splice input annotations.",
+      "evidence_id": "rna-column-input-utr-variants-bohn-utr3",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-utr-variants-bohn-utr3-protocol--pre-mrna--all",
+      "protocol_id": "mrna-utr-variants-bohn-utr3-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "Released reference/variant mature-transcript context is supplied with CDS/splice input annotations. The measured target remains a UTR variant effect; no genomic transcript reconstruction is tested.",
+      "evidence_id": "rna-column-input-utr-variants-bohn-utr3",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-vep-traitgym-complex-protocol--pre-utr--all",
+      "protocol_id": "mrna-vep-traitgym-complex-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The perturbation/target is a 5′/3′ UTR variant; released rows supply assembled transcript context with CDS/splice input annotations.",
+      "evidence_id": "rna-column-input-vep-traitgym-complex",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-vep-traitgym-complex-protocol--pre-mrna--all",
+      "protocol_id": "mrna-vep-traitgym-complex-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "Released reference/variant mature-transcript context is supplied with CDS/splice input annotations. The measured target remains a UTR variant effect; no genomic transcript reconstruction is tested.",
+      "evidence_id": "rna-column-input-vep-traitgym-complex",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-vep-traitgym-mendelian-protocol--pre-utr--all",
+      "protocol_id": "mrna-vep-traitgym-mendelian-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The perturbation/target is a 5′/3′ UTR variant; released rows supply assembled transcript context with CDS/splice input annotations.",
+      "evidence_id": "rna-column-input-vep-traitgym-mendelian",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "mrna-vep-traitgym-mendelian-protocol--pre-mrna--all",
+      "protocol_id": "mrna-vep-traitgym-mendelian-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "Released reference/variant mature-transcript context is supplied with CDS/splice input annotations. The measured target remains a UTR variant effect; no genomic transcript reconstruction is tested.",
+      "evidence_id": "rna-column-input-vep-traitgym-mendelian",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "carbon-clinvar-noncoding-protocol--pre-utr--all",
+      "protocol_id": "carbon-clinvar-noncoding-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "carbon-eval-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "carbon-traitgym-mendelian--pre-utr--all",
+      "protocol_id": "carbon-traitgym-mendelian",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-067-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "ceno-traitgym-mendelian--pre-utr--all",
+      "protocol_id": "ceno-traitgym-mendelian",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-067-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "ceno-traitgym-complex--pre-utr--all",
+      "protocol_id": "ceno-traitgym-complex",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "artifact-066-inspection",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "botanic1-regions-protocol--pre-utr--all",
+      "protocol_id": "botanic1-regions-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "botanic-final-pooling",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "aido2-human-elements-umap--pre-utr--all",
+      "protocol_id": "aido2-human-elements-umap",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "aido2-embeddings",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "genecad-legacy-nucleotide-frozen--pre-utr--all",
+      "protocol_id": "genecad-legacy-nucleotide-frozen",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "genecad-paper-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "genecad-legacy-exon-frozen--pre-utr--all",
+      "protocol_id": "genecad-legacy-exon-frozen",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "genecad-paper-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "genecad-legacy-transcript-frozen--pre-utr--all",
+      "protocol_id": "genecad-legacy-transcript-frozen",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "genecad-paper-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "bend1-expression-variant-protocol--pre-utr--all",
+      "protocol_id": "bend1-expression-variant-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "final-structure-bend-data-expression-variant-review",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "bend1-disease-variant-protocol--pre-utr--all",
+      "protocol_id": "bend1-disease-variant-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "final-structure-bend-data-disease-variant-review",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "evo1-kosuri-protein-score--pre-utr--all",
+      "protocol_id": "evo1-kosuri-protein-score",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "evo1-regulatory",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "deepd-maize-routing-utr-protocol--pre-utr--all",
+      "protocol_id": "deepd-maize-routing-utr-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "model-final-deepd-maize-targets",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "evo-euk-mutation-preferences-protocol--pre-utr--all",
+      "protocol_id": "evo-euk-mutation-preferences-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "evo2-euk-mutation-diagnostic-method",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "botanic1-sae-region-concepts-protocol--pre-utr--all",
+      "protocol_id": "botanic1-sae-region-concepts-protocol",
+      "component_id": "pre-utr",
+      "population_id": null,
+      "rationale": "The source identifies a UTR input, perturbed region or annotation target. Genomic windows and component annotation do not establish a complete mature-transcript input.",
+      "evidence_id": "botanic-final-sae",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "pgb-lncrna-botanic-full-protocol--pre-mrna--all",
+      "protocol_id": "pgb-lncrna-botanic-full-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "final-pgb-primary-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "pgb-lncrna-botanic-lora-protocol--pre-mrna--all",
+      "protocol_id": "pgb-lncrna-botanic-lora-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "final-pgb-primary-methods",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "pgb-lncrna-botanic-ia3-protocol--pre-mrna--all",
+      "protocol_id": "pgb-lncrna-botanic-ia3-protocol",
+      "component_id": "pre-mrna",
+      "population_id": null,
+      "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
+      "evidence_id": "final-pgb-primary-methods",
       "attribution": "curatorial"
     }
   ],

@@ -24,7 +24,11 @@ def export_training(data, tasks):
             collections=collections_by_protocol[q['id']]))
     scope={
         'pre-genes':{'gene','cds','exon','intron','splice','splice-junction','transcript','translation-start','translation-stop'},
-        'pre-mrna':{'utr','utr5','utr3','mrna'},
+        'pre-utr':{'utr','utr5','utr3'},
+        # A reviewed mature-transcript protocol may perturb only a UTR (Bohn
+        # and mRNABench TraitGym). Its biological target stays UTR-specific;
+        # the explicit assignment establishes the supplied transcript input.
+        'pre-mrna':{'mrna','utr','utr5','utr3'},
         'pre-ncrna':{'ncrna','lncrna','rrna','trna','ribozyme','aptamer'},
         'pre-promoters':{'promoter','terminator','polya'},
         'pre-enhancers':{'enhancer','tfbs'},
