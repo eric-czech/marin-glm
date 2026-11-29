@@ -1,0 +1,70 @@
+{
+  "inspected": "2026-11-29",
+  "method": "Complete pinned Parquet reads; input track lengths and nonzero annotations counted; no sequence or per-row payload retained.",
+  "files": [
+    {
+      "repo": "morrislab/utr-variants-bohn",
+      "revision": "d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f",
+      "file": "utr-variants-bohn-utr3.parquet",
+      "sha256": "7625ae3ee627628da709bf7dc9b370b92371d74308859133ff7bda74d96aff52",
+      "dataset_names": [
+        "utr-variants-bohn-utr3"
+      ],
+      "bytes_read": 97688,
+      "rows": 107,
+      "cds_length_matches": 107,
+      "splice_length_matches": 107,
+      "has_cds_annotation": 107,
+      "has_splice_annotation": 107,
+      "has_transcript_id": 107
+    },
+    {
+      "repo": "morrislab/utr-variants-bohn",
+      "revision": "d6c15d0fd22980e5c4d568cf8b0899fc92cf5b5f",
+      "file": "utr-variants-bohn-utr5.parquet",
+      "sha256": "79b4844d5a4a150fc405263badc1b1f175124a374a2650afd809c48a65e696b0",
+      "dataset_names": [
+        "utr-variants-bohn-utr5"
+      ],
+      "bytes_read": 166504,
+      "rows": 128,
+      "cds_length_matches": 128,
+      "splice_length_matches": 128,
+      "has_cds_annotation": 128,
+      "has_splice_annotation": 128,
+      "has_transcript_id": 128
+    },
+    {
+      "repo": "morrislab/vep-traitgym-mrna",
+      "revision": "a085525d5f6cadb50122c3b6b5b8e5e63c2a868a",
+      "file": "vep-traitgym-complex.parquet",
+      "sha256": "ca856385dc2766827929ecb616abea9a2fadac38be984d29d0858bc53e122b01",
+      "dataset_names": [
+        "vep-traitgym-complex"
+      ],
+      "bytes_read": 3082734,
+      "rows": 1707,
+      "cds_length_matches": 1707,
+      "splice_length_matches": 1707,
+      "has_cds_annotation": 1707,
+      "has_splice_annotation": 1707,
+      "has_transcript_id": 1707
+    },
+    {
+      "repo": "morrislab/vep-traitgym-mrna",
+      "revision": "a085525d5f6cadb50122c3b6b5b8e5e63c2a868a",
+      "file": "vep-traitgym-mendelian.parquet",
+      "sha256": "ff39c6b209b52ff175e4992682d4c0d49baeac0897b102f1cb02f2a4989511d2",
+      "dataset_names": [
+        "vep-traitgym-mendelian"
+      ],
+      "bytes_read": 3933465,
+      "rows": 2616,
+      "cds_length_matches": 2616,
+      "splice_length_matches": 2616,
+      "has_cds_annotation": 2616,
+      "has_splice_annotation": 2616,
+      "has_transcript_id": 2616
+    }
+  ]
+}

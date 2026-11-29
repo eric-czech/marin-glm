@@ -1,6 +1,6 @@
 # Training-data columns
 
-Coverage and Plan share **training stage → data group → column**. The twenty
+Coverage and Plan share **training stage → data group → column**. The twenty-two
 columns describe candidate training-mixture components. Assignments identify
 relevant sequence content, context or additional information; they do not prove
 that increasing a component's weight improves performance.
@@ -13,14 +13,15 @@ single-sequence pretraining.
 
 | Stage | Data group | Columns |
 | --- | --- | --- |
-| Pretraining | Gene and RNA sequence | Coding DNA; Gene bodies / splice boundaries; UTRs / mature mRNA; Noncoding RNA |
+| Pretraining | Gene and RNA sequence | Coding sequences (CDS); Gene bodies / splice boundaries; UTR sequences; Mature mRNA; Noncoding RNA |
 | Pretraining | Regulatory and chromatin-associated sequence | Promoters / terminators; Enhancers / TF-binding regions; Chromatin-associated DNA |
 | Pretraining | Genomic loci and background | Operons / gene clusters / CRISPR loci; Repeats / mobile elements; Genome-wide sequence |
-| Midtraining | Natural sequence context | Long gene-centered sequence; Long contiguous genomic sequence |
+| Midtraining | Natural sequence context | Long genes / transcripts; Long contiguous genomic sequence |
 | Midtraining | Synthetic sequence context | Synthetic long-range dependencies |
 | Posttraining | Evolutionary context | Sequence + homologous alignments (MSAs) |
+| Posttraining | Structural information | RNA sequence + structural data |
 | Posttraining | Functional measurements | DNA + expression profiles; DNA + chromatin / binding measurements; DNA + splice / transcript usage |
-| Posttraining | Conditions and instructions | Sequence + cell-state information; Sequence + activity conditions; Sequence + text instructions |
+| Posttraining | Conditions and instructions | Sequence + cell-state information; Sequence + design conditions; Sequence + text instructions |
 
 The genomic-feature filter and optional **Columns: Genomic features** view remain
 independent. CDS-only, dense versus isolated labeling, connected structures,
@@ -41,6 +42,16 @@ reporter prediction and the standardized NTv3 backbone benchmark.
   GeneCAD complete structures and NTv3 annotation remain pretraining evaluations.
 - mRNABench uses mature transcript representations and ordinary probes; its
   labels do not imply native functional-track training.
+- UTR sequence is separate from mature-transcript context. Sample reporter
+  libraries vary the UTR with a fixed primer/reporter backbone, so their supplied
+  full reporter strings do not imply coverage across complete transcripts.
+  Bohn and mRNABench TraitGym targets are UTR variants with supplied transcript
+  context: both columns apply. All 4,558 rows in those four pinned files have
+  transcript IDs and nonzero CDS/splice input annotations whose lengths match
+  the sequence. These are inputs, not reconstruction targets. The ordinary
+  genomic-window TraitGym protocols do not inherit mature-transcript coverage.
+- Julien/Ke RNAGym assays score supplied short exon fragments. They remain
+  gene/splice-sequence evaluations rather than mature-transcript evaluations.
 - Explicit context comparisons qualify for midtraining. Long input alone does
   not. Architecture/checkpoint changes, synthetic backgrounds, matched scored
   positions and population restrictions remain attached to the protocol.
@@ -51,6 +62,15 @@ reporter prediction and the standardized NTv3 backbone benchmark.
 - Learned activity-conditioned generation differs from inference-only ranking
   or optimization with an external oracle. Generating DNA does not by itself
   establish functional conditioning.
+- Design conditions also include learned RNA-class and taxonomic controls.
+  Record the actual condition type; identity labels are not activity measurements.
+  Stages describe this project's curriculum rather than the original source's
+  training chronology.
+- RNA structural data means an explicit structural adaptation or conditioning
+  interface, including observed structural inputs. Sequence-only structure probes
+  and benchmark fine-tunes remain with their sequence component. Measured versus
+  predicted structures, secondary versus tertiary structure, and external folding
+  scores remain distinct protocol attributes.
 - Carbon-X's DNA/text interface has its own posttraining column; the underlying
   phenotype can also have a separate sequence-only evaluation.
 
@@ -59,6 +79,14 @@ Primary definitions: [mRNABench methods](https://pmc.ncbi.nlm.nih.gov/articles/P
 [SpliceAI2 methods](https://assets.illumina.com/content/dam/illumina-marketing/images/genomics-research/articles/spliceai2/SpliceAI2.pdf#page=28),
 [Carbon-X model card](https://huggingface.co/HuggingFaceBio/Carbon-X/blob/17de89165e25c49e7de4f845d0e5d464469de359/README.md).
 Individual assignment records retain task/protocol-specific evidence.
+
+The UTR/mature-transcript review reuses the pinned
+[Sample construction code](https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/mrl_sample.py)
+and [TraitGym transcript adapter](https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/vep_traitgym.py).
+[Input inspection metadata](../data/rna-column-inspections.json) records complete
+bounded reads of the four UTR-variant tables; source sequences were not retained.
+`scripts/curation/rna_column_review.py` updates these assignments without modifying
+policy choices, organism mappings or protocol/source participation.
 
 ## CENO-P and alignment conditioning
 

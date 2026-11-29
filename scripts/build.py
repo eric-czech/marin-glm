@@ -44,8 +44,8 @@ def load_catalogue(data, db):
         bad=db.execute('''SELECT l.protocol_id FROM protocol_collections l JOIN protocols p ON p.id=l.protocol_id
           WHERE NOT EXISTS (SELECT 1 FROM evaluation_tasks t WHERE t.task_id=p.task_id AND t.evaluation_id=l.evaluation_id)''').fetchall()
         if bad:raise ValueError('Protocol collection outside task membership: '+str([r[0] for r in bad]))
-        if db.execute('SELECT COUNT(*) FROM training_components').fetchone()[0]!=20:
-            raise ValueError('The reviewed training-data hierarchy has twenty columns')
+        if db.execute('SELECT COUNT(*) FROM training_components').fetchone()[0]!=22:
+            raise ValueError('The reviewed training-data hierarchy has twenty-two columns')
         bad=db.execute('''SELECT l.protocol_id FROM policy_protocols l JOIN protocols p ON p.id=l.protocol_id
           JOIN policy_task_decisions d ON d.policy_id=l.policy_id AND d.evaluation_id=l.evaluation_id AND d.task_id=l.task_id
           WHERE p.task_id!=l.task_id OR d.eligible!=1''').fetchall()
