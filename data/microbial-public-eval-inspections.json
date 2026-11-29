@@ -1,0 +1,2102 @@
+{
+  "inspected": "2026-11-29",
+  "ipro_revision": "4266b521bc6617db939c5871cb1b6850dff63fdb",
+  "gener_revision": "6c682a709c8bc801e942a8c410dca165d8f4c199",
+  "phenotype_labels_revision": "84c24cb24c19fb795fa0be96fa68cbaf4a19e3f0",
+  "ipro_files": [
+    {
+      "index": 1,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/1_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/1_train.txt",
+      "bytes": 344457,
+      "sha256": "29f7d0d760598e6293473b9ba252ff0f4a1213776f7e4827660053ca2524c9c4",
+      "rows": 2667,
+      "class_counts": {
+        "promoter": 889,
+        "cds-negative": 889,
+        "convergent-negative": 889
+      },
+      "organism": "Acinetobacter baumannii ATCC 17978",
+      "length_counts": {
+        "81": 2667
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 1,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/1_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/1_test.txt",
+      "bytes": 86017,
+      "sha256": "09b1d87eab0ecbaa9b9ae4c5c6109018bbfe4873f0e94986b1e71f610007b49c",
+      "rows": 666,
+      "class_counts": {
+        "promoter": 222,
+        "cds-negative": 222,
+        "convergent-negative": 222
+      },
+      "organism": "Acinetobacter baumannii ATCC 17978",
+      "length_counts": {
+        "81": 666
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 2,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/2_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/2_train.txt",
+      "bytes": 4570651,
+      "sha256": "d9b605019a60d3cbf17da0f72204603a846d81f6f2c1e9455ee0263a5e0e0cbf",
+      "rows": 35469,
+      "class_counts": {
+        "promoter": 11823,
+        "cds-negative": 11823,
+        "convergent-negative": 11823
+      },
+      "organism": "Bradyrhizobium japonicum USDA 110",
+      "length_counts": {
+        "81": 35469
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 2,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/2_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/2_test.txt",
+      "bytes": 1142687,
+      "sha256": "e86f201512f1f906137f52b24c278ed7910c44e1c1d589fd325a66f12d0c09c2",
+      "rows": 8868,
+      "class_counts": {
+        "promoter": 2956,
+        "cds-negative": 2956,
+        "convergent-negative": 2956
+      },
+      "organism": "Bradyrhizobium japonicum USDA 110",
+      "length_counts": {
+        "81": 8868
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 3,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/3_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/3_train.txt",
+      "bytes": 2982935,
+      "sha256": "8432de6beb893be06c2411e2b2e2711e72cd35ee7e6875ccd08f3e046c5394f7",
+      "rows": 23190,
+      "class_counts": {
+        "promoter": 7730,
+        "cds-negative": 7730,
+        "convergent-negative": 7730
+      },
+      "organism": "Burkholderia cenocepacia J2315",
+      "length_counts": {
+        "81": 23190
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 3,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/3_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/3_test.txt",
+      "bytes": 745895,
+      "sha256": "c4bf55bf3140b21ee4f86d8c29ac3b92772888b4db911b9ed00faefabf4017ba",
+      "rows": 5799,
+      "class_counts": {
+        "promoter": 1933,
+        "cds-negative": 1933,
+        "convergent-negative": 1933
+      },
+      "organism": "Burkholderia cenocepacia J2315",
+      "length_counts": {
+        "81": 5799
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 4,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/4_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/4_train.txt",
+      "bytes": 584101,
+      "sha256": "398e76750c2170cdc3725640241a492c79ebb3766357eb1c78c417d0c4fa79c0",
+      "rows": 4788,
+      "class_counts": {
+        "promoter": 1596,
+        "cds-negative": 1596,
+        "convergent-negative": 1596
+      },
+      "organism": "Campylobacter jejuni RM1221",
+      "length_counts": {
+        "81": 4788
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 4,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/4_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/4_test.txt",
+      "bytes": 146025,
+      "sha256": "6f6ea5e3dd52ac5ccb86e4c53e16935d278f9cb08bea180ecbc04b95f7a91a8e",
+      "rows": 1197,
+      "class_counts": {
+        "promoter": 399,
+        "cds-negative": 399,
+        "convergent-negative": 399
+      },
+      "organism": "Campylobacter jejuni RM1221",
+      "length_counts": {
+        "81": 1197
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 5,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/5_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/5_train.txt",
+      "bytes": 579473,
+      "sha256": "0c57b548c275fa73cbf43c2050cd467e4224f3a65f36190cbba4667836caa7c0",
+      "rows": 4296,
+      "class_counts": {
+        "promoter": 1432,
+        "cds-negative": 1432,
+        "convergent-negative": 1432
+      },
+      "organism": "Campylobacter jejuni subsp. jejuni 81116",
+      "length_counts": {
+        "81": 4296
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 5,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/5_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/5_test.txt",
+      "bytes": 144879,
+      "sha256": "7ead3a386eae801f2d26b50d6b36ae1e71d4e750168d3ba703041d549d770ff4",
+      "rows": 1074,
+      "class_counts": {
+        "promoter": 358,
+        "cds-negative": 358,
+        "convergent-negative": 358
+      },
+      "organism": "Campylobacter jejuni subsp. jejuni 81116",
+      "length_counts": {
+        "81": 1074
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 6,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/6_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/6_train.txt",
+      "bytes": 634216,
+      "sha256": "065438f37f4f3552fe97cc656a0e4a1d06f07247062b2901023f45a635d07664",
+      "rows": 4665,
+      "class_counts": {
+        "promoter": 1555,
+        "cds-negative": 1555,
+        "convergent-negative": 1555
+      },
+      "organism": "Campylobacter jejuni subsp. jejuni 81-176",
+      "length_counts": {
+        "81": 4665
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 6,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/6_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/6_test.txt",
+      "bytes": 158695,
+      "sha256": "23b6725e49fbc483981472666ebbc2a5a0f1586eee48ab3b2017094dc78d42b7",
+      "rows": 1167,
+      "class_counts": {
+        "promoter": 389,
+        "cds-negative": 389,
+        "convergent-negative": 389
+      },
+      "organism": "Campylobacter jejuni subsp. jejuni 81-176",
+      "length_counts": {
+        "81": 1167
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 7,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/7_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/7_train.txt",
+      "bytes": 586090,
+      "sha256": "a120e6d82bced9ccd3ddec4d0a67edf81b01a3d5b4175974fc1c49193b4c064f",
+      "rows": 4188,
+      "class_counts": {
+        "promoter": 1396,
+        "cds-negative": 1396,
+        "convergent-negative": 1396
+      },
+      "organism": "Campylobacter jejuni subsp. jejuni NCTC 11168",
+      "length_counts": {
+        "81": 4188
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 7,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/7_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/7_test.txt",
+      "bytes": 146504,
+      "sha256": "5721e05ed60540aee28ae94beb59fa9bf8081a2bea6e4bdef3482d57f8262ae0",
+      "rows": 1047,
+      "class_counts": {
+        "promoter": 349,
+        "cds-negative": 349,
+        "convergent-negative": 349
+      },
+      "organism": "Campylobacter jejuni subsp. jejuni NCTC 11168",
+      "length_counts": {
+        "81": 1047
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 8,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/8_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/8_train.txt",
+      "bytes": 484539,
+      "sha256": "962906ee227ab2ccce0aa1a835f95b5fb4c3a2abcc24f9be42088c8382f89cb4",
+      "rows": 3642,
+      "class_counts": {
+        "promoter": 1214,
+        "cds-negative": 1214,
+        "convergent-negative": 1214
+      },
+      "organism": "Corynebacterium diphtheriae NCTC 13129",
+      "length_counts": {
+        "81": 3642
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 8,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/8_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/8_test.txt",
+      "bytes": 121324,
+      "sha256": "4dada8303979f1f37c2710d027e3419de4bc3d8405173b7b3bac152acb649824",
+      "rows": 912,
+      "class_counts": {
+        "promoter": 304,
+        "cds-negative": 304,
+        "convergent-negative": 304
+      },
+      "organism": "Corynebacterium diphtheriae NCTC 13129",
+      "length_counts": {
+        "81": 912
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 9,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/9_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/9_train.txt",
+      "bytes": 961828,
+      "sha256": "5d74a1050e813f29e99de1d168c0d49311114835f9632a1042260732c9aa202e",
+      "rows": 7275,
+      "class_counts": {
+        "promoter": 2425,
+        "cds-negative": 2425,
+        "convergent-negative": 2425
+      },
+      "organism": "Corynebacterium glutamicum ATCC 13032",
+      "length_counts": {
+        "81": 7275
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 9,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/9_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/9_test.txt",
+      "bytes": 240346,
+      "sha256": "034d1c4b1cd3f6d50952683a2c335faf8da3ac63e9b7e51ff2a26864052a419b",
+      "rows": 1818,
+      "class_counts": {
+        "promoter": 606,
+        "cds-negative": 606,
+        "convergent-negative": 606
+      },
+      "organism": "Corynebacterium glutamicum ATCC 13032",
+      "length_counts": {
+        "81": 1818
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 10,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/10_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/10_train.txt",
+      "bytes": 2025439,
+      "sha256": "df7fed76215a5f0dc013c9dbcc99de8010d086a9ee3de5b23b1866861a8c65fe",
+      "rows": 14952,
+      "class_counts": {
+        "promoter": 4984,
+        "cds-negative": 4984,
+        "convergent-negative": 4984
+      },
+      "organism": "Escherichia coli str K-12 substr. MG1655",
+      "length_counts": {
+        "81": 14952
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 10,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/10_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/10_test.txt",
+      "bytes": 506386,
+      "sha256": "d7ce226f22d1064d1637bc8e8c2dadde0339df92bf2956fe27cde6c5e4a17fbf",
+      "rows": 3738,
+      "class_counts": {
+        "promoter": 1246,
+        "cds-negative": 1246,
+        "convergent-negative": 1246
+      },
+      "organism": "Escherichia coli str K-12 substr. MG1655",
+      "length_counts": {
+        "81": 3738
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 11,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/11_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/11_train.txt",
+      "bytes": 1235796,
+      "sha256": "1cab17a6f018590f3af82413df5c91773d9a69e6ef1858231c9d60dadd2e3488",
+      "rows": 10545,
+      "class_counts": {
+        "promoter": 3515,
+        "cds-negative": 3515,
+        "convergent-negative": 3515
+      },
+      "organism": "Haloferax volcanii DS2",
+      "length_counts": {
+        "81": 10545
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 11,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/11_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/11_test.txt",
+      "bytes": 309001,
+      "sha256": "c43207229c0b034491df00910b5f95f46b63374fc027dde1b63bbcfe57823243",
+      "rows": 2637,
+      "class_counts": {
+        "promoter": 879,
+        "cds-negative": 879,
+        "convergent-negative": 879
+      },
+      "organism": "Haloferax volcanii DS2",
+      "length_counts": {
+        "81": 2637
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 12,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/12_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/12_train.txt",
+      "bytes": 628915,
+      "sha256": "34c784c4523ccdce18b8b020f9ad411a89add0ac29f4561fc471168e8c08d0ff",
+      "rows": 4950,
+      "class_counts": {
+        "promoter": 1650,
+        "cds-negative": 1650,
+        "convergent-negative": 1650
+      },
+      "organism": "Helicobacter pylori strain 26695",
+      "length_counts": {
+        "81": 4950
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 12,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/12_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/12_test.txt",
+      "bytes": 157023,
+      "sha256": "ae02438d6cc549bc063974b7efc77366274e05dc96ce979ea4078fa71d858955",
+      "rows": 1236,
+      "class_counts": {
+        "promoter": 412,
+        "cds-negative": 412,
+        "convergent-negative": 412
+      },
+      "organism": "Helicobacter pylori strain 26695",
+      "length_counts": {
+        "81": 1236
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 13,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/13_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/13_train.txt",
+      "bytes": 3430175,
+      "sha256": "480ab316750a00933789df791e24a3706d1d5b064ce3a1e332961c24921b22a6",
+      "rows": 30144,
+      "class_counts": {
+        "promoter": 10048,
+        "cds-negative": 10048,
+        "convergent-negative": 10048
+      },
+      "organism": "Nostoc sp. PCC7120",
+      "length_counts": {
+        "81": 30144
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 13,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/13_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/13_test.txt",
+      "bytes": 857542,
+      "sha256": "ad77ba37d2f8fb1df986a20ad64677c0df8df8defd3530fa14ebce0c0bdb737d",
+      "rows": 7536,
+      "class_counts": {
+        "promoter": 2512,
+        "cds-negative": 2512,
+        "convergent-negative": 2512
+      },
+      "organism": "Nostoc sp. PCC7120",
+      "length_counts": {
+        "81": 7536
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 14,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/14_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/14_train.txt",
+      "bytes": 697086,
+      "sha256": "516b729cf01214b406abb7b53e94c4c8c0f2dd88fc478b90dbc5da632e65f119",
+      "rows": 5463,
+      "class_counts": {
+        "promoter": 1821,
+        "cds-negative": 1821,
+        "convergent-negative": 1821
+      },
+      "organism": "Paenibacillus riograndensis SBR5",
+      "length_counts": {
+        "81": 5463
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 14,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/14_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/14_test.txt",
+      "bytes": 174149,
+      "sha256": "fa4860e62e206834cf2012645bcb07029f02e8e2f815105d5920cb5a58f1e334",
+      "rows": 1365,
+      "class_counts": {
+        "promoter": 455,
+        "cds-negative": 455,
+        "convergent-negative": 455
+      },
+      "organism": "Paenibacillus riograndensis SBR5",
+      "length_counts": {
+        "81": 1365
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 15,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/15_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/15_train.txt",
+      "bytes": 2030777,
+      "sha256": "3ec4a589af5001209aa20bb201598e63093a64b64a09313b48b6af437bacacee",
+      "rows": 16515,
+      "class_counts": {
+        "promoter": 5505,
+        "cds-negative": 5505,
+        "convergent-negative": 5505
+      },
+      "organism": "Pseudomonas putida strain KT2440",
+      "length_counts": {
+        "81": 16515
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 15,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/15_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/15_test.txt",
+      "bytes": 507533,
+      "sha256": "a2f1300606cd4b273bce52d84aed621c02fdf2cf2099853c78d265174a47195b",
+      "rows": 4128,
+      "class_counts": {
+        "promoter": 1376,
+        "cds-negative": 1376,
+        "convergent-negative": 1376
+      },
+      "organism": "Pseudomonas putida strain KT2440",
+      "length_counts": {
+        "81": 4128
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 16,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/16_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/16_train.txt",
+      "bytes": 2942677,
+      "sha256": "3d05560cea5f09e414663f5b22c7a3442671c9dcdc1c573bd6d33e0d571531c5",
+      "rows": 23424,
+      "class_counts": {
+        "promoter": 7808,
+        "cds-negative": 7808,
+        "convergent-negative": 7808
+      },
+      "organism": "Shigella flexneri 5a str. M90T",
+      "length_counts": {
+        "81": 23424
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 16,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/16_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/16_test.txt",
+      "bytes": 735679,
+      "sha256": "8ba5a45e7efa70e5b5483dbab2c12ce3fcbc43908f59ef8c3af29370a5514312",
+      "rows": 5856,
+      "class_counts": {
+        "promoter": 1952,
+        "cds-negative": 1952,
+        "convergent-negative": 1952
+      },
+      "organism": "Shigella flexneri 5a str. M90T",
+      "length_counts": {
+        "81": 5856
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 17,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/17_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/17_train.txt",
+      "bytes": 4266670,
+      "sha256": "ce25b2add2193e924a76c3cfa3020acc3c832e8b09b68606fc8b1db0052f001d",
+      "rows": 34758,
+      "class_counts": {
+        "promoter": 11586,
+        "cds-negative": 11586,
+        "convergent-negative": 11586
+      },
+      "organism": "Sinorhizobium meliloti 1021",
+      "length_counts": {
+        "81": 34758
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 17,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/17_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/17_test.txt",
+      "bytes": 1066446,
+      "sha256": "00aa0e68819275f6c9250fcd980b0a73269f8ce0d58966bab5a80cedd53ea936",
+      "rows": 8688,
+      "class_counts": {
+        "promoter": 2896,
+        "cds-negative": 2896,
+        "convergent-negative": 2896
+      },
+      "organism": "Sinorhizobium meliloti 1021",
+      "length_counts": {
+        "81": 8688
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 18,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/18_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/18_train.txt",
+      "bytes": 633904,
+      "sha256": "5d01a8421e81bf1383c31b4362ec8dad2c21bc8508f02ca549ed115d6f1456d3",
+      "rows": 4725,
+      "class_counts": {
+        "promoter": 1575,
+        "cds-negative": 1575,
+        "convergent-negative": 1575
+      },
+      "organism": "Staphylococcus aureus subsp. aureus MW2",
+      "length_counts": {
+        "81": 4725
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 18,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/18_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/18_test.txt",
+      "bytes": 158583,
+      "sha256": "f74d9c9fd62fa10757af4c88667a674445b974adb2b90d5f53789ca8a620fcb1",
+      "rows": 1182,
+      "class_counts": {
+        "promoter": 394,
+        "cds-negative": 394,
+        "convergent-negative": 394
+      },
+      "organism": "Staphylococcus aureus subsp. aureus MW2",
+      "length_counts": {
+        "81": 1182
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 19,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/19_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/19_train.txt",
+      "bytes": 522507,
+      "sha256": "ce14bcd178007155352f9460747ad3a31fd32b6c80276711db4a748a4144ba34",
+      "rows": 3954,
+      "class_counts": {
+        "promoter": 1318,
+        "cds-negative": 1318,
+        "convergent-negative": 1318
+      },
+      "organism": "Staphylococcus epidermidis ATCC 12228",
+      "length_counts": {
+        "81": 3954
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 19,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/19_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/19_test.txt",
+      "bytes": 130440,
+      "sha256": "ca7dbff71321768c27114e95af2df87166b98ac69f8b56d3efeda28587f4f59f",
+      "rows": 987,
+      "class_counts": {
+        "promoter": 329,
+        "cds-negative": 329,
+        "convergent-negative": 329
+      },
+      "organism": "Staphylococcus epidermidis ATCC 12228",
+      "length_counts": {
+        "81": 987
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 20,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/20_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/20_train.txt",
+      "bytes": 429760,
+      "sha256": "17f556e50911fb3e43ae3f036c2ff2898a80f229f2ab6967657877be0a345681",
+      "rows": 3384,
+      "class_counts": {
+        "promoter": 1128,
+        "cds-negative": 1128,
+        "convergent-negative": 1128
+      },
+      "organism": "Synechococcus elongatus PCC 7942",
+      "length_counts": {
+        "81": 3384
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 20,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/20_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/20_test.txt",
+      "bytes": 107432,
+      "sha256": "388aa5420052254f98346cc99d2bc98565c6f2f83ae43369ee35e61faf709da4",
+      "rows": 846,
+      "class_counts": {
+        "promoter": 282,
+        "cds-negative": 282,
+        "convergent-negative": 282
+      },
+      "organism": "Synechococcus elongatus PCC 7942",
+      "length_counts": {
+        "81": 846
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 21,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/21_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/21_train.txt",
+      "bytes": 724053,
+      "sha256": "f80ae29a36c54d7e53a37bcbd189393f3bdf41a4c591ee93fbc3ede1462f1740",
+      "rows": 5790,
+      "class_counts": {
+        "promoter": 1930,
+        "cds-negative": 1930,
+        "convergent-negative": 1930
+      },
+      "organism": "Thermococcus kodakarensis KOD1",
+      "length_counts": {
+        "81": 5790
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 21,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/21_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/21_test.txt",
+      "bytes": 181192,
+      "sha256": "672ed9d632dbf33dfb916a44bfbf6d0ee37d31628625dbe7c23b251a28fc5c4d",
+      "rows": 1449,
+      "class_counts": {
+        "promoter": 483,
+        "cds-negative": 483,
+        "convergent-negative": 483
+      },
+      "organism": "Thermococcus kodakarensis KOD1",
+      "length_counts": {
+        "81": 1449
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 22,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/22_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/22_train.txt",
+      "bytes": 978048,
+      "sha256": "51b281f78a86c1ebd3417408163fde69153618883c736a1c4ca69142a0a271c7",
+      "rows": 7110,
+      "class_counts": {
+        "promoter": 2370,
+        "cds-negative": 2370,
+        "convergent-negative": 2370
+      },
+      "organism": "Xanthomonas campestris pv. campestrie B100",
+      "length_counts": {
+        "81": 7110
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 22,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/22_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/22_test.txt",
+      "bytes": 244731,
+      "sha256": "3c65ae245a82cf13bf2cc7e18c399a59f2117540474d1e0b10b987c0c6a44481",
+      "rows": 1779,
+      "class_counts": {
+        "promoter": 593,
+        "cds-negative": 593,
+        "convergent-negative": 593
+      },
+      "organism": "Xanthomonas campestris pv. campestrie B100",
+      "length_counts": {
+        "81": 1779
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 23,
+      "split": "train",
+      "path": "Benchmark Dataset/Train/23_train.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Train/23_train.txt",
+      "bytes": 217837,
+      "sha256": "2d53fa623323992343288186d2a98c72e34d4c982cceab6344acfb13f2557053",
+      "rows": 1590,
+      "class_counts": {
+        "promoter": 530,
+        "cds-negative": 530,
+        "convergent-negative": 530
+      },
+      "organism": "Bacillus subtilis subsp. subtilis str. 168",
+      "length_counts": {
+        "81": 1590
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    },
+    {
+      "index": 23,
+      "split": "test",
+      "path": "Benchmark Dataset/Test/23_test.txt",
+      "url": "https://raw.githubusercontent.com/Jackie-Suv/iPro-MP/4266b521bc6617db939c5871cb1b6850dff63fdb/Benchmark%20Dataset/Test/23_test.txt",
+      "bytes": 54666,
+      "sha256": "d7061bb7d32b52dba456a79be7f024934fde49fb7db7dc7b24173d2be6fd33e4",
+      "rows": 399,
+      "class_counts": {
+        "promoter": 133,
+        "cds-negative": 133,
+        "convergent-negative": 133
+      },
+      "organism": "Bacillus subtilis subsp. subtilis str. 168",
+      "length_counts": {
+        "81": 399
+      },
+      "method": "Full FASTA read; header without CDS/Convergent suffix is positive; both suffix classes are negative."
+    }
+  ],
+  "gener_files": [
+    {
+      "task": "genosm-gene-class",
+      "config": "gene_classification_bacteria",
+      "split": "train",
+      "path": "gene_classification_bacteria/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/gene_classification_bacteria/train.parquet",
+      "rows": 27000,
+      "columns": [
+        "strand",
+        "gene_type",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 2893,
+      "metadata_sha256": "6ff3027d95cd7cfd260888ead5ce629baca5558ec296149a1336d9049b9e7f6f",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff6915f540>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 strand (String);\n  optional binary field_id=-1 gene_type (String);\n  optional binary field_id=-1 sequence (String);\n  optional int64 field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-gene-class",
+      "config": "gene_classification_bacteria",
+      "split": "test",
+      "path": "gene_classification_bacteria/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/gene_classification_bacteria/test.parquet",
+      "bytes": 1151063,
+      "sha256": "f4a74e94a525b70fb465ee70be05beb99e0474c2731c3794bd43568bb272b0f0",
+      "rows": 3000,
+      "columns": [
+        "strand",
+        "gene_type",
+        "sequence",
+        "label"
+      ],
+      "schema": "strand: string\ngene_type: string\nsequence: string\nlabel: int64\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 715",
+      "sequence_length_min": 72,
+      "sequence_length_max": 8192,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "class_counts": {
+        "1": 500,
+        "5": 500,
+        "2": 500,
+        "4": 500,
+        "3": 500,
+        "0": 500
+      }
+    },
+    {
+      "task": "genosm-amr",
+      "config": "drug_resistence_prediction",
+      "split": "train",
+      "path": "drug_resistence_prediction/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/drug_resistence_prediction/train.parquet",
+      "rows": 14538,
+      "columns": [
+        "header",
+        "sequence",
+        "class",
+        "mechanism",
+        "type",
+        "label"
+      ],
+      "metadata_bytes": 5412,
+      "metadata_sha256": "e1d39af08dbf83a89738dda35ae94791d8a8f71885c7c5f21850dc66fa4b3c52",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff70292080>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 header (String);\n  optional binary field_id=-1 sequence (String);\n  optional binary field_id=-1 class (String);\n  optional binary field_id=-1 mechanism (String);\n  optional binary field_id=-1 type (String);\n  optional int64 field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-amr",
+      "config": "drug_resistence_prediction",
+      "split": "test",
+      "path": "drug_resistence_prediction/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/drug_resistence_prediction/test.parquet",
+      "bytes": 787789,
+      "sha256": "b9966210e26105c7253b203c29ea16da533fb45e6136da18781e0642bca3ea21",
+      "rows": 1600,
+      "columns": [
+        "header",
+        "sequence",
+        "class",
+        "mechanism",
+        "type",
+        "label"
+      ],
+      "schema": "header: string\nsequence: string\nclass: string\nmechanism: string\ntype: string\nlabel: int64\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 933",
+      "sequence_length_min": 207,
+      "sequence_length_max": 3153,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "class_counts": {
+        "0": 800,
+        "1": 800
+      }
+    },
+    {
+      "task": "genosm-fitness-glucose",
+      "config": "fitness_prediction_Min-media-glucose_nutrient",
+      "split": "train",
+      "path": "fitness_prediction_Min-media-glucose_nutrient/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Min-media-glucose_nutrient/train.parquet",
+      "rows": 32020,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 10839,
+      "metadata_sha256": "0f75c339c63c5c6394aa5fd6ff7fced83e17d2e66d1911d9f07c29348fbc2709",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff680ff200>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional int32 field_id=-1 condition_1 (Null);\n  optional int32 field_id=-1 units_1 (Null);\n  optional int32 field_id=-1 concentration_1 (Null);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-glucose",
+      "config": "fitness_prediction_Min-media-glucose_nutrient",
+      "split": "test",
+      "path": "fitness_prediction_Min-media-glucose_nutrient/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Min-media-glucose_nutrient/test.parquet",
+      "bytes": 1794284,
+      "sha256": "4327e4e9917465aab3ee4ff52697bf5985d94da621940b7a33315837912c6ac3",
+      "rows": 3558,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: null\nunits_1: null\nconcentration_1: null\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2318",
+      "sequence_length_min": 74,
+      "sequence_length_max": 7971,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -8.96111237600164,
+        5.38942239768025
+      ]
+    },
+    {
+      "task": "genosm-fitness-arabinose",
+      "config": "fitness_prediction_L-Arabinose_C",
+      "split": "train",
+      "path": "fitness_prediction_L-Arabinose_C/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_L-Arabinose_C/train.parquet",
+      "rows": 54000,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 11865,
+      "metadata_sha256": "f04ce88faf62c0d47b61374fd0f1ed503bc10a6ad828fe5b448bdf25a719e148",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff68163580>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-arabinose",
+      "config": "fitness_prediction_L-Arabinose_C",
+      "split": "test",
+      "path": "fitness_prediction_L-Arabinose_C/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_L-Arabinose_C/test.parquet",
+      "bytes": 3143359,
+      "sha256": "4aa131aabd7382f71aeba84c261558a371a349de3af572a067c4f8199444a4fe",
+      "rows": 6000,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 71,
+      "sequence_length_max": 24051,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -8.08456744169063,
+        2.46082508022725
+      ]
+    },
+    {
+      "task": "genosm-fitness-pyruvate",
+      "config": "fitness_prediction_Pyruvate_C",
+      "split": "train",
+      "path": "fitness_prediction_Pyruvate_C/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Pyruvate_C/train.parquet",
+      "rows": 54000,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 10643,
+      "metadata_sha256": "0f7d9d86d955ad58f87811bc766478ef0fb0ebd1d74d28fdd6aa4974360b6321",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff5b430280>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-pyruvate",
+      "config": "fitness_prediction_Pyruvate_C",
+      "split": "test",
+      "path": "fitness_prediction_Pyruvate_C/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Pyruvate_C/test.parquet",
+      "bytes": 3087553,
+      "sha256": "5b31e19077dfc9fe3c8ebf2e084f0df4f4d4f97ee28e7d2056f9b34c36ba4ad7",
+      "rows": 6000,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 69,
+      "sequence_length_max": 13086,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -8.2213483669911,
+        2.61591191065447
+      ]
+    },
+    {
+      "task": "genosm-fitness-alanine",
+      "config": "fitness_prediction_D-Alanine_N",
+      "split": "train",
+      "path": "fitness_prediction_D-Alanine_N/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_D-Alanine_N/train.parquet",
+      "rows": 25255,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 10988,
+      "metadata_sha256": "175c9fe578070d1ae1838c4d02e8d778f694708a1ee607cef1b23c9979bea0a4",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff686a5240>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-alanine",
+      "config": "fitness_prediction_D-Alanine_N",
+      "split": "test",
+      "path": "fitness_prediction_D-Alanine_N/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_D-Alanine_N/test.parquet",
+      "bytes": 1453162,
+      "sha256": "00b4ce1063c0bc124c13a6b5e1ba754d6d383db6c3783c18c60ed2ccf6be2474",
+      "rows": 2807,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 73,
+      "sequence_length_max": 5967,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -7.40717435870524,
+        2.138061555657
+      ]
+    },
+    {
+      "task": "genosm-fitness-ammonium",
+      "config": "fitness_prediction_Ammonium-chloride_N",
+      "split": "train",
+      "path": "fitness_prediction_Ammonium-chloride_N/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Ammonium-chloride_N/train.parquet",
+      "rows": 33852,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 11021,
+      "metadata_sha256": "3741f725d1e75c48a643ceba8a2316d8e0eab9d8c444c7c15109e4afef700f77",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff702d4b40>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-ammonium",
+      "config": "fitness_prediction_Ammonium-chloride_N",
+      "split": "test",
+      "path": "fitness_prediction_Ammonium-chloride_N/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Ammonium-chloride_N/test.parquet",
+      "bytes": 1923637,
+      "sha256": "0dba2c3a80e9699b93e3b0618a352a65f8dfe8548b04d041b2ab1322879b8723",
+      "rows": 3762,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 73,
+      "sequence_length_max": 10938,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -9.53737295704993,
+        2.88651306756617
+      ]
+    },
+    {
+      "task": "genosm-fitness-histidine",
+      "config": "fitness_prediction_L-Histidine_nutrient",
+      "split": "train",
+      "path": "fitness_prediction_L-Histidine_nutrient/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_L-Histidine_nutrient/train.parquet",
+      "rows": 32020,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 10898,
+      "metadata_sha256": "860a5c269fec454063b452b7f0dded11be9df983898b7b12f59041db5683bdc7",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff702d50c0>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-histidine",
+      "config": "fitness_prediction_L-Histidine_nutrient",
+      "split": "test",
+      "path": "fitness_prediction_L-Histidine_nutrient/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_L-Histidine_nutrient/test.parquet",
+      "bytes": 1794421,
+      "sha256": "5b600f6f4711c8ec51c7d6d2a71b86cfbb8cddfbf887c2da02d9cef324cf1628",
+      "rows": 3558,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 74,
+      "sequence_length_max": 7971,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -8.15897264128252,
+        4.59019713189233
+      ]
+    },
+    {
+      "task": "genosm-fitness-cisplatin",
+      "config": "fitness_prediction_Cisplatin_stress",
+      "split": "train",
+      "path": "fitness_prediction_Cisplatin_stress/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Cisplatin_stress/train.parquet",
+      "rows": 18837,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 10035,
+      "metadata_sha256": "cc862b04902b22a0e748cb711cc8fc2ba79f918995dafbfd5febe30dc50896a0",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff702ea200>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-cisplatin",
+      "config": "fitness_prediction_Cisplatin_stress",
+      "split": "test",
+      "path": "fitness_prediction_Cisplatin_stress/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_Cisplatin_stress/test.parquet",
+      "bytes": 1068673,
+      "sha256": "e699807afb5fa7da58a5290eadc42ea7764054de684a76085c7210618950318c",
+      "rows": 2094,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 73,
+      "sequence_length_max": 10470,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -5.74281716022768,
+        5.40694396428753
+      ]
+    },
+    {
+      "task": "genosm-fitness-perchlorate",
+      "config": "fitness_prediction_perchlorate_stress",
+      "split": "train",
+      "path": "fitness_prediction_perchlorate_stress/train.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_perchlorate_stress/train.parquet",
+      "rows": 12799,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "metadata_bytes": 10166,
+      "metadata_sha256": "e47e587bbc53a69d7e03985a3f01cef00efdda9d71801062ff629d894f46930d",
+      "schema": "<pyarrow._parquet.ParquetSchema object at 0x7eff68162e00>\nrequired group field_id=-1 schema {\n  optional binary field_id=-1 orgId (String);\n  optional binary field_id=-1 locusId (String);\n  optional binary field_id=-1 expName (String);\n  optional double field_id=-1 fit;\n  optional double field_id=-1 t;\n  optional binary field_id=-1 expDesc (String);\n  optional binary field_id=-1 expGroup (String);\n  optional binary field_id=-1 media (String);\n  optional double field_id=-1 mediaStrength;\n  optional double field_id=-1 temperature;\n  optional double field_id=-1 pH;\n  optional binary field_id=-1 aerobic (String);\n  optional binary field_id=-1 liquid (String);\n  optional binary field_id=-1 condition_1 (String);\n  optional binary field_id=-1 units_1 (String);\n  optional binary field_id=-1 concentration_1 (String);\n  optional binary field_id=-1 sequence (String);\n  optional double field_id=-1 label;\n}\n",
+      "method": "Validated Parquet footer range read; train payload not downloaded"
+    },
+    {
+      "task": "genosm-fitness-perchlorate",
+      "config": "fitness_prediction_perchlorate_stress",
+      "split": "test",
+      "path": "fitness_prediction_perchlorate_stress/test.parquet",
+      "url": "https://huggingface.co/datasets/GenerTeam/prokaryotic-gener-tasks/resolve/6c682a709c8bc801e942a8c410dca165d8f4c199/fitness_prediction_perchlorate_stress/test.parquet",
+      "bytes": 678866,
+      "sha256": "a1781b4652d016f4ad170b80a2c6727525885b83042a73a3e28f95446af8e695",
+      "rows": 1423,
+      "columns": [
+        "orgId",
+        "locusId",
+        "expName",
+        "fit",
+        "t",
+        "expDesc",
+        "expGroup",
+        "media",
+        "mediaStrength",
+        "temperature",
+        "pH",
+        "aerobic",
+        "liquid",
+        "condition_1",
+        "units_1",
+        "concentration_1",
+        "sequence",
+        "label"
+      ],
+      "schema": "orgId: string\nlocusId: string\nexpName: string\nfit: double\nt: double\nexpDesc: string\nexpGroup: string\nmedia: string\nmediaStrength: double\ntemperature: double\npH: double\naerobic: string\nliquid: string\ncondition_1: string\nunits_1: string\nconcentration_1: string\nsequence: string\nlabel: double\n-- schema metadata --\npandas: '{\"index_columns\": [{\"kind\": \"range\", \"name\": null, \"start\": 0, \"' + 2324",
+      "sequence_length_min": 75,
+      "sequence_length_max": 6489,
+      "missing_sequence": 0,
+      "missing_label": 0,
+      "method": "Full test Parquet read",
+      "label_range": [
+        -1.8535834793562,
+        2.74039244567747
+      ]
+    }
+  ],
+  "phenotypes": {
+    "url": "https://huggingface.co/datasets/macwiatrak/bacbench-phenotypic-traits-protein-sequences/resolve/84c24cb24c19fb795fa0be96fa68cbaf4a19e3f0/labels.csv",
+    "sha256": "9a5dff8e90892158b4ff342c725385799947ef1aa067b0ec0755176b30cd04a6",
+    "bytes": 6575532,
+    "rows": 24462,
+    "traits": {
+      "gram": {
+        "column": "gideon_Gram positive",
+        "rows": 1152,
+        "class_counts": {
+          "-": 602,
+          "+": 550
+        },
+        "genera": 365,
+        "species": 1152,
+        "genome_ids_sha256": "838c928e80ef8649818ccdd59ef011f67100b70f333e674911c0692e63f45f9e",
+        "dna_genome_matches": 1152,
+        "dna_missing_genomes": []
+      },
+      "anaerobe": {
+        "column": "gideon_Anaerobe",
+        "rows": 1111,
+        "class_counts": {
+          "-": 789,
+          "+": 322
+        },
+        "genera": 355,
+        "species": 1111,
+        "genome_ids_sha256": "52a177fe6fe3c6bf5c4df4ee270219a9272402b212f9e5e2d99fab28f32df529",
+        "dna_genome_matches": 1111,
+        "dna_missing_genomes": []
+      },
+      "motile": {
+        "column": "gideon_Motile",
+        "rows": 1038,
+        "class_counts": {
+          "+": 292,
+          "-": 746
+        },
+        "genera": 335,
+        "species": 1038,
+        "genome_ids_sha256": "39ade552feea9cb012c691b337fb75ca9eb1888162fd6d9e22c9f28a65b93088",
+        "dna_genome_matches": 1038,
+        "dna_missing_genomes": []
+      },
+      "spores": {
+        "column": "gideon_Spore formation",
+        "rows": 1169,
+        "class_counts": {
+          "-": 1074,
+          "+": 95
+        },
+        "genera": 370,
+        "species": 1169,
+        "genome_ids_sha256": "99b0842d42bf084720ead78202eed88075c2ff09f91430b5ed5dc4f1f42424ba",
+        "dna_genome_matches": 1169,
+        "dna_missing_genomes": []
+      },
+      "hemolysis": {
+        "column": "gideon_Beta hemolysis",
+        "rows": 683,
+        "class_counts": {
+          "-": 631,
+          "+": 52
+        },
+        "genera": 232,
+        "species": 683,
+        "genome_ids_sha256": "8e1db774ca7b14272f315c6db734b7a400a9c9ffc47a578c05e3235a8f827798",
+        "dna_genome_matches": 683,
+        "dna_missing_genomes": []
+      }
+    },
+    "union_genomes": 1175
+  },
+  "ipro_taxonomy": [
+    {
+      "source_query": "Acinetobacter baumannii",
+      "name": "Acinetobacter baumannii",
+      "tax_id": 470
+    },
+    {
+      "source_query": "Bradyrhizobium japonicum USDA 110",
+      "name": "Bradyrhizobium diazoefficiens",
+      "tax_id": 1355477
+    },
+    {
+      "source_query": "Burkholderia cenocepacia",
+      "name": "Burkholderia cenocepacia",
+      "tax_id": 95486
+    },
+    {
+      "source_query": "Campylobacter jejuni",
+      "name": "Campylobacter jejuni",
+      "tax_id": 197
+    },
+    {
+      "source_query": "Corynebacterium diphtheriae",
+      "name": "Corynebacterium diphtheriae",
+      "tax_id": 1717
+    },
+    {
+      "source_query": "Corynebacterium glutamicum",
+      "name": "Corynebacterium glutamicum",
+      "tax_id": 1718
+    },
+    {
+      "source_query": "Escherichia coli",
+      "name": "Escherichia coli",
+      "tax_id": 562
+    },
+    {
+      "source_query": "Haloferax volcanii",
+      "name": "Haloferax volcanii",
+      "tax_id": 2246
+    },
+    {
+      "source_query": "Helicobacter pylori",
+      "name": "Helicobacter pylori",
+      "tax_id": 210
+    },
+    {
+      "source_query": "Nostoc sp. PCC 7120",
+      "name": "Nostoc sp. PCC 7120 = FACHB-418",
+      "tax_id": 103690
+    },
+    {
+      "source_query": "Paenibacillus riograndensis",
+      "name": "Paenibacillus riograndensis",
+      "tax_id": 483937
+    },
+    {
+      "source_query": "Pseudomonas putida KT2440",
+      "name": "Pseudomonas putida",
+      "tax_id": 303
+    },
+    {
+      "source_query": "Shigella flexneri",
+      "name": "Shigella flexneri",
+      "tax_id": 623
+    },
+    {
+      "source_query": "Sinorhizobium meliloti",
+      "name": "Ensifer meliloti",
+      "tax_id": 382
+    },
+    {
+      "source_query": "Staphylococcus aureus",
+      "name": "Staphylococcus aureus",
+      "tax_id": 1280
+    },
+    {
+      "source_query": "Staphylococcus epidermidis",
+      "name": "Staphylococcus epidermidis",
+      "tax_id": 1282
+    },
+    {
+      "source_query": "Synechococcus elongatus",
+      "name": "Synechococcus elongatus",
+      "tax_id": 32046
+    },
+    {
+      "source_query": "Thermococcus kodakarensis",
+      "name": "Thermococcus kodakarensis",
+      "tax_id": 311400
+    },
+    {
+      "source_query": "Xanthomonas campestris",
+      "name": "Xanthomonas campestris",
+      "tax_id": 339
+    },
+    {
+      "source_query": "Bacillus subtilis",
+      "name": "Bacillus subtilis",
+      "tax_id": 1423
+    },
+    {
+      "source_query": "Campylobacterota",
+      "name": "Campylobacterota",
+      "tax_id": 29547
+    }
+  ],
+  "phenotype_dna": {
+    "revision": "ab25b3a84dc5022757ff6230e5b84135af195510",
+    "gated": false,
+    "files": [
+      ".gitattributes",
+      "README.md",
+      "data/train-00000-of-00050.parquet",
+      "data/train-00001-of-00050.parquet",
+      "data/train-00002-of-00050.parquet",
+      "data/train-00003-of-00050.parquet",
+      "data/train-00004-of-00050.parquet",
+      "data/train-00005-of-00050.parquet",
+      "data/train-00006-of-00050.parquet",
+      "data/train-00007-of-00050.parquet",
+      "data/train-00008-of-00050.parquet",
+      "data/train-00009-of-00050.parquet",
+      "data/train-00010-of-00050.parquet",
+      "data/train-00011-of-00050.parquet",
+      "data/train-00012-of-00050.parquet",
+      "data/train-00013-of-00050.parquet",
+      "data/train-00014-of-00050.parquet",
+      "data/train-00015-of-00050.parquet",
+      "data/train-00016-of-00050.parquet",
+      "data/train-00017-of-00050.parquet",
+      "data/train-00018-of-00050.parquet",
+      "data/train-00019-of-00050.parquet",
+      "data/train-00020-of-00050.parquet",
+      "data/train-00021-of-00050.parquet",
+      "data/train-00022-of-00050.parquet",
+      "data/train-00023-of-00050.parquet",
+      "data/train-00024-of-00050.parquet",
+      "data/train-00025-of-00050.parquet",
+      "data/train-00026-of-00050.parquet",
+      "data/train-00027-of-00050.parquet",
+      "data/train-00028-of-00050.parquet",
+      "data/train-00029-of-00050.parquet",
+      "data/train-00030-of-00050.parquet",
+      "data/train-00031-of-00050.parquet",
+      "data/train-00032-of-00050.parquet",
+      "data/train-00033-of-00050.parquet",
+      "data/train-00034-of-00050.parquet",
+      "data/train-00035-of-00050.parquet",
+      "data/train-00036-of-00050.parquet",
+      "data/train-00037-of-00050.parquet",
+      "data/train-00038-of-00050.parquet",
+      "data/train-00039-of-00050.parquet",
+      "data/train-00040-of-00050.parquet",
+      "data/train-00041-of-00050.parquet",
+      "data/train-00042-of-00050.parquet",
+      "data/train-00043-of-00050.parquet",
+      "data/train-00044-of-00050.parquet",
+      "data/train-00045-of-00050.parquet",
+      "data/train-00046-of-00050.parquet",
+      "data/train-00047-of-00050.parquet",
+      "data/train-00048-of-00050.parquet",
+      "data/train-00049-of-00050.parquet",
+      "labels.csv"
+    ],
+    "method": "All genome_name columns read through bounded HTTP ranges; dna_sequence columns not read",
+    "genome_rows": 24462,
+    "unique_genome_ids": 24462,
+    "column_scans": [
+      {
+        "path": "data/train-00000-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 69158,
+        "file_bytes": 1043856043
+      },
+      {
+        "path": "data/train-00001-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68978,
+        "file_bytes": 1041893834
+      },
+      {
+        "path": "data/train-00002-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68753,
+        "file_bytes": 810296604
+      },
+      {
+        "path": "data/train-00003-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68861,
+        "file_bytes": 898052581
+      },
+      {
+        "path": "data/train-00004-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 69077,
+        "file_bytes": 1047023936
+      },
+      {
+        "path": "data/train-00005-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68904,
+        "file_bytes": 877656631
+      },
+      {
+        "path": "data/train-00006-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68757,
+        "file_bytes": 956255388
+      },
+      {
+        "path": "data/train-00007-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68872,
+        "file_bytes": 1123975101
+      },
+      {
+        "path": "data/train-00008-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 69291,
+        "file_bytes": 1051288316
+      },
+      {
+        "path": "data/train-00009-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 69190,
+        "file_bytes": 972489828
+      },
+      {
+        "path": "data/train-00010-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68846,
+        "file_bytes": 845031745
+      },
+      {
+        "path": "data/train-00011-of-00050.parquet",
+        "rows": 490,
+        "bytes_read": 68821,
+        "file_bytes": 844791296
+      },
+      {
+        "path": "data/train-00012-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68888,
+        "file_bytes": 1336487388
+      },
+      {
+        "path": "data/train-00013-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69271,
+        "file_bytes": 1153851300
+      },
+      {
+        "path": "data/train-00014-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69389,
+        "file_bytes": 1025516432
+      },
+      {
+        "path": "data/train-00015-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69030,
+        "file_bytes": 937932800
+      },
+      {
+        "path": "data/train-00016-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69229,
+        "file_bytes": 744630648
+      },
+      {
+        "path": "data/train-00017-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69030,
+        "file_bytes": 863054612
+      },
+      {
+        "path": "data/train-00018-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68755,
+        "file_bytes": 837572200
+      },
+      {
+        "path": "data/train-00019-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68763,
+        "file_bytes": 851322091
+      },
+      {
+        "path": "data/train-00020-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69125,
+        "file_bytes": 1009315239
+      },
+      {
+        "path": "data/train-00021-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69105,
+        "file_bytes": 1024028984
+      },
+      {
+        "path": "data/train-00022-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69128,
+        "file_bytes": 882406650
+      },
+      {
+        "path": "data/train-00023-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68792,
+        "file_bytes": 796956700
+      },
+      {
+        "path": "data/train-00024-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68734,
+        "file_bytes": 938570759
+      },
+      {
+        "path": "data/train-00025-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68820,
+        "file_bytes": 917727983
+      },
+      {
+        "path": "data/train-00026-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68839,
+        "file_bytes": 774285205
+      },
+      {
+        "path": "data/train-00027-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68850,
+        "file_bytes": 853353019
+      },
+      {
+        "path": "data/train-00028-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68785,
+        "file_bytes": 1064331713
+      },
+      {
+        "path": "data/train-00029-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68740,
+        "file_bytes": 923431406
+      },
+      {
+        "path": "data/train-00030-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69266,
+        "file_bytes": 1094734753
+      },
+      {
+        "path": "data/train-00031-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68979,
+        "file_bytes": 1095525037
+      },
+      {
+        "path": "data/train-00032-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69288,
+        "file_bytes": 976784945
+      },
+      {
+        "path": "data/train-00033-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69583,
+        "file_bytes": 945969436
+      },
+      {
+        "path": "data/train-00034-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69539,
+        "file_bytes": 974643137
+      },
+      {
+        "path": "data/train-00035-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68990,
+        "file_bytes": 945065906
+      },
+      {
+        "path": "data/train-00036-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68880,
+        "file_bytes": 907615873
+      },
+      {
+        "path": "data/train-00037-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68854,
+        "file_bytes": 865747357
+      },
+      {
+        "path": "data/train-00038-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68998,
+        "file_bytes": 1041698546
+      },
+      {
+        "path": "data/train-00039-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69105,
+        "file_bytes": 1035556592
+      },
+      {
+        "path": "data/train-00040-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68755,
+        "file_bytes": 1083656318
+      },
+      {
+        "path": "data/train-00041-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68770,
+        "file_bytes": 1049547892
+      },
+      {
+        "path": "data/train-00042-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68755,
+        "file_bytes": 864085730
+      },
+      {
+        "path": "data/train-00043-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69126,
+        "file_bytes": 987843853
+      },
+      {
+        "path": "data/train-00044-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69397,
+        "file_bytes": 1080773484
+      },
+      {
+        "path": "data/train-00045-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68787,
+        "file_bytes": 846827527
+      },
+      {
+        "path": "data/train-00046-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68845,
+        "file_bytes": 913033650
+      },
+      {
+        "path": "data/train-00047-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69099,
+        "file_bytes": 1001506374
+      },
+      {
+        "path": "data/train-00048-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 68885,
+        "file_bytes": 1006545234
+      },
+      {
+        "path": "data/train-00049-of-00050.parquet",
+        "rows": 489,
+        "bytes_read": 69041,
+        "file_bytes": 1052922226
+      }
+    ],
+    "bytes_read": 3449723
+  }
+}

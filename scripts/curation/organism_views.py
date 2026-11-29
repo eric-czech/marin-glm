@@ -81,10 +81,13 @@ def curate(d):
     group('schizosaccharomycetes','schizosaccharomycetes',fungi,['ascomycota'],'Schizosaccharomyces')
     group('basidiomycota','basidiomycota',fungi,[],'Rhodotorula yeast')
     for id,examples,label in [('ciliophora','Tetrahymena, Paramecium',None),('apicomplexa','malaria parasite',None),('bacillariophyta','Thalassiosira',None),('amoebozoa','Dictyostelium',None),('rhodophyta','Digenea, Chondria',None)]:group(id,id,other,[],examples,label)
-    for id,examples in [('pseudomonadota','E. coli, Pseudomonas, Salmonella'),('bacillota','Bacillus, Staphylococcus, lactic-acid bacteria'),('actinomycetota','Streptomyces, Mycobacterium'),('cyanobacteriota','Synechocystis, Synechococcus'),('bacteroidota','Bacteroides'),('spirochaetota','Treponema'),('mycoplasmatota','Mycoplasmoides'),('chlorobiota','Chlorobaculum'),('thermodesulfobacteriota','Geobacter, Geoalkalibacter')]:group(id,id,['bacteria'],[],examples)
+    bacterial=[('pseudomonadota','E. coli, Pseudomonas, Salmonella')]
+    if 'campylobacterota' in nodes:bacterial.append(('campylobacterota','Campylobacter, Helicobacter'))
+    bacterial += [('bacillota','Bacillus, Staphylococcus, lactic-acid bacteria'),('actinomycetota','Streptomyces, Mycobacterium'),('cyanobacteriota','Synechocystis, Synechococcus'),('bacteroidota','Bacteroides'),('spirochaetota','Treponema'),('mycoplasmatota','Mycoplasmoides'),('chlorobiota','Chlorobaculum'),('thermodesulfobacteriota','Geobacter, Geoalkalibacter')]
+    for id,examples in bacterial:group(id,id,['bacteria'],[],examples)
     for id,examples in [('methanobacteriota','Haloferax, Methanococcus, Thermococcus'),('nitrososphaerota','Nitrosopumilus'),('thermoproteota','Saccharolobus, Aeropyrum'),('nanobdellota','Nanoarchaeum')]:group(id,id,['archaea'],[],examples)
     for id,examples,label in [('duplodnaviria','lambda, P1','Tailed DNA phages'),('riboviria','coronavirus, influenza, HIV, dengue, others','RNA-virus lineages'),('floreoviria','AAV2','AAV lineage'),('ribozyviria','hepatitis delta virus','Hepatitis-delta lineage'),('rna-satellites','tobacco ringspot virus satellite RNA','RNA satellite')]:group(id,id,['viruses'],[],examples,label)
-    assert len(groups)==47
+    assert len(groups)==47+int('campylobacterota' in nodes)
     specs={g['id']:g for g in groups}
 
     common={9606:'human',10090:'mouse',10116:'rat',9598:'chimpanzee',9544:'rhesus macaque',9483:'common marmoset',9913:'cattle',9823:'pig',4932:'budding yeast',4896:'fission yeast',5286:'Rhodotorula yeast',1423:'B. subtilis',287:'P. aeruginosa',1902:'S. coelicolor',1773:'M. tuberculosis',1148:'Synechocystis PCC 6803',2246:'H. volcanii',39152:'M. maripaludis',2287:'S. solfataricus',5888:'Paramecium',5911:'Tetrahymena',5833:'malaria parasite',44689:'social amoeba',35128:'diatom',3418604:'SARS-CoV-2',2955291:'influenza A',3418650:'HIV-1',3052464:'dengue virus',1511891:'AAV2',10710:'lambda phage',10678:'P1 phage',3635:'cotton'}

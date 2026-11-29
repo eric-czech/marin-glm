@@ -8,9 +8,9 @@ The index has three columns: **Division**, **Clade / group**, and **Organism / s
 
 | View | Row definition |
 | --- | --- |
-| Clade | Forty-seven recorded biological groups/targets, plus nine broad-population or context entries. Humans remain separate; rodents, non-human primates and remaining mammals have distinct groups. Common names describe examples of recorded members. |
-| Model species | Selected experimental models and production organisms have individual rows, with common and full scientific names. Other identified organisms remain grouped within the same scaffold; selecting a remainder opens Identified organisms at that group. Single-organism groups also show their organism directly. Currently 91 rows. |
-| Identified organisms | Organisms resolved in the catalogue have individual rows. This includes operational bacterial names, identifiable strains and subviral targets; inventories are not exhaustive. Other records remain at their supported resolution. Currently 234 rows, including 224 distinct explicit taxon IDs. |
+| Clade | Forty-eight recorded biological groups/targets, plus nine broad-population or context entries. Humans remain separate; rodents, non-human primates and remaining mammals have distinct groups. Common names describe examples of recorded members. |
+| Model species | Selected experimental models and production organisms have individual rows, with common and full scientific names. Other identified organisms remain grouped within the same scaffold; selecting a remainder opens Identified organisms at that group. Single-organism groups also show their organism directly. Currently 92 rows. |
+| Identified organisms | Organisms resolved in the catalogue have individual rows. This includes operational bacterial names, identifiable strains and subviral targets; inventories are not exhaustive. Other records remain at their supported resolution. Currently 243 rows, including 233 distinct explicit taxon IDs. |
 
 Resolution comes from released metadata, cited source identities, documented accessions and reviewed taxonomy. An experimental host is not the origin of its target sequence. Pretraining organisms are not automatically evaluation organisms. The view does not require inferring organism identity from all released DNA strings.
 
@@ -24,7 +24,7 @@ The explicit taxon IDs are not a count of formally named species. In particular,
 | Eukaryota / Green plants | Grasses, palms, screwpine relatives and remaining monocots within flowering plants / monocots; eudicots, magnoliids and water lilies within flowering plants; mosses and liverworts; lycophytes; chlorophyte algae; streptophyte algae. |
 | Eukaryota / Fungi | Budding yeasts and fission yeasts within ascomycetes; basidiomycetes. The recorded basidiomycete target is from Rhodotorula yeast. |
 | Eukaryota / Other eukaryotic lineages | Ciliates; apicomplexans; diatoms; amoebozoans; red algae. This navigation group is not a clade. Red algae are not green plants. |
-| Bacteria | Proteobacteria/Pseudomonadota; Firmicutes/Bacillota; Actinobacteria/Actinomycetota; Cyanobacteria; Bacteroidota; Spirochaetota; Mycoplasmatota; Chlorobiota; Thermodesulfobacteriota. |
+| Bacteria | Proteobacteria/Pseudomonadota; Campylobacterota; Firmicutes/Bacillota; Actinobacteria/Actinomycetota; Cyanobacteria; Bacteroidota; Spirochaetota; Mycoplasmatota; Chlorobiota; Thermodesulfobacteriota. |
 | Archaea | Methanobacteriota; Nitrososphaerota; Thermoproteota; Nanobdellota. Methanobacteriota includes the recorded halophiles, methanococci and Thermococcus; it is not labeled “methanogens.” |
 | Viruses and subviral targets | Tailed DNA phages; RNA-virus lineages including retroviruses; AAV; hepatitis-delta lineage; RNA satellite. |
 
@@ -58,4 +58,4 @@ Summary coverage counts combinations with at least one selected task. It does no
 
 `scripts/curation/organism_views.py` authors the row definitions and destinations in `data/catalogue.json`. It is an idempotent curation operation, not a migration chain invoked by builds. SQLite retains the view metadata, population links and cited mappings. `coverageProjection` and the shared index helpers in `site/coverage.js` provide both graphics.
 
-Tests verify that all 740 tasks survive every view; the 1,487 source mappings cover 224 distinct explicit taxon IDs; broad claims do not spread to species; remainders match their identified members; Plan matches every default marker and preserves organism/protocol selection; and the index remains scrollable on narrow screens. PlantCAD-specific tests check the complete test-species inventory, reference assembly, expression protocol scopes, label overrides and release restrictions.
+Tests verify that all 740 tasks survive every view; the 1,506 source mappings cover 233 distinct explicit taxon IDs; broad claims do not spread to species; remainders match their identified members; Plan matches every default marker and preserves organism/protocol selection; and the index remains scrollable on narrow screens. PlantCAD-specific tests check the complete test-species inventory, reference assembly, expression protocol scopes, label overrides and release restrictions.

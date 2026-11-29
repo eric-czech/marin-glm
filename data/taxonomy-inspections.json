@@ -27905,5 +27905,3384 @@
         "name": "Bacterial, Archaeal and Plant Plastid"
       }
     }
+  },
+  "Bradyrhizobium japonicum USDA 110": {
+    "tax_id": 224911,
+    "rank": "STRAIN",
+    "current_scientific_name": {
+      "name": "Bradyrhizobium diazoefficiens USDA 110"
+    },
+    "group_name": "a-proteobacteria",
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Alphaproteobacteria",
+        "id": 28211
+      },
+      "order": {
+        "name": "Hyphomicrobiales",
+        "id": 356
+      },
+      "family": {
+        "name": "Nitrobacteraceae",
+        "id": 41294
+      },
+      "genus": {
+        "name": "Bradyrhizobium",
+        "id": 374
+      },
+      "species": {
+        "name": "Bradyrhizobium diazoefficiens",
+        "id": 1355477
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      28211,
+      356,
+      41294,
+      374,
+      1355477
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 8581
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 53
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 8287
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Bradyrhizobium diazoefficiens": {
+    "tax_id": 1355477,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Bradyrhizobium diazoefficiens",
+      "authority": "Delamuta et al. 2013"
+    },
+    "group_name": "a-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Alphaproteobacteria",
+        "id": 28211
+      },
+      "order": {
+        "name": "Hyphomicrobiales",
+        "id": 356
+      },
+      "family": {
+        "name": "Nitrobacteraceae",
+        "id": 41294
+      },
+      "genus": {
+        "name": "Bradyrhizobium",
+        "id": 374
+      },
+      "species": {
+        "name": "Bradyrhizobium diazoefficiens",
+        "id": 1355477
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      28211,
+      356,
+      41294,
+      374
+    ],
+    "children": [
+      224911,
+      754504
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 251
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 8581
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 53
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 8287
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      1440398,
+      1440385,
+      1440364,
+      1440363,
+      1440361,
+      1440357,
+      1440329,
+      1440328,
+      1440289,
+      1440275,
+      1077521,
+      630900,
+      630889,
+      502063
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Burkholderia cenocepacia": {
+    "tax_id": 95486,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Burkholderia cenocepacia",
+      "authority": "Vandamme et al. 2003"
+    },
+    "group_name": "b-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Betaproteobacteria",
+        "id": 28216
+      },
+      "order": {
+        "name": "Burkholderiales",
+        "id": 80840
+      },
+      "family": {
+        "name": "Burkholderiaceae",
+        "id": 119060
+      },
+      "genus": {
+        "name": "Burkholderia",
+        "id": 32008
+      },
+      "species": {
+        "name": "Burkholderia cenocepacia",
+        "id": 95486
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      28216,
+      80840,
+      119060,
+      32008,
+      87882
+    ],
+    "children": [
+      1165868,
+      1167689,
+      350702,
+      1396830,
+      985076,
+      985075,
+      216591,
+      1110699,
+      1110698,
+      331272,
+      1055524,
+      1165869,
+      985077,
+      1110701,
+      1110700
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 783
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 7114
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 68
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 18
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 6954
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      170186
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Campylobacter jejuni": {
+    "tax_id": 197,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Campylobacter jejuni",
+      "authority": "(Jones et al. 1931) Veron and Chatelain 1973 (Approved Lists 1980)"
+    },
+    "group_name": "e-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Campylobacterota",
+        "id": 29547
+      },
+      "class": {
+        "name": "Epsilonproteobacteria",
+        "id": 3031852
+      },
+      "order": {
+        "name": "Campylobacterales",
+        "id": 213849
+      },
+      "family": {
+        "name": "Campylobacteraceae",
+        "id": 72294
+      },
+      "genus": {
+        "name": "Campylobacter",
+        "id": 194
+      },
+      "species": {
+        "name": "Campylobacter jejuni",
+        "id": 197
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      29547,
+      3031852,
+      213849,
+      72294,
+      194
+    ],
+    "children": [
+      1381117,
+      32022,
+      32021,
+      1293289,
+      195099,
+      1365662,
+      1365661,
+      1321759,
+      1316916,
+      1316915,
+      1316914,
+      1316913,
+      1316918,
+      1316917,
+      1316919,
+      1316923,
+      1440042,
+      1440064,
+      1440063,
+      1323651,
+      1440062,
+      1323650,
+      1440061,
+      1440060,
+      1440027,
+      1440028,
+      1323653,
+      1440029,
+      1440030,
+      1440031,
+      1440032,
+      1440033,
+      1440034,
+      1440035,
+      1440036,
+      1440037,
+      1440038,
+      1323652,
+      1367443,
+      1365660,
+      1365659,
+      1365657,
+      1316922,
+      1316921,
+      1316920,
+      1316924,
+      1310162,
+      412023,
+      1347340,
+      1338035,
+      1365656,
+      1365655,
+      1324967,
+      1365654,
+      1327986,
+      1365189,
+      1365653
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 117212
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 1900
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 43
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 9
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 1788
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 4
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      3231045,
+      3135841,
+      3135839,
+      3135836,
+      3135835,
+      3135834,
+      3135825,
+      3135819,
+      3135818,
+      3135817,
+      3135812,
+      3135811,
+      3135810,
+      3135808,
+      3135795,
+      3133604,
+      3133603,
+      3133602,
+      3133600,
+      3133599,
+      3133598,
+      3133597,
+      3133596,
+      3133595,
+      3133594,
+      3133593,
+      3133592,
+      3133591,
+      3133590,
+      3133589,
+      3133588,
+      3133587,
+      3133586,
+      3133585,
+      3133584,
+      3133583,
+      3133582,
+      3133577,
+      3133576,
+      3133575,
+      3133574,
+      3133573,
+      3133566,
+      3133564,
+      3133563,
+      3133562,
+      3133561,
+      3133560,
+      3133559,
+      3133558,
+      3133557,
+      3133555,
+      3133553,
+      3133552,
+      3133551,
+      3127427,
+      3127426,
+      3127425,
+      3127423,
+      3127422,
+      3127421,
+      3127419,
+      3127418,
+      3127417,
+      3127416,
+      3127414,
+      3127412,
+      3127409,
+      3127408,
+      3109345,
+      3109344,
+      3109342,
+      3109341,
+      3109340,
+      3109339,
+      3109338,
+      3109337,
+      3109336,
+      3109335,
+      3109334,
+      3109333,
+      3109331,
+      3109328,
+      3109327,
+      3109325,
+      3109324,
+      3109322,
+      3109321,
+      3109318,
+      3109312,
+      3109311,
+      3109309,
+      3109296,
+      3109295,
+      3109294,
+      3109292,
+      3109289,
+      3109055,
+      3109054,
+      3109036,
+      3109035,
+      3109033,
+      3108876,
+      3108875,
+      3108874,
+      3108873,
+      3108872,
+      3108871,
+      3108870,
+      3108869,
+      3108868,
+      3108867,
+      3108866,
+      3108865,
+      3108864,
+      3108863,
+      3108862,
+      3108860,
+      3108859,
+      3108858,
+      3108857,
+      3108856,
+      3108855,
+      3108854,
+      3108853,
+      3108852,
+      3108851,
+      3108850,
+      3108849,
+      3108848,
+      3108847,
+      3108846,
+      3108845,
+      3108844,
+      3108843,
+      3108842,
+      3108841,
+      3108840,
+      3108839,
+      3108838,
+      3108837,
+      3108836,
+      3108835,
+      3108834,
+      3108833,
+      3108832,
+      3108831,
+      3108830,
+      3108829,
+      3108828,
+      3108827,
+      3108826,
+      3108825,
+      3108824,
+      3108823,
+      3108348,
+      3108347,
+      3108346,
+      3108345,
+      3108344,
+      3108342,
+      3108340,
+      3108339,
+      3108337,
+      3108336,
+      3108333,
+      3108331,
+      3108329,
+      3108327,
+      3108323,
+      3108322,
+      3108321,
+      3108320,
+      3108319,
+      3108318,
+      3108317,
+      3108315,
+      3108314,
+      3108313,
+      3108312,
+      3108311,
+      3108310,
+      3108309,
+      3108308,
+      3108307,
+      3108306,
+      3108304,
+      3108301,
+      3108299,
+      3108298,
+      3108297,
+      3108296,
+      3108295,
+      3108294,
+      3108291,
+      3108288,
+      3108287,
+      3108285,
+      3108284,
+      3108280,
+      3108279,
+      3097453,
+      3094131,
+      3094130,
+      3094125,
+      3094124,
+      3094122,
+      3094121,
+      3094119,
+      3094118,
+      3094117,
+      3094116,
+      3094115,
+      3094114,
+      3094110,
+      3094109,
+      3094108,
+      3094107,
+      3094106,
+      3094105,
+      3094104,
+      3094103,
+      3094102,
+      3094101,
+      3094100,
+      3094099,
+      3094096,
+      3094092,
+      3094091,
+      3094090,
+      3094089,
+      3094088,
+      3094087,
+      3094086,
+      3094085,
+      3094084,
+      3094083,
+      3094082,
+      3094078,
+      3094077,
+      3094076,
+      3094075,
+      3092167,
+      3092166,
+      3092165,
+      3092161,
+      3081090,
+      3080647,
+      3080645,
+      3080644,
+      3080643,
+      3080642,
+      3080641,
+      3080640,
+      3080639,
+      3080638,
+      3080637,
+      3080636,
+      3080635,
+      3080634,
+      3080633,
+      3080632,
+      3080631,
+      3080630,
+      3080629,
+      3080628,
+      3080627,
+      3080626,
+      3080625,
+      3080624,
+      3080623,
+      3080619,
+      3080618,
+      3080617,
+      3080615,
+      3080613,
+      3080612,
+      3080611,
+      3080610,
+      3080606,
+      3080605,
+      3080604,
+      3080601,
+      3080596,
+      3080595,
+      3080594,
+      3080593,
+      3080592,
+      3080591,
+      3080590,
+      3080589,
+      3080588,
+      3080587,
+      3080586,
+      3080585,
+      3080584,
+      3080582,
+      3080581,
+      3080580,
+      3080579,
+      3080578,
+      3042488,
+      3042486,
+      3042485,
+      3042484,
+      3042483,
+      3042482,
+      3042481,
+      3042480,
+      3042479,
+      3042478,
+      3042477,
+      3042476,
+      3042475,
+      3042472,
+      2950109,
+      2939732,
+      2916036,
+      2916035,
+      2893406,
+      2870881,
+      2870880,
+      2572086,
+      2572080,
+      2572075,
+      2572072,
+      2572070,
+      2572062,
+      2572055,
+      2478524,
+      2340789,
+      2305459,
+      2305458,
+      2305457,
+      2305456,
+      2305455,
+      2305454,
+      2305453,
+      2305452,
+      2303571,
+      2293850,
+      2293849,
+      2293848,
+      2211409,
+      2211408,
+      2211407,
+      2201165,
+      2182326,
+      2172531
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Corynebacterium diphtheriae": {
+    "tax_id": 1717,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Corynebacterium diphtheriae",
+      "authority": "(Kruse 1886) Lehmann and Neumann 1896"
+    },
+    "group_name": "high G+C Gram-positive bacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Actinomycetota",
+        "id": 201174
+      },
+      "class": {
+        "name": "Actinomycetes",
+        "id": 1760
+      },
+      "order": {
+        "name": "Mycobacteriales",
+        "id": 85007
+      },
+      "family": {
+        "name": "Corynebacteriaceae",
+        "id": 1653
+      },
+      "genus": {
+        "name": "Corynebacterium",
+        "id": 1716
+      },
+      "species": {
+        "name": "Corynebacterium diphtheriae",
+        "id": 1717
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      201174,
+      1760,
+      85007,
+      1653,
+      1716
+    ],
+    "children": [
+      698971,
+      2315254,
+      2315257,
+      1206107,
+      698964,
+      257309,
+      698972,
+      698970,
+      698969,
+      698968,
+      698967,
+      1206106,
+      698965,
+      698963,
+      1806053,
+      2014578,
+      1720349,
+      698973,
+      698962,
+      698966
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 970
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 2381
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 53
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 15
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 2230
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Corynebacterium glutamicum": {
+    "tax_id": 1718,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Corynebacterium glutamicum",
+      "authority": "(Kinoshita et al. 1958) Abe et al. 1967"
+    },
+    "group_name": "high G+C Gram-positive bacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Actinomycetota",
+        "id": 201174
+      },
+      "class": {
+        "name": "Actinomycetes",
+        "id": 1760
+      },
+      "order": {
+        "name": "Mycobacteriales",
+        "id": 85007
+      },
+      "family": {
+        "name": "Corynebacteriaceae",
+        "id": 1653
+      },
+      "genus": {
+        "name": "Corynebacterium",
+        "id": 1716
+      },
+      "species": {
+        "name": "Corynebacterium glutamicum",
+        "id": 1718
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      201174,
+      1760,
+      85007,
+      1653,
+      1716
+    ],
+    "children": [
+      1232384,
+      1232382,
+      1304280,
+      1198672,
+      1232383,
+      1232381,
+      1075088,
+      340322,
+      1310164,
+      1310161,
+      1204414,
+      1079988,
+      196627
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 98
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 3079
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 59
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 18
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 2945
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      168810,
+      153278,
+      153277,
+      153276,
+      153275,
+      153274,
+      153273,
+      153272,
+      153271,
+      153234,
+      92707,
+      70020,
+      37715
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Helicobacter pylori": {
+    "tax_id": 210,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Helicobacter pylori",
+      "authority": "(Marshall et al. 1985) Goodwin et al. 1989"
+    },
+    "group_name": "e-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Campylobacterota",
+        "id": 29547
+      },
+      "class": {
+        "name": "Epsilonproteobacteria",
+        "id": 3031852
+      },
+      "order": {
+        "name": "Campylobacterales",
+        "id": 213849
+      },
+      "family": {
+        "name": "Helicobacteraceae",
+        "id": 72293
+      },
+      "genus": {
+        "name": "Helicobacter",
+        "id": 209
+      },
+      "species": {
+        "name": "Helicobacter pylori",
+        "id": 210
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      29547,
+      3031852,
+      213849,
+      72293,
+      209
+    ],
+    "children": [
+      1127122,
+      1386083,
+      1460427,
+      1460439,
+      1460438,
+      1460437,
+      1460423,
+      1460436,
+      1350462,
+      1451266,
+      1460435,
+      1460434,
+      1460433,
+      1460432,
+      1460431,
+      1460430,
+      1355023,
+      1460429,
+      1460428,
+      1451267,
+      637913,
+      1200324,
+      1321938,
+      1321941,
+      1355531,
+      1352345,
+      1352344,
+      1355530,
+      1352346,
+      1355529,
+      1321940,
+      1355528,
+      1287062,
+      1287065,
+      1352343,
+      1321939,
+      1287064,
+      1311573,
+      1365636,
+      1287061,
+      1287063,
+      1031535,
+      102617,
+      907239,
+      1352357,
+      1352356,
+      1055530,
+      765962,
+      512562,
+      1163739,
+      1163741,
+      1163740,
+      794851,
+      1222003,
+      1345543,
+      1345537,
+      1345536,
+      1345535,
+      1345534,
+      1345533,
+      1345527,
+      1345526,
+      1345525,
+      1345524,
+      1345523,
+      1345517,
+      1345516,
+      1345515,
+      1345514,
+      1345513,
+      1345507,
+      1345506,
+      1345551,
+      1345550,
+      1345549,
+      1345548,
+      1345542,
+      1345541,
+      1345540,
+      1345505,
+      1345504,
+      1345539,
+      1345538,
+      1345532,
+      1345531,
+      1345530,
+      1345529,
+      1345528,
+      1345522,
+      1345521,
+      1345520,
+      1345519,
+      1345518,
+      1345512,
+      1345511,
+      1345510,
+      1345509,
+      1345508,
+      1345600,
+      1345599,
+      1345598,
+      1345597,
+      1345596,
+      1345595,
+      1345594,
+      1345593,
+      1345592,
+      1345591,
+      1345590,
+      1345589,
+      1345588,
+      1345587,
+      1345586,
+      1345585,
+      1345584,
+      1345583,
+      1345582,
+      1345581,
+      1345580,
+      1345579,
+      1345578,
+      1345577,
+      1345576,
+      1345575,
+      1345574,
+      1345573,
+      1345572,
+      1345571,
+      1345570,
+      1345569,
+      1345568,
+      1345567,
+      1345566,
+      1345565,
+      1345564,
+      1345563,
+      1345562,
+      1345561,
+      1345560,
+      1345559,
+      1345558,
+      1345557,
+      1345556,
+      1345555,
+      1345554,
+      1345553,
+      1345552,
+      1345547,
+      1345546,
+      1345545,
+      1345544,
+      1234600,
+      1234365,
+      1145112,
+      102604,
+      1145118,
+      1145117,
+      1145116,
+      1145115,
+      1145114,
+      1145113,
+      1145111,
+      1145110,
+      1337395,
+      1337394,
+      1337393,
+      1337392,
+      1337391,
+      1337390,
+      1055529,
+      1055528,
+      1431450,
+      765963,
+      1163742,
+      1111674,
+      570508,
+      1382927,
+      1382926,
+      1382925,
+      1382924,
+      1382923,
+      1382922,
+      1382921,
+      1382920,
+      1248726,
+      1248725,
+      1426844,
+      992025,
+      992023,
+      992024,
+      981221,
+      992030,
+      992031,
+      992026,
+      992029,
+      981218,
+      992027,
+      992028,
+      981216,
+      981219,
+      981214,
+      981212,
+      981213,
+      981217,
+      981215,
+      981220,
+      637383,
+      102619,
+      102618,
+      1282880,
+      1156915,
+      1156914,
+      102616,
+      907237,
+      103184,
+      103183,
+      103182,
+      103181,
+      85963,
+      102611,
+      907238,
+      1163743,
+      903530,
+      903532,
+      673350,
+      499172,
+      673349,
+      499171,
+      673348,
+      673347,
+      673346,
+      673345,
+      673344,
+      673343,
+      673342,
+      673341,
+      673340,
+      673339,
+      673338,
+      673337,
+      673336,
+      673335,
+      673334,
+      673333,
+      673332,
+      673331,
+      673330,
+      673329,
+      903531,
+      903529,
+      1333704,
+      1338534,
+      357544,
+      1354720,
+      1354721,
+      1354719,
+      1354718,
+      1353975,
+      1159080,
+      1159079,
+      1159078,
+      1159077,
+      1159076,
+      1159075,
+      1159074,
+      1159073,
+      1159072,
+      1159071,
+      1159070,
+      1159069,
+      1159068,
+      1159067,
+      1159066,
+      103180,
+      103179,
+      103178,
+      103177,
+      103176,
+      103175,
+      103174,
+      103173,
+      103172,
+      103171,
+      103170,
+      1159065,
+      103169,
+      103168,
+      102609,
+      103167,
+      103166,
+      103165,
+      103164,
+      103163,
+      103162,
+      103161,
+      103160,
+      103159,
+      103158,
+      103157,
+      103156,
+      103155,
+      103154,
+      103153,
+      103152,
+      103151,
+      103150,
+      103149,
+      103148,
+      103147,
+      103146,
+      103145,
+      103144,
+      992116,
+      992105,
+      992077,
+      992091,
+      992090,
+      992115,
+      992089,
+      992104,
+      992076,
+      992103,
+      992102,
+      992101,
+      992088,
+      992075,
+      992100,
+      992087,
+      992074,
+      992099,
+      992114,
+      992086,
+      992113,
+      992085,
+      992112,
+      992111,
+      992084,
+      992110,
+      992083,
+      992109,
+      992082,
+      992073,
+      992098,
+      992081,
+      992108,
+      992080,
+      992107,
+      992079,
+      992106,
+      992078,
+      992072,
+      992125,
+      992124,
+      992123,
+      992122,
+      992121,
+      992120,
+      992119,
+      992118,
+      992117,
+      992062,
+      992061,
+      992092,
+      992050,
+      992049,
+      992048,
+      992047,
+      992097,
+      992046,
+      992060,
+      992045,
+      992044,
+      992069,
+      992043,
+      992059,
+      992096,
+      992042,
+      992041,
+      992040,
+      992095,
+      992094,
+      992039,
+      992093,
+      992068,
+      992067,
+      992066,
+      992065,
+      992038,
+      992064,
+      992063,
+      992058,
+      992071,
+      992070,
+      992051,
+      992034,
+      992053,
+      992052,
+      992033,
+      992032,
+      992057,
+      992056,
+      992037,
+      992036,
+      992055,
+      992054,
+      992035,
+      1214222,
+      1214221,
+      1214223,
+      1213457,
+      1442601,
+      992126,
+      1400943,
+      1400821,
+      1191287,
+      1159064,
+      1159063,
+      1159062,
+      1159061,
+      1159060,
+      1159059,
+      907240,
+      1159058,
+      1159057,
+      1159056,
+      1159055,
+      1159054,
+      1159053,
+      1159052,
+      1159051,
+      1159050,
+      1159049,
+      1159048,
+      1159047,
+      1159046,
+      1159045,
+      1159044,
+      1159043,
+      1159042,
+      1159041,
+      1159040,
+      1159039,
+      1159038,
+      1159037,
+      1159036,
+      1159035,
+      1159034,
+      1159033,
+      1159032,
+      1159031,
+      1159030,
+      1159029,
+      1159028,
+      1159027,
+      1159026,
+      1159025,
+      1159024,
+      1159023,
+      1159022,
+      1159021,
+      1159020,
+      1159019,
+      563041,
+      103068,
+      103067,
+      103066,
+      1191286,
+      1191285,
+      1191284,
+      1191283,
+      1191282,
+      1191464,
+      1191281,
+      1191280,
+      1191279,
+      103065,
+      103064,
+      103063,
+      103062,
+      103061,
+      103060,
+      866346,
+      102608,
+      866345,
+      866344,
+      1055527,
+      1400820,
+      1249613,
+      765964,
+      992022,
+      992021,
+      992020,
+      992019,
+      992018,
+      992017,
+      992016,
+      992015,
+      992014,
+      992013,
+      1292040,
+      1200325,
+      103142,
+      103141,
+      103140,
+      103139,
+      103138,
+      103137,
+      103136,
+      103135,
+      103134,
+      103132,
+      103131,
+      103130,
+      103129,
+      103128,
+      103133,
+      103126,
+      102613,
+      103125,
+      103124,
+      103123,
+      103127,
+      103122,
+      1225175,
+      1225482,
+      103121,
+      103120,
+      103101,
+      103100,
+      103099,
+      103098,
+      103097,
+      103096,
+      103095,
+      103094,
+      103093,
+      103092,
+      103091,
+      103090,
+      103089,
+      103088,
+      103087,
+      103086,
+      102621,
+      103085,
+      103084,
+      103083,
+      103082,
+      103081,
+      103080,
+      103079,
+      103078,
+      103077,
+      103076,
+      103105,
+      103104,
+      103103,
+      103110,
+      103109,
+      103108,
+      103107,
+      103106,
+      103075,
+      103074,
+      103073,
+      103072,
+      103071,
+      103070,
+      103118,
+      103117,
+      103116,
+      103115,
+      103114,
+      103113,
+      103112,
+      103111,
+      103069,
+      103119,
+      1407463,
+      1407462,
+      981210,
+      693745,
+      999629,
+      592205,
+      544406,
+      103189,
+      1203671,
+      1207034,
+      1163744,
+      1055532,
+      1055531,
+      1231719,
+      544405,
+      102605,
+      102615,
+      102614,
+      585539,
+      869727,
+      981211,
+      103102,
+      102606,
+      102607,
+      103143,
+      585538,
+      585537,
+      102612,
+      585536,
+      684950,
+      290847,
+      102622,
+      585535,
+      1417672,
+      1391726,
+      85962,
+      102620,
+      585534,
+      103186,
+      103185,
+      1111675,
+      103187,
+      585533,
+      585532,
+      1028810,
+      102610
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 9541
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 1629
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 36
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 6
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 1506
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      219
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Nostoc sp. PCC 7120": {
+    "tax_id": 103690,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Nostoc sp. PCC 7120 = FACHB-418"
+    },
+    "group_name": "cyanobacteria",
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Cyanobacteriota",
+        "id": 1117
+      },
+      "class": {
+        "name": "Cyanophyceae",
+        "id": 3028117
+      },
+      "order": {
+        "name": "Nostocales",
+        "id": 1161
+      },
+      "family": {
+        "name": "Nostocaceae",
+        "id": 1162
+      },
+      "genus": {
+        "name": "Nostoc",
+        "id": 1177
+      },
+      "species": {
+        "name": "Nostoc sp. PCC 7120 = FACHB-418",
+        "id": 103690
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      1798711,
+      1117,
+      3028117,
+      1161,
+      1162,
+      1177,
+      2593658
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "secondary_tax_ids": [
+      2358175,
+      998077,
+      870291,
+      1174
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Nostoc sp. PCC 7120 = FACHB-418": {
+    "tax_id": 103690,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Nostoc sp. PCC 7120 = FACHB-418"
+    },
+    "group_name": "cyanobacteria",
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Cyanobacteriota",
+        "id": 1117
+      },
+      "class": {
+        "name": "Cyanophyceae",
+        "id": 3028117
+      },
+      "order": {
+        "name": "Nostocales",
+        "id": 1161
+      },
+      "family": {
+        "name": "Nostocaceae",
+        "id": 1162
+      },
+      "genus": {
+        "name": "Nostoc",
+        "id": 1177
+      },
+      "species": {
+        "name": "Nostoc sp. PCC 7120 = FACHB-418",
+        "id": 103690
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      1798711,
+      1117,
+      3028117,
+      1161,
+      1162,
+      1177,
+      2593658
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "secondary_tax_ids": [
+      2358175,
+      998077,
+      870291,
+      1174
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Paenibacillus riograndensis": {
+    "tax_id": 483937,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Paenibacillus riograndensis",
+      "authority": "Beneduzi et al. 2010"
+    },
+    "group_name": "firmicutes",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Bacillota",
+        "id": 1239
+      },
+      "class": {
+        "name": "Bacilli",
+        "id": 91061
+      },
+      "order": {
+        "name": "Caryophanales",
+        "id": 1385
+      },
+      "family": {
+        "name": "Paenibacillaceae",
+        "id": 186822
+      },
+      "genus": {
+        "name": "Paenibacillus",
+        "id": 44249
+      },
+      "species": {
+        "name": "Paenibacillus riograndensis",
+        "id": 483937
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      1239,
+      91061,
+      1385,
+      186822,
+      44249,
+      2044880
+    ],
+    "children": [
+      1073571
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 4
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Pseudomonas putida KT2440": {
+    "tax_id": 160488,
+    "rank": "STRAIN",
+    "current_scientific_name": {
+      "name": "Pseudomonas putida KT2440"
+    },
+    "group_name": "g-proteobacteria",
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Gammaproteobacteria",
+        "id": 1236
+      },
+      "order": {
+        "name": "Pseudomonadales",
+        "id": 72274
+      },
+      "family": {
+        "name": "Pseudomonadaceae",
+        "id": 135621
+      },
+      "genus": {
+        "name": "Pseudomonas",
+        "id": 286
+      },
+      "species": {
+        "name": "Pseudomonas putida",
+        "id": 303
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      1236,
+      72274,
+      135621,
+      286,
+      136845,
+      303
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 19
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Pseudomonas putida": {
+    "tax_id": 303,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Pseudomonas putida",
+      "authority": "(Trevisan 1889) Migula 1895 (Approved Lists 1980)"
+    },
+    "group_name": "g-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Gammaproteobacteria",
+        "id": 1236
+      },
+      "order": {
+        "name": "Pseudomonadales",
+        "id": 72274
+      },
+      "family": {
+        "name": "Pseudomonadaceae",
+        "id": 135621
+      },
+      "genus": {
+        "name": "Pseudomonas",
+        "id": 286
+      },
+      "species": {
+        "name": "Pseudomonas putida",
+        "id": 303
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      1236,
+      72274,
+      135621,
+      286,
+      136845
+    ],
+    "children": [
+      390235,
+      1449986,
+      1407054,
+      1227924,
+      1449987,
+      1079364,
+      1193499,
+      1388760,
+      1399145,
+      1042876,
+      1384061,
+      1215087,
+      1218169,
+      160489,
+      1410669,
+      231023,
+      1211579,
+      1240350,
+      1312921,
+      1395124,
+      1193146,
+      1299319,
+      160488,
+      1410521,
+      1295131,
+      1295132,
+      1150601,
+      1215088,
+      1331671,
+      76869,
+      351746,
+      1196325,
+      281463,
+      931281,
+      1081940,
+      1048261,
+      1395569
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 644
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 5572
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 75
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 22
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 5377
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      3098299,
+      3098298,
+      2895481,
+      1916993,
+      1905567,
+      1851864,
+      1851863,
+      1851861,
+      1851857,
+      1851856,
+      1851855,
+      1851854,
+      1607812,
+      1416793,
+      931964,
+      931954,
+      912076,
+      760256,
+      691260,
+      668614,
+      544799,
+      216978,
+      126995,
+      105847,
+      79218,
+      29437
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Shigella flexneri": {
+    "tax_id": 623,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Shigella flexneri",
+      "authority": "Castellani and Chalmers 1919"
+    },
+    "group_name": "enterobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Gammaproteobacteria",
+        "id": 1236
+      },
+      "order": {
+        "name": "Enterobacterales",
+        "id": 91347
+      },
+      "family": {
+        "name": "Enterobacteriaceae",
+        "id": 543
+      },
+      "genus": {
+        "name": "Shigella",
+        "id": 620
+      },
+      "species": {
+        "name": "Shigella flexneri",
+        "id": 623
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      1236,
+      91347,
+      543,
+      620
+    ],
+    "children": [
+      424720,
+      1935182,
+      766145,
+      1434149,
+      1434146,
+      1434137,
+      1434177,
+      1434176,
+      1434139,
+      1434141,
+      1434175,
+      1434133,
+      1434178,
+      1434134,
+      1434138,
+      1282358,
+      1434145,
+      1434132,
+      1434129,
+      1434142,
+      1434131,
+      1434174,
+      1434128,
+      1434136,
+      1434144,
+      1434130,
+      1434179,
+      1434140,
+      1434148,
+      754092,
+      1212571,
+      1212569,
+      1212568,
+      1212566,
+      1210044,
+      1212562,
+      1210043,
+      1212578,
+      766152,
+      766151,
+      766150,
+      766149,
+      766148,
+      766147,
+      766146,
+      766153,
+      1290392,
+      1435046,
+      945360,
+      754091,
+      930785,
+      930784,
+      930783,
+      1173952,
+      2049486,
+      2924859,
+      766161,
+      424719,
+      2021401,
+      424718,
+      1434154,
+      1434153,
+      1434152,
+      1434151,
+      373383,
+      1617964,
+      984898,
+      766160,
+      435321,
+      424717,
+      1288825,
+      42897,
+      766159,
+      766158,
+      766157,
+      1434173,
+      1434135,
+      1434172,
+      1434171,
+      1434170,
+      1434169,
+      1434143,
+      1282357,
+      1434168,
+      1434186,
+      1434185,
+      1434167,
+      1434184,
+      1434166,
+      1434165,
+      1434147,
+      1434164,
+      1434163,
+      1434183,
+      1434162,
+      1434161,
+      591020,
+      1434150,
+      1434182,
+      1434160,
+      1434159,
+      1434181,
+      1434180,
+      1434157,
+      1434158,
+      1434156,
+      1935181,
+      41434,
+      374923,
+      1434155,
+      766156,
+      766155,
+      766154
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 28421
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 5026
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 100
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 22
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 4548
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 9
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      3895792,
+      3895791,
+      3895790
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Sinorhizobium meliloti": {
+    "tax_id": 382,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Ensifer meliloti",
+      "authority": "(Dangeard 1926) Young 2003",
+      "basionym": {
+        "name": "Rhizobium meliloti",
+        "authority": "Dangeard 1926 (Approved Lists 1980)"
+      }
+    },
+    "group_name": "a-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Alphaproteobacteria",
+        "id": 28211
+      },
+      "order": {
+        "name": "Hyphomicrobiales",
+        "id": 356
+      },
+      "family": {
+        "name": "Rhizobiaceae",
+        "id": 82115
+      },
+      "genus": {
+        "name": "Ensifer",
+        "id": 106591
+      },
+      "species": {
+        "name": "Ensifer meliloti",
+        "id": 382
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      28211,
+      356,
+      82115,
+      227292,
+      106591
+    ],
+    "children": [
+      1041158,
+      1041157,
+      1230617,
+      1230618,
+      1230616,
+      1230615,
+      1230614,
+      418668,
+      707241,
+      1401243,
+      1041156,
+      1230587,
+      1230613,
+      1230612,
+      1041155,
+      1041154,
+      1230611,
+      1230610,
+      1230609,
+      1230608,
+      1230607,
+      1230606,
+      1230605,
+      1230604,
+      1230603,
+      1230602,
+      1230601,
+      1230600,
+      1230599,
+      1230598,
+      1230597,
+      1230596,
+      1230595,
+      1230594,
+      1230593,
+      1230592,
+      1230591,
+      1230590,
+      1230589,
+      1230588,
+      1194719,
+      1041153,
+      1235461,
+      1041152,
+      1107881,
+      1406865,
+      1194718,
+      1194717,
+      375171,
+      375172,
+      545635,
+      928723,
+      698936,
+      693982,
+      1194716,
+      928722,
+      1194715,
+      1194714,
+      1194709,
+      1194708,
+      1194707,
+      1041151,
+      1286640,
+      1194706,
+      266834
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 581
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 9822
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 55
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 9
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 9372
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 40
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      1078747,
+      1078746,
+      300057,
+      158892,
+      34001,
+      383
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Ensifer meliloti": {
+    "tax_id": 382,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Ensifer meliloti",
+      "authority": "(Dangeard 1926) Young 2003",
+      "basionym": {
+        "name": "Rhizobium meliloti",
+        "authority": "Dangeard 1926 (Approved Lists 1980)"
+      }
+    },
+    "group_name": "a-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Alphaproteobacteria",
+        "id": 28211
+      },
+      "order": {
+        "name": "Hyphomicrobiales",
+        "id": 356
+      },
+      "family": {
+        "name": "Rhizobiaceae",
+        "id": 82115
+      },
+      "genus": {
+        "name": "Ensifer",
+        "id": 106591
+      },
+      "species": {
+        "name": "Ensifer meliloti",
+        "id": 382
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      28211,
+      356,
+      82115,
+      227292,
+      106591
+    ],
+    "children": [
+      1041158,
+      1041157,
+      1230617,
+      1230618,
+      1230616,
+      1230615,
+      1230614,
+      418668,
+      707241,
+      1401243,
+      1041156,
+      1230587,
+      1230613,
+      1230612,
+      1041155,
+      1041154,
+      1230611,
+      1230610,
+      1230609,
+      1230608,
+      1230607,
+      1230606,
+      1230605,
+      1230604,
+      1230603,
+      1230602,
+      1230601,
+      1230600,
+      1230599,
+      1230598,
+      1230597,
+      1230596,
+      1230595,
+      1230594,
+      1230593,
+      1230592,
+      1230591,
+      1230590,
+      1230589,
+      1230588,
+      1194719,
+      1041153,
+      1235461,
+      1041152,
+      1107881,
+      1406865,
+      1194718,
+      1194717,
+      375171,
+      375172,
+      545635,
+      928723,
+      698936,
+      693982,
+      1194716,
+      928722,
+      1194715,
+      1194714,
+      1194709,
+      1194708,
+      1194707,
+      1041151,
+      1286640,
+      1194706,
+      266834
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 581
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 9822
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 55
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 9
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 9372
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 40
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      1078747,
+      1078746,
+      300057,
+      158892,
+      34001,
+      383
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Staphylococcus epidermidis": {
+    "tax_id": 1282,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Staphylococcus epidermidis",
+      "authority": "(Winslow and Winslow 1908) Evans 1916",
+      "basionym": {
+        "name": "\"Albococcus epidermidis\"",
+        "authority": "Winslow and Winslow 1908",
+        "notes": [
+          {
+            "name": "Effective Name",
+            "note": "This is an effectively published name.",
+            "note_classifier": "effective_name"
+          }
+        ]
+      }
+    },
+    "group_name": "firmicutes",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Bacillota",
+        "id": 1239
+      },
+      "class": {
+        "name": "Bacilli",
+        "id": 91061
+      },
+      "order": {
+        "name": "Caryophanales",
+        "id": 1385
+      },
+      "family": {
+        "name": "Staphylococcaceae",
+        "id": 90964
+      },
+      "genus": {
+        "name": "Staphylococcus",
+        "id": 1279
+      },
+      "species": {
+        "name": "Staphylococcus epidermidis",
+        "id": 1282
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      1239,
+      91061,
+      1385,
+      90964,
+      1279
+    ],
+    "children": [
+      1344987,
+      1344988,
+      525376,
+      904347,
+      904345,
+      904344,
+      904343,
+      904342,
+      904341,
+      904340,
+      904337,
+      904336,
+      904335,
+      904333,
+      904332,
+      904331,
+      904330,
+      904329,
+      904328,
+      904326,
+      904325,
+      904324,
+      904323,
+      904322,
+      904321,
+      904320,
+      904319,
+      904318,
+      904317,
+      904316,
+      904315,
+      1327991,
+      678606,
+      596317,
+      1344991,
+      1344992,
+      1344993,
+      1344994,
+      176279,
+      1219371,
+      1449752,
+      979199,
+      979200,
+      979201,
+      979202,
+      979203,
+      979204,
+      979205,
+      979206,
+      979207,
+      979208,
+      979209,
+      979210,
+      979214,
+      979211,
+      979212,
+      979213,
+      979215,
+      979216,
+      979217,
+      979218,
+      979219,
+      1155135,
+      1155134,
+      1155131,
+      1155130,
+      979220,
+      1155133,
+      979221,
+      979222,
+      1155132,
+      1344995,
+      1344996,
+      1344997,
+      525375,
+      1219370,
+      1213731,
+      1388003,
+      1219366,
+      1236978,
+      1219369,
+      904791,
+      904789,
+      585508,
+      1219368,
+      1008454,
+      764544,
+      1115805,
+      585507,
+      1344998,
+      1344990,
+      1344989,
+      1219367,
+      883130,
+      525374,
+      1220510,
+      176280,
+      1344999,
+      1345000,
+      1458470,
+      1308720,
+      1308719,
+      1308718,
+      1308717,
+      1308716,
+      1308715,
+      1308714,
+      1294272,
+      1294271,
+      1248411,
+      1000590,
+      1235440
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 6275
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 2367
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 61
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 19
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 2231
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Synechococcus elongatus": {
+    "tax_id": 32046,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Synechococcus elongatus",
+      "authority": "Nägeli, 1849"
+    },
+    "group_name": "cyanobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Bacillati",
+        "id": 1783272
+      },
+      "phylum": {
+        "name": "Cyanobacteriota",
+        "id": 1117
+      },
+      "class": {
+        "name": "Cyanophyceae",
+        "id": 3028117
+      },
+      "order": {
+        "name": "Synechococcales",
+        "id": 1890424
+      },
+      "family": {
+        "name": "Synechococcaceae",
+        "id": 1890426
+      },
+      "genus": {
+        "name": "Synechococcus",
+        "id": 1129
+      },
+      "species": {
+        "name": "Synechococcus elongatus",
+        "id": 32046
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      1783272,
+      1798711,
+      1117,
+      3028117,
+      1890424,
+      1890426,
+      1129
+    ],
+    "children": [
+      2290920,
+      3017359,
+      1237671,
+      2479200,
+      2789873,
+      2821056,
+      2887315,
+      1177118,
+      3412475,
+      3050654,
+      3050653,
+      1096474,
+      1079744,
+      2978107,
+      1521548,
+      1769836,
+      3111642,
+      1574321,
+      115747,
+      1140,
+      2883261,
+      269084,
+      2283154,
+      2219813,
+      1848902,
+      3392123,
+      2917960,
+      2943183,
+      3242107,
+      1564604,
+      2163943,
+      3153554,
+      1440169,
+      1499407,
+      1982958,
+      3115658,
+      3115657,
+      3115656,
+      3115655,
+      3115654,
+      3121543,
+      3115653,
+      1417685,
+      3465195,
+      1357541,
+      2692912,
+      3094844,
+      1697030,
+      326333,
+      1296332,
+      1296331,
+      1443099,
+      692516,
+      692517,
+      331515,
+      1572071,
+      1572070,
+      1572069,
+      1130982,
+      3073440,
+      2729336,
+      1665532
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 24
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 2786
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 45
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 6
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 2724
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      1141
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Xanthomonas campestris": {
+    "tax_id": 339,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Xanthomonas campestris",
+      "authority": "(Pammel 1895) Dowson 1939 (Approved Lists 1980) emend. Vauterin et al. 1995"
+    },
+    "group_name": "g-proteobacteria",
+    "has_type_material": true,
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Pseudomonadota",
+        "id": 1224
+      },
+      "class": {
+        "name": "Gammaproteobacteria",
+        "id": 1236
+      },
+      "order": {
+        "name": "Lysobacterales",
+        "id": 135614
+      },
+      "family": {
+        "name": "Lysobacteraceae",
+        "id": 32033
+      },
+      "genus": {
+        "name": "Xanthomonas",
+        "id": 338
+      },
+      "species": {
+        "name": "Xanthomonas campestris",
+        "id": 339
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134,
+      1224,
+      1236,
+      135614,
+      32033,
+      338
+    ],
+    "children": [
+      3059648,
+      83854,
+      487902,
+      487901,
+      487900,
+      454960,
+      454959,
+      487895,
+      487892,
+      359385,
+      487888,
+      487886,
+      487883,
+      487882,
+      487881,
+      314227,
+      487880,
+      487879,
+      487877,
+      487876,
+      487874,
+      487871,
+      92826,
+      487868,
+      487863,
+      29444,
+      1603344,
+      487858,
+      1293056,
+      487856,
+      340,
+      461407,
+      149696,
+      487852,
+      2887372,
+      329463,
+      54735,
+      461406,
+      1182783,
+      1281289,
+      1281290
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1306
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 4378
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 107
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 6
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 4094
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 89
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Campylobacterota": {
+    "tax_id": 29547,
+    "rank": "PHYLUM",
+    "current_scientific_name": {
+      "name": "Campylobacterota",
+      "authority": "Waite et al. 2021"
+    },
+    "curator_common_name": "e-proteobacteria",
+    "group_name": "e-proteobacteria",
+    "classification": {
+      "kingdom": {
+        "name": "Pseudomonadati",
+        "id": 3379134
+      },
+      "phylum": {
+        "name": "Campylobacterota",
+        "id": 29547
+      },
+      "domain": {
+        "name": "Bacteria",
+        "id": 2
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2,
+      3379134
+    ],
+    "children": [
+      87828,
+      122728,
+      34035,
+      3031852,
+      3031853
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 182907
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 82539
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 1987
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 349
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 78566
+      },
+      {
+        "type": "COUNT_TYPE_miscRNA",
+        "count": 47
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 85
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "genetic_code": {
+      "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
   }
 }
