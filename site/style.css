@@ -68,4 +68,14 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 
 .coverage-feature button:hover,.coverage-feature button:focus-visible{text-decoration:underline;text-underline-offset:2px}.coverage-symbol-notes{display:inline-block;margin-left:12px}.coverage-symbol-notes summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.coverage-symbol-notes p{margin:3px 0 5px;max-width:85ch}.coverage-tooltip p{margin:5px 0 0}
 /* Shared second-level navigation for Sources, Splits and Plan. */
+.coverage-matrix.training-columns thead tr:first-child th{height:22px;top:0}
+.coverage-matrix.training-columns thead tr:nth-child(2) th{height:34px;top:var(--stage-header-height,22px);vertical-align:middle;font-size:10px;line-height:1.15;padding:2px 5px;overflow-wrap:normal;word-break:normal}
+.coverage-matrix.training-columns thead tr:nth-child(3) th{height:68px;top:var(--leaf-header-offset,56px);border-bottom:1px solid var(--line);vertical-align:middle}
+.coverage-matrix.training-columns .coverage-feature button{overflow-wrap:normal;word-break:normal;hyphens:manual}
+.coverage-phase{font-size:12px;font-weight:650;text-align:center;letter-spacing:.01em}
+.coverage-matrix .coverage-phase[data-header-stage=pretraining],.plan-matrix .plan-phase[data-header-stage=pretraining]{background:#e9f0eb;color:#294938}
+.coverage-matrix .coverage-phase[data-header-stage=midtraining],.plan-matrix .plan-phase[data-header-stage=midtraining]{background:#e8eef3;color:#304d65}
+.coverage-matrix .coverage-phase[data-header-stage=posttraining],.plan-matrix .plan-phase[data-header-stage=posttraining]{background:#eeeaf2;color:#534363}
+.coverage-matrix .group-start{border-left:1px solid #c4d0c8}.coverage-matrix .stage-start{border-left:2px solid #91a69a}
+.protocol-training{margin:8px 0;font-size:12px}.protocol-training strong{font-weight:600}
 .section-nav{max-width:none;padding:0;margin:0 0 18px;border-bottom:1px solid var(--line);gap:24px;display:flex;flex-wrap:wrap;font-size:14px;overflow:visible;white-space:normal}.section-nav a{padding:5px 0 8px;border-bottom-width:2px}.subview-heading{margin:0 0 8px}.split-subpage>.split-synthesis{border-top:0;padding-top:0;margin-top:0}.split-subpage>h2:first-child{margin-top:0}

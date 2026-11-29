@@ -475,3 +475,41 @@ CREATE TABLE policy_constructions (
   rows_json TEXT NOT NULL CHECK(json_valid(rows_json)),
   note TEXT NOT NULL, evidence_url TEXT NOT NULL
 );
+
+-- Curriculum assignments describe this project's evaluation plan, not the
+-- training-stage terminology used by each source model. They are protocol-
+-- and population-specific; genomic features remain an independent dimension.
+CREATE TABLE training_stages (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, sort_order INTEGER NOT NULL UNIQUE,
+  description TEXT NOT NULL
+);
+CREATE TABLE training_groups (
+  id TEXT PRIMARY KEY, stage_id TEXT NOT NULL REFERENCES training_stages(id),
+  label TEXT NOT NULL, sort_order INTEGER NOT NULL
+);
+CREATE TABLE training_components (
+  id TEXT PRIMARY KEY, group_id TEXT NOT NULL REFERENCES training_groups(id),
+  label TEXT NOT NULL, definition TEXT NOT NULL, sampling_note TEXT NOT NULL,
+  sort_order INTEGER NOT NULL
+);
+CREATE TABLE protocol_collections (
+  protocol_id TEXT NOT NULL REFERENCES protocols(id),
+  evaluation_id TEXT NOT NULL REFERENCES evaluations(id),
+  evidence_id TEXT NOT NULL REFERENCES evidence(id),
+  PRIMARY KEY(protocol_id,evaluation_id)
+);
+CREATE TABLE protocol_training_components (
+  id TEXT PRIMARY KEY, protocol_id TEXT NOT NULL REFERENCES protocols(id),
+  component_id TEXT NOT NULL REFERENCES training_components(id),
+  population_id TEXT REFERENCES populations(id),
+  rationale TEXT NOT NULL, evidence_id TEXT NOT NULL REFERENCES evidence(id),
+  attribution TEXT NOT NULL CHECK(attribution='curatorial')
+);
+CREATE TABLE policy_protocols (
+  policy_id TEXT NOT NULL, evaluation_id TEXT NOT NULL, task_id TEXT NOT NULL,
+  protocol_id TEXT NOT NULL REFERENCES protocols(id), note TEXT NOT NULL,
+  evidence_id TEXT NOT NULL REFERENCES evidence(id),
+  PRIMARY KEY(policy_id,evaluation_id,protocol_id),
+  FOREIGN KEY(policy_id,evaluation_id,task_id)
+    REFERENCES policy_task_decisions(policy_id,evaluation_id,task_id)
+);

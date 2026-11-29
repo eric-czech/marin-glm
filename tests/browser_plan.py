@@ -13,6 +13,7 @@ with sync_playwright() as p:
     expected=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask,b.querySelector("svg").innerHTML,[...b.classList].filter(c=>c.startsWith("mode-")||["protein","panel"].includes(c)).sort().join(" ")])')
     expected_rows=page.locator('tr[data-taxon]').evaluate_all('(rs)=>rs.map(r=>r.dataset.taxon)')
     features=page.locator('[data-coverage-feature]').evaluate_all('(fs)=>fs.map(f=>f.dataset.coverageFeature)')
+    headers=page.locator('.coverage-matrix [data-header-stage],.coverage-matrix [data-header-group]').evaluate_all('(hs)=>hs.map(h=>[h.textContent,h.colSpan])')
     # Current evaluation filters must not leak into the policy projection.
     page.locator('#suite').select_option('spliceai2-evals')
     assert page.locator('.coverage-dot').count()<len(expected)
@@ -21,15 +22,22 @@ with sync_playwright() as p:
     assert observed==expected
     assert page.locator('tr[data-plan-row]').evaluate_all('(rs)=>rs.map(r=>r.dataset.planRow)')==expected_rows
     assert page.locator('thead [data-plan-feature]').evaluate_all('(fs)=>fs.map(f=>f.dataset.planFeature)')==features
+    assert page.locator('.plan-matrix [data-header-stage],.plan-matrix [data-header-group]').evaluate_all('(hs)=>hs.map(h=>[h.textContent,h.colSpan])')==headers
+    assert page.locator('thead [data-plan-feature]').evaluate_all('(bs)=>bs.every(b=>b.scrollWidth<=b.clientWidth)')
     assert page.locator('#section-navigation a').count()==len(D['plan_steps'])==1
     assert page.locator('#section-navigation a[aria-current="page"]').inner_text()=='1. Define evaluation policy'
     selections={r['evaluation_id'] for r in D['policy_collections'] if r['selected']}
     individuals={r['task_id'] for r in D['policy_tasks']}
     decisions={(r['evaluation_id'],r['task_id']):r for r in D['policy_task_decisions']}
     memberships={t['id']:{m['evaluation_id'] for m in D['evaluation_tasks'] if m['task_id']==t['id']} for t in D['tasks']}
+    metadata={t['id']:t for t in D['coverage']['tasks']}
+    protocol_scopes={}
+    for s in D['policy_protocols']:protocol_scopes.setdefault((s['evaluation_id'],s['task_id']),set()).add(s['protocol_id'])
     def chosen(row,feature,tid):
         if tid in individuals:return True
+        sources={e for m in metadata[tid]['mappings'] if m['row']==row for a in m['trainingAssignments'] if a['component']==feature for e in a['collections'] if (e,tid) not in protocol_scopes or a['protocol'] in protocol_scopes[e,tid]}
         for eid in memberships[tid]&selections:
+            if eid not in sources:continue
             s=decisions.get((eid,tid))
             if s is None:return True
             if not s['eligible']:continue
@@ -51,7 +59,11 @@ with sync_playwright() as p:
     for tid in ['spliceai2-gtag-detection','spliceai2-gtag-usage','spliceai2-sqtl-detection','spliceai2-sqtl-effect','bend-opensplice','ntv3-design-fly','ntv3-design-fly-specificity','ntv3-design-plant-promoter']:
         assert page.locator(f'.plan-mark[data-plan-task="{tid}"].chosen').count()>0
     assert page.locator('.plan-mark[data-plan-task="botanic1-causal"].chosen').count()==1
-    assert page.locator('.plan-mark[data-plan-task="botanic1-causal"][data-plan-feature="gene-elements"].chosen').count()==1
+    assert page.locator('.plan-mark[data-plan-task="botanic1-causal"][data-plan-feature="pre-genes"].chosen').count()==1
+    assert not page.locator('.plan-mark[data-plan-feature="post-msa"].chosen').count()
+    assert not page.locator('.plan-mark[data-plan-task="aido2-coverage-rna"][data-plan-feature="post-expression"].chosen').count()
+    assert page.locator('.plan-phase').all_text_contents()==['Pretraining','Midtraining','Posttraining']
+    assert page.locator('.plan-matrix thead tr').count()==3
     clipped=page.locator('.plan-mark').evaluate_all('(bs)=>bs.filter(b=>{const r=b.getBoundingClientRect(),p=b.closest("td").getBoundingClientRect();return r.left<p.left||r.right>p.right||r.top<p.top||r.bottom>p.bottom}).length')
     assert clipped==0
     page.locator('.plan-mark[data-plan-task="ntv3-design-fly"]').first.focus()

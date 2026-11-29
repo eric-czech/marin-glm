@@ -12,6 +12,7 @@
   const taskCategories=group(db.task_categories,"task_id"), taskPops=group(db.task_populations,"task_id"), memberships=group(db.evaluation_tasks,"task_id"), protocols=group(db.protocols,"task_id"), variants=group(db.variants,"task_id"), counts=group(db.counts,"task_id"), uses=group(db.model_evaluations,"task_id"), metricLinks=group(db.protocol_metrics,"protocol_id"), fields=group(db.field_evidence,"entity_id");
   const coverageByTask=index(db.coverage.tasks);
   const protocolCategories=group(db.protocol_categories,"protocol_id");
+  const protocolTraining=group(db.protocol_training_components,'protocol_id'),trainingColumns=index(db.coverage.trainingFeatures);
   const protocolReviews=group(db.protocol_field_reviews,"protocol_id"),collectionUses=group(db.model_collection_evaluations,"evaluation_id");
   const outputByTask=Object.fromEntries(db.task_outputs.map(r=>[r.task_id,r]));
   const featureScopes=group(db.task_feature_scopes,'task_id');
@@ -38,13 +39,16 @@
     t._external=t._uses.some(r=>r.model_id==="evo2"&&r.provenance==="external-evaluation");
     t._suites=(memberships[t.id]??[]).map(r=>r.evaluation_id);
     t._collectionNames=t._suites.map(id=>suites[id].name);
+    t._collectionLabels=Object.fromEntries(t._suites.map(id=>[id,suites[id].name]));
     t._collectionUses=t._suites.flatMap(id=>collectionUses[id]??[]);
     t._collectionModelNames=[...new Set(t._collectionUses.map(u=>models[u.model_id].name))];
     t._modelNames=[...new Set(t._uses.map(u=>models[u.model_id].name))];
+    t._protocolSources=Object.fromEntries(t._protocols.map(p=>{const us=t._uses.filter(u=>u.protocol_id===p.id);return [p.id,{models:[...new Set(us.map(u=>models[u.model_id].name))],papers:[...new Set(us.map(u=>{const paper=papers[u.paper_id],model=db.models.find(m=>m.paper_id===paper.id);return (model?.name??paper.title)+` (${paper.year})`;}))]}];}));
+    t._training=coverageByTask[t.id].trainingComponents.map(id=>trainingColumns[id]);
     const paperIds=[...new Set(t._uses.map(u=>u.paper_id).concat(t._suites.map(id=>suites[id].paper_id)).filter(Boolean))];
     t._paperNames=paperIds.map(id=>{const p=papers[id];const model=db.models.find(m=>m.paper_id===id);return (model?.name??p.title)+` (${p.year})`;});
     t._projects=taskProjectIds(t._suites);
-    t._search=[t.id,t.name,t.dataset_name,t.target,t.description,t.task_type,t.label_basis,t.input_description,t.limitations,...t._cats.map(k=>categories[k].name),...t._pops.map(k=>populations[k].name),...t._suites.map(k=>suites[k].name),...t._projects.map(k=>projects[k].name),...(protocols[t.id]??[]).map(p=>[p.name,p.adaptation,p.model_interface,p.split_rule,p.notes].join(" ")),...t._uses.map(u=>models[u.model_id].name)].join(" ").toLowerCase();
+    t._search=[t.id,t.name,t.dataset_name,t.target,t.description,t.task_type,t.label_basis,t.input_description,t.limitations,...t._cats.map(k=>categories[k].name),...t._pops.map(k=>populations[k].name),...t._suites.map(k=>suites[k].name),...t._projects.map(k=>projects[k].name),...t._training.map(f=>f.stageLabel+' '+f.group+' '+f.label),...(protocols[t.id]??[]).map(p=>[p.name,p.adaptation,p.model_interface,p.split_rule,p.notes].join(" ")),...t._uses.map(u=>models[u.model_id].name)].join(" ").toLowerCase();
     return t;
   }).sort((a,b)=>a.name.localeCompare(b.name));
   const tasks=index(taskList);
@@ -143,7 +147,7 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Plan",audit:"Audit notes and evidence"};
-    const descriptions={splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–feature coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation selection and requirements.",audit:"Evidence levels, source discrepancies and the scope of the source review. An inspected field does not establish that an entire task has been verified."};
+    const descriptions={splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation selection and requirements.",audit:"Evidence levels, source discrepancies and the scope of the source review. An inspected field does not establish that an entire task has been verified."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=state.view==='plan';
     let subpages=[],current='',label='Section pages';
@@ -271,7 +275,7 @@
     html+='<p>Collections: '+(memberships[t.id]||[]).map(m=>`<a href="#view=evaluations&amp;mode=collections&amp;suite=${encodeURIComponent(m.evaluation_id)}">${esc(suites[m.evaluation_id].name)}</a>${cite(m.evidence_id)}`).join('; ')+'</p>';
     if(t._projects.length)html+='<p>Benchmark project: '+t._projects.map(id=>`<a href="#view=sources&sourceView=projects&amp;project=${encodeURIComponent(id)}">${esc(projects[id].name)}</a>`).join('; ')+'</p>';
     if(t.limitations)html+=`<p class="note">${esc(t.limitations)}${cite(t.evidence_id)}</p>`;
-    html+='<h4>Classification</h4><dl class="facts">';
+    html+='<h4>Classification</h4><dl class="facts"><dt>Training data</dt><dd>'+t._training.map(f=>esc(f.stageLabel+' / '+f.label)).join('; ')+'. Assignments below are protocol-specific curriculum choices; earlier-stage evaluations remain monitored later.</dd>';
     for(const dim of ["application","capability","region"]){const rs=(taskCategories[t.id]??[]).filter(r=>categories[r.category_id].dimension===dim&&t._cats.includes(r.category_id));if(!rs.length)continue;html+=`<dt>${{application:"Application",capability:"Model capability",region:"Genomic feature",output:"Output type"}[dim]}</dt><dd>${rs.map(r=>`${esc(categories[r.category_id].name)} <span class="muted">(${esc(r.relation)}; editorial mapping)</span>${cite(r.evidence_id)}`).join("<br>")}</dd>`;}
     const pcs=ps.flatMap(p=>protocolCategories[p.id]??[]);
     if(pcs.length)html+='<dt>Protocol-specific feature</dt><dd>'+[...new Set(pcs.map(r=>r.category_id))].map(id=>esc(categories[id].name)).join('; ')+'. Applies only to the protocol and organism assignments cited below.'+citations(pcs.map(r=>r.evidence_id))+'</dd>';
@@ -290,7 +294,7 @@
     return html;
   }
   function renderProtocol(p){
-    const assignments=(protocolCategories[p.id]??[]).map(c=>`<p class="protocol-feature"><strong>${esc(categories[c.category_id].name)}</strong>${c.population_id?' · '+esc(populations[c.population_id].name):''}: ${esc(c.rationale)}${cite(c.evidence_id)}</p>`).join('');
+    const assignments=(protocolCategories[p.id]??[]).map(c=>`<p class="protocol-feature"><strong>${esc(categories[c.category_id].name)}</strong>${c.population_id?' · '+esc(populations[c.population_id].name):''}: ${esc(c.rationale)}${cite(c.evidence_id)}</p>`).join('')+(protocolTraining[p.id]??[]).map(a=>{const f=trainingColumns[a.component_id];return `<p class="protocol-training"><strong>${esc(f.stageLabel+' / '+f.group+' / '+f.label)}</strong>${a.population_id?' · '+esc(populations[a.population_id].name):''}. ${esc(a.rationale)}${cite(a.evidence_id)}</p>`;}).join('');
     const ms=(metricLinks[p.id]??[]).map(m=>metrics[m.metric_id].name+(m.is_primary?" (primary)":"")+" — "+m.aggregation).join("; ");
     const field=(name,label,value)=>{
       const r=(protocolReviews[p.id]??[]).find(r=>r.field===name);

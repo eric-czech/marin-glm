@@ -189,7 +189,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertIn('Protein-only',self.db.execute("SELECT scope FROM project_adoptions WHERE id='adoption-dgeb-protberta'").fetchone()[0])
         # Adoption papers do not manufacture primary models or model-use claims.
         self.assertEqual({r[0] for r in self.db.execute("SELECT id FROM models WHERE scope='primary'")},
-            {'evo1','evo2','ceno','carbon','carbonx','generator','generator2','botanic1',
+            {'evo1','evo2','ceno','ceno-p','carbon','carbonx','generator','generator2','botanic1',
              'ntv3','deepd','gpnstar','genosm','aido2','plantcad2','spliceai','spliceai2'})
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM model_evaluations WHERE paper_id IN ('dnachunker','patchdna','genezip','ribospan','mimic')").fetchone()[0],0)
     def test_followup_records_have_artifact_counts_and_specific_source_gaps(self):
@@ -439,7 +439,7 @@ class CatalogueTests(unittest.TestCase):
         reviewed=self.db.execute('SELECT DISTINCT policy_id,evaluation_id FROM policy_task_decisions').fetchall()
         self.assertTrue(reviewed)
         rows={r['id'] for r in self.payload['coverage']['presentation']['views']['species']['rows']}
-        features={f['id'] for f in self.payload['coverage']['groupedFeatures']}
+        features={f['id'] for f in self.payload['coverage']['trainingFeatures']}
         for policy,collection in reviewed:
             decisions=self.db.execute('SELECT * FROM policy_task_decisions WHERE policy_id=? AND evaluation_id=?',(policy,collection)).fetchall()
             members={r[0] for r in self.db.execute('SELECT task_id FROM evaluation_tasks WHERE evaluation_id=?',(collection,))}

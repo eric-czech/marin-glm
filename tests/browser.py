@@ -50,9 +50,9 @@ with sync_playwright() as p:
     # Retired shared links no longer retain an invisible provenance constraint.
     visit('#view=evaluations&evo=original')
     assert 'evo=' not in page.url and f'{TOTAL} matching records' in page.locator('#result-count').inner_text()
-    assert page.locator('.coverage-feature').count()==len(DATA['coverage']['groupedFeatures'])
+    assert page.locator('.coverage-feature').count()==len(DATA['coverage']['trainingFeatures'])
     # Density must come from layout, without dropping task markers.
-    assert page.locator('.coverage-matrix thead').bounding_box()['height']<100
+    assert page.locator('.coverage-matrix thead').bounding_box()['height']<150
     assert page.locator('.coverage-marks').first.evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length')>5
     assert page.locator('.tasks-table thead th').count()==6
     assert 'Evo 2 use' not in page.locator('.tasks-table thead').inner_text()
@@ -66,18 +66,18 @@ with sync_playwright() as p:
     assert all(label in shape_text for label in labels)
     assert [shape_text.index(label) for label in labels]==sorted(shape_text.index(label) for label in labels)
     assert 'Reported; task not yet mapped' not in page.locator('body').inner_text()
-    assert page.locator('.coverage-dot[data-coverage-task="evo-dms-blat-firnberg"][data-feature="coding-sequence"]').count()>0
-    assert page.locator('.coverage-dot[data-coverage-task="genosm-gene-class"][data-feature="coding-sequence"]').count()==0
-    assert page.locator('.coverage-dot[data-coverage-task="carbon-triplet"][data-feature="coding-sequence"]').count()==0
+    assert page.locator('.coverage-dot[data-coverage-task="evo-dms-blat-firnberg"][data-feature="pre-coding"]').count()>0
+    assert page.locator('.coverage-dot[data-coverage-task="genosm-gene-class"][data-feature="pre-coding"]').count()==0
+    assert page.locator('.coverage-dot[data-coverage-task="carbon-triplet"][data-feature="pre-coding"]').count()==0
     structure=page.locator('.coverage-dot[data-coverage-task="spliceai2-top-transcript"]')
-    assert structure.count()==1 and structure.get_attribute('data-feature')=='transcript-structures'
+    assert structure.count()==1 and structure.get_attribute('data-feature')=='post-splicing'
     assert page.locator('.coverage-dot[data-coverage-task="evo-exon-intron"][data-feature="gene-structures"]').count()==0
     # Column definitions are available without a mouse; special marker styles
     # describe the input or publication limitation rather than implying coverage.
-    heading=page.locator('[data-coverage-feature="gene-structures"]')
+    heading=page.locator('[data-coverage-feature="pre-genes"]')
     heading.focus();page.wait_for_function('!document.querySelector(".coverage-tooltip").hidden')
-    assert 'exon–intron' in page.locator('.coverage-tooltip').inner_text()
-    assert heading.get_attribute('aria-description')==next(f['definition'] for f in DATA['coverage']['groupedFeatures'] if f['id']=='gene-structures')
+    assert 'splice boundaries' in page.locator('.coverage-tooltip').inner_text()
+    assert heading.get_attribute('aria-description')==next(f['definition'] for f in DATA['coverage']['trainingFeatures'] if f['id']=='pre-genes')
     for selector, explanation in [('.coverage-dot.protein','protein inputs rather than DNA'),
                                   ('.coverage-dot.panel','source omits target, cohort or protocol details')]:
         page.locator(selector).first.focus()

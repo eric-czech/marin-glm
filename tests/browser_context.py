@@ -13,7 +13,19 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri()
     page.goto(url);page.wait_for_selector('.coverage-dot')
-    assert page.locator('.coverage-feature').count()==16
+    assert page.locator('.coverage-feature').count()==20
+    assert page.locator('.coverage-phase').all_text_contents()==['Pretraining','Midtraining','Posttraining']
+    assert page.locator('.coverage-matrix thead tr').count()==3
+    assert page.locator('[data-coverage-feature="post-msa"]').count()==1
+    msa=page.locator('.coverage-dot[data-feature="post-msa"][data-coverage-task="evo-brca1"]')
+    msa.first.focus();page.wait_for_function('!document.querySelector(".coverage-tooltip").hidden')
+    assert 'CENO-P' in page.locator('.coverage-tooltip').inner_text()
+    assert 'MSA-conditioned' in page.locator('.coverage-tooltip').inner_text()
+    assert page.locator('.coverage-dot[data-feature="pre-chromatin"][data-coverage-task="ceno-tad"]').count()>0
+    assert page.locator('.coverage-dot[data-feature="mid-genomic"][data-coverage-task="ceno-tad-attention"]').count()>0
+    assert page.locator('.coverage-dot[data-feature="post-expression"][data-coverage-task="ntv3-tracks-rna"]').count()>0
+    assert page.locator('.coverage-dot[data-feature="mid-genomic"][data-coverage-task="ntv3-tracks-rna"]').count()==0
+    page.locator('.coverage-feature-detail').select_option('individual')
     assert page.locator('[data-coverage-feature="context-retrieval"]').count()==1
     expected={tid for tid,t in tasks.items() if 'context-retrieval' in t['features']}
     dots=page.locator('.coverage-dot[data-feature="context-retrieval"]')
@@ -37,7 +49,7 @@ with sync_playwright() as p:
     protocol=detail.locator('.protocol').filter(has=page.locator('h4',has_text='SpliceAI flanking-context architecture comparison'))
     assert protocol.locator('.protocol-feature a.citation').count()==1
     assert 'architecture and training differ' in protocol.inner_text()
-    # Individual features and grouped features share the same classification.
+    # The detailed biological view retains the original protocol classification.
     page.goto(url+'#view=evaluations&featureDetail=individual');page.wait_for_selector('.coverage-dot')
     assert set(page.locator('.coverage-dot[data-feature="context-retrieval"]').evaluate_all('(ds)=>ds.map(d=>d.dataset.coverageTask)'))==expected
     page.goto(url);page.wait_for_selector('.coverage-dot');page.mouse.move(0,0)

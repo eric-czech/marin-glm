@@ -1,6 +1,7 @@
 """Derive the coverage display from the same SQLite export as the task table."""
 import collections
 import json
+from training_data import export_training
 
 
 def export_coverage(db):
@@ -90,6 +91,7 @@ def export_coverage(db):
                           contextProtocols=[dict(protocol=c['protocol_id'],population=c['population_id'],
                             relation=c['relation'],rationale=c['rationale'],evidence=c['evidence_id']) for c in assignments],
                           protein=t['input_description'].startswith('PROTEIN'),mappings=maps))
+    training_features=export_training(db,tasks)
     views={}
     for view,field in [('clade','clade'),('species','row'),('allSpecies','allSpeciesRow')]:
         rs=[rows[r['id']] for r in db['coverage_rows'] if r['view']==view]
@@ -112,7 +114,7 @@ def export_coverage(db):
         views[view]=dict(rows=rs,cells=dict(cells),rowTasks=rowtasks)
     notes={kind:[json.loads(r['payload_json'])|{'evidence':r['evidence_id']} for r in db['coverage_notes'] if r['kind']==kind] for kind in ['gap','known','context']}
     return dict(tasks=tasks,features=settings['features'],featureGroups=settings['featureGroups'],
-                groupedFeatures=settings['groupedFeatures'],
+                groupedFeatures=settings['groupedFeatures'],trainingFeatures=training_features,
                 modes=settings['modes'],sources=settings['sources'],references=settings['references'],populationGroups=settings.get('populationGroups',{}),
                 presentation=dict(nodes=nodes,views=views,sections=settings['sections'],
                                   gaps=notes['gap'],known=notes['known'],context=notes['context']))
