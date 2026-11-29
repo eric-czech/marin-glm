@@ -20,7 +20,7 @@ python -m http.server 8000
 
 Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.10+ and its standard library; research dependencies are not required.
 
-Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`, `tests/browser_plan.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
+Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`, `tests/browser_plan.py`, `tests/browser_organisms.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
 
 GitHub Pages serves the repository root. Source, generated HTML and the downloadable database are committed together.
 
@@ -84,7 +84,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 Original Evo attribution takes precedence over collection membership in the shape assignment. Hover or keyboard focus identifies the task, evaluated output, associated collections, papers and models. Protein-only references are hollow; source-limited definitions are faint.
 
-The hierarchy separates cellular domains, selected eukaryotic lineages and viruses, with synthetic/unplaced contexts distinguished from taxa. Familiar biological divisions remain visible; intermediate ancestry and sources are available in Taxonomy details. Selected model organisms have individual rows. Broad source labels are not projected onto every descendant. Assay host and sequence origin are separate.
+The shared Division / Clade / Organism index defaults to **Clade**, with humans separate and rodents, non-human primates and remaining mammals distinguished. **Model species** expands experimental models and production organisms; **Identified organisms** expands all explicitly resolved organisms without claiming an exhaustive species inventory. Ancestors span rows instead of adding header bands. Common and scientific names, taxonomy links and Taxonomy details retain specificity. Broad source populations stay at their supported ancestor; assay host and sequence origin remain separate. [Definitions and aggregation rules](docs/organism-views.md).
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 
@@ -148,6 +148,6 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 ## Plan and navigation
 
-[Plan](https://eric-czech.github.io/marin-glm/#view=plan) contains **1. Define evaluation policy**, linked from a contents row. Its condensed matrix uses the default Evaluations renderer and adds selection borders. Summary counts refer to organism × genomic feature combinations and distinct selected tasks. Only the explicitly identified mouse chromatin-boundary comparison requires benchmark construction. Gated HF releases remain eligible. [Selection and release scope](docs/evaluation-policy.md) describes the retained variants and source limits.
+[Plan](https://eric-czech.github.io/marin-glm/#view=plan) contains **1. Define evaluation policy**, linked from a contents row. Its condensed matrix uses the default Evaluations renderer and adds selection borders. Summary counts refer to organism-group / training-data combinations with selected tasks, plus distinct selected tasks. Policy restrictions apply to the underlying organisms before clade rollup; corner borders identify selection for only some recorded organisms in a row. Only the explicitly identified mouse chromatin-boundary comparison requires benchmark construction. Gated HF releases remain eligible. [Selection and release scope](docs/evaluation-policy.md) describes the retained variants and source limits.
 
 Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. These use the same secondary navigation. Older model, paper, project and split-detail URLs remain supported.

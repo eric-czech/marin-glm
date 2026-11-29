@@ -33,23 +33,33 @@ with sync_playwright() as p:
     metadata={t['id']:t for t in D['coverage']['tasks']}
     protocol_scopes={}
     for s in D['policy_protocols']:protocol_scopes.setdefault((s['evaluation_id'],s['task_id']),set()).add(s['protocol_id'])
-    def chosen(row,feature,tid):
-        if tid in individuals:return True
-        sources={e for m in metadata[tid]['mappings'] if m['row']==row for a in m['trainingAssignments'] if a['component']==feature for e in a['collections'] if (e,tid) not in protocol_scopes or a['protocol'] in protocol_scopes[e,tid]}
-        for eid in memberships[tid]&selections:
-            if eid not in sources:continue
-            s=decisions.get((eid,tid))
-            if s is None:return True
-            if not s['eligible']:continue
-            rows=json.loads(s['rows_json']) if s['rows_json'] else None;fs=json.loads(s['features_json']) if s['features_json'] else None
-            if (rows is None or row in rows) and (fs is None or feature in fs):return True
-        return False
+    def selected_organisms(row,feature,tid):
+        result=set()
+        for m in metadata[tid]['mappings']:
+            if m['clade']!=row:continue
+            if tid in individuals:result.add(m['allSpeciesRow']);continue
+            for a in m['trainingAssignments']:
+                if a['component']!=feature:continue
+                for eid in set(a['collections'])&selections:
+                    if (eid,tid) in protocol_scopes and a['protocol'] not in protocol_scopes[eid,tid]:continue
+                    s=decisions.get((eid,tid))
+                    if s is None:result.add(m['allSpeciesRow']);continue
+                    if not s['eligible']:continue
+                    rs=json.loads(s['rows_json']) if s['rows_json'] else None;fs=json.loads(s['features_json']) if s['features_json'] else None
+                    if (rs is None or m['allSpeciesRow'] in rs) and (fs is None or feature in fs):result.add(m['allSpeciesRow'])
+        return result
+    def chosen(row,feature,tid):return bool(selected_organisms(row,feature,tid))
     triples={(r,f,t) for r,f,t,*_ in expected}
     selected={(r,f,t) for r,f,t in triples if chosen(r,f,t)}
     observed_chosen=set(map(tuple,page.locator('.plan-mark.chosen').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))
     assert observed_chosen==selected
     occupied={(r,f) for r,f,t in triples};covered={(r,f) for r,f,t in selected}
-    planned={(row,c['feature_id']) for c in D['policy_constructions'] for row in json.loads(c['rows_json'])}-covered
+    members={}
+    for t in metadata.values():
+        for m in t['mappings']:members.setdefault(m['clade'],set()).add(m['allSpeciesRow'])
+    planned={(row,c['feature_id']) for c in D['policy_constructions'] for row,ids in members.items() if ids&set(json.loads(c['rows_json']))}-covered
+    partial={(r,f,t) for r,f,t in selected if selected_organisms(r,f,t)<{m['allSpeciesRow'] for m in metadata[t]['mappings'] if m['clade']==r and f in m['trainingComponents']}}
+    assert set(map(tuple,page.locator('.plan-mark.partial').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))==partial
     summary=page.locator('.plan-summary').inner_text()
     assert f'{len(covered)} of {len(occupied)}' in summary
     assert f'{len({t for r,f,t in selected})}' in summary
