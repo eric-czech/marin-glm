@@ -41,7 +41,12 @@ with sync_playwright() as p:
     assert 'ncbi.nlm.nih.gov' in hdv.locator('a').get_attribute('href')
     page.locator('.coverage-detail').select_option('clade')
     assert page.locator('tr[data-taxon="angiosperms"]').count()==0
-    assert page.locator('tr[data-taxon="angiosperms-unresolved"] .matrix-scope').count()==1
+    assert page.locator('tr[data-taxon="angiosperms-unresolved"]').count()==0
+    assert page.locator('tr[data-taxon="magnoliids"]').count()==1
+    assert page.locator('tr[data-taxon="nymphaeales"]').count()==1
+    assert page.locator('tr[data-taxon="monocots-other"]').count()==1
+    assert 'Species not specified' not in page.locator('.coverage-matrix').inner_text()
+    assert 'Species not identified' in page.locator('.coverage-matrix').inner_text()
     assert page.locator('tr[data-taxon="bacillariophyta"] .matrix-organism a').get_attribute('href').endswith('id=2836')
     assert page.locator('tr[data-taxon="pandanales"] .matrix-organism a').get_attribute('href').endswith('id=40550')
     details=page.locator('.matrix-taxonomy summary').first;details.click()
@@ -62,7 +67,7 @@ with sync_playwright() as p:
     for view in ['species','allSpecies','clade']:
         page.locator('.plan-organism-view').select_option(view)
         assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark")].map(e=>e.dataset.planTask)).size')==len(C['tasks'])
-        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==382
+        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==381
         assert page.locator('tr[data-plan-row]').count()==len(C['presentation']['views'][view]['rows'])
         construction_row=page.locator('.plan-construction-mark').get_attribute('data-plan-row')
         assert construction_row==('rodentia' if view=='clade' else 'mammalia-sp-10090')

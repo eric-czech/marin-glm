@@ -11696,10 +11696,10 @@
     "rank": "SPECIES",
     "current_scientific_name": {
       "name": "Streptomyces coelicolor",
-      "authority": "(Mu\u0308ller 1908) Waksman and Henrici 1948 (Approved Lists 1980)",
+      "authority": "(Müller 1908) Waksman and Henrici 1948 (Approved Lists 1980)",
       "basionym": {
         "name": "\"Streptothrix coelicolor\"",
-        "authority": "Mu\u0308ller 1908",
+        "authority": "Müller 1908",
         "notes": [
           {
             "name": "Effective Name",
@@ -20932,6 +20932,6975 @@
     ],
     "genetic_code": {
       "primary": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Aquilegia coerulea": {
+    "tax_id": 218851,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Aquilegia coerulea",
+      "authority": "E.James, 1823"
+    },
+    "group_name": "flowering plants",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Ranunculales",
+        "id": 41768
+      },
+      "family": {
+        "name": "Ranunculaceae",
+        "id": 3440
+      },
+      "genus": {
+        "name": "Aquilegia",
+        "id": 3450
+      },
+      "species": {
+        "name": "Aquilegia coerulea",
+        "id": 218851
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      41768,
+      3440,
+      1463137,
+      3450
+    ],
+    "children": [
+      1504634
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 140
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 45
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 81
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Ananas comosus": {
+    "tax_id": 4615,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Ananas comosus",
+      "authority": "(L.) Merr., 1917",
+      "basionym": {
+        "name": "Bromelia comosa",
+        "authority": "L., 1754"
+      }
+    },
+    "curator_common_name": "pineapple",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Bromeliaceae",
+        "id": 4613
+      },
+      "genus": {
+        "name": "Ananas",
+        "id": 4614
+      },
+      "species": {
+        "name": "Ananas comosus",
+        "id": 4615
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4613,
+      1909378,
+      4614
+    ],
+    "children": [
+      1797124,
+      49475,
+      2026107,
+      296719
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 6
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 25759
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 448
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 22252
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2474
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      1797123
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Amaranthus hypochondriacus": {
+    "tax_id": 28502,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Amaranthus hypochondriacus",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "grain amaranth",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Caryophyllales",
+        "id": 3524
+      },
+      "family": {
+        "name": "Amaranthaceae",
+        "id": 3563
+      },
+      "genus": {
+        "name": "Amaranthus",
+        "id": 3564
+      },
+      "species": {
+        "name": "Amaranthus hypochondriacus",
+        "id": 28502
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      3524,
+      3563,
+      3697539,
+      3564
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 7
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 112
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 31
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 73
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Arachis hypogaea": {
+    "tax_id": 3818,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Arachis hypogaea",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "peanut",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Arachis",
+        "id": 3817
+      },
+      "species": {
+        "name": "Arachis hypogaea",
+        "id": 3818
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231387,
+      163725,
+      2231390,
+      3817
+    ],
+    "children": [
+      226205,
+      226206
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 27
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 110984
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 1320
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 3230
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 173
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 25197
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 66213
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 10477
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      226207
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Asparagus officinalis": {
+    "tax_id": 4686,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Asparagus officinalis",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "garden asparagus",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Asparagales",
+        "id": 73496
+      },
+      "family": {
+        "name": "Asparagaceae",
+        "id": 40552
+      },
+      "genus": {
+        "name": "Asparagus",
+        "id": 4685
+      },
+      "species": {
+        "name": "Asparagus officinalis",
+        "id": 4686
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      73496,
+      40552,
+      703533,
+      4685
+    ],
+    "children": [
+      1155251,
+      2592375
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 32533
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 549
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 14
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 26579
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3836
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Brachypodium distachyon": {
+    "tax_id": 15368,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Brachypodium distachyon",
+      "authority": "(L.) P.Beauv., 1812",
+      "basionym": {
+        "name": "Bromus distachyos",
+        "authority": "L., 1756"
+      }
+    },
+    "curator_common_name": "stiff brome",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Brachypodium",
+        "id": 15367
+      },
+      "species": {
+        "name": "Brachypodium distachyon",
+        "id": 15368
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      359160,
+      147368,
+      2822797,
+      147385,
+      15367
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 5
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 31366
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 566
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 161
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 86
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 299
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 25565
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3301
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 2
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Betula platyphylla": {
+    "tax_id": 78630,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Betula platyphylla",
+      "authority": "Sukaczev, 1911"
+    },
+    "curator_common_name": "Asian white birch",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fagales",
+        "id": 3502
+      },
+      "family": {
+        "name": "Betulaceae",
+        "id": 3514
+      },
+      "genus": {
+        "name": "Betula",
+        "id": 3504
+      },
+      "species": {
+        "name": "Betula platyphylla",
+        "id": 78630
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3502,
+      3514,
+      3504
+    ],
+    "children": [
+      216988
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 131
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 37
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 85
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Boechera stricta": {
+    "tax_id": 72658,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Boechera stricta",
+      "authority": "Al-Shehbaz, 2003"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Brassicales",
+        "id": 3699
+      },
+      "family": {
+        "name": "Brassicaceae",
+        "id": 3700
+      },
+      "genus": {
+        "name": "Boechera",
+        "id": 76872
+      },
+      "species": {
+        "name": "Boechera stricta",
+        "id": 72658
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      3699,
+      3700,
+      980085,
+      76872
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 187
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 58
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 11
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 118
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      328418,
+      76873
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Beta vulgaris": {
+    "tax_id": 161934,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Beta vulgaris",
+      "authority": "L., 1753"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Caryophyllales",
+        "id": 3524
+      },
+      "family": {
+        "name": "Amaranthaceae",
+        "id": 3563
+      },
+      "genus": {
+        "name": "Beta",
+        "id": 3554
+      },
+      "species": {
+        "name": "Beta vulgaris",
+        "id": 161934
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      3524,
+      3563,
+      1804621,
+      3554
+    ],
+    "children": [
+      3555,
+      350892,
+      1527200,
+      444111
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 329
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 31066
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 629
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 70
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 124
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 984
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 24400
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3202
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 414
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Coffea arabica": {
+    "tax_id": 13443,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Coffea arabica",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "coffee",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Gentianales",
+        "id": 4055
+      },
+      "family": {
+        "name": "Rubiaceae",
+        "id": 24966
+      },
+      "genus": {
+        "name": "Coffea",
+        "id": 13442
+      },
+      "species": {
+        "name": "Coffea arabica",
+        "id": 13443
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71274,
+      91888,
+      4055,
+      24966,
+      169618,
+      1968429,
+      1968428,
+      169640,
+      13442
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 7
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 80883
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 874
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 15507
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 188
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 1593
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 50344
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 7341
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Corylus avellana": {
+    "tax_id": 13451,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Corylus avellana",
+      "authority": "L., 1753"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fagales",
+        "id": 3502
+      },
+      "family": {
+        "name": "Betulaceae",
+        "id": 3514
+      },
+      "genus": {
+        "name": "Corylus",
+        "id": 13450
+      },
+      "species": {
+        "name": "Corylus avellana",
+        "id": 13451
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3502,
+      3514,
+      13450
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 32827
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 824
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 2153
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 82
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 425
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 24123
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 821
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Corymbia citriodora": {
+    "tax_id": 34329,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Corymbia citriodora",
+      "authority": "K.D.Hill & L.A.S.Johnson, 1995"
+    },
+    "curator_common_name": "lemon-scented gum",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Myrtales",
+        "id": 41944
+      },
+      "family": {
+        "name": "Myrtaceae",
+        "id": 3931
+      },
+      "genus": {
+        "name": "Corymbia",
+        "id": 87658
+      },
+      "species": {
+        "name": "Corymbia citriodora",
+        "id": 34329
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      41944,
+      3931,
+      1699513,
+      1699524,
+      87658
+    ],
+    "children": [
+      360336,
+      360337
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Citrus clementina": {
+    "tax_id": 85681,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Citrus x clementina",
+      "authority": "Yu.Tanaka, 1954"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Sapindales",
+        "id": 41937
+      },
+      "family": {
+        "name": "Rutaceae",
+        "id": 23513
+      },
+      "genus": {
+        "name": "Citrus",
+        "id": 2706
+      },
+      "species": {
+        "name": "Citrus x clementina",
+        "id": 85681
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      41937,
+      23513,
+      1728959,
+      2706
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 27458
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 465
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 47
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 67
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 1262
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 22914
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 803
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Carya illinoinensis": {
+    "tax_id": 32201,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Carya illinoinensis",
+      "authority": "K.Koch, 1869"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fagales",
+        "id": 3502
+      },
+      "family": {
+        "name": "Juglandaceae",
+        "id": 16714
+      },
+      "genus": {
+        "name": "Carya",
+        "id": 13402
+      },
+      "species": {
+        "name": "Carya illinoinensis",
+        "id": 32201
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3502,
+      16714,
+      13402
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 45429
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 462
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 5815
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 113
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 1850
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 31495
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3327
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Cinnamomum kanehirae": {
+    "tax_id": 337465,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Camphora micrantha",
+      "authority": "(Hayata) Y.Yang, Bing Liu & Zhi Yang, 2022",
+      "basionym": {
+        "name": "Machilus micranthus",
+        "authority": "Hayata, 1912"
+      }
+    },
+    "group_name": "flowering plants",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Laurales",
+        "id": 3432
+      },
+      "family": {
+        "name": "Lauraceae",
+        "id": 3433
+      },
+      "genus": {
+        "name": "Camphora",
+        "id": 3117385
+      },
+      "species": {
+        "name": "Camphora micrantha",
+        "id": 337465
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      232347,
+      3432,
+      3433,
+      3117385
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 124
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 36
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 79
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      337451
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Chenopodium quinoa": {
+    "tax_id": 63459,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Chenopodium quinoa",
+      "authority": "Willd., 1798"
+    },
+    "curator_common_name": "quinoa",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Caryophyllales",
+        "id": 3524
+      },
+      "family": {
+        "name": "Amaranthaceae",
+        "id": 3563
+      },
+      "genus": {
+        "name": "Chenopodium",
+        "id": 3558
+      },
+      "species": {
+        "name": "Chenopodium quinoa",
+        "id": 63459
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      3524,
+      3563,
+      1307796,
+      1307774,
+      3558
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 22
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 58937
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 1040
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 11
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 49253
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 5078
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Capsella rubella": {
+    "tax_id": 81985,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Capsella rubella",
+      "authority": "Reut., 1853"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Brassicales",
+        "id": 3699
+      },
+      "family": {
+        "name": "Brassicaceae",
+        "id": 3700
+      },
+      "genus": {
+        "name": "Capsella",
+        "id": 3718
+      },
+      "species": {
+        "name": "Capsella rubella",
+        "id": 81985
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      3699,
+      3700,
+      980083,
+      3718
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 29488
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 616
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 42
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 92
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 383
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 26526
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 977
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Cucumis sativus": {
+    "tax_id": 3659,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Cucumis sativus",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "cucumber",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Cucurbitales",
+        "id": 71239
+      },
+      "family": {
+        "name": "Cucurbitaceae",
+        "id": 3650
+      },
+      "genus": {
+        "name": "Cucumis",
+        "id": 3655
+      },
+      "species": {
+        "name": "Cucumis sativus",
+        "id": 3659
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      71239,
+      3650,
+      1003877,
+      3655
+    ],
+    "children": [
+      2219226,
+      243280,
+      869827,
+      319220
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 45
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 24035
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 665
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 161
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 94
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 188
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 20071
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2475
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Dioscorea alata": {
+    "tax_id": 55571,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Dioscorea alata",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "purple yam",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Dioscoreales",
+        "id": 40548
+      },
+      "family": {
+        "name": "Dioscoreaceae",
+        "id": 4671
+      },
+      "genus": {
+        "name": "Dioscorea",
+        "id": 4672
+      },
+      "species": {
+        "name": "Dioscorea alata",
+        "id": 55571
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      40548,
+      4671,
+      4672
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 4
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 124
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 38
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 86
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Daucus carota": {
+    "tax_id": 4039,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Daucus carota",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "carrot",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Apiales",
+        "id": 4036
+      },
+      "family": {
+        "name": "Apiaceae",
+        "id": 4037
+      },
+      "genus": {
+        "name": "Daucus",
+        "id": 4038
+      },
+      "species": {
+        "name": "Daucus carota",
+        "id": 4039
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71274,
+      91882,
+      4036,
+      364270,
+      4037,
+      241778,
+      241789,
+      241799,
+      4038,
+      1873447
+    ],
+    "children": [
+      1913020,
+      79200,
+      79199,
+      126355,
+      1179240,
+      79198,
+      79197,
+      180795,
+      180794,
+      1869347,
+      79196,
+      1472337,
+      180796,
+      180793
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 5
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 39224
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 576
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 570
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 221
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 681
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 33259
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2989
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Eleusine coracana": {
+    "tax_id": 4511,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Eleusine coracana",
+      "authority": "(L.) Gaertn., 1788",
+      "basionym": {
+        "name": "Cynosurus coracanus",
+        "authority": "L., 1759"
+      }
+    },
+    "curator_common_name": "finger millet",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Eleusine",
+        "id": 4510
+      },
+      "species": {
+        "name": "Eleusine coracana",
+        "id": 4511
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147371,
+      147435,
+      751762,
+      4510
+    ],
+    "children": [
+      191504,
+      268723
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 131
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 38
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 85
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Eucalyptus grandis": {
+    "tax_id": 71139,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Eucalyptus grandis",
+      "authority": "W.Hill ex Maiden, 1919"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Myrtales",
+        "id": 41944
+      },
+      "family": {
+        "name": "Myrtaceae",
+        "id": 3931
+      },
+      "genus": {
+        "name": "Eucalyptus",
+        "id": 3932
+      },
+      "species": {
+        "name": "Eucalyptus grandis",
+        "id": 71139
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      41944,
+      3931,
+      1699513,
+      1699524,
+      3932
+    ],
+    "children": [
+      1358029
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 42621
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 496
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 556
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 134
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 321
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 33470
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3473
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Eutrema salsugineum": {
+    "tax_id": 72664,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Eutrema salsugineum",
+      "authority": "(Pall.) Al-Shehbaz & Warwick, 2005",
+      "basionym": {
+        "name": "Sisymbrium salsugineum",
+        "authority": "Pall., 1773"
+      }
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Brassicales",
+        "id": 3699
+      },
+      "family": {
+        "name": "Brassicaceae",
+        "id": 3700
+      },
+      "genus": {
+        "name": "Eutrema",
+        "id": 98005
+      },
+      "species": {
+        "name": "Eutrema salsugineum",
+        "id": 72664
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      3699,
+      3700,
+      981100,
+      98005
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 33134
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 498
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 223
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 64
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 3087
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 27030
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 619
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      375095
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Fragaria vesca": {
+    "tax_id": 57918,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Fragaria vesca",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "wild strawberry",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Rosales",
+        "id": 3744
+      },
+      "family": {
+        "name": "Rosaceae",
+        "id": 3745
+      },
+      "genus": {
+        "name": "Fragaria",
+        "id": 3746
+      },
+      "species": {
+        "name": "Fragaria vesca",
+        "id": 57918
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3744,
+      3745,
+      171638,
+      721789,
+      1184124,
+      3746
+    ],
+    "children": [
+      101020,
+      1595992,
+      157670,
+      101019
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 27601
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 151
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 15
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 24248
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2065
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Lupinus albus": {
+    "tax_id": 3870,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Lupinus albus",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "white lupine",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Lupinus",
+        "id": 3869
+      },
+      "species": {
+        "name": "Lupinus albus",
+        "id": 3870
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231384,
+      2231385,
+      163729,
+      3869
+    ],
+    "children": [
+      61108,
+      211583
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 129
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 37
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 83
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Lens ervoides": {
+    "tax_id": 41257,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Lens ervoides",
+      "authority": "(Brign.) Grande, 1918",
+      "basionym": {
+        "name": "Cicer ervoides",
+        "authority": "Brign., 1810"
+      }
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Lens",
+        "id": 3863
+      },
+      "species": {
+        "name": "Lens ervoides",
+        "id": 41257
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231382,
+      2233838,
+      2233839,
+      163743,
+      3863
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Lotus japonicus": {
+    "tax_id": 34305,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Lotus japonicus",
+      "authority": "(Regel) K.Larsen, 1955",
+      "basionym": {
+        "name": "Lotus corniculatus var. japonicus",
+        "authority": "Regel, 1864"
+      }
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Lotus",
+        "id": 3867
+      },
+      "species": {
+        "name": "Lotus japonicus",
+        "id": 34305
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231382,
+      2233838,
+      2233857,
+      163747,
+      3867
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 40921
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 570
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 653
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 129
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 863
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 32868
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3878
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Lactuca sativa": {
+    "tax_id": 4236,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Lactuca sativa",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "garden lettuce",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Asterales",
+        "id": 4209
+      },
+      "family": {
+        "name": "Asteraceae",
+        "id": 4210
+      },
+      "genus": {
+        "name": "Lactuca",
+        "id": 4235
+      },
+      "species": {
+        "name": "Lactuca sativa",
+        "id": 4236
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71274,
+      91882,
+      4209,
+      4210,
+      219120,
+      219121,
+      745062,
+      4235
+    ],
+    "children": [
+      1759395,
+      466611,
+      1049369,
+      1049370
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 6
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 55590
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 1002
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 7095
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 275
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 2401
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 35678
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 6289
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Linum usitatissimum": {
+    "tax_id": 4006,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Linum usitatissimum",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "flax",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Malpighiales",
+        "id": 3646
+      },
+      "family": {
+        "name": "Linaceae",
+        "id": 4004
+      },
+      "genus": {
+        "name": "Linum",
+        "id": 4005
+      },
+      "species": {
+        "name": "Linum usitatissimum",
+        "id": 4006
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3646,
+      4004,
+      4005
+    ],
+    "children": [
+      2267331,
+      2563477
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 22
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 133
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 37
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 83
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Musa acuminata": {
+    "tax_id": 4641,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Musa acuminata",
+      "authority": "Colla, 1820"
+    },
+    "curator_common_name": "dwarf banana",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Zingiberales",
+        "id": 4618
+      },
+      "family": {
+        "name": "Musaceae",
+        "id": 4637
+      },
+      "genus": {
+        "name": "Musa",
+        "id": 4640
+      },
+      "species": {
+        "name": "Musa acuminata",
+        "id": 4641
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      4618,
+      4637,
+      4640
+    ],
+    "children": [
+      2981342,
+      1230170,
+      214686,
+      228179,
+      214687,
+      2563115,
+      344755,
+      213592,
+      574478,
+      258441,
+      487149,
+      214697
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 10
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 133722
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 3337
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 18916
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 323
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 632
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 92136
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 6554
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      214695
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Manihot esculenta": {
+    "tax_id": 3983,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Manihot esculenta",
+      "authority": "Crantz, 1766"
+    },
+    "curator_common_name": "cassava",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Malpighiales",
+        "id": 3646
+      },
+      "family": {
+        "name": "Euphorbiaceae",
+        "id": 3977
+      },
+      "genus": {
+        "name": "Manihot",
+        "id": 3982
+      },
+      "species": {
+        "name": "Manihot esculenta",
+        "id": 3983
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3646,
+      3977,
+      235631,
+      235883,
+      3982
+    ],
+    "children": [
+      510189,
+      478097,
+      510188
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 23
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 34487
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 873
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 613
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 100
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 358
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 29747
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 1575
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 3
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      109657
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Miscanthus sinensis": {
+    "tax_id": 62337,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Miscanthus sinensis",
+      "authority": "Andersson, 1855"
+    },
+    "curator_common_name": "eulalia",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Miscanthus",
+        "id": 62336
+      },
+      "species": {
+        "name": "Miscanthus sinensis",
+        "id": 62337
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648033,
+      147429,
+      1648026,
+      62336
+    ],
+    "children": [
+      1068733,
+      200572
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 170
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 40
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 122
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      74665
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Medicago truncatula": {
+    "tax_id": 3880,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Medicago truncatula",
+      "authority": "Gaertn., 1790"
+    },
+    "curator_common_name": "barrel medic",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Medicago",
+        "id": 3877
+      },
+      "species": {
+        "name": "Medicago truncatula",
+        "id": 3880
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231382,
+      2233838,
+      2233839,
+      163742,
+      3877
+    ],
+    "children": [
+      428386,
+      428385
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 6
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 40262
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 797
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 1425
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 210
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 986
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 31973
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3248
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Nymphaea colorata": {
+    "tax_id": 210225,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Nymphaea colorata",
+      "authority": "Peter, 1928"
+    },
+    "curator_common_name": "pocket water lily",
+    "group_name": "flowering plants",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Nymphaeales",
+        "id": 261007
+      },
+      "family": {
+        "name": "Nymphaeaceae",
+        "id": 4410
+      },
+      "genus": {
+        "name": "Nymphaea",
+        "id": 4418
+      },
+      "species": {
+        "name": "Nymphaea colorata",
+        "id": 210225
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      261007,
+      4410,
+      4418
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 24584
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 645
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 678
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 94
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 216
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 20490
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 1365
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Olea europaea": {
+    "tax_id": 4146,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Olea europaea",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "common olive",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Lamiales",
+        "id": 4143
+      },
+      "family": {
+        "name": "Oleaceae",
+        "id": 4144
+      },
+      "genus": {
+        "name": "Olea",
+        "id": 4145
+      },
+      "species": {
+        "name": "Olea europaea",
+        "id": 4146
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71274,
+      91888,
+      4143,
+      4144,
+      426106,
+      4145
+    ],
+    "children": [
+      158385,
+      129567,
+      158384,
+      370809,
+      158383,
+      129566,
+      129565
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 9
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 48302
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 669
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 32
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 40382
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3801
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Oropetium thomaeum": {
+    "tax_id": 1148796,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Oropetium thomaeum",
+      "authority": "Trin., 1820"
+    },
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Oropetium",
+        "id": 796752
+      },
+      "species": {
+        "name": "Oropetium thomaeum",
+        "id": 1148796
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147371,
+      147435,
+      751763,
+      796752
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Portulaca amilis": {
+    "tax_id": 996330,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Portulaca amilis",
+      "authority": "Speg., 1921"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Caryophyllales",
+        "id": 3524
+      },
+      "family": {
+        "name": "Portulacaceae",
+        "id": 3581
+      },
+      "genus": {
+        "name": "Portulaca",
+        "id": 3582
+      },
+      "species": {
+        "name": "Portulaca amilis",
+        "id": 996330
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      3524,
+      866800,
+      3581,
+      3582
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Prunus persica": {
+    "tax_id": 3760,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Prunus persica",
+      "authority": "(L.) Batsch, 1801",
+      "basionym": {
+        "name": "Amygdalus persica",
+        "authority": "L., 1753"
+      }
+    },
+    "curator_common_name": "peach",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Rosales",
+        "id": 3744
+      },
+      "family": {
+        "name": "Rosaceae",
+        "id": 3745
+      },
+      "genus": {
+        "name": "Prunus",
+        "id": 3754
+      },
+      "species": {
+        "name": "Prunus persica",
+        "id": 3760
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3744,
+      3745,
+      171637,
+      721805,
+      3754
+    ],
+    "children": [
+      547796,
+      323852,
+      323851
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 12
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 26592
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 453
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 23135
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 1612
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      203801
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Populus trichocarpa": {
+    "tax_id": 3694,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Populus trichocarpa",
+      "authority": "Torr. & A.Gray ex Hook., 1852"
+    },
+    "curator_common_name": "black cottonwood",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Malpighiales",
+        "id": 3646
+      },
+      "family": {
+        "name": "Salicaceae",
+        "id": 3688
+      },
+      "genus": {
+        "name": "Populus",
+        "id": 3689
+      },
+      "species": {
+        "name": "Populus trichocarpa",
+        "id": 3694
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3646,
+      3688,
+      238069,
+      3689
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 4
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 34987
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 629
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 235
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 90
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 393
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 29665
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2577
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Poncirus trifoliata": {
+    "tax_id": 37690,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Citrus trifoliata",
+      "authority": "L., 1763"
+    },
+    "curator_common_name": "trifoliate orange",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Sapindales",
+        "id": 41937
+      },
+      "family": {
+        "name": "Rutaceae",
+        "id": 23513
+      },
+      "genus": {
+        "name": "Citrus",
+        "id": 2706
+      },
+      "species": {
+        "name": "Citrus trifoliata",
+        "id": 37690
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      41937,
+      23513,
+      1728959,
+      2706
+    ],
+    "children": [
+      3738219,
+      349167
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 138
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 37
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 91
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Paspalum vaginatum": {
+    "tax_id": 158149,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Paspalum vaginatum",
+      "authority": "Sw., 1788"
+    },
+    "curator_common_name": "seashore paspalum",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Paspalum",
+        "id": 147271
+      },
+      "species": {
+        "name": "Paspalum vaginatum",
+        "id": 158149
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648033,
+      1293356,
+      1293359,
+      147271
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 211
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 73
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 14
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 124
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Panicum virgatum": {
+    "tax_id": 38727,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Panicum virgatum",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "switchgrass",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Panicum",
+        "id": 4539
+      },
+      "species": {
+        "name": "Panicum virgatum",
+        "id": 38727
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648036,
+      147428,
+      1293365,
+      4539,
+      2100771
+    ],
+    "children": [
+      206033
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 74980
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 907
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 262
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 143
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 2022
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 55605
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 9489
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Quercus rubra": {
+    "tax_id": 3512,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Quercus rubra",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "northern red oak",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fagales",
+        "id": 3502
+      },
+      "family": {
+        "name": "Fagaceae",
+        "id": 3503
+      },
+      "genus": {
+        "name": "Quercus",
+        "id": 3511
+      },
+      "species": {
+        "name": "Quercus rubra",
+        "id": 3512
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3502,
+      3503,
+      3511
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 137
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 40
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 89
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Ricinus communis": {
+    "tax_id": 3988,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Ricinus communis",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "castor bean",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Malpighiales",
+        "id": 3646
+      },
+      "family": {
+        "name": "Euphorbiaceae",
+        "id": 3977
+      },
+      "genus": {
+        "name": "Ricinus",
+        "id": 3987
+      },
+      "species": {
+        "name": "Ricinus communis",
+        "id": 3988
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3646,
+      3977,
+      235629,
+      235880,
+      3987
+    ],
+    "children": [
+      3989
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 4
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 25595
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 603
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 70
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 88
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 1740
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 20651
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 1249
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Sorghum bicolor": {
+    "tax_id": 4558,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Sorghum bicolor",
+      "authority": "(L.) Moench, 1794",
+      "basionym": {
+        "name": "Holcus bicolor",
+        "authority": "L., 1771"
+      }
+    },
+    "curator_common_name": "sorghum",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Sorghum",
+        "id": 4557
+      },
+      "species": {
+        "name": "Sorghum bicolor",
+        "id": 4558
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648033,
+      147429,
+      1648028,
+      4557
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 27
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 33156
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 569
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 11
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 28240
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3086
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Spinacia oleracea": {
+    "tax_id": 3562,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Spinacia oleracea",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "spinach",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Caryophyllales",
+        "id": 3524
+      },
+      "family": {
+        "name": "Amaranthaceae",
+        "id": 3563
+      },
+      "genus": {
+        "name": "Spinacia",
+        "id": 3561
+      },
+      "species": {
+        "name": "Spinacia oleracea",
+        "id": 3562
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      3524,
+      3563,
+      1307796,
+      1307775,
+      3561
+    ],
+    "children": [
+      3061655
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 7
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 39719
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 786
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 1213
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 209
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 1264
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 28773
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 6070
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Schrenkiella parvula": {
+    "tax_id": 98039,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Schrenkiella parvula",
+      "authority": "D.A.German & Al-Shehbaz, 2010"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Brassicales",
+        "id": 3699
+      },
+      "family": {
+        "name": "Brassicaceae",
+        "id": 3700
+      },
+      "genus": {
+        "name": "Schrenkiella",
+        "id": 1394723
+      },
+      "species": {
+        "name": "Schrenkiella parvula",
+        "id": 98039
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91836,
+      3699,
+      3700,
+      983290,
+      1394723
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 134
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 39
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 87
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Spirodela polyrhiza": {
+    "tax_id": 29656,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Spirodela polyrhiza",
+      "authority": "(L.) Schleid., 1839",
+      "basionym": {
+        "name": "Lemna polyrhiza",
+        "authority": "L., 1753"
+      }
+    },
+    "curator_common_name": "greater duckweed",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Alismatales",
+        "id": 16360
+      },
+      "family": {
+        "name": "Araceae",
+        "id": 4454
+      },
+      "genus": {
+        "name": "Spirodela",
+        "id": 4473
+      },
+      "species": {
+        "name": "Spirodela polyrhiza",
+        "id": 29656
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      16360,
+      4454,
+      284551,
+      4473
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 9
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 195
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 56
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 11
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 122
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Salix purpurea": {
+    "tax_id": 77065,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Salix purpurea",
+      "authority": "L., 1753"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Malpighiales",
+        "id": 3646
+      },
+      "family": {
+        "name": "Salicaceae",
+        "id": 3688
+      },
+      "genus": {
+        "name": "Salix",
+        "id": 40685
+      },
+      "species": {
+        "name": "Salix purpurea",
+        "id": 77065
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      3646,
+      3688,
+      238069,
+      40685
+    ],
+    "children": [
+      3020943,
+      2927806
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 186
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 59
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 11
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 115
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Setaria viridis": {
+    "tax_id": 4556,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Setaria viridis",
+      "authority": "(L.) P.Beauv., 1812",
+      "basionym": {
+        "name": "Panicum viride",
+        "authority": "L., 1759"
+      }
+    },
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Setaria",
+        "id": 4554
+      },
+      "species": {
+        "name": "Setaria viridis",
+        "id": 4556
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648036,
+      147428,
+      1293361,
+      4554
+    ],
+    "children": [
+      1043315,
+      649500,
+      1043342
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 34587
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 583
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 793
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 82
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 537
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 27621
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 1929
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Thinopyrum intermedium": {
+    "tax_id": 85679,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Thinopyrum intermedium",
+      "authority": "(Host) Barkworth & D.R.Dewey, 1985",
+      "basionym": {
+        "name": "Triticum intermedium",
+        "authority": "Host, 1805"
+      }
+    },
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Thinopyrum",
+        "id": 4587
+      },
+      "species": {
+        "name": "Thinopyrum intermedium",
+        "id": 85679
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      359160,
+      147368,
+      1648038,
+      147389,
+      1648030,
+      4587
+    ],
+    "children": [
+      357202,
+      551449
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 1
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 131
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 40
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 83
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      2989786,
+      164392,
+      164391
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Vaccinium darrowii": {
+    "tax_id": 229202,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Vaccinium darrowii",
+      "authority": "Camp, 1942"
+    },
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Ericales",
+        "id": 41945
+      },
+      "family": {
+        "name": "Ericaceae",
+        "id": 4345
+      },
+      "genus": {
+        "name": "Vaccinium",
+        "id": 13749
+      },
+      "species": {
+        "name": "Vaccinium darrowii",
+        "id": 229202
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71274,
+      41945,
+      4345,
+      217037,
+      217062,
+      13749
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Vicia faba": {
+    "tax_id": 3906,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Vicia faba",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "fava bean",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Vicia",
+        "id": 3904
+      },
+      "species": {
+        "name": "Vicia faba",
+        "id": 3906
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231382,
+      2233838,
+      2233839,
+      163743,
+      3904
+    ],
+    "children": [
+      3907,
+      1215880,
+      1706215
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 4
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Vigna unguiculata": {
+    "tax_id": 3917,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Vigna unguiculata",
+      "authority": "(L.) Walp., 1843",
+      "basionym": {
+        "name": "Dolichos unguiculatus",
+        "authority": "L., 1753"
+      }
+    },
+    "curator_common_name": "cowpea",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Fabales",
+        "id": 72025
+      },
+      "family": {
+        "name": "Fabaceae",
+        "id": 3803
+      },
+      "genus": {
+        "name": "Vigna",
+        "id": 3913
+      },
+      "species": {
+        "name": "Vigna unguiculata",
+        "id": 3917
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91835,
+      72025,
+      3803,
+      3814,
+      2231393,
+      2231382,
+      2233855,
+      163735,
+      3913
+    ],
+    "children": [
+      3920,
+      460250,
+      459609,
+      138955,
+      460249,
+      2598452,
+      3901747,
+      1713717,
+      3091605,
+      460248,
+      460247
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 45465
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 2117
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 7553
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 154
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 511
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 27806
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 2345
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Vitis vinifera": {
+    "tax_id": 29760,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Vitis vinifera",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "wine grape",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Vitales",
+        "id": 403667
+      },
+      "family": {
+        "name": "Vitaceae",
+        "id": 3602
+      },
+      "genus": {
+        "name": "Vitis",
+        "id": 3603
+      },
+      "species": {
+        "name": "Vitis vinifera",
+        "id": 29760
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71275,
+      91834,
+      403667,
+      3602,
+      2304100,
+      3603
+    ],
+    "children": [
+      755351,
+      755350
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 96
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 29614
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 493
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 219
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 84
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 287
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 25272
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 1772
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Zostera marina": {
+    "tax_id": 29655,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Zostera marina",
+      "authority": "L., 1753"
+    },
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Alismatales",
+        "id": 16360
+      },
+      "family": {
+        "name": "Zosteraceae",
+        "id": 27254
+      },
+      "genus": {
+        "name": "Zostera",
+        "id": 27257
+      },
+      "species": {
+        "name": "Zostera marina",
+        "id": 29655
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      16360,
+      27254,
+      27257
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 3
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 154
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 40
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 11
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 103
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Pharus latifolius": {
+    "tax_id": 38686,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Pharus latifolius",
+      "authority": "L., 1759"
+    },
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Pharus",
+        "id": 38685
+      },
+      "species": {
+        "name": "Pharus latifolius",
+        "id": 38686
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147365,
+      147374,
+      38685
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 2
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 133
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 34
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 76
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Tripsacum zopilotense": {
+    "tax_id": 257005,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Tripsacum zopilotense",
+      "authority": "Hern.-Xol. & Randolph, 1950"
+    },
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Tripsacum",
+        "id": 4562
+      },
+      "species": {
+        "name": "Tripsacum zopilotense",
+        "id": 257005
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648033,
+      147429,
+      1648029,
+      4562
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Zea diploperennis": {
+    "tax_id": 4576,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Zea diploperennis",
+      "authority": "Iltis, Doebley & R.Guzman, 1979"
+    },
+    "curator_common_name": "diploperennial teosinte",
+    "group_name": "monocots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Poales",
+        "id": 38820
+      },
+      "family": {
+        "name": "Poaceae",
+        "id": 4479
+      },
+      "genus": {
+        "name": "Zea",
+        "id": 4575
+      },
+      "species": {
+        "name": "Zea diploperennis",
+        "id": 4576
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      4447,
+      1437197,
+      4734,
+      38820,
+      4479,
+      147370,
+      147369,
+      1648033,
+      147429,
+      1648029,
+      4575
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 128
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 38
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 8
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 82
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "magnoliids": {
+    "tax_id": 232347,
+    "rank": "CLADE",
+    "current_scientific_name": {
+      "name": "Magnoliidae",
+      "authority": "Novak ex Takht., 1967"
+    },
+    "group_name": "flowering plants",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183
+    ],
+    "children": [
+      404802,
+      16736,
+      3400,
+      3432,
+      71187
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 105
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 182471
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 19345
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 17447
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 421
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 6183
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 119987
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 10723
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 8
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Nymphaeales": {
+    "tax_id": 261007,
+    "rank": "ORDER",
+    "current_scientific_name": {
+      "name": "Nymphaeales",
+      "authority": "Salisb. ex Bercht.& J.Pres, 1820"
+    },
+    "group_name": "flowering plants",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Nymphaeales",
+        "id": 261007
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398
+    ],
+    "children": [
+      4410,
+      178426,
+      4422
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 13
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 73488
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 2918
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 7203
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 275
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 1256
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 52805
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 3218
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
+        "id": 11,
+        "name": "Bacterial, Archaeal and Plant Plastid"
+      }
+    }
+  },
+  "Solanum lycopersicum": {
+    "tax_id": 4081,
+    "rank": "SPECIES",
+    "current_scientific_name": {
+      "name": "Solanum lycopersicum",
+      "authority": "L., 1753"
+    },
+    "curator_common_name": "tomato",
+    "group_name": "eudicots",
+    "classification": {
+      "kingdom": {
+        "name": "Viridiplantae",
+        "id": 33090
+      },
+      "phylum": {
+        "name": "Streptophyta",
+        "id": 35493
+      },
+      "class": {
+        "name": "Magnoliopsida",
+        "id": 3398
+      },
+      "order": {
+        "name": "Solanales",
+        "id": 4069
+      },
+      "family": {
+        "name": "Solanaceae",
+        "id": 4070
+      },
+      "genus": {
+        "name": "Solanum",
+        "id": 4107
+      },
+      "species": {
+        "name": "Solanum lycopersicum",
+        "id": 4081
+      },
+      "domain": {
+        "name": "Eukaryota",
+        "id": 2759
+      }
+    },
+    "parents": [
+      1,
+      131567,
+      2759,
+      33090,
+      35493,
+      131221,
+      3193,
+      58023,
+      78536,
+      58024,
+      3398,
+      1437183,
+      71240,
+      91827,
+      1437201,
+      71274,
+      91888,
+      4069,
+      4070,
+      424551,
+      424574,
+      4107,
+      49274
+    ],
+    "children": [
+      195583
+    ],
+    "counts": [
+      {
+        "type": "COUNT_TYPE_ASSEMBLY",
+        "count": 45
+      },
+      {
+        "type": "COUNT_TYPE_GENE",
+        "count": 41527
+      },
+      {
+        "type": "COUNT_TYPE_tRNA",
+        "count": 858
+      },
+      {
+        "type": "COUNT_TYPE_rRNA",
+        "count": 5875
+      },
+      {
+        "type": "COUNT_TYPE_snRNA",
+        "count": 204
+      },
+      {
+        "type": "COUNT_TYPE_snoRNA",
+        "count": 311
+      },
+      {
+        "type": "COUNT_TYPE_PROTEIN_CODING",
+        "count": 28713
+      },
+      {
+        "type": "COUNT_TYPE_ncRNA",
+        "count": 4099
+      },
+      {
+        "type": "COUNT_TYPE_OTHER",
+        "count": 4
+      }
+    ],
+    "genomic_moltype": "dsDNA",
+    "current_scientific_name_is_formal": true,
+    "secondary_tax_ids": [
+      195582
+    ],
+    "genetic_code": {
+      "primary": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "mitochondrial": {
+        "id": 1,
+        "name": "Standard"
+      },
+      "plastid": {
         "id": 11,
         "name": "Bacterial, Archaeal and Plant Plastid"
       }

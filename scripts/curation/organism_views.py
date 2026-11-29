@@ -71,7 +71,10 @@ def curate(d):
     group('poaceae','poaceae',plant,['angiosperms','monocots'],'maize, rice, wheat, sorghum, barley')
     group('arecales','arecales',plant,['angiosperms','monocots'],'oil palm')
     group('pandanales','pandanales',plant,['angiosperms','monocots'],'Freycinetia')
+    group('monocots-other','monocots-other',plant,['angiosperms','monocots'],'pineapple, asparagus, yam, banana, duckweed, eelgrass')
     group('eudicots','eudicots',plant,['angiosperms'],'Arabidopsis, tomato, soybean, beans, cotton')
+    group('magnoliids','magnoliids',plant,['angiosperms'],'Cinnamomum')
+    group('nymphaeales','nymphaeales',plant,['angiosperms'],'water lily')
     for id,examples in [('bryophytes','mosses, liverworts'),('lycophytes','Selaginella')]:group(id,id,plant,[],examples,heading='Non-flowering land plants')
     for id,examples in [('chlorophyta','Chlamydomonas, Ostreococcus, Bathycoccus'),('klebsormidiophyceae','Klebsormidium')]:group(id,id,plant,[],examples,heading='Green-algal lineages')
     group('saccharomycotina','saccharomycotina',fungi,['ascomycota'],'Saccharomyces')
@@ -81,7 +84,7 @@ def curate(d):
     for id,examples in [('pseudomonadota','E. coli, Pseudomonas, Salmonella'),('bacillota','Bacillus, Staphylococcus, lactic-acid bacteria'),('actinomycetota','Streptomyces, Mycobacterium'),('cyanobacteriota','Synechocystis, Synechococcus'),('bacteroidota','Bacteroides'),('spirochaetota','Treponema'),('mycoplasmatota','Mycoplasmoides'),('chlorobiota','Chlorobaculum'),('thermodesulfobacteriota','Geobacter, Geoalkalibacter')]:group(id,id,['bacteria'],[],examples)
     for id,examples in [('methanobacteriota','Haloferax, Methanococcus, Thermococcus'),('nitrososphaerota','Nitrosopumilus'),('thermoproteota','Saccharolobus, Aeropyrum'),('nanobdellota','Nanoarchaeum')]:group(id,id,['archaea'],[],examples)
     for id,examples,label in [('duplodnaviria','lambda, P1','Tailed DNA phages'),('riboviria','coronavirus, influenza, HIV, dengue, others','RNA-virus lineages'),('floreoviria','AAV2','AAV lineage'),('ribozyviria','hepatitis delta virus','Hepatitis-delta lineage'),('rna-satellites','tobacco ringspot virus satellite RNA','RNA satellite')]:group(id,id,['viruses'],[],examples,label)
-    assert len(groups)==44
+    assert len(groups)==47
     specs={g['id']:g for g in groups}
 
     common={9606:'human',10090:'mouse',10116:'rat',9598:'chimpanzee',9544:'rhesus macaque',9483:'common marmoset',9913:'cattle',9823:'pig',4932:'budding yeast',4896:'fission yeast',5286:'Rhodotorula yeast',1423:'B. subtilis',287:'P. aeruginosa',1902:'S. coelicolor',1773:'M. tuberculosis',1148:'Synechocystis PCC 6803',2246:'H. volcanii',39152:'M. maripaludis',2287:'S. solfataricus',5888:'Paramecium',5911:'Tetrahymena',5833:'malaria parasite',44689:'social amoeba',35128:'diatom',3418604:'SARS-CoV-2',2955291:'influenza A',3418650:'HIV-1',3052464:'dengue virus',1511891:'AAV2',10710:'lambda phage',10678:'P1 phage',3635:'cotton'}
@@ -91,11 +94,14 @@ def curate(d):
     for m in d['coverage_mappings']:
         meta=json.loads(m['metadata_json']);old=oldrows[m['all_species_row']]
         key=old['id'];tid=meta.get('speciesId')
+        meta['name']=meta['name'].replace('scientific species unresolved','species not identified')
+        if not tid and m['population_id'] and populations[m['population_id']]['ncbi_taxid']:
+            meta['taxonomy']='https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+str(populations[m['population_id']]['ncbi_taxid'])
         original=m['clade_row'].split(':',1)[1]
         if tid:
             if original=='mammalia' or original in {'rodentia','nonhuman-primates','other-mammals','mammalia-sp-9606'}:
                 gid='mammalia-sp-9606' if tid==9606 else 'rodentia' if tid in {10090,10116} else 'nonhuman-primates' if tid in {9598,9544,9483} else 'other-mammals'
-            else:gid={'angiosperms':'eudicots','alveolata':'ciliophora','monocots-other':'pandanales','stramenopiles':'bacillariophyta'}.get(original,original)
+            else:gid={'angiosperms':'eudicots','alveolata':'ciliophora','stramenopiles':'bacillariophyta'}.get(original,original)
             if gid not in specs:raise ValueError((key,gid))
             explicit[key]=dict(old=old,gid=gid,tid=tid)
         else:
@@ -176,7 +182,7 @@ def curate(d):
             div=['bacteria'] if parent=='bacteria' else ['archaea'] if parent=='archaea' else fungi if parent=='fungi' else plant if parent in {'plants','angiosperms'} else animal if parent in {'animals','mammalia'} else ['eukaryota'] if parent=='eukaryota' else ['viruses'] if parent=='viruses' else ['unplaced']
             g=dict(id=gid,node=parent,division=div,path=[] if parent in div else [parent],label=nodes[parent]['label'],heading=None)
         special=key in {'synthetic','unknown'}
-        label='Synthetic constructs' if key=='synthetic' else 'Organism not specified' if key=='unknown' else 'Species not specified'
+        label='Synthetic constructs' if key=='synthetic' else 'Organism not identified' if key=='unknown' else 'Species not identified'
         source_names=sorted({m['_meta']['name'] for m in d['coverage_mappings'] if m['_key']==key})
         for view in ['clade','species','allSpecies']:
             if view=='clade' and gid in specs:continue
@@ -216,7 +222,7 @@ def curate(d):
     for id,r in rowmap.items():r['population_ids_json']=json.dumps(sorted(assigned[id]))
     settings={x['key']:x for x in d['coverage_settings']}
     data=dict(default='clade',views=[dict(id='clade',label='Clade'),dict(id='species',label='Model species'),dict(id='allSpecies',label='Identified organisms')],groups=groups,
-        description='Identified organisms are those explicitly resolved in catalogue sources, not an exhaustive inventory of every evaluation. Model species includes selected experimental and production organisms. Broad source populations stay at their supported ancestor; sequence origin is separate from assay host.')
+        description='Organisms identified in the catalogue; inventories are not exhaustive. Model species includes selected experimental and production organisms. Other records stay at their supported ancestor; sequence origin is separate from assay host.')
     settings['organismViews']=dict(key='organismViews',value_json=json.dumps(data,ensure_ascii=False))
     d['coverage_settings']=list(settings.values())
     # Retain contextual biology without stale claims of absent resolved records.
