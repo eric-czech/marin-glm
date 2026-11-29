@@ -67,7 +67,7 @@ with sync_playwright() as p:
     for view in ['species','allSpecies','clade']:
         page.locator('.plan-organism-view').select_option(view)
         assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark")].map(e=>e.dataset.planTask)).size')==len(C['tasks'])
-        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==381
+        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==398
         assert page.locator('tr[data-plan-row]').count()==len(C['presentation']['views'][view]['rows'])
         construction_row=page.locator('.plan-construction-mark').get_attribute('data-plan-row')
         assert construction_row==('rodentia' if view=='clade' else 'mammalia-sp-10090')

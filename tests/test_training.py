@@ -87,7 +87,7 @@ class TrainingTests(unittest.TestCase):
         self.assertIn('mouse',c[0]['note'])
 
     def test_borzoi_release_selection_does_not_leak_into_native_one_bp_arm(self):
-        public=self.d['policy_protocols']
+        public=[p for p in self.d['policy_protocols'] if p['evaluation_id']=='ntv3-evals']
         self.assertEqual(len(public),7)
         self.assertTrue(all(p['protocol_id'].endswith('-matched-32bp') for p in public))
         self.assertTrue(all(p['evaluation_id']=='ntv3-evals' for p in public))

@@ -28,6 +28,22 @@ The recheck of earlier exclusions found no confirmed HF-gated release excluded s
 
 [Release inspection metadata](../data/public-task-release-inspections.json) records pinned HF manifests, access status, annotation reference versions, sampled input/label schemas, ABI5 counts and the processed K562 table hash. Larger source payloads were not downloaded. Small table/GFF inspection used memory; raw rows and sequences are not redistributed in the repository. New source links and qualified variants appear in task details, with primary-source citations.
 
+## Public microbial targets
+
+The microbial-source addition selects **17 further dataset–target tasks**, increasing the distinct selected total from **381 to 398**, without removing prior selections. Task IDs remain stable; native release protocols are linked to the existing targets rather than duplicated under each model that used them.
+
+| Source | Newly selected targets | Scope |
+| --- | ---: | --- |
+| iPro-MP | 1 | Promoter recognition using all 46 released Train/Test FASTA files. The 23 strain datasets represent 20 identified species-level/operational taxa, including four C. jejuni strains. Header-defined CDS and convergent-intergenic negatives supply labels directly. |
+| GENERanno Prokaryotic Gener Tasks | 10 | Six-class gene-region classification, resistance-gene classification and eight nutrient/stress fitness regressions. Preserve the native HF test files; the evaluator creates validation only within native training data. |
+| BacBench | 6 | Native 55-genome essentiality plus five public GIDEON phenotype columns: Gram-positive, anaerobe, motile, spore formation and beta hemolysis. Other BacBench targets are not added by this choice. |
+| RNAGym | 0 | The 13 discussed assays were already selected within RNAGym. |
+| BGC-Bench | 0 | Its five tasks, including biosynthetic-class prediction, were already selected. This does not select Genos-m's unreleased BGC-detection cohort. |
+
+The public phenotype CSV has exactly the reported positive/negative counts for all five Genos-m targets, with a 1,175-genome union. Every required `genome_name` was verified against the released BacBench DNA: 1,175 matches, zero missing. Selection uses the native BacBench split/readout procedure, without asserting identity to an unpublished historical Genos-m fitted run. Genos-m's virulence, custom BGC and microbiome application panels remain outside selection, as does its collection-wide protocol set.
+
+[Microbial release inspection metadata](../data/microbial-public-eval-inspections.json) records complete iPro-MP file counts/hashes, full GENERanno test reads and train-footer counts, exact phenotype-column counts, and the public DNA inventory and complete genome-ID joins. Projecting `genome_name` from all 50 DNA shards required 3.45 MB of HTTP range reads; DNA sequence columns were not read. Sequence payloads read for other inspections were not retained. iPro-MP FASTA-to-CSV decoding and genome-ID/label joins are input loading, not new assay or cohort construction.
+
 ## Verification
 
 `tests/browser_plan.py` compares every ordered `(organism row, training-data component, task)` association, SVG source shape, task-type color class and protein/source-limit flag with the default Evaluations matrix. It independently checks collection/task eligibility scopes, construction annotations, gated retained tasks, distinct-task counts, filtering independence, Sources/Splits navigation, legacy source links, keyboard details and mobile scrolling. `tests/browser_splits.py` retains source-specific split rules, figures, examples, filters and exports after the subpage change.
