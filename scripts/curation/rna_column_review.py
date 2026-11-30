@@ -24,8 +24,7 @@ UTRS={*SAMPLES,*VARIANTS,'traitgym-mendelian','traitgym-complex','carbon-clinvar
     'deepd-maize-routing-utr','evo-euk-mutation-preferences','botanic1-sae-region-concepts'}
 EXONS={'rnagym-julien-2016-mrna':'completion-julien','rnagym-ke-2017-mrna':'completion-ke'}
 REVIEWED=MATURE|UTRS|set(EXONS)
-POLICY_TABLES=['plan_steps','evaluation_policies','policy_collections','policy_task_decisions',
-    'policy_tasks','policy_constructions','policy_protocols']
+POLICY_TABLES=['plan_steps','evaluation_policies','policy_selections']
 
 
 def curate(d):

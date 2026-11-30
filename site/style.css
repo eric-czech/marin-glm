@@ -79,7 +79,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 @media(max-width:1000px){.project-table{min-width:1150px}.model-table{min-width:1050px}.paper-table{min-width:850px}.split-summary-table{min-width:1000px}.catalogue-expanded>td{padding:12px}}
 
 .coverage-feature button:hover,.coverage-feature button:focus-visible{text-decoration:underline;text-underline-offset:2px}.coverage-symbol-notes{display:inline-block;margin-left:12px}.coverage-symbol-notes summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.coverage-symbol-notes p{margin:3px 0 5px;max-width:85ch}.coverage-tooltip p{margin:5px 0 0}
-/* Shared second-level navigation for Sources, Splits and Plan. */
+/* Shared second-level navigation for Sources, Splits and Planning. */
 .coverage-matrix.training-columns thead tr:first-child th{height:22px;top:0}
 .coverage-matrix.training-columns thead tr:nth-child(2) th{height:34px;top:var(--stage-header-height,22px);vertical-align:middle;font-size:10px;line-height:1.15;padding:2px 5px;overflow-wrap:normal;word-break:normal}
 .coverage-matrix.training-columns thead tr:nth-child(3) th{height:68px;top:var(--leaf-header-offset,56px);border-bottom:1px solid var(--line);vertical-align:middle}

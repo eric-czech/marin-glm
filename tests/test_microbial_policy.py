@@ -1,4 +1,4 @@
-"""Public microbial selections are target- and protocol-specific."""
+"""Reviewed public microbial releases remain available outside the small policy."""
 import json
 import unittest
 from pathlib import Path
@@ -10,24 +10,7 @@ NEW={'genosm-promoter','genosm-gene-class','genosm-amr','bacbench-essential',
 
 
 def selected_tasks(d):
-    sources={x['evaluation_id'] for x in d['policy_collections'] if x['selected']}
-    decisions={}
-    for r in d['policy_task_decisions']:decisions.setdefault(r['evaluation_id'],{})[r['task_id']]=r
-    protocols={}
-    for r in d['policy_protocols']:protocols.setdefault((r['evaluation_id'],r['task_id']),set()).add(r['protocol_id'])
-    selected={x['task_id'] for x in d['policy_tasks']}
-    for t in d['coverage']['tasks']:
-        for m in t['mappings']:
-            for a in m['trainingAssignments']:
-                for source in set(a['collections'])&sources:
-                    r=decisions.get(source,{}).get(t['id'])
-                    if source in decisions and not r:continue
-                    if r and (not r['eligible'] or
-                        (r['rows_json'] and m['allSpeciesRow'] not in json.loads(r['rows_json'])) or
-                        (r['features_json'] and a['component'] not in json.loads(r['features_json']))):continue
-                    if (source,t['id']) in protocols and a['protocol'] not in protocols[source,t['id']]:continue
-                    selected.add(t['id'])
-    return selected
+    return {r['task_id'] for r in d['policy_selections']}
 
 
 class MicrobialPolicy(unittest.TestCase):
@@ -37,22 +20,15 @@ class MicrobialPolicy(unittest.TestCase):
         cls.inspection=json.loads((ROOT/'data/microbial-public-eval-inspections.json').read_text())
         cls.protocols={p['id']:p for p in cls.d['protocols']}
 
-    def test_addition_is_seventeen_distinct_targets(self):
-        selected=selected_tasks(self.d)
+    def test_reviewed_microbial_targets_remain_catalogued_outside_current_policy(self):
+        tasks={t['id'] for t in self.d['tasks']}
         self.assertEqual(len(NEW),17)
-        self.assertLessEqual(NEW,selected)
-        self.assertEqual(len(selected),398)
-        self.assertEqual(selected&{t['id'] for t in self.d['tasks'] if t['id'].startswith('genosm-')},NEW-{'bacbench-essential'})
-        self.assertFalse(next(s for s in self.d['policy_collections'] if s['evaluation_id']=='genosm-evals')['selected'])
-
-    def test_protocol_allowlists_exclude_genosm_and_unrequested_bacbench_tasks(self):
-        bac={r['task_id']:r for r in self.d['policy_task_decisions'] if r['evaluation_id']=='bacbench'}
-        self.assertEqual({tid for tid,r in bac.items() if r['eligible']},
-                         {'bacbench-essential',*{tid for tid in NEW if tid.startswith('genosm-phenotype-')}})
+        self.assertLessEqual(NEW,tasks)
+        self.assertTrue(NEW.isdisjoint(selected_tasks(self.d)))
         for source in ['ipro-mp-evals','prokaryotic-gener-tasks','bacbench']:
-            scopes=[r for r in self.d['policy_protocols'] if r['evaluation_id']==source]
-            self.assertTrue(scopes)
-            self.assertTrue(all(not r['protocol_id'].startswith(('genosm-','loam-')) for r in scopes))
+            self.assertTrue(any(r['evaluation_id']==source for r in self.d['protocol_collections']))
+        self.assertFalse(any(r['protocol_id'].startswith(('genosm-','loam-','public-gener-'))
+                             for r in self.d['policy_selections']))
 
     def test_promoter_files_supply_labels_and_identified_organisms(self):
         files=self.inspection['ipro_files']

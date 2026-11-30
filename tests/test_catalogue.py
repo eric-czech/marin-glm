@@ -435,19 +435,17 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(sources[-1]['fallback'])
         self.assertEqual(len({s['shape'] for s in sources}),len(sources))
 
-    def test_policy_release_decisions_cover_each_reviewed_source_membership(self):
-        reviewed=self.db.execute('SELECT DISTINCT policy_id,evaluation_id FROM policy_task_decisions').fetchall()
-        self.assertTrue(reviewed)
-        rows={r['id'] for r in self.payload['coverage']['presentation']['views']['species']['rows']}
-        features={f['id'] for f in self.payload['coverage']['trainingFeatures']}
-        for policy,collection in reviewed:
-            decisions=self.db.execute('SELECT * FROM policy_task_decisions WHERE policy_id=? AND evaluation_id=?',(policy,collection)).fetchall()
-            members={r[0] for r in self.db.execute('SELECT task_id FROM evaluation_tasks WHERE evaluation_id=?',(collection,))}
-            self.assertEqual({r['task_id'] for r in decisions},members)
-            for d in decisions:
-                self.assertTrue(json.loads(d['evidence_urls_json']),d['task_id'])
-                if d['rows_json']:self.assertLessEqual(set(json.loads(d['rows_json'])),rows)
-                if d['features_json']:self.assertLessEqual(set(json.loads(d['features_json'])),features)
+    def test_policy_has_explicit_protocol_and_variant_ownership(self):
+        selections=self.db.execute('SELECT * FROM policy_selections').fetchall()
+        self.assertEqual(len(selections),10)
+        for s in selections:
+            self.assertIn(s['distribution'],{'ID','OD'})
+            self.assertTrue(json.loads(s['evidence_urls_json']))
+            self.assertEqual(self.db.execute('SELECT task_id FROM protocols WHERE id=?',
+                                           (s['protocol_id'],)).fetchone()[0],s['task_id'])
+            if s['variant_id']:
+                self.assertEqual(self.db.execute('SELECT task_id FROM variants WHERE id=?',
+                                               (s['variant_id'],)).fetchone()[0],s['task_id'])
 
     def test_data_resources_distinguish_data_code_manifests_and_results(self):
         resources={r['id']:dict(r) for r in self.db.execute('SELECT * FROM data_resources')}

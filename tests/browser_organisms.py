@@ -8,7 +8,7 @@ D=json.loads((ROOT/'data/site-data.json').read_text());C=D['coverage']
 with sync_playwright() as p:
     browser=p.chromium.launch();page=browser.new_page(viewport={'width':1920,'height':1080});errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    url=(ROOT/'index.html').as_uri();page.goto(url);page.wait_for_selector('.coverage-dot')
+    url=(ROOT/'index.html').as_uri();page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.locator('.coverage-detail').input_value()=='clade'
     assert page.locator('.coverage-detail option').all_text_contents()==['Clade','Model species','Identified organisms']
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
@@ -57,22 +57,16 @@ with sync_playwright() as p:
     page.locator('#navigation [data-view="plan"]').click();page.wait_for_selector('.plan-mark')
     observed=page.locator('.plan-mark').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')
     assert observed==default
-    partial=page.locator('.plan-mark.partial');assert partial.count()>0
-    partial.first.focus();assert 'Selected organisms:' in page.locator('.plan-tooltip').inner_text()
-    construction=page.locator('.plan-construction-mark');assert construction.count()==1
-    assert construction.get_attribute('data-plan-row')=='rodentia'
-    construction.focus();assert 'mouse' in page.locator('.plan-tooltip').inner_text()
-    assert 'rat' not in page.locator('.plan-tooltip').inner_text().split('Organisms:')[1].split('\n')[0]
+    assert page.locator('.plan-construction-mark').count()==0
+    assert {r['distribution'] for r in D['policy_selections']}=={'ID','OD'}
     # Plan exposes the same three resolutions independently, preserving policy.
     for view in ['species','allSpecies','clade']:
         page.locator('.plan-organism-view').select_option(view)
         assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark")].map(e=>e.dataset.planTask)).size')==len(C['tasks'])
-        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==398
+        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==len(D['policy_selections'])
         assert page.locator('tr[data-plan-row]').count()==len(C['presentation']['views'][view]['rows'])
-        construction_row=page.locator('.plan-construction-mark').get_attribute('data-plan-row')
-        assert construction_row==('rodentia' if view=='clade' else 'mammalia-sp-10090')
     # Index columns do not consume the entire phone viewport when scrolling.
-    page.set_viewport_size({'width':390,'height':844});page.goto(url);page.wait_for_selector('.coverage-dot')
+    page.set_viewport_size({'width':390,'height':844});page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.locator('.coverage-scroll').evaluate('(e)=>e.scrollLeft=500')
     assert page.locator('.coverage-matrix tbody .matrix-organism').first.evaluate('(e)=>getComputedStyle(e).position')=='static'

@@ -70,13 +70,14 @@ class OrganismViews(unittest.TestCase):
         self.assertIn('Hepatitis delta virus',names)
         self.assertIn('Tobacco ringspot virus satellite RNA',names)
 
-    def test_policy_restrictions_remain_stable_organism_ids(self):
+    def test_policy_protocols_have_resolved_source_scoped_organism_assignments(self):
         known={r['id'] for r in self.views['allSpecies']['rows']}
-        for d in self.data['policy_task_decisions']:
-            if d['rows_json']:self.assertLessEqual(set(json.loads(d['rows_json'])),known)
-        for d in self.data['policy_constructions']:
-            self.assertLessEqual(set(json.loads(d['rows_json'])),known)
-            self.assertEqual(json.loads(d['rows_json']),['mammalia-sp-10090'])
+        for s in self.data['policy_selections']:
+            task=next(t for t in self.data['coverage']['tasks'] if t['id']==s['task_id'])
+            mappings=[m for m in task['mappings'] if any(a['protocol']==s['protocol_id'] and
+                      s['evaluation_id'] in a['collections'] for a in m['trainingAssignments'])]
+            self.assertTrue(mappings,s['id'])
+            self.assertLessEqual({m['allSpeciesRow'] for m in mappings},known)
 
 
 if __name__=='__main__':unittest.main()
