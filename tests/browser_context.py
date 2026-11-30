@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':1920,'height':1080})
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri()
-    page.goto(url);page.wait_for_selector('.coverage-dot')
+    page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.locator('.coverage-feature').count()==22
     assert page.locator('.coverage-phase').all_text_contents()==['Pretraining','Midtraining','Posttraining']
     assert page.locator('.coverage-matrix thead tr').count()==3
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     # The detailed biological view retains the original protocol classification.
     page.goto(url+'#view=evaluations&featureDetail=individual');page.wait_for_selector('.coverage-dot')
     assert set(page.locator('.coverage-dot[data-feature="context-retrieval"]').evaluate_all('(ds)=>ds.map(d=>d.dataset.coverageTask)'))==expected
-    page.goto(url);page.wait_for_selector('.coverage-dot');page.mouse.move(0,0)
+    page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot');page.mouse.move(0,0)
     page.screenshot(path='/tmp/marin-glm-context.png')
     assert not errors,errors
     browser.close()

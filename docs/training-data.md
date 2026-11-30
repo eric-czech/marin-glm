@@ -1,6 +1,6 @@
 # Training-data columns
 
-Coverage and Plan share **training stage → data group → column**. The twenty-two
+Coverage and Planning share **training stage → data group → column**. The twenty-two
 columns describe candidate training-mixture components. Assignments identify
 relevant sequence content, context or additional information; they do not prove
 that increasing a component's weight improves performance.
@@ -107,22 +107,22 @@ inherited as CENO-P denominators.
 [MSA architecture/objective/scoring, §§4.9–4.12](https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf#page=27),
 [GPN-Star](https://www.nature.com/articles/s41586-026-11005-5).
 
-## Plan and release eligibility
+## Planning and release eligibility
 
-Coverage and Plan use the same default organism/column/task projection and the
-same three header levels. A Plan border requires a selected, eligible source
-**for a qualifying protocol in that column**. Selecting a shared sequence-only
+Coverage and Planning use the same default organism/column/task projection and the
+same three header levels. A Planning border requires an explicitly selected source
+**and protocol in that column**. Selecting a shared sequence-only
 task does not select its CENO-P or AlphaGenome protocol. Public gated releases
-remain eligible. No collections are newly selected by this hierarchy.
+remain eligible. The hierarchy does not select entire collections.
 
-The mouse TAD construction annotation moves to **Midtraining / Natural sequence
-context / Long contiguous genomic sequence**. The selected released human TAD
-attention diagnostic stays under **Pretraining / Chromatin-associated DNA**;
-attention contrast is not boundary prediction. No gene-suffix construction is
-introduced.
+The current policy selects Carbon's decoded genomic NIAH under **Midtraining /
+Synthetic sequence context / Synthetic long-range dependencies**. The former
+human TAD selection and mouse TAD construction annotation are no longer selected;
+their scientific definitions remain in the catalogue. BRCA2 input preparation is a
+requirement on its OD selection, not a separate construction marker.
 
 Database tables: `training_stages`, `training_groups`, `training_components`,
-`protocol_training_components`, `protocol_collections`, and `policy_protocols`.
-Source participation and released protocol restrictions are independent: the human
-Borzoi selection allows the released 32-bp target/fold arm, not native NTv3 1-bp
-target comparisons.
+`protocol_training_components`, `protocol_collections`, and `policy_selections`.
+Source participation and released protocol restrictions remain independent. The
+catalogue distinguishes human Borzoi 32-bp target/fold arms from native NTv3 1-bp
+comparisons even though neither is selected in the current small policy.

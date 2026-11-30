@@ -114,22 +114,18 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(self.tasks[tid]['trainingComponents'],['post-activity'])
         self.assertEqual(self.tasks['carbonx-coding']['trainingComponents'],['post-text'])
 
-    def test_policy_scopes_are_translated_without_reselecting_ceno(self):
-        selected={r['evaluation_id'] for r in self.d['policy_collections'] if r['selected']}
-        self.assertNotIn('ceno-evals',selected)
+    def test_policy_does_not_inherit_ceno_msa_or_unselected_context_protocols(self):
+        selected={r['protocol_id'] for r in self.d['policy_selections']}
+        self.assertTrue({'carbon-traitgym-mendelian','carbon-evo-brca2','carbon-niah-protocol'}<=selected)
+        self.assertFalse(any(pid.startswith('ceno-') for pid in selected))
+        self.assertNotIn('carbon-niah-likelihood-diagnostic',selected)
+        self.assertTrue(all(not c.startswith('post-') for pid in selected for c in self.a[pid]))
         for pid in self.q:
             if pid.startswith('ceno-p-'):
                 self.assertEqual({r['evaluation_id'] for r in self.d['protocol_collections'] if r['protocol_id']==pid},{'ceno-evals'})
-        c=self.d['policy_constructions']
-        self.assertEqual(len(c),1)
-        self.assertEqual(c[0]['feature_id'],'mid-genomic')
-        self.assertIn('mouse',c[0]['note'])
 
-    def test_borzoi_release_selection_does_not_leak_into_native_one_bp_arm(self):
-        public=[p for p in self.d['policy_protocols'] if p['evaluation_id']=='ntv3-evals']
-        self.assertEqual(len(public),7)
-        self.assertTrue(all(p['protocol_id'].endswith('-matched-32bp') for p in public))
-        self.assertTrue(all(p['evaluation_id']=='ntv3-evals' for p in public))
+    def test_borzoi_source_assignments_remain_independent_of_selection(self):
+        self.assertFalse(any(p['evaluation_id']=='ntv3-evals' for p in self.d['policy_selections']))
         self.assertEqual(self.a['ntv3-borzoi-rna-native-1bp'],{'post-expression'})
         self.assertTrue(all(c.startswith('pre-') for c in self.a['ntv3-borzoi-rna-matched-32bp']))
 

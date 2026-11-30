@@ -19,7 +19,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('request',lambda r:requests.append(r.url) if r.url.startswith(('http:','https:')) else None)
     url=(ROOT/'index.html').as_uri()
-    def visit(fragment=''):
+    def visit(fragment='#view=evaluations'):
         page.goto(url+fragment)
         page.wait_for_function('document.querySelector("nav a[aria-current=page]") !== null')
     def rows():return page.locator('.compact-task-row').evaluate_all('(els)=>els.map(e=>e.dataset.id)')
@@ -206,7 +206,7 @@ with sync_playwright() as p:
     assert page.locator('.coverage-scroll').evaluate('(e)=>getComputedStyle(e).overscrollBehaviorY')=='auto'
     page.locator('.coverage-expand').click();assert page.locator('body').evaluate('(e)=>e.classList.contains("matrix-expanded")')
     page.keyboard.press('Escape');assert not page.locator('body').evaluate('(e)=>e.classList.contains("matrix-expanded")')
-    for view in ['projects','models','papers','audit']:
+    for view in ['projects','models','papers']:
         visit('#view='+view);assert page.locator('#other-view').inner_text().strip()
     # Compact table is intentionally horizontally scrollable on narrow screens;
     # it must not force the whole document wider than the viewport.

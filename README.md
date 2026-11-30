@@ -2,11 +2,11 @@
 
 A technical catalogue of genomic language models, papers, benchmark projects, evaluation collections, tasks and protocols.
 
-[Public site](https://eric-czech.github.io/marin-glm/) · [Plan](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits) · [SQLite](data/catalogue.sqlite) · [Authoring JSON](data/catalogue.json)
+[Public site](https://eric-czech.github.io/marin-glm/) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits) · [SQLite](data/catalogue.sqlite) · [Authoring JSON](data/catalogue.json)
 
 The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
 
-All indexed task definitions and collections have completed source reviews. A review can establish that a publication omits a field or that a release is inaccessible; it cannot supply missing evidence. Those limitations remain explicit. [Resolved fields and source findings](docs/source-review.md) document protocol choices, target identification and dataset consolidation. The catalogue does not assign ID/OD categories or rank models, and record counts are not counts of independent biological assays.
+All indexed task definitions and collections have completed source reviews. A review can establish that a publication omits a field or that a release is inaccessible; it cannot supply missing evidence. Those limitations remain explicit. [Resolved fields and source findings](docs/source-review.md) document protocol choices, target identification and dataset consolidation. The catalogue does not rank models; Planning assigns ID/OD policy uses, and record counts are not counts of independent biological assays.
 
 Sources groups Models, Papers and Projects as subpages with compact tables with expandable, directly linkable source records. Project comparisons cover biological tasks, evaluation methods, releases and documented external use; adoption summaries identify the subset actually used. `model_summaries` stores the short comparison fields; `field_evidence` cites architecture, encoding, training data and context separately. Detailed model properties, source limits and task associations remain available in the expanded row.
 
@@ -44,7 +44,7 @@ A task is **dataset × prediction target**. Species, cell types, assay tracks, c
 | `split_synthesis_*` | Strategy summary table, explanations and primary-source citations. |
 | `split_audits`, `split_audit_tasks`, `split_partitions`, `split_comparisons` | Release/cohort scope, denominators and measured separation axes. |
 | `split_audit_files`, `split_examples` | File hashes, revisions and illustrative overlapping pairs. |
-| `plan_steps`, `evaluation_policies`, `policy_collections`, `policy_task_decisions`, `policy_tasks`, `policy_constructions`, `policy_protocols` | Plan steps and source-specific task selections, with scoped release decisions and separate construction annotations. |
+| `plan_steps`, `evaluation_policies`, `policy_selections` | Planning steps and explicit protocol/variant selections, ID/OD policy use, scope and input preparation. |
 | `coverage_nodes`, `coverage_rows`, `coverage_mappings`, `coverage_settings` | Cited taxonomy assignments and simplified presentation. |
 
 [data/schema.sql](data/schema.sql) defines keys and constraints. [data/catalogue.json](data/catalogue.json) is the committed authoring document; the build inserts it into SQLite and queries SQLite to produce the page payload. Research helpers in `scripts/curation/` are authoring operations, not a chain of migrations run during a normal build.
@@ -109,7 +109,7 @@ Scored output describes what the evaluation measures, independently of the model
 
 A cell-type vector has no genomic position axis. Dense splice labels do not establish a valid transcript chain. A whole-gene or splice-pattern match does not establish UTR, transcript-end, coding-phase, abundance or all-isoform accuracy unless those are actually scored.
 
-Coverage defaults to twenty columns organized as **training stage → data group → training-data component**. Pretraining distinguishes sequence content; midtraining distinguishes natural gene/genomic context and synthetic dependencies; posttraining distinguishes MSA conditioning, functional measurements, cellular/activity conditions and DNA/text instructions. The same definitions and protocol-scoped associations drive Plan. Earlier evaluations remain monitored later without duplicated columns. [Definitions and scientific boundaries](docs/training-data.md).
+Coverage defaults to twenty-two columns organized as **training stage → data group → training-data component**. Pretraining distinguishes sequence content; midtraining distinguishes natural gene/genomic context and synthetic dependencies; posttraining distinguishes MSA conditioning, functional measurements, cellular/activity conditions and DNA/text instructions. The same definitions and protocol-scoped associations drive Planning. Earlier evaluations remain monitored later without duplicated columns. [Definitions and scientific boundaries](docs/training-data.md).
 
 **Columns: Genomic features** and the Genomic feature filter preserve the biological classifications, including CDS-only versus mixed gene elements, full structures versus individual elements, UTRs, translation boundaries and splice sites/junctions. Output types retain dense/isolated/structured distinctions independently of curriculum stage.
 
@@ -146,8 +146,8 @@ FROM source_limits;
 
 Original repository code and catalogue prose are MIT-licensed. Referenced papers, datasets and code retain their respective terms.
 
-## Plan and navigation
+## Planning and navigation
 
-[Plan](https://eric-czech.github.io/marin-glm/#view=plan) contains **1. Define evaluation policy**, linked from a contents row. Its condensed matrix uses the default Evaluations renderer and adds selection borders. Summary counts refer to organism-group / training-data combinations with selected tasks, plus distinct selected tasks. Policy restrictions apply to the underlying organisms before clade rollup; corner borders identify selection for only some recorded organisms in a row. Only the explicitly identified mouse chromatin-boundary comparison requires benchmark construction. Gated HF releases remain eligible. [Selection and release scope](docs/evaluation-policy.md) describes the retained variants and source limits.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) is the first tab and default page. It contains **1. Define evaluation policy**, linked from a contents row. The condensed matrix uses the default Evaluations projection and adds dashed ID outlines for development monitoring and solid OD outlines for held-out task/assay reporting. The policy selects exactly ten dataset–target tasks (seven ID, three OD), each restricted to its stated source protocol and variant. BRCA2 is OD and requires upstream input preparation; this is not another selection category. The summary counts covered organism-group / training-data combinations, distinct selected tasks by ID/OD and input-preparation requirements. [Selection definitions and release scope](docs/evaluation-policy.md).
 
 Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. These use the same secondary navigation. Older model, paper, project and split-detail URLs remain supported.

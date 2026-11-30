@@ -15,8 +15,8 @@ INSERT_ORDER=['metadata','sources','papers','evidence','models','model_propertie
               'split_design_protocols','split_design_strategies','split_design_evidence',
               'split_synthesis_sections','split_synthesis_paragraphs','split_synthesis_evidence','split_synthesis_summary_evidence','split_audits','split_audit_tasks',
               'split_partitions','split_comparisons','split_audit_files','split_examples',
-              'plan_steps','evaluation_policies','policy_collections','policy_task_decisions','policy_tasks','policy_constructions',
-              'training_stages','training_groups','training_components','protocol_collections','protocol_training_components','policy_protocols']
+              'plan_steps','evaluation_policies',
+              'training_stages','training_groups','training_components','protocol_collections','protocol_training_components','policy_selections']
 
 def load_catalogue(data, db):
     """Insert and validate an authoring document in a supplied SQLite connection."""
@@ -46,10 +46,14 @@ def load_catalogue(data, db):
         if bad:raise ValueError('Protocol collection outside task membership: '+str([r[0] for r in bad]))
         if db.execute('SELECT COUNT(*) FROM training_components').fetchone()[0]!=22:
             raise ValueError('The reviewed training-data hierarchy has twenty-two columns')
-        bad=db.execute('''SELECT l.protocol_id FROM policy_protocols l JOIN protocols p ON p.id=l.protocol_id
-          JOIN policy_task_decisions d ON d.policy_id=l.policy_id AND d.evaluation_id=l.evaluation_id AND d.task_id=l.task_id
-          WHERE p.task_id!=l.task_id OR d.eligible!=1''').fetchall()
-        if bad:raise ValueError('Invalid released protocol scope: '+str([r[0] for r in bad]))
+        bad=db.execute('''SELECT s.id FROM policy_selections s JOIN protocols p ON p.id=s.protocol_id
+          LEFT JOIN variants v ON v.id=s.variant_id
+          WHERE p.task_id!=s.task_id OR (v.id IS NOT NULL AND v.task_id!=s.task_id)''').fetchall()
+        if bad:raise ValueError('Policy protocol or variant belongs to another task: '+str([r[0] for r in bad]))
+        for s in db.execute('SELECT * FROM policy_selections'):
+            if not json.loads(s['evidence_urls_json']):raise ValueError('Policy selection lacks sources: '+s['id'])
+            if not db.execute('SELECT 1 FROM protocol_training_components WHERE protocol_id=?',(s['protocol_id'],)).fetchone():
+                raise ValueError('Policy protocol lacks matrix assignments: '+s['id'])
     # A publication can omit data; the catalogue cannot omit its review. Source
     # limits are explicit records, never a queue of unfinished catalogue tasks.
     for table in ['tasks','evaluations','models','papers','protocols']:

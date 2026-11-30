@@ -210,7 +210,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const filtered=indices===null?matching:indices.map(i=>taskLookup[db.tasks[i].id]);
     return {tasks:filtered,rows:rows.length,associations:Object.values(cells).reduce((n,a)=>n+a.length,0),cell:currentCell};
   }
-  // Plan starts from the default projection and can explore the same organism
+  // Planning starts from the default projection and can explore the same organism
   // resolutions. Task identities, columns and source/mode assignments are shared.
   function snapshot(allTasks,options={}){
     const p=coverageProjection(db,allTasks,populations,options);

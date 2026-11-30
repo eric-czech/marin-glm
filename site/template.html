@@ -9,21 +9,20 @@
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
-  <div class="title"><a href="#view=evaluations">marin-glm</a><span>Genomic language models</span></div>
+  <div class="title"><a href="#view=plan">marin-glm</a><span>Genomic language models</span></div>
   <div class="header-meta"><a href="https://github.com/eric-czech/marin-glm">Repository</a><a href="data/catalogue.sqlite" download>SQLite</a><a href="data/catalogue.json" download>JSON</a></div>
 </header>
 <nav aria-label="Catalogue sections" id="navigation">
+  <a href="#view=plan" data-view="plan">Planning</a>
   <a href="#view=evaluations" data-view="evaluations">Evaluations</a>
-  <a href="#view=plan" data-view="plan">Plan</a>
   <a href="#view=splits" data-view="splits">Splits</a>
   <a href="#view=sources" data-view="sources">Sources</a>
-  <a href="#view=audit" data-view="audit">Audit notes</a>
 </nav>
 <main id="content">
   <noscript>This page’s filters require JavaScript. The complete catalogue is available as <a href="data/catalogue.json">JSON</a> or <a href="data/catalogue.sqlite">SQLite</a>.</noscript>
   <section class="intro">
-    <h1 id="page-title">Evaluations</h1>
-    <p id="page-description">Tasks are organized by application, organism, model capability and functional region. A task is a dataset × prediction target; assay conditions and protocols are linked variants.</p>
+    <h1 id="page-title">Planning</h1>
+    <p id="page-description">Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting.</p>
     <p class="muted" id="coverage"></p>
   </section>
   <nav id="section-navigation" class="section-nav" aria-label="Section pages" hidden></nav>
@@ -61,7 +60,7 @@
   </section>
   <section id="other-view" hidden></section>
 </main>
-<footer>Sources reviewed <span id="updated"></span>. Counts and protocols refer to the cited version. Missing published details and release discrepancies are stated in the records. This catalogue does not rank models or assign ID/OD categories.</footer>
+<footer>Sources reviewed <span id="updated"></span>. Counts and protocols refer to the cited version. Missing published details and release discrepancies are stated in the records. Policy ID/OD describes development and held-out reporting use, not verified pretraining sequence exclusion.</footer>
 <script id="catalogue" type="application/json">__CATALOGUE_JSON__</script>
 <script>/*__SCRIPT__*/</script>
 </body>

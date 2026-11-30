@@ -448,33 +448,6 @@ CREATE TABLE evaluation_policies (
   id TEXT PRIMARY KEY, step_id TEXT NOT NULL REFERENCES plan_steps(id),
   selection_rule TEXT NOT NULL, reviewed TEXT NOT NULL
 );
-CREATE TABLE policy_collections (
-  policy_id TEXT NOT NULL REFERENCES evaluation_policies(id),
-  evaluation_id TEXT NOT NULL REFERENCES evaluations(id),
-  selected INTEGER NOT NULL CHECK(selected IN (0,1)), note TEXT NOT NULL,
-  PRIMARY KEY(policy_id,evaluation_id)
-);
-CREATE TABLE policy_task_decisions (
-  policy_id TEXT NOT NULL REFERENCES evaluation_policies(id),
-  evaluation_id TEXT NOT NULL, task_id TEXT NOT NULL,
-  eligible INTEGER NOT NULL CHECK(eligible IN (0,1)), note TEXT NOT NULL,
-  rows_json TEXT CHECK(rows_json IS NULL OR json_valid(rows_json)),
-  features_json TEXT CHECK(features_json IS NULL OR json_valid(features_json)),
-  evidence_urls_json TEXT NOT NULL CHECK(json_valid(evidence_urls_json)),
-  PRIMARY KEY(policy_id,evaluation_id,task_id),
-  FOREIGN KEY(evaluation_id,task_id) REFERENCES evaluation_tasks(evaluation_id,task_id)
-);
-CREATE TABLE policy_tasks (
-  policy_id TEXT NOT NULL REFERENCES evaluation_policies(id),
-  task_id TEXT NOT NULL REFERENCES tasks(id), note TEXT NOT NULL,
-  PRIMARY KEY(policy_id,task_id)
-);
-CREATE TABLE policy_constructions (
-  id TEXT PRIMARY KEY, policy_id TEXT NOT NULL REFERENCES evaluation_policies(id),
-  name TEXT NOT NULL, feature_id TEXT NOT NULL,
-  rows_json TEXT NOT NULL CHECK(json_valid(rows_json)),
-  note TEXT NOT NULL, evidence_url TEXT NOT NULL
-);
 
 -- Curriculum assignments describe this project's evaluation plan, not the
 -- training-stage terminology used by each source model. They are protocol-
@@ -505,11 +478,16 @@ CREATE TABLE protocol_training_components (
   rationale TEXT NOT NULL, evidence_id TEXT NOT NULL REFERENCES evidence(id),
   attribution TEXT NOT NULL CHECK(attribution='curatorial')
 );
-CREATE TABLE policy_protocols (
-  policy_id TEXT NOT NULL, evaluation_id TEXT NOT NULL, task_id TEXT NOT NULL,
-  protocol_id TEXT NOT NULL REFERENCES protocols(id), note TEXT NOT NULL,
-  evidence_id TEXT NOT NULL REFERENCES evidence(id),
-  PRIMARY KEY(policy_id,evaluation_id,protocol_id),
-  FOREIGN KEY(policy_id,evaluation_id,task_id)
-    REFERENCES policy_task_decisions(policy_id,evaluation_id,task_id)
+CREATE TABLE policy_selections (
+  id TEXT PRIMARY KEY, policy_id TEXT NOT NULL REFERENCES evaluation_policies(id),
+  evaluation_id TEXT NOT NULL, task_id TEXT NOT NULL,
+  protocol_id TEXT NOT NULL, variant_id TEXT REFERENCES variants(id),
+  distribution TEXT NOT NULL CHECK(distribution IN ('ID','OD')),
+  title TEXT NOT NULL, purpose TEXT NOT NULL, scope TEXT NOT NULL,
+  preparation TEXT NOT NULL, requires_preparation INTEGER NOT NULL CHECK(requires_preparation IN (0,1)),
+  sort_order INTEGER NOT NULL,
+  evidence_urls_json TEXT NOT NULL CHECK(json_valid(evidence_urls_json)),
+  UNIQUE(policy_id,task_id), UNIQUE(policy_id,sort_order),
+  FOREIGN KEY(evaluation_id,task_id) REFERENCES evaluation_tasks(evaluation_id,task_id),
+  FOREIGN KEY(protocol_id,evaluation_id) REFERENCES protocol_collections(protocol_id,evaluation_id)
 );

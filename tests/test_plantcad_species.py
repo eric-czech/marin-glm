@@ -77,11 +77,8 @@ class PlantCADSpecies(unittest.TestCase):
                 else:self.assertIn('log10(TPM+1)',p['notes'])
                 self.assertTrue(any(l['entity_id']==pid and l['reason']=='not-released'
                                     for l in self.d['source_limits']))
-            decision=next(s for s in self.d['policy_task_decisions']
-                          if s['evaluation_id']=='plantcad2-ft' and s['task_id']==tid)
-            self.assertEqual(json.loads(decision['rows_json']),['poaceae-sp-4577'])
         maximum='plantcad2-ft-maximum-expression'
-        self.assertFalse(next(s for s in self.d['policy_task_decisions'] if s['task_id']==maximum)['eligible'])
+        self.assertFalse(any(s['task_id'] in {*LEAF,maximum} for s in self.d['policy_selections']))
         links=[r for r in self.d['task_resources'] if r['task_id']==maximum]
         self.assertFalse(any(r['relation']=='evaluation-data' for r in links))
         self.assertTrue(any(r['relation']=='results' for r in links))

@@ -92,8 +92,8 @@
     if(!["projects","models","papers"].includes(state.sourceView))state.sourceView="models";
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
-    state.view??="evaluations";
-    if(!["evaluations","splits","sources","plan","audit"].includes(state.view))state.view="evaluations";
+    state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
+    if(!["evaluations","splits","sources","plan"].includes(state.view))state.view="plan";
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     if(!["species","allSpecies","clade"].includes(state.taxonDetail)){
       state.taxonDetail=db.coverage.organismViews.default;
@@ -152,8 +152,8 @@
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
-    const titles={splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Plan",audit:"Audit notes and evidence"};
-    const descriptions={splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation selection and requirements.",audit:"Evidence levels, source discrepancies and the scope of the source review. An inspected field does not establish that an entire task has been verified."};
+    const titles={splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
+    const descriptions={splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=state.view==='plan';
     let subpages=[],current='',label='Section pages';
@@ -164,7 +164,7 @@
       current=state.splitAudit?'checks':state.splitDesign?'strategies':['contamination','checks'].includes(state.splitSection)?state.splitSection:state.splitSection?'strategies':'contamination';label='Splits pages';
       subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
     }else if(state.view==='plan'){
-      current=state.step||db.plan_steps[0].id;label='Plan steps';
+      current=state.step||db.plan_steps[0].id;label='Planning steps';
       subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.sort_order+'. '+s.title,href:'#view=plan&step='+s.id}));
     }
     $('section-navigation').hidden=!subpages.length;$('section-navigation').setAttribute('aria-label',label);
@@ -390,8 +390,7 @@
       const title={projects:'Projects',models:'Models',papers:'Papers'}[state.sourceView];
       $('other-view').insertAdjacentHTML('afterbegin',`<h2 class="subview-heading">${title}</h2>`);return;
     }
-    const n=status=>taskList.filter(t=>t.status===status).length;
-    $("other-view").innerHTML=`<h2>Source review</h2><p>All indexed task definitions and collections have a completed review of the identified primary sources. A completed review does not make unavailable data available. Publication omissions, observed access restrictions, size exclusions and source discrepancies are recorded explicitly.</p><dl class="legend"><dt>Paper and selected artifacts (${n("artifact-audited")})</dt><dd>Pinned dataset files, manifests or evaluation code support specific fields. The evidence identifies the files inspected and counts measured.</dd><dt>Paper and methods (${n("paper-audited")})</dt><dd>The primary text supports the task and protocol. Any unavailable examples, partitions or implementation details are stated in the record.</dd><dt>Source-limited definition (${n("source-limited")})</dt><dd>The source reports an evaluation but does not resolve every assay, target or protocol field. The claim remains visible with its precise limits; it is not treated as a fully specified independent assay.</dd></dl><h2>Interpretation</h2><p class="section-note">Evidence is attached to fields, classifications, protocols, counts and model usage. Application mappings are editorial. Long input, a species label, a chromosome split and a zero-shot score answer different questions; none alone establishes pretraining exclusion or biological transfer. Task-level execution and collection-level participation are recorded separately. Original Evo 2 usage refers to the reviewed finite original-paper inventory; absence from a later source is not a claim about every possible model run.</p><p class="section-note">Measured counts come from pinned public files. A genome row can contain thousands of gene labels; a split file can precede eligibility filters. Repeated targets, variants and suite membership must not be summed as independent examples.</p><h2>Output and feature audit</h2><p>A model may predict at every base while an evaluation scores only supplied sites. Tasks are classified by what is scored: whole gene/transcript structures, individual intervals, base labels or measurements along a sequence. Each assignment has cited evidence.</p><p><a href="https://github.com/eric-czech/marin-glm/blob/main/docs/output-audit.md">Source audit and grouping decisions</a></p><dl class="legend">${db.categories.filter(r=>r.dimension==="output").map(r=>`<dt>${esc(r.name)}</dt><dd>${esc(r.definition)}</dd>`).join("")}</dl><h2>Capability definitions</h2><dl class="legend">${db.categories.filter(r=>r.dimension==="capability").map(r=>`<dt>${esc(r.name)}</dt><dd>${esc(r.definition)} ${esc(r.accommodation)}</dd>`).join("")}</dl><h2>Source findings</h2>${db.findings.map(f=>`<article class="record"><p><span class="badge ${f.severity==="discrepancy"?"pending":""}">${esc(f.severity)}</span> ${esc(f.description)}${cite(f.evidence_id)}</p>${f.task_id?'<p><a href="#view=evaluations&amp;task='+encodeURIComponent(f.task_id)+'">'+esc(tasks[f.task_id].name)+'</a></p>':f.evaluation_id?'<p><a href="#view=evaluations&amp;mode=collections&amp;suite='+encodeURIComponent(f.evaluation_id)+'">'+esc(suites[f.evaluation_id].name)+'</a></p>':""}</article>`).join("")}<p><a href="https://github.com/eric-czech/marin-glm/blob/main/docs/source-review.md">Resolved fields, dataset identities and source access</a></p><h2>Evidence registry</h2>${renderReferences(db.evidence.map(e=>e.id))}`;
+
   }
   $("export").addEventListener("click",()=>{
     const quote=s=>'"'+String(s??"").replaceAll('"','""')+'"';
