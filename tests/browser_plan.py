@@ -114,6 +114,7 @@ with sync_playwright() as p:
     page.locator('.policy-selection-details>summary').click()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert page.locator('.policy-table-wrap').evaluate('(e)=>e.scrollWidth>e.clientWidth')
+    assert page.locator('.policy-label').evaluate_all('(es)=>es.every(e=>e.getBoundingClientRect().height<24)')
     page.screenshot(path='/tmp/marin-glm-planning-mobile.png')
     assert not errors,errors
     assert not network,network
