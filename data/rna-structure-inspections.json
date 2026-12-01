@@ -1,0 +1,266 @@
+{
+  "reviewed": "2026-12-01",
+  "scope": "Complete selected CSVs and integer split manifest; no model inference, tensor archive, alignment search or pretraining-contamination test.",
+  "files": [
+    {
+      "file": "beacon-train.csv",
+      "url": "https://drive.google.com/file/d/1vUaLgZifmzWzu3oshvIOOqnJGoarLvMP/view",
+      "revision": null,
+      "bytes": 16887835,
+      "sha256": "956a878772589bd488f7d7fa165f8469dcc91a0ce189a97eb8089df11f38f547",
+      "scope": "Complete file",
+      "rows": 14049,
+      "columns": [
+        "sequence",
+        "struct",
+        "struct_true"
+      ]
+    },
+    {
+      "file": "beacon-val.csv",
+      "url": "https://drive.google.com/file/d/1wB1BHDk4No_Fr3Qaf9JToy3rYePMpULP/view",
+      "revision": null,
+      "bytes": 2111172,
+      "sha256": "de54c7e2dd32838666cc9fdbb9e19c6f8fafcfa141a5ca2ea00172f4883e5f77",
+      "scope": "Complete file",
+      "rows": 1756,
+      "columns": [
+        "sequence",
+        "struct",
+        "struct_true"
+      ]
+    },
+    {
+      "file": "beacon-test.csv",
+      "url": "https://drive.google.com/file/d/19ZENmgtgaEHIAV0UtHaClQ5YvjpS4vIx/view",
+      "revision": null,
+      "bytes": 3685968,
+      "sha256": "7fe71898c79624b423fff11cf912e07192e70e34c9935ce18eceefc999cf9327",
+      "scope": "Complete file",
+      "rows": 3095,
+      "columns": [
+        "sequence",
+        "struct",
+        "struct_true"
+      ]
+    },
+    {
+      "file": "aido-das_split.pt",
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/das_split.pt",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "bytes": 13308,
+      "sha256": "1ba684092ca833fcfd38d744ec10a047f16ffef778ec05e71d10c70a6ad3f1dd",
+      "scope": "Complete file",
+      "partition_sizes": {
+        "train": 4025,
+        "validation": 100,
+        "test": 98
+      }
+    },
+    {
+      "file": "aido-processed_df.csv",
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/processed_df.csv",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "bytes": 3698514,
+      "sha256": "730b0c4e3d1f61a5132643d0ec0bba8f17c13a6a66ba005087479531a3131cef",
+      "scope": "Complete file",
+      "rows": 4223,
+      "columns": [
+        "id_list",
+        "rfam_list",
+        "eq_class_list",
+        "type_list",
+        "cluster_seqid0.8",
+        "cluster_structsim0.45",
+        "sequence",
+        "length",
+        "mean_rmsd",
+        "median_rmsd",
+        "num_structures"
+      ]
+    }
+  ],
+  "beacon": {
+    "train": {
+      "rows": 14049,
+      "unique_sequences": 14034,
+      "sequence_length": 100,
+      "scored_missing_positions": 463314,
+      "fragments_with_missing_positions": 14049,
+      "fragments_without_missing_positions": 0,
+      "fragments_with_all_positions_missing": 0,
+      "missing_positions_min": 12,
+      "missing_positions_max": 48,
+      "all_sequence_and_track_lengths_match": true,
+      "all_missing_targets_nonnegative": true,
+      "all_observed_values_equal_target": true
+    },
+    "val": {
+      "rows": 1756,
+      "unique_sequences": 1756,
+      "sequence_length": 100,
+      "scored_missing_positions": 57804,
+      "fragments_with_missing_positions": 1756,
+      "fragments_without_missing_positions": 0,
+      "fragments_with_all_positions_missing": 0,
+      "missing_positions_min": 15,
+      "missing_positions_max": 48,
+      "all_sequence_and_track_lengths_match": true,
+      "all_missing_targets_nonnegative": true,
+      "all_observed_values_equal_target": true
+    },
+    "test": {
+      "rows": 3095,
+      "unique_sequences": 3093,
+      "sequence_length": 100,
+      "scored_missing_positions": 123314,
+      "fragments_with_missing_positions": 1780,
+      "fragments_without_missing_positions": 1315,
+      "fragments_with_all_positions_missing": 714,
+      "missing_positions_min": 0,
+      "missing_positions_max": 100,
+      "all_sequence_and_track_lengths_match": true,
+      "all_missing_targets_nonnegative": true,
+      "all_observed_values_equal_target": true
+    },
+    "comparisons": [
+      {
+        "left": "train",
+        "right": "val",
+        "shared_distinct_sequences": 7,
+        "left_affected": 7,
+        "right_affected": 7,
+        "examples": [
+          {
+            "sequence_sha256": "e2c413c149d92054d55dd90e9414dad963bd12169ef48fbd0f1f991e32a6af4b",
+            "sequence_length": 100,
+            "left_file_row": 10694,
+            "right_file_row": 1530,
+            "left_csv_line": 10696,
+            "right_csv_line": 1532
+          },
+          {
+            "sequence_sha256": "ceac7f18ae724e94d9f9d62e1f2c4edcbe72af8abaa773e64bd5a8ebf873e57f",
+            "sequence_length": 100,
+            "left_file_row": 13172,
+            "right_file_row": 417,
+            "left_csv_line": 13174,
+            "right_csv_line": 419
+          },
+          {
+            "sequence_sha256": "524eef8299103782944e716b95e1287fa11c115d3e2c1bcc0d15b0b93974c514",
+            "sequence_length": 100,
+            "left_file_row": 7358,
+            "right_file_row": 783,
+            "left_csv_line": 7360,
+            "right_csv_line": 785
+          }
+        ]
+      },
+      {
+        "left": "train",
+        "right": "test",
+        "shared_distinct_sequences": 0,
+        "left_affected": 0,
+        "right_affected": 0,
+        "examples": []
+      },
+      {
+        "left": "val",
+        "right": "test",
+        "shared_distinct_sequences": 0,
+        "left_affected": 0,
+        "right_affected": 0,
+        "examples": []
+      }
+    ]
+  },
+  "aido": {
+    "train": {
+      "rows": 4025,
+      "unique_sequences": 4025,
+      "min_length": 11,
+      "max_length": 4455,
+      "sequence_clusters_80": 957,
+      "rows_at_most_200_nt": 2660
+    },
+    "validation": {
+      "rows": 100,
+      "unique_sequences": 100,
+      "min_length": 11,
+      "max_length": 714,
+      "sequence_clusters_80": 70,
+      "rows_at_most_200_nt": 92
+    },
+    "test": {
+      "rows": 98,
+      "unique_sequences": 98,
+      "min_length": 19,
+      "max_length": 159,
+      "sequence_clusters_80": 29,
+      "rows_at_most_200_nt": 98
+    },
+    "comparisons": [
+      {
+        "left": "train",
+        "right": "validation",
+        "shared_manifest_indices": 0,
+        "shared_distinct_sequences": 0,
+        "shared_sequence_cluster_ids_80": 42
+      },
+      {
+        "left": "train",
+        "right": "test",
+        "shared_manifest_indices": 0,
+        "shared_distinct_sequences": 0,
+        "shared_sequence_cluster_ids_80": 12
+      },
+      {
+        "left": "validation",
+        "right": "test",
+        "shared_manifest_indices": 0,
+        "shared_distinct_sequences": 0,
+        "shared_sequence_cluster_ids_80": 3
+      }
+    ],
+    "taxonomy": "The inspected table supplies PDB IDs, Rfam/equivalence/cluster annotations and sequences, but no organism identifiers. No chain-level PDB-to-organism expansion is claimed.",
+    "unread_coordinate_archive": {
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/processed.pt.zip",
+      "bytes": 2019929047,
+      "sha256": "f2bc82c3b184e30e47af9be4ca528e68b85f92783d1d8f430abd7004d32cb535",
+      "scope": "Repository metadata only; archive not downloaded or inspected"
+    }
+  },
+  "code": [
+    {
+      "file": "downstream/train_structural_score_imputation.py",
+      "revision": "da7f9c7ac3f39605af27e1dfcdf879adba963d79",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/downstream/train_structural_score_imputation.py",
+      "sha256": "30a9625f0a7adc11524569b63c2a90099101998389300f6e1bcaecf3b709cfa1"
+    },
+    {
+      "file": "model/rnalm/modeling_rnalm.py",
+      "revision": "da7f9c7ac3f39605af27e1dfcdf879adba963d79",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/model/rnalm/modeling_rnalm.py",
+      "sha256": "68f8bb28abeeb7e8a74e46f65caeed02fa23f03041e78dedbcacfc4886f58db5"
+    },
+    {
+      "file": "docs/docs/tutorials/rna_inverse_folding.md",
+      "revision": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/docs/docs/tutorials/rna_inverse_folding.md",
+      "sha256": "2dd6fe5a5536a300493523071d23e7d6c974957f997769b2b00583f8e01942e9"
+    },
+    {
+      "file": "modelgenerator/rna_inv_fold/rif_task.py",
+      "revision": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/modelgenerator/rna_inv_fold/rif_task.py",
+      "sha256": "74335104dd005ef5cbdebf884befb797dbeff3d0400bac54224da7e909b5a4c0"
+    },
+    {
+      "file": "modelgenerator/rna_inv_fold/data_inverse_folding/dataset.py",
+      "revision": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/modelgenerator/rna_inv_fold/data_inverse_folding/dataset.py",
+      "sha256": "32995a2c651c9bcf149316877b43d7b1e519b31799b32a2a7866315a31731ae7"
+    }
+  ]
+}

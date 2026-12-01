@@ -80,6 +80,12 @@ Primary definitions: [mRNABench methods](https://pmc.ncbi.nlm.nih.gov/articles/P
 [Carbon-X model card](https://huggingface.co/HuggingFaceBio/Carbon-X/blob/17de89165e25c49e7de4f845d0e5d464469de359/README.md).
 Individual assignment records retain task/protocol-specific evidence.
 
+The structural-information column includes AIDO.RNA's 3D-conditioned inverse
+folding and BEACON's experimental structural-score imputation. Their public
+resources, scored outputs, partition checks and source limitations are documented
+in [RNA structural evaluations](rna-structural-evaluations.md). These catalogue
+additions do not change the selected evaluation policy.
+
 The UTR/mature-transcript review reuses the pinned
 [Sample construction code](https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/mrl_sample.py)
 and [TraitGym transcript adapter](https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/vep_traitgym.py).

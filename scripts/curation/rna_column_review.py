@@ -85,7 +85,12 @@ def curate(d):
                 note='The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.'
             a.update(id=pid+'--'+comp+'--'+(pop or 'all'),component_id=comp,rationale=note,evidence_id=ev)
             retained.append(a)
-    d['protocol_training_components']=retained
+    # A later import may append unrelated protocols. Preserve their document
+    # order when this review makes no semantic changes to assignment records.
+    original=d['protocol_training_components']
+    original_by_id={a['id']:a for a in original}
+    unchanged=len(original)==len(retained) and all(original_by_id.get(a['id'])==a for a in retained)
+    d['protocol_training_components']=original if unchanged else retained
     for tid,ev in EXONS.items():
         for p in protocols.values():
             if p['task_id']==tid:c.field('protocols',p['id'],'training_components',ev,'Short exon assay; excluded from mature-transcript coverage.')

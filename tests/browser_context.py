@@ -16,6 +16,11 @@ with sync_playwright() as p:
     assert page.locator('.coverage-feature').count()==22
     assert page.locator('.coverage-phase').all_text_contents()==['Pretraining','Midtraining','Posttraining']
     assert page.locator('.coverage-matrix thead tr').count()==3
+    structural=page.locator('.coverage-dot[data-feature="post-rna-structure"]')
+    assert set(structural.evaluate_all('(es)=>es.map(e=>e.dataset.coverageTask)'))=={'aido-rna-inverse-folding','beacon-structural-imputation'}
+    for tid,model in [('aido-rna-inverse-folding','AIDO.RNA'),('beacon-structural-imputation','BEACON-B')]:
+        page.locator(f'.coverage-dot[data-feature="post-rna-structure"][data-coverage-task="{tid}"]').focus()
+        page.wait_for_function('(model)=>!document.querySelector(".coverage-tooltip").hidden && document.querySelector(".coverage-tooltip").textContent.includes(model)',arg=model)
     assert page.locator('[data-coverage-feature="post-msa"]').count()==1
     msa=page.locator('.coverage-dot[data-feature="post-msa"][data-coverage-task="evo-brca1"]')
     msa.first.focus();page.wait_for_function('!document.querySelector(".coverage-tooltip").hidden')

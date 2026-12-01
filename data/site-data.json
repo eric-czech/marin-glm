@@ -2,7 +2,7 @@
   "metadata": [
     {
       "key": "updated",
-      "value": "2026-11-30"
+      "value": "2026-12-01"
     },
     {
       "key": "repository",
@@ -21065,6 +21065,102 @@
       "local_path": "data/rna-column-inspections.json",
       "availability": "available",
       "notes": null
+    },
+    {
+      "id": "rna-structure-aido-paper",
+      "title": "A Large-Scale Foundation Model for RNA Function and Structure Prediction",
+      "kind": "paper",
+      "url": "https://www.cs.cmu.edu/~epxing/papers/2025/AIDO.RNA.pdf",
+      "version": "bioRxiv v1, 2024-11-29; author-hosted full text",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-beacon-paper",
+      "title": "BEACON: Benchmark for Comprehensive RNA Tasks and Language Models",
+      "kind": "paper",
+      "url": "https://papers.nips.cc/paper_files/paper/2024/file/a8ea503d91320fcfe12cba61c8a6d285-Paper-Datasets_and_Benchmarks_Track.pdf",
+      "version": "NeurIPS 2024 Datasets and Benchmarks proceedings",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-aido-release",
+      "title": "ModelGenerator: RNA inverse-folding release instructions",
+      "kind": "code",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/docs/docs/tutorials/rna_inverse_folding.md",
+      "version": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-aido-dataset-code",
+      "title": "ModelGenerator inverse-folding input dataset",
+      "kind": "code",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/modelgenerator/rna_inv_fold/data_inverse_folding/dataset.py",
+      "version": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-aido-scorer",
+      "title": "ModelGenerator inverse-folding scoring",
+      "kind": "code",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/modelgenerator/rna_inv_fold/rif_task.py",
+      "version": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-beacon-code",
+      "title": "BEACON structural-score-imputation trainer",
+      "kind": "code",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/downstream/train_structural_score_imputation.py",
+      "version": "da7f9c7ac3f39605af27e1dfcdf879adba963d79",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-beacon-head",
+      "title": "BEACON structural-input regression head",
+      "kind": "code",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/model/rnalm/modeling_rnalm.py",
+      "version": "da7f9c7ac3f39605af27e1dfcdf879adba963d79",
+      "retrieved": "2026-12-01",
+      "sha256": null,
+      "local_path": null,
+      "availability": "available",
+      "notes": null
+    },
+    {
+      "id": "rna-structure-inspection",
+      "title": "RNA structural release inspection receipts",
+      "kind": "inspection",
+      "url": "https://github.com/eric-czech/marin-glm/blob/main/data/rna-structure-inspections.json",
+      "version": "2026-12-01",
+      "retrieved": "2026-12-01",
+      "sha256": "cc3d1e47e9582a30216606f23b62414a31b53c87eb8d922f1f54efc63af91035",
+      "local_path": "data/rna-structure-inspections.json",
+      "availability": "available",
+      "notes": null
     }
   ],
   "papers": [
@@ -21738,6 +21834,28 @@
       "status": "bioRxiv preprint",
       "scope": "benchmark-source",
       "notes": "Official release citation verified; native task data and code are the primary evidence for this catalogue entry."
+    },
+    {
+      "id": "aido-rna",
+      "title": "A Large-Scale Foundation Model for RNA Function and Structure Prediction",
+      "year": 2024,
+      "publication_date": "2024-11-29",
+      "doi": "10.1101/2024.11.28.625345",
+      "source_id": "rna-structure-aido-paper",
+      "status": "bioRxiv preprint",
+      "scope": "primary",
+      "notes": "Bounded import: the structural evaluation identified in the collection is catalogued; other paper tasks are outside this import."
+    },
+    {
+      "id": "beacon",
+      "title": "BEACON: Benchmark for Comprehensive RNA Tasks and Language Models",
+      "year": 2024,
+      "publication_date": null,
+      "doi": null,
+      "source_id": "rna-structure-beacon-paper",
+      "status": "NeurIPS 2024 Datasets and Benchmarks",
+      "scope": "benchmark-source",
+      "notes": "Bounded import: the structural evaluation identified in the collection is catalogued; other paper tasks are outside this import."
     }
   ],
   "evidence": [
@@ -49892,6 +50010,114 @@
       "basis": "data",
       "statement": "All 2,616 released rows have transcript IDs, CDS and splice annotations, with both input-track lengths equal to sequence length. The target remains UTR-specific; transcript context and auxiliary annotations are supplied inputs, not gene/splice reconstruction outputs.",
       "inspected": "2026-11-29"
+    },
+    {
+      "id": "rna-structure-aido-model",
+      "source_id": "rna-structure-aido-paper",
+      "locator": "Section 2, pp.3–4; Appendix A, Tables 12–13, p.15",
+      "url": "https://www.cs.cmu.edu/~epxing/papers/2025/AIDO.RNA.pdf#page=4",
+      "basis": "paper",
+      "statement": "The 1.6B masked encoder has 32 layers/heads, width 2048, RoPE and SwiGLU. Single-base tokens map U to T, with N and special tokens (vocabulary 16). RNAcentral v24 active/inactive sequences are deduplicated: approximately 42M sequences/30B unique nucleotides, trained six epochs at maximum sequence length 1024.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-aido-task",
+      "source_id": "rna-structure-aido-paper",
+      "locator": "Section 3.4, Table 10, p.9; Appendix C.1.2, p.21",
+      "url": "https://www.cs.cmu.edu/~epxing/papers/2025/AIDO.RNA.pdf#page=21",
+      "basis": "paper",
+      "statement": "Given a 3D RNA backbone, conditional diffusion refines a gRNAde sequence using both gRNAde structural embeddings and AIDO.RNA sequence representations. The adapted system is scored by average native-sequence recovery. The reported Das split has 4025/100/98 samples. Frozen sequence refinement in C.1.3 is a separate arm without the structural adapter.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-beacon-task",
+      "source_id": "rna-structure-beacon-paper",
+      "locator": "Section 3.1, p.4; Table 1, p.5; Appendix A.1.1, p.17 and A.2.4, pp.19–20",
+      "url": "https://papers.nips.cc/paper_files/paper/2024/file/a8ea503d91320fcfe12cba61c8a6d285-Paper-Datasets_and_Benchmarks_Track.pdf#page=17",
+      "basis": "paper",
+      "statement": "SSI uses 100-nt fragments of HEK293 icSHAPE transcript profiles, combining nucleotide representations with projected observed scores to regress missing scores. Table 1 reports 14049/1756/3095 fragments. Appendix A.2.4 describes random fragment splitting, BLAST filtering of similar test fragments and lower-depth test missingness; it does not establish transcript holdout.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-beacon-model",
+      "source_id": "rna-structure-beacon-paper",
+      "locator": "Section 4.2; Appendix A.3.7, Table 14, p.26",
+      "url": "https://papers.nips.cc/paper_files/paper/2024/file/a8ea503d91320fcfe12cba61c8a6d285-Paper-Datasets_and_Benchmarks_Track.pdf#page=26",
+      "basis": "paper",
+      "statement": "BEACON-B uses a 12-layer BERT-base encoder with single-nucleotide tokenization and ALiBi, pretrained on 523934 human RNAcentral ncRNA sequences. Table 14 reports 80000 steps and length 1026; BEACON-B512 is a distinct shorter-context configuration. The structural imputation experiment fine-tunes the model with additional structural-score inputs.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-aido-release",
+      "source_id": "rna-structure-aido-release",
+      "locator": "RNA inverse folding: inputs, data download and inference commands, lines 2–98",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/docs/docs/tutorials/rna_inverse_folding.md#L2-L98",
+      "basis": "code",
+      "statement": "The release identifies the gRNAde single-state Das split, public processed RNA structure data and a GB.RNAIF checkpoint. It provides structure encoding and inference commands; the documentation does not package the full historical training experiment. Current GB.RNA naming is retained as release provenance, not silently substituted for the 2024 paper.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-aido-filter",
+      "source_id": "rna-structure-aido-dataset-code",
+      "locator": "InverseFoldingDataset, lines 108–145",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/modelgenerator/rna_inv_fold/data_inverse_folding/dataset.py#L108-L145",
+      "basis": "code",
+      "statement": "The released loader consumes gRNAde logits and structural encodings and filters training examples to at most 200 nucleotides. Validation/test retain their source partitions. This release-specific filter is distinct from the paper’s reported raw 4025 training samples.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-aido-scorer",
+      "source_id": "rna-structure-aido-scorer",
+      "locator": "_eval_step and _on_eval_epoch_end, lines 334–358 and 434–448",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/modelgenerator/rna_inv_fold/rif_task.py#L334-L358",
+      "basis": "code",
+      "statement": "Per-sequence recovery divides correctly recovered target nucleotides by the sequence target-mask count; the evaluator averages these per-sequence accuracies. Recovery of the native sequence is not a direct experimental folding or activity measurement.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-beacon-code",
+      "source_id": "rna-structure-beacon-code",
+      "locator": "SupervisedDataset, DataCollatorForSupervisedDataset, calculate_metric_with_sklearn and train",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/downstream/train_structural_score_imputation.py#L153-L271",
+      "basis": "code",
+      "statement": "The trainer reads sequence/struct/struct_true CSV columns, supplies structural scores to the model, and scores only struct == -1 positions. Its metric named r^2 is scipy.stats.pearsonr(labels, logits)[0]**2; MSE is also returned. The backbone is fine-tuned, with validation-selected checkpoints and early stopping; no offline embedding export is needed.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-beacon-head",
+      "source_id": "rna-structure-beacon-head",
+      "locator": "RnaLmForStructuralimputation, lines 2058–2189",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/model/rnalm/modeling_rnalm.py#L2058-L2189",
+      "basis": "code",
+      "statement": "A learned scalar-to-hidden structural projection is concatenated with nucleotide-level sequence representations before regression. Thus observed experimental structure scores are inference inputs, not just training targets or a folding-based diagnostic.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-aido-data",
+      "source_id": "rna-structure-inspection",
+      "locator": "aido; files aido-processed_df.csv and aido-das_split.pt",
+      "url": "https://github.com/eric-czech/marin-glm/blob/main/data/rna-structure-inspections.json",
+      "basis": "data",
+      "statement": "Complete pinned sequence metadata and integer split manifest inspected: 4223 rows partition into 4025/100/98, with no shared indices or exact sequences. Train/test share 12 released 80%-identity cluster IDs; the manifest therefore is not a disjoint holdout of those clusters. Of raw training rows, 2660 have length at most 200. The 2.02GB coordinate archive was not downloaded; no coordinate validity or chain-level organism audit is claimed.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-beacon-data",
+      "source_id": "rna-structure-inspection",
+      "locator": "beacon; complete train/val/test CSVs, hashes and comparison examples",
+      "url": "https://github.com/eric-czech/marin-glm/blob/main/data/rna-structure-inspections.json",
+      "basis": "data",
+      "statement": "Official files contain 14049/1756/3095 rows, all 100 nt with matching score-track lengths. Their missing-position targets total 463314/57804/123314. Test has 1780 fragments with missing positions, including 714 entirely missing; 1315 test fragments contribute no missing-position targets. Seven exact sequence strings cross train/validation; none cross either fitting partition and test. No approximate-similarity or pretraining comparison was run.",
+      "inspected": "2026-12-01"
+    },
+    {
+      "id": "rna-structure-beacon-counts",
+      "source_id": "rna-structure-beacon-paper",
+      "locator": "Table 1, p.5 versus Appendix A.2.4, p.19",
+      "url": "https://papers.nips.cc/paper_files/paper/2024/file/a8ea503d91320fcfe12cba61c8a6d285-Paper-Datasets_and_Benchmarks_Track.pdf#page=19",
+      "basis": "paper",
+      "statement": "Table 1 and the released CSVs agree on 14049/1756/3095. Appendix A.2.4 instead states an initial 15085/6774 train/test split; its training count does not reconcile with the released 15805 train-plus-validation rows. Preserve the release counts and qualify the historical construction narrative.",
+      "inspected": "2026-12-01"
     }
   ],
   "models": [
@@ -50083,6 +50309,24 @@
       "description": "CENO backbones adapted to target-plus-homologous MSA contexts with row-local and cross-row fusion layers.",
       "evidence_id": "ceno-p-architecture",
       "notes": "This is a distinct checkpoint/input interface. It is not the sequence-only CENO likelihood protocol, and its zero-shot VEP does not fit phenotype labels."
+    },
+    {
+      "id": "aido-rna",
+      "name": "AIDO.RNA",
+      "scope": "evaluation-source",
+      "paper_id": "aido-rna",
+      "description": "RNA masked encoder; the indexed structural task adapts its 1.6B backbone within a gRNAde-conditioned inverse-folding system.",
+      "evidence_id": "rna-structure-aido-model",
+      "notes": "The catalogue entry covers the structural task named in the associated collection."
+    },
+    {
+      "id": "beacon-b",
+      "name": "BEACON-B",
+      "scope": "evaluation-source",
+      "paper_id": "beacon",
+      "description": "RNA encoder baseline introduced with BEACON; the indexed imputation task supplies experimental structural-reactivity inputs.",
+      "evidence_id": "rna-structure-beacon-model",
+      "notes": "The catalogue entry covers the structural task named in the associated collection."
     }
   ],
   "model_properties": [
@@ -51158,6 +51402,20 @@
       "tokenization": "Nucleotide vocabulary retained; explicit MSA row identities",
       "training_data": "Posttraining: target and homologous rows from real multispecies alignments; weighted causal next-token loss.",
       "context": "Packed target + homologous rows; architecture schedules differ by scale. Exact evaluation alignment tensors are not released."
+    },
+    {
+      "id": "aido-rna",
+      "architecture": "1.6B encoder; 32 layers / 32 heads; RoPE, SwiGLU.",
+      "tokenization": "Single bases; U→T, N; vocabulary 16 including special tokens.",
+      "training_data": "RNAcentral v24: approximately 42M deduplicated ncRNA sequences / 30B nt; six epochs.",
+      "context": "Pretraining maximum 1024 nt. Inverse-folding release uses the Das split and a ≤200-nt training filter; no context-extension comparison."
+    },
+    {
+      "id": "beacon-b",
+      "architecture": "12-layer BERT-base encoder; ALiBi.",
+      "tokenization": "Single-nucleotide tokens.",
+      "training_data": "523,934 human RNAcentral ncRNA sequences; 80,000 pretraining steps.",
+      "context": "Pretraining length 1026; the imputation task uses 100-nt fragments. BEACON-B512 is a separate configuration."
     }
   ],
   "populations": [
@@ -54276,6 +54534,13 @@
       "name": "Retrieval / context length",
       "definition": "Retrieve information from earlier in the same input sequence, measure a distant perturbation response, or explicitly compare evaluation outcomes across input context lengths. Only the cited protocol arms qualify. Long inputs, model size or checkpoint training context alone do not qualify. Biological context comparisons also retain their target-feature classifications.",
       "accommodation": null
+    },
+    {
+      "id": "rna",
+      "dimension": "region",
+      "name": "RNA sequence",
+      "definition": "RNA sequence or transcript fragments whose coding/noncoding class is not resolved for the complete evaluation cohort.",
+      "accommodation": null
     }
   ],
   "metrics": [
@@ -54727,6 +54992,12 @@
       "id": "attention-log-enrichment",
       "name": "Log2 attention enrichment",
       "definition": "Log2 ratio of mean within-boundary attention to mean across-boundary attention.",
+      "direction": "higher"
+    },
+    {
+      "id": "pearson-squared",
+      "name": "Squared Pearson correlation",
+      "definition": "Pearson correlation squared. This is not the residual-based coefficient of determination, 1 − SSE/SST.",
       "direction": "higher"
     }
   ],
@@ -55368,6 +55639,28 @@
       "scope_note": "Selection uses the pinned released inputs and targets; Genos-m-specific variants remain separate.",
       "evidence_id": "microbial-policy-gener-release",
       "notes": null
+    },
+    {
+      "id": "aido-rna-structure",
+      "name": "AIDO.RNA structural generation",
+      "description": "Generate an RNA sequence from a given 3D backbone using gRNAde initialization/structure embeddings and the adapted AIDO.RNA model. Score recovery of the native sequence.",
+      "paper_id": "aido-rna",
+      "source_id": "rna-structure-aido-paper",
+      "status": "audited",
+      "scope_note": "Only the named structural task/protocol is indexed in this bounded collection.",
+      "evidence_id": "rna-structure-aido-task",
+      "notes": "This entry covers conditional-diffusion adaptation. Native-sequence recovery does not establish physical folding, function or design diversity. The paper’s frozen refinement is a distinct arm without the adapter. Sequence/split metadata were inspected; the coordinate archive and checkpoints were not executed."
+    },
+    {
+      "id": "beacon-structure",
+      "name": "BEACON structural-score imputation",
+      "description": "Predict unobserved experimental reactivity values from a 100-nt human transcript fragment plus the observed scores at other positions. Only positions with input score −1 are scored.",
+      "paper_id": "beacon",
+      "source_id": "rna-structure-beacon-paper",
+      "status": "audited",
+      "scope_note": "Only the named structural task/protocol is indexed in this bounded collection.",
+      "evidence_id": "rna-structure-beacon-task",
+      "notes": "Imputation of chemical probing signals is not 3D folding or de novo structure prediction. The released scorer uses squared Pearson correlation under the name r^2. Test has 1315 fragments without missing targets; train/validation share seven exact strings. No transcript-held-out or pretraining-clean interpretation is established."
     }
   ],
   "tasks": [
@@ -65730,6 +66023,34 @@
       "limitations": "The report supplies processing and model/context comparisons but not a frozen complete locus list, input windows or score table. Input length and checkpoint training stage vary together; attention enrichment does not establish boundary detection or causality.",
       "input_description": "Matched boundary-centered genomic loci; 8192/131072 token model contexts",
       "output_description": "Log2 within/across-boundary mean-attention ratio per locus; species means and SEM"
+    },
+    {
+      "id": "aido-rna-inverse-folding",
+      "name": "AIDO.RNA: 3D structure-conditioned inverse folding",
+      "dataset_name": "Das / gRNAde single-state RNA structures",
+      "target": "Native RNA sequence conditioned on a target 3D backbone",
+      "description": "Generate an RNA sequence from a given 3D backbone using gRNAde initialization/structure embeddings and the adapted AIDO.RNA model. Score recovery of the native sequence.",
+      "task_type": "structure-conditioned sequence generation",
+      "label_basis": "Native RNA sequence associated with each structure",
+      "status": "artifact-audited",
+      "evidence_id": "rna-structure-aido-task",
+      "limitations": "This entry covers conditional-diffusion adaptation. Native-sequence recovery does not establish physical folding, function or design diversity. The paper’s frozen refinement is a distinct arm without the adapter. Sequence/split metadata were inspected; the coordinate archive and checkpoints were not executed.",
+      "input_description": "3D RNA backbone, gRNAde initial sequence and structural embeddings; RNA sequence representations",
+      "output_description": "Generated RNA sequence; mean per-RNA nucleotide recovery"
+    },
+    {
+      "id": "beacon-structural-imputation",
+      "name": "BEACON: experimental structural-score imputation",
+      "dataset_name": "BEACON / StructureImpute HEK293 icSHAPE fragments",
+      "target": "Missing nucleotide-level icSHAPE reactivity scores",
+      "description": "Predict unobserved experimental reactivity values from a 100-nt human transcript fragment plus the observed scores at other positions. Only positions with input score −1 are scored.",
+      "task_type": "position-level regression / structural imputation",
+      "label_basis": "Experimental icSHAPE reactivity; complete structural-score target track",
+      "status": "artifact-audited",
+      "evidence_id": "rna-structure-beacon-task",
+      "limitations": "Imputation of chemical probing signals is not 3D folding or de novo structure prediction. The released scorer uses squared Pearson correlation under the name r^2. Test has 1315 fragments without missing targets; train/validation share seven exact strings. No transcript-held-out or pretraining-clean interpretation is established.",
+      "input_description": "100-nt RNA fragment plus a 100-position observed/missing structural-score track (−1 indicates missing)",
+      "output_description": "Continuous reactivity predictions evaluated at missing positions; squared Pearson correlation and MSE"
     }
   ],
   "task_outputs": [
@@ -75352,6 +75673,32 @@
       "rationale": "Attention-derived region statistic, not a predicted boundary label.",
       "limitations": "",
       "evidence_id": "context-ceno-tad-attention"
+    },
+    {
+      "id": "aido-rna-inverse-folding-output-review",
+      "task_id": "aido-rna-inverse-folding",
+      "category_id": "output-sequence",
+      "prediction_form": "RNA sequence conditioned on a 3D backbone",
+      "scoring_unit": "One RNA; mean nucleotide identity within each RNA",
+      "position_axis": "none",
+      "structure_scope": "none",
+      "status": "supported",
+      "rationale": "Inverse folding generates sequence; native-sequence recovery is not a fold-validity or activity experiment.",
+      "limitations": "No experimental functional/folding validation is implied by this metric.",
+      "evidence_id": "rna-structure-aido-task"
+    },
+    {
+      "id": "beacon-structural-imputation-output-review",
+      "task_id": "beacon-structural-imputation",
+      "category_id": "output-sampled-positions",
+      "prediction_form": "Continuous values at masked positions",
+      "scoring_unit": "Nucleotide with observed-input score −1",
+      "position_axis": "sampled",
+      "structure_scope": "none",
+      "status": "supported",
+      "rationale": "The model has a per-position regression head, but only missing positions are evaluated. This is sampled-position imputation, not dense annotation of every base.",
+      "limitations": "A complete 100-position target array does not mean that all positions contribute to the score.",
+      "evidence_id": "rna-structure-beacon-code"
     }
   ],
   "task_feature_scopes": [
@@ -111430,6 +111777,20 @@
       "variant_id": "public-gener-gene-class-release",
       "note": "Same dataset–target identity; native released protocol is separate from Genos-m reporting.",
       "evidence_id": "microbial-policy-gener-release"
+    },
+    {
+      "evaluation_id": "aido-rna-structure",
+      "task_id": "aido-rna-inverse-folding",
+      "variant_id": null,
+      "note": null,
+      "evidence_id": "rna-structure-aido-task"
+    },
+    {
+      "evaluation_id": "beacon-structure",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "note": null,
+      "evidence_id": "rna-structure-beacon-task"
     }
   ],
   "task_populations": [
@@ -123168,6 +123529,14 @@
       "relation": "sequence-origin",
       "coverage": "Organism identified in the released promoter inventory; source strain datasets remain distinct.",
       "evidence_id": "microbial-policy-ipro-release"
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "population_id": "human",
+      "variant_id": null,
+      "relation": "sequence-origin",
+      "coverage": "Human HEK293 transcript fragments; a cell-line assay context, not a separate species.",
+      "evidence_id": "rna-structure-beacon-task"
     }
   ],
   "task_categories": [
@@ -154762,6 +155131,86 @@
       "rationale": "Attention-derived region statistic, not a predicted boundary label.",
       "evidence_id": "context-ceno-tad-attention",
       "attribution": "curatorial"
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "category_id": "rna",
+      "relation": "target",
+      "rationale": "The task uses RNA; the reviewed cohort is not exhaustively typed as coding/noncoding RNA.",
+      "evidence_id": "rna-structure-aido-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "category_id": "rna-engineering",
+      "relation": "target",
+      "rationale": "Structure-conditioned RNA design or reconstruction of experimental RNA structural profiles.",
+      "evidence_id": "rna-structure-aido-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "category_id": "generation",
+      "relation": "target",
+      "rationale": "The source protocol explicitly assesses this output/interface.",
+      "evidence_id": "rna-structure-aido-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "category_id": "conditional-generation",
+      "relation": "target",
+      "rationale": "The source protocol explicitly assesses this output/interface.",
+      "evidence_id": "rna-structure-aido-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "category_id": "rna",
+      "relation": "target",
+      "rationale": "The task uses RNA; the reviewed cohort is not exhaustively typed as coding/noncoding RNA.",
+      "evidence_id": "rna-structure-beacon-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "category_id": "rna-engineering",
+      "relation": "target",
+      "rationale": "Structure-conditioned RNA design or reconstruction of experimental RNA structural profiles.",
+      "evidence_id": "rna-structure-beacon-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "category_id": "structure-prediction",
+      "relation": "target",
+      "rationale": "The source protocol explicitly assesses this output/interface.",
+      "evidence_id": "rna-structure-beacon-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "category_id": "functional-prediction",
+      "relation": "target",
+      "rationale": "The source protocol explicitly assesses this output/interface.",
+      "evidence_id": "rna-structure-beacon-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "category_id": "output-sequence",
+      "relation": "measured",
+      "rationale": "Inverse folding generates sequence; native-sequence recovery is not a fold-validity or activity experiment.",
+      "evidence_id": "rna-structure-aido-task",
+      "attribution": "curatorial"
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "category_id": "output-sampled-positions",
+      "relation": "measured",
+      "rationale": "The model has a per-position regression head, but only missing positions are evaluated. This is sampled-position imputation, not dense annotation of every base.",
+      "evidence_id": "rna-structure-beacon-code",
+      "attribution": "curatorial"
     }
   ],
   "protocols": [
@@ -176634,6 +177083,36 @@
       "split_unit": "genome",
       "source_evidence_id": "microbial-policy-bacbench-gideon",
       "notes": "Use the named GIDEON label column from released labels.csv. The native scorer fits per-target readouts on provided genome embeddings; model-specific chunk pooling is an integration choice, not a context-length benchmark."
+    },
+    {
+      "id": "aido-rna-inverse-folding-conditional-diffusion",
+      "task_id": "aido-rna-inverse-folding",
+      "variant_id": null,
+      "name": "AIDO.RNA + gRNAde conditional diffusion",
+      "adaptation": "full fine-tune with structural adapter",
+      "requires_embeddings": 0,
+      "model_interface": "3D backbone → gRNAde initial sequence/structural embedding → adapted AIDO.RNA sequence encoder and attention adapter",
+      "fitted_component": "AIDO.RNA backbone and structural adapter; pretrained gRNAde supplies structure features",
+      "selection": "Use the provided validation partition; the paper does not specify a full checkpoint-selection/hyperparameter-search rule.",
+      "split_rule": "Fixed Das/gRNAde train/validation/test index lists: 4025/100/98. Current released AIDO loader retains training sequences ≤200 nt (2660 metadata rows); this is separate from the paper’s raw split counts.",
+      "split_unit": "RNA sequence / structural target",
+      "source_evidence_id": "rna-structure-aido-release",
+      "notes": "Structural embeddings are generated inside the released pipeline; a generic frozen sequence embedding export is insufficient. No inference or retraining was performed during this catalogue audit."
+    },
+    {
+      "id": "beacon-structural-imputation-finetune",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "name": "BEACON structural-input imputation fine-tune",
+      "adaptation": "full fine-tune",
+      "requires_embeddings": 0,
+      "model_interface": "RNA sequence representations concatenated with projected observed icSHAPE scores; regression evaluated only at struct == −1",
+      "fitted_component": "Sequence backbone, structural-score projection and per-position regression head",
+      "selection": "Validation metric r^2 (squared Pearson in released code), best-checkpoint loading and early stopping; preserve the source model/tokenization configuration.",
+      "split_rule": "Use released 14049/1756/3095 fragment files. Paper describes random 100-nt fragment partitioning plus BLAST-based test filtering and lower-read-depth test missingness. It does not establish transcript/gene/chromosome holdout.",
+      "split_unit": "100-nt transcript fragment; missing nucleotides are scored",
+      "source_evidence_id": "rna-structure-beacon-code",
+      "notes": "Missing score = −1. Test has 123314 scored positions across 1780 fragments; 1315 fragments have no scored positions. Do not replace this with a sequence-only structural probe or evaluate observed positions."
     }
   ],
   "protocol_categories": [
@@ -200340,6 +200819,27 @@
       "aggregation": "Per-target or per-genome as declared; mean/median are separate summaries.",
       "is_primary": 1,
       "evidence_id": "final-bacbench-phenotype-scorer"
+    },
+    {
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "metric_id": "accuracy",
+      "aggregation": "Mean of per-RNA nucleotide recovery fractions, not pooled nucleotide accuracy",
+      "is_primary": 1,
+      "evidence_id": "rna-structure-aido-release"
+    },
+    {
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "metric_id": "pearson-squared",
+      "aggregation": "Global squared Pearson correlation over missing-position predictions",
+      "is_primary": 1,
+      "evidence_id": "rna-structure-beacon-code"
+    },
+    {
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "metric_id": "mse",
+      "aggregation": "MSE over missing-position predictions",
+      "is_primary": 0,
+      "evidence_id": "rna-structure-beacon-code"
     }
   ],
   "counts": [
@@ -251750,6 +252250,138 @@
       "qualifier": "",
       "method": "measured",
       "evidence_id": "microbial-policy-bacbench-gideon"
+    },
+    {
+      "id": "aido-rna-inverse-folding-aido-rna-inverse-folding-conditional-diffusion-train-4025-manifest-sequence-rows",
+      "task_id": "aido-rna-inverse-folding",
+      "variant_id": null,
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "split": "train",
+      "value": 4025,
+      "unit": "manifest sequence rows",
+      "qualifier": "Pinned integer partition manifest over processed_df.csv, before the current loader’s ≤200-nt training filter; no coordinate tensor scan.",
+      "method": "measured",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "aido-rna-inverse-folding-aido-rna-inverse-folding-conditional-diffusion-validation-100-manifest-sequence-rows",
+      "task_id": "aido-rna-inverse-folding",
+      "variant_id": null,
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "split": "validation",
+      "value": 100,
+      "unit": "manifest sequence rows",
+      "qualifier": "Pinned integer partition manifest over processed_df.csv, before the current loader’s ≤200-nt training filter; no coordinate tensor scan.",
+      "method": "measured",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "aido-rna-inverse-folding-aido-rna-inverse-folding-conditional-diffusion-test-98-manifest-sequence-rows",
+      "task_id": "aido-rna-inverse-folding",
+      "variant_id": null,
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "split": "test",
+      "value": 98,
+      "unit": "manifest sequence rows",
+      "qualifier": "Pinned integer partition manifest over processed_df.csv, before the current loader’s ≤200-nt training filter; no coordinate tensor scan.",
+      "method": "measured",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "aido-rna-inverse-folding-aido-rna-inverse-folding-conditional-diffusion-train-filter-eligible-2660-sequence-metadata-rows-≤200-nt",
+      "task_id": "aido-rna-inverse-folding",
+      "variant_id": null,
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "split": "train-filter-eligible",
+      "value": 2660,
+      "unit": "sequence metadata rows ≤200 nt",
+      "qualifier": "Sequence-metadata eligibility for the pinned loader; not an executed training run or a correction of the paper’s historical count.",
+      "method": "measured",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-train-14049-100-nt-fragments",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "train",
+      "value": 14049,
+      "unit": "100-nt fragments",
+      "qualifier": "Complete official released CSV. Only positions with structural input −1 contribute to the released scorer.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-train-463314-scored-missing-nucleotide-positions",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "train",
+      "value": 463314,
+      "unit": "scored missing nucleotide positions",
+      "qualifier": "Complete official released CSV. Only positions with structural input −1 contribute to the released scorer.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-validation-1756-100-nt-fragments",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "validation",
+      "value": 1756,
+      "unit": "100-nt fragments",
+      "qualifier": "Complete official released CSV. Only positions with structural input −1 contribute to the released scorer.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-validation-57804-scored-missing-nucleotide-positions",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "validation",
+      "value": 57804,
+      "unit": "scored missing nucleotide positions",
+      "qualifier": "Complete official released CSV. Only positions with structural input −1 contribute to the released scorer.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-test-3095-100-nt-fragments",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "test",
+      "value": 3095,
+      "unit": "100-nt fragments",
+      "qualifier": "Complete official released CSV. Only positions with structural input −1 contribute to the released scorer.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-test-123314-scored-missing-nucleotide-positions",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "test",
+      "value": 123314,
+      "unit": "scored missing nucleotide positions",
+      "qualifier": "Complete official released CSV. Only positions with structural input −1 contribute to the released scorer.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "beacon-structural-imputation-beacon-structural-imputation-finetune-test-1780-fragments-with-missing-positions",
+      "task_id": "beacon-structural-imputation",
+      "variant_id": null,
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "split": "test",
+      "value": 1780,
+      "unit": "fragments with missing positions",
+      "qualifier": "Of 3095 test rows, 1315 have no missing-position targets and contribute no scalar targets to the released metric.",
+      "method": "measured",
+      "evidence_id": "rna-structure-beacon-data"
     }
   ],
   "model_evaluations": [
@@ -262102,6 +262734,26 @@
       "provenance": "original-paper",
       "evidence_id": "plantcad2-external-expression-results-evidence",
       "note": "Supplemental species transfer: S/M/L existing expression adapters. Dataset-specific labels override the NAM threshold."
+    },
+    {
+      "id": "aido-rna-aido-rna-aido-rna-inverse-folding-aido-rna-inverse-folding-conditional-diffusion",
+      "model_id": "aido-rna",
+      "task_id": "aido-rna-inverse-folding",
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "paper_id": "aido-rna",
+      "provenance": "original-paper",
+      "evidence_id": "rna-structure-aido-task",
+      "note": ""
+    },
+    {
+      "id": "beacon-beacon-b-beacon-structural-imputation-beacon-structural-imputation-finetune",
+      "model_id": "beacon-b",
+      "task_id": "beacon-structural-imputation",
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "paper_id": "beacon",
+      "provenance": "original-paper",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": ""
     }
   ],
   "model_collection_evaluations": [
@@ -284345,6 +284997,96 @@
       "scope": "Bibliographic title, DOI, year and first-posted date verified in the official release citation. No paper-only performance or protocol claim is inferred.",
       "evidence_ids_json": "[\"microbial-policy-gener-release\", \"microbial-policy-gener-scorer\"]",
       "limitations": ""
+    },
+    {
+      "id": "models-aido-rna-review",
+      "entity_table": "models",
+      "entity_id": "aido-rna",
+      "reviewed": "2026-12-01",
+      "scope": "Primary architecture/tokenization/training/context description and the indexed structural evaluation interface.",
+      "evidence_ids_json": "[\"rna-structure-aido-model\", \"rna-structure-aido-task\"]",
+      "limitations": ""
+    },
+    {
+      "id": "models-beacon-b-review",
+      "entity_table": "models",
+      "entity_id": "beacon-b",
+      "reviewed": "2026-12-01",
+      "scope": "Primary architecture/tokenization/training/context description and the indexed structural evaluation interface.",
+      "evidence_ids_json": "[\"rna-structure-beacon-model\", \"rna-structure-beacon-task\"]",
+      "limitations": ""
+    },
+    {
+      "id": "papers-aido-rna-review",
+      "entity_table": "papers",
+      "entity_id": "aido-rna",
+      "reviewed": "2026-12-01",
+      "scope": "Full primary text; bibliography, pretraining description and inverse-folding experiment/appendix checked. This import is limited to inverse folding.",
+      "evidence_ids_json": "[\"rna-structure-aido-model\", \"rna-structure-aido-task\"]",
+      "limitations": ""
+    },
+    {
+      "id": "papers-beacon-review",
+      "entity_table": "papers",
+      "entity_id": "beacon",
+      "reviewed": "2026-12-01",
+      "scope": "Full proceedings text; bibliographic identity, baseline model, SSI methods, split narrative and table checked. This import is limited to SSI.",
+      "evidence_ids_json": "[\"rna-structure-beacon-counts\", \"rna-structure-beacon-model\", \"rna-structure-beacon-task\"]",
+      "limitations": ""
+    },
+    {
+      "id": "tasks-aido-rna-inverse-folding-review",
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "reviewed": "2026-12-01",
+      "scope": "Primary task/methods and complete selected released sequence/split or structural-score artifacts inspected; explicit output and structural-input classification.",
+      "evidence_ids_json": "[\"rna-structure-aido-data\", \"rna-structure-aido-task\"]",
+      "limitations": "This entry covers conditional-diffusion adaptation. Native-sequence recovery does not establish physical folding, function or design diversity. The paper’s frozen refinement is a distinct arm without the adapter. Sequence/split metadata were inspected; the coordinate archive and checkpoints were not executed."
+    },
+    {
+      "id": "evaluations-aido-rna-structure-review",
+      "entity_table": "evaluations",
+      "entity_id": "aido-rna-structure",
+      "reviewed": "2026-12-01",
+      "scope": "Bounded collection of the named structural evaluation; primary methods and selected public artifacts checked.",
+      "evidence_ids_json": "[\"rna-structure-aido-data\", \"rna-structure-aido-task\"]",
+      "limitations": "This entry covers conditional-diffusion adaptation. Native-sequence recovery does not establish physical folding, function or design diversity. The paper’s frozen refinement is a distinct arm without the adapter. Sequence/split metadata were inspected; the coordinate archive and checkpoints were not executed."
+    },
+    {
+      "id": "tasks-beacon-structural-imputation-review",
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "reviewed": "2026-12-01",
+      "scope": "Primary task/methods and complete selected released sequence/split or structural-score artifacts inspected; explicit output and structural-input classification.",
+      "evidence_ids_json": "[\"rna-structure-beacon-data\", \"rna-structure-beacon-task\"]",
+      "limitations": "Imputation of chemical probing signals is not 3D folding or de novo structure prediction. The released scorer uses squared Pearson correlation under the name r^2. Test has 1315 fragments without missing targets; train/validation share seven exact strings. No transcript-held-out or pretraining-clean interpretation is established."
+    },
+    {
+      "id": "evaluations-beacon-structure-review",
+      "entity_table": "evaluations",
+      "entity_id": "beacon-structure",
+      "reviewed": "2026-12-01",
+      "scope": "Bounded collection of the named structural evaluation; primary methods and selected public artifacts checked.",
+      "evidence_ids_json": "[\"rna-structure-beacon-data\", \"rna-structure-beacon-task\"]",
+      "limitations": "Imputation of chemical probing signals is not 3D folding or de novo structure prediction. The released scorer uses squared Pearson correlation under the name r^2. Test has 1315 fragments without missing targets; train/validation share seven exact strings. No transcript-held-out or pretraining-clean interpretation is established."
+    },
+    {
+      "id": "protocols-aido-rna-inverse-folding-conditional-diffusion-review",
+      "entity_table": "protocols",
+      "entity_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "reviewed": "2026-12-01",
+      "scope": "Read primary methods and released interface, scorer, selected data and split artifacts; distinguish reported original counts from release-specific filtering.",
+      "evidence_ids_json": "[\"rna-structure-aido-data\", \"rna-structure-aido-task\"]",
+      "limitations": ""
+    },
+    {
+      "id": "protocols-beacon-structural-imputation-finetune-review",
+      "entity_table": "protocols",
+      "entity_id": "beacon-structural-imputation-finetune",
+      "reviewed": "2026-12-01",
+      "scope": "Read primary methods and released interface, scorer, selected data and split artifacts; distinguish reported original counts from release-specific filtering.",
+      "evidence_ids_json": "[\"rna-structure-beacon-data\", \"rna-structure-beacon-head\"]",
+      "limitations": ""
     }
   ],
   "source_limits": [
@@ -293851,6 +294593,42 @@
       "reason": "not-released",
       "detail": "Builder and aggregate metrics are public; processed per-example input/label cohort is not in the pinned analysis tree or NAM HF configurations.",
       "evidence_id": "plantcad2-external-expression-results-evidence"
+    },
+    {
+      "id": "tasks-aido-rna-inverse-folding-organism_inventory-not-reported",
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "organism_inventory",
+      "reason": "not-reported",
+      "detail": "The inspected table supplies PDB IDs, Rfam/equivalence/cluster annotations and sequences, but no organism identifiers. No chain-level PDB-to-organism expansion is claimed.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "tasks-aido-rna-inverse-folding-coordinate_archive_inspection-size-excluded",
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "coordinate_archive_inspection",
+      "reason": "size-excluded",
+      "detail": "The public coordinate archive is 2,019,929,047 bytes. Only complete sequence metadata and split indices were downloaded/inspected; coordinates and checkpoint execution are outside this source inspection.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "tasks-beacon-structural-imputation-construction_counts-conflicting",
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "construction_counts",
+      "reason": "conflicting",
+      "detail": "Appendix A.2.4 does not reconcile with Table 1 and released files. Catalogue counts use the measured release: 14049/1756/3095.",
+      "evidence_id": "rna-structure-beacon-counts"
+    },
+    {
+      "id": "protocols-aido-rna-inverse-folding-conditional-diffusion-selection-not-reported",
+      "entity_table": "protocols",
+      "entity_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "field": "selection",
+      "reason": "not-reported",
+      "detail": "The inspected inverse-folding paper/appendix does not supply the complete checkpoint-selection search or a frozen historical training configuration.",
+      "evidence_id": "rna-structure-aido-task"
     }
   ],
   "data_resources": [
@@ -306645,6 +307423,102 @@
       "availability": "public",
       "evidence_id": "microbial-policy-bacbench-dna",
       "notes": "Large released genome corpus; stream/select matching genome_name values."
+    },
+    {
+      "id": "beacon-ssi-train",
+      "source_id": "rna-structure-inspection",
+      "title": "BEACON SSI train.csv",
+      "kind": "dataset",
+      "host": "other",
+      "url": "https://drive.google.com/file/d/1vUaLgZifmzWzu3oshvIOOqnJGoarLvMP/view",
+      "revision": null,
+      "availability": "public",
+      "evidence_id": "rna-structure-beacon-data",
+      "notes": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "id": "beacon-ssi-validation",
+      "source_id": "rna-structure-inspection",
+      "title": "BEACON SSI validation.csv",
+      "kind": "dataset",
+      "host": "other",
+      "url": "https://drive.google.com/file/d/1wB1BHDk4No_Fr3Qaf9JToy3rYePMpULP/view",
+      "revision": null,
+      "availability": "public",
+      "evidence_id": "rna-structure-beacon-data",
+      "notes": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "id": "beacon-ssi-test",
+      "source_id": "rna-structure-inspection",
+      "title": "BEACON SSI test.csv",
+      "kind": "dataset",
+      "host": "other",
+      "url": "https://drive.google.com/file/d/19ZENmgtgaEHIAV0UtHaClQ5YvjpS4vIx/view",
+      "revision": null,
+      "availability": "public",
+      "evidence_id": "rna-structure-beacon-data",
+      "notes": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "id": "aido-rna-structure-data",
+      "source_id": "rna-structure-inspection",
+      "title": "AIDO / gRNAde processed 3D RNA structures",
+      "kind": "dataset",
+      "host": "huggingface",
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/processed.pt.zip",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "availability": "public",
+      "evidence_id": "rna-structure-aido-data",
+      "notes": "Public 2.02GB coordinate archive; release metadata inspected, archive not downloaded."
+    },
+    {
+      "id": "aido-rna-structure-metadata",
+      "source_id": "rna-structure-inspection",
+      "title": "AIDO RNA sequences and PDB/Rfam metadata",
+      "kind": "manifest",
+      "host": "huggingface",
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/processed_df.csv",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "availability": "public",
+      "evidence_id": "rna-structure-aido-data",
+      "notes": "All 4223 sequence/metadata rows inspected; no organism-ID column."
+    },
+    {
+      "id": "aido-rna-structure-split",
+      "source_id": "rna-structure-inspection",
+      "title": "AIDO Das train / validation / test indices",
+      "kind": "manifest",
+      "host": "huggingface",
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/das_split.pt",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "availability": "public",
+      "evidence_id": "rna-structure-aido-data",
+      "notes": "Complete 4025/100/98 integer index lists inspected; interpreted against pinned processed_df.csv."
+    },
+    {
+      "id": "aido-rna-structure-code",
+      "source_id": "rna-structure-aido-release",
+      "title": "AIDO RNA inverse-folding setup and evaluator",
+      "kind": "evaluation-code",
+      "host": "github",
+      "url": "https://github.com/genbio-ai/ModelGenerator/blob/bda6f2da297ba886e3662b49eea9928feacbfd98/docs/docs/tutorials/rna_inverse_folding.md",
+      "revision": "bda6f2da297ba886e3662b49eea9928feacbfd98",
+      "availability": "public",
+      "evidence_id": "rna-structure-aido-release",
+      "notes": "Public structure-encoding and inference commands; current GB.RNA naming and historical training limitations remain explicit."
+    },
+    {
+      "id": "beacon-ssi-code",
+      "source_id": "rna-structure-beacon-code",
+      "title": "BEACON structural-input imputation trainer and metrics",
+      "kind": "evaluation-code",
+      "host": "github",
+      "url": "https://github.com/terry-r123/RNABenchmark/blob/da7f9c7ac3f39605af27e1dfcdf879adba963d79/downstream/train_structural_score_imputation.py",
+      "revision": "da7f9c7ac3f39605af27e1dfcdf879adba963d79",
+      "availability": "public",
+      "evidence_id": "rna-structure-beacon-code",
+      "notes": "Fine-tuning, masked-position selection and metric implementation; structural-input model head is linked separately as evidence."
     }
   ],
   "task_resources": [
@@ -323015,6 +323889,70 @@
       "variant_id": "public-bacbench-gideon-hemolysis-labels",
       "evidence_id": "microbial-policy-bacbench-dna",
       "note": "Large released genome corpus; stream/select matching genome_name values."
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "resource_id": "beacon-ssi-train",
+      "relation": "evaluation-data",
+      "variant_id": null,
+      "evidence_id": "rna-structure-beacon-data",
+      "note": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "resource_id": "beacon-ssi-validation",
+      "relation": "evaluation-data",
+      "variant_id": null,
+      "evidence_id": "rna-structure-beacon-data",
+      "note": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "resource_id": "beacon-ssi-test",
+      "relation": "evaluation-data",
+      "variant_id": null,
+      "evidence_id": "rna-structure-beacon-data",
+      "note": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "resource_id": "aido-rna-structure-data",
+      "relation": "evaluation-data",
+      "variant_id": null,
+      "evidence_id": "rna-structure-aido-data",
+      "note": "Public 2.02GB coordinate archive; release metadata inspected, archive not downloaded."
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "resource_id": "aido-rna-structure-metadata",
+      "relation": "identity-manifest",
+      "variant_id": null,
+      "evidence_id": "rna-structure-aido-data",
+      "note": "All 4223 sequence/metadata rows inspected; no organism-ID column."
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "resource_id": "aido-rna-structure-split",
+      "relation": "split-manifest",
+      "variant_id": null,
+      "evidence_id": "rna-structure-aido-data",
+      "note": "Complete 4025/100/98 integer index lists inspected; interpreted against pinned processed_df.csv."
+    },
+    {
+      "task_id": "aido-rna-inverse-folding",
+      "resource_id": "aido-rna-structure-code",
+      "relation": "evaluation-code",
+      "variant_id": null,
+      "evidence_id": "rna-structure-aido-release",
+      "note": "Public structure-encoding and inference commands; current GB.RNA naming and historical training limitations remain explicit."
+    },
+    {
+      "task_id": "beacon-structural-imputation",
+      "resource_id": "beacon-ssi-code",
+      "relation": "evaluation-code",
+      "variant_id": null,
+      "evidence_id": "rna-structure-beacon-code",
+      "note": "Fine-tuning, masked-position selection and metric implementation; structural-input model head is linked separately as evidence."
     }
   ],
   "evaluation_resources": [
@@ -334273,6 +335211,62 @@
       "relation": "evaluation-data",
       "evidence_id": "release-inputs-ntv3-annotation-manifest",
       "note": "All 17 held-out test assemblies are released with soft-masked bgzip FASTA plus FAI/GZI, reference_longest_isoform.gff3.gz, reference_all_isoforms.gff3.gz and pseudogenes.bed. References are coding-only gene/mRNA/CDS records, not UTR annotations. The full file manifest and card were inspected; one insect reference GFF3, FAI and pseudogene BED were read. Whole genomes were not downloaded. Released reference counts differ from paper tables; these are a separately versioned reference, not proof of the paper’s exact retained rows. Gated model predictions/weights are separate from these public evaluation inputs."
+    },
+    {
+      "evaluation_id": "beacon-structure",
+      "resource_id": "beacon-ssi-train",
+      "relation": "evaluation-data",
+      "evidence_id": "rna-structure-beacon-data",
+      "note": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "evaluation_id": "beacon-structure",
+      "resource_id": "beacon-ssi-validation",
+      "relation": "evaluation-data",
+      "evidence_id": "rna-structure-beacon-data",
+      "note": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "evaluation_id": "beacon-structure",
+      "resource_id": "beacon-ssi-test",
+      "relation": "evaluation-data",
+      "evidence_id": "rna-structure-beacon-data",
+      "note": "Official public CSV; sequence, observed structural-score track and complete target track. File hash and measured row/position counts retained in inspection receipt."
+    },
+    {
+      "evaluation_id": "aido-rna-structure",
+      "resource_id": "aido-rna-structure-data",
+      "relation": "evaluation-data",
+      "evidence_id": "rna-structure-aido-data",
+      "note": "Public 2.02GB coordinate archive; release metadata inspected, archive not downloaded."
+    },
+    {
+      "evaluation_id": "aido-rna-structure",
+      "resource_id": "aido-rna-structure-metadata",
+      "relation": "identity-manifest",
+      "evidence_id": "rna-structure-aido-data",
+      "note": "All 4223 sequence/metadata rows inspected; no organism-ID column."
+    },
+    {
+      "evaluation_id": "aido-rna-structure",
+      "resource_id": "aido-rna-structure-split",
+      "relation": "split-manifest",
+      "evidence_id": "rna-structure-aido-data",
+      "note": "Complete 4025/100/98 integer index lists inspected; interpreted against pinned processed_df.csv."
+    },
+    {
+      "evaluation_id": "aido-rna-structure",
+      "resource_id": "aido-rna-structure-code",
+      "relation": "evaluation-code",
+      "evidence_id": "rna-structure-aido-release",
+      "note": "Public structure-encoding and inference commands; current GB.RNA naming and historical training limitations remain explicit."
+    },
+    {
+      "evaluation_id": "beacon-structure",
+      "resource_id": "beacon-ssi-code",
+      "relation": "evaluation-code",
+      "evidence_id": "rna-structure-beacon-code",
+      "note": "Fine-tuning, masked-position selection and metric implementation; structural-input model head is linked separately as evidence."
     }
   ],
   "task_redirects": [
@@ -334985,6 +335979,26 @@
       "search_scope": "Source model paper/repository, released dataset and Genos-m reuse inspected.",
       "rationale": "A released evaluation associated with a model-development paper; not a primarily dedicated standardized benchmarking project. Public usability and independent reuse do not alone satisfy the Project definition.",
       "evidence_id": "microbial-policy-gener-release"
+    },
+    {
+      "id": "aido-rna-structure-review",
+      "name": "AIDO.RNA structural generation",
+      "decision": "outside-definition",
+      "dedicated": 0,
+      "reviewed": "2026-12-01",
+      "search_scope": "Primary paper and official released methods/data for the two requested structural tasks; this is not a general adoption survey.",
+      "rationale": "Model-associated evaluation, not primarily a dedicated standardized evaluation framework.",
+      "evidence_id": "rna-structure-aido-task"
+    },
+    {
+      "id": "beacon-structure-review",
+      "name": "BEACON",
+      "decision": "adoption-not-established",
+      "dedicated": 1,
+      "reviewed": "2026-12-01",
+      "search_scope": "Primary paper and official released methods/data for the two requested structural tasks; this is not a general adoption survey.",
+      "rationale": "A dedicated benchmark suite; this bounded import verifies SSI and its official release, but does not establish two independent adopter groups. It is retained as an evaluation collection without claiming Project qualification.",
+      "evidence_id": "rna-structure-beacon-task"
     }
   ],
   "projects": [
@@ -335553,6 +336567,18 @@
       "paper_id": "cerberus",
       "relation": "associated-model",
       "evidence_id": "s2f-cerberus-collection"
+    },
+    {
+      "review_id": "aido-rna-structure-review",
+      "paper_id": "aido-rna",
+      "relation": "introducing",
+      "evidence_id": "rna-structure-aido-task"
+    },
+    {
+      "review_id": "beacon-structure-review",
+      "paper_id": "beacon",
+      "relation": "introducing",
+      "evidence_id": "rna-structure-beacon-task"
     }
   ],
   "project_review_evaluations": [
@@ -335961,6 +336987,20 @@
       "relation": "associated-collection",
       "note": "Model-associated public evaluation source; not promoted to a dedicated Project.",
       "evidence_id": "microbial-policy-gener-release"
+    },
+    {
+      "review_id": "aido-rna-structure-review",
+      "evaluation_id": "aido-rna-structure",
+      "relation": "associated-collection",
+      "note": "Model-associated evaluation, not primarily a dedicated standardized evaluation framework.",
+      "evidence_id": "rna-structure-aido-task"
+    },
+    {
+      "review_id": "beacon-structure-review",
+      "evaluation_id": "beacon-structure",
+      "relation": "associated-collection",
+      "note": "A dedicated benchmark suite; this bounded import verifies SSI and its official release, but does not establish two independent adopter groups. It is retained as an evaluation collection without claiming Project qualification.",
+      "evidence_id": "rna-structure-beacon-task"
     }
   ],
   "project_adoptions": [
@@ -380952,6 +381992,188 @@
       "field": "training_components",
       "evidence_id": "completion-ke",
       "note": "Short exon assay; excluded from mature-transcript coverage."
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "aido-rna",
+      "field": "architecture",
+      "evidence_id": "rna-structure-aido-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "aido-rna",
+      "field": "tokenization",
+      "evidence_id": "rna-structure-aido-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "aido-rna",
+      "field": "training_data",
+      "evidence_id": "rna-structure-aido-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "aido-rna",
+      "field": "context",
+      "evidence_id": "rna-structure-aido-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "aido-rna",
+      "field": "context",
+      "evidence_id": "rna-structure-aido-filter",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "beacon-b",
+      "field": "architecture",
+      "evidence_id": "rna-structure-beacon-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "beacon-b",
+      "field": "tokenization",
+      "evidence_id": "rna-structure-beacon-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "beacon-b",
+      "field": "training_data",
+      "evidence_id": "rna-structure-beacon-model",
+      "note": null
+    },
+    {
+      "entity_table": "model_summaries",
+      "entity_id": "beacon-b",
+      "field": "context",
+      "evidence_id": "rna-structure-beacon-model",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "target",
+      "evidence_id": "rna-structure-aido-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "description",
+      "evidence_id": "rna-structure-aido-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "input_description",
+      "evidence_id": "rna-structure-aido-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "output_description",
+      "evidence_id": "rna-structure-aido-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "aido-rna-inverse-folding",
+      "field": "task_type",
+      "evidence_id": "rna-structure-aido-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "target",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "description",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "input_description",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "output_description",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "task_type",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "field": "split_rule",
+      "evidence_id": "rna-structure-aido-data",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "field": "split_rule",
+      "evidence_id": "rna-structure-aido-filter",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "field": "metrics",
+      "evidence_id": "rna-structure-aido-scorer",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "beacon-structural-imputation-finetune",
+      "field": "model_interface",
+      "evidence_id": "rna-structure-beacon-head",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "beacon-structural-imputation-finetune",
+      "field": "split_rule",
+      "evidence_id": "rna-structure-beacon-task",
+      "note": null
+    },
+    {
+      "entity_table": "protocols",
+      "entity_id": "beacon-structural-imputation-finetune",
+      "field": "metrics",
+      "evidence_id": "rna-structure-beacon-code",
+      "note": null
+    },
+    {
+      "entity_table": "tasks",
+      "entity_id": "beacon-structural-imputation",
+      "field": "output_description",
+      "evidence_id": "rna-structure-beacon-code",
+      "note": "The released r^2 implementation is squared Pearson, rather than residual-based R²."
     }
   ],
   "split_strategies": [
@@ -388810,6 +390032,24 @@
       "strategy_id": "split-strategy-taxon",
       "note": "Pinned default is genus-grouped 70/10/20, not random; merged labels supply genus. Missing group column or failed group split can fallback to sample ShuffleSplit; record actual split outcome.",
       "evidence_id": "final-bacbench-phenotype-scorer"
+    },
+    {
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "strategy_id": "split-strategy-released",
+      "note": "Released integer split manifest: 4025/100/98 sequences; the pinned loader additionally filters training sequences to ≤200 nt. The 80%-sequence-cluster IDs are not disjoint across partitions.",
+      "evidence_id": "rna-structure-aido-release"
+    },
+    {
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "strategy_id": "split-strategy-random",
+      "note": "Random 100-nt transcript fragments; paper describes BLAST filtering of similar test fragments and test missingness from read downsampling. Released files: 14049/1756/3095; the appendix’s initial counts do not fully reconcile.",
+      "evidence_id": "rna-structure-beacon-task"
+    },
+    {
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "strategy_id": "split-strategy-similarity",
+      "note": "Random 100-nt transcript fragments; paper describes BLAST filtering of similar test fragments and test missingness from read downsampling. Released files: 14049/1756/3095; the appendix’s initial counts do not fully reconcile.",
+      "evidence_id": "rna-structure-beacon-task"
     }
   ],
   "split_designs": [
@@ -389721,6 +390961,24 @@
       "selection_rule": "Validation-selected checkpoint; native classification MCC and regression MSE defaults.",
       "interpretation": "No biological identity holdout established. These native splits do not adopt Genos-m’s conflicting 80/20 or unspecified whole-cohort folds.",
       "sort_order": 1100
+    },
+    {
+      "id": "design-aido-rna-das",
+      "name": "AIDO.RNA: fixed Das structural targets",
+      "layer": "generation",
+      "partition_rule": "Released integer split manifest: 4025/100/98 sequences; the pinned loader additionally filters training sequences to ≤200 nt. The 80%-sequence-cluster IDs are not disjoint across partitions.",
+      "selection_rule": "Use the provided validation set; a complete historical training/checkpoint search is not specified.",
+      "interpretation": "Sequence indices and exact strings are disjoint. This does not establish family/organism/structural-fold or pretraining independence.",
+      "sort_order": 1200
+    },
+    {
+      "id": "design-beacon-ssi",
+      "name": "BEACON SSI: fragments, similarity filtering and missingness",
+      "layer": "supervised",
+      "partition_rule": "Random 100-nt transcript fragments; paper describes BLAST filtering of similar test fragments and test missingness from read downsampling. Released files: 14049/1756/3095; the appendix’s initial counts do not fully reconcile.",
+      "selection_rule": "Validation-selected checkpoint using the released r^2 metric (squared Pearson); only missing input positions are scored.",
+      "interpretation": "Fragment splitting does not establish transcript/gene holdout. Exact-string audit finds seven train/validation duplicates, zero train/test or validation/test duplicates; approximate-similarity filtering was not rerun.",
+      "sort_order": 1201
     }
   ],
   "split_design_evaluations": [
@@ -390219,6 +391477,14 @@
     {
       "design_id": "design-prok-gener-native",
       "evaluation_id": "prokaryotic-gener-tasks"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "evaluation_id": "aido-rna-structure"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "evaluation_id": "beacon-structure"
     }
   ],
   "split_design_protocols": [
@@ -394521,6 +395787,14 @@
     {
       "design_id": "design-bacbench-phenotype",
       "protocol_id": "public-bacbench-gideon-hemolysis"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "protocol_id": "beacon-structural-imputation-finetune"
     }
   ],
   "split_design_strategies": [
@@ -395095,6 +396369,18 @@
     {
       "design_id": "design-prok-gener-native",
       "strategy_id": "split-strategy-random"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "strategy_id": "split-strategy-released"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "strategy_id": "split-strategy-random"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "strategy_id": "split-strategy-similarity"
     }
   ],
   "split_design_evidence": [
@@ -397637,6 +398923,66 @@
       "design_id": "design-prok-gener-native",
       "field": "interpretation",
       "evidence_id": "microbial-policy-gener-scorer"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "field": "partition_rule",
+      "evidence_id": "rna-structure-aido-release"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "field": "selection_rule",
+      "evidence_id": "rna-structure-aido-release"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "field": "interpretation",
+      "evidence_id": "rna-structure-aido-release"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "field": "partition_rule",
+      "evidence_id": "rna-structure-beacon-task"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "field": "selection_rule",
+      "evidence_id": "rna-structure-beacon-task"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "field": "interpretation",
+      "evidence_id": "rna-structure-beacon-task"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "field": "partition_rule",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "field": "interpretation",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "field": "partition_rule",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "field": "interpretation",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "design_id": "design-aido-rna-das",
+      "field": "partition_rule",
+      "evidence_id": "rna-structure-aido-filter"
+    },
+    {
+      "design_id": "design-beacon-ssi",
+      "field": "selection_rule",
+      "evidence_id": "rna-structure-beacon-code"
     }
   ],
   "split_synthesis_sections": [
@@ -403544,6 +404890,36 @@
       "checked": "2026-11-27",
       "evidence_id": "completion-nt-gue-H4",
       "sort_order": 16
+    },
+    {
+      "id": "split-rna-structure-aido",
+      "title": "AIDO.RNA inverse folding",
+      "release_name": "Pinned sequence metadata and integer split manifest",
+      "evaluation_id": "aido-rna-structure",
+      "status": "measured",
+      "finding": "overlap",
+      "scope": "Complete selected sequence/split metadata; no model inference or coordinate archive scan.",
+      "method": "Exact case-sensitive released sequence strings; AIDO additionally compares supplied integer cluster IDs. No sequence alignments, reverse-complement test or pretraining comparison.",
+      "conclusion": "No shared exact sequence strings or manifest indices. Train/test share 12 released 80%-identity cluster IDs; this fixed split is not a disjoint holdout of those clusters.",
+      "limitations": "Shared cluster IDs are not a fresh alignment result. No new approximate similarity, homology, physical structure or model-performance audit; sequence overlap alone does not measure score inflation.",
+      "checked": "2026-12-01",
+      "evidence_id": "rna-structure-aido-data",
+      "sort_order": 1200
+    },
+    {
+      "id": "split-rna-structure-beacon",
+      "title": "BEACON structural-score imputation",
+      "release_name": "Official Google Drive CSV partitions",
+      "evaluation_id": "beacon-structure",
+      "status": "measured",
+      "finding": "overlap",
+      "scope": "Complete three official 100-nt sequence / observed-score / target CSVs.",
+      "method": "Exact case-sensitive released sequence strings; AIDO additionally compares supplied integer cluster IDs. No sequence alignments, reverse-complement test or pretraining comparison.",
+      "conclusion": "Seven distinct exact sequences cross train/validation. None cross train/test or validation/test. Only 1780 of 3095 test rows contain missing-position targets; the released scorer evaluates 123314 nucleotide values.",
+      "limitations": "Shared cluster IDs are not a fresh alignment result. No new approximate similarity, homology, physical structure or model-performance audit; sequence overlap alone does not measure score inflation.",
+      "checked": "2026-12-01",
+      "evidence_id": "rna-structure-beacon-data",
+      "sort_order": 1201
     }
   ],
   "split_audit_tasks": [
@@ -408028,6 +409404,24 @@
       "variant_id": "gue-H4-native-release",
       "note": "GUE native partitions; no model-specific cohort is inferred.",
       "evidence_id": "completion-nt-gue-H4"
+    },
+    {
+      "id": "split-rna-structure-aido-task",
+      "audit_id": "split-rna-structure-aido",
+      "task_id": "aido-rna-inverse-folding",
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "variant_id": null,
+      "note": "Only the named released partitions and inspected axes, not all historical paper cohorts or pretraining data.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-task",
+      "audit_id": "split-rna-structure-beacon",
+      "task_id": "beacon-structural-imputation",
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "variant_id": null,
+      "note": "Only the named released partitions and inspected axes, not all historical paper cohorts or pretraining data.",
+      "evidence_id": "rna-structure-beacon-data"
     }
   ],
   "split_partitions": [
@@ -416000,6 +417394,66 @@
       "row_unit": "sequence rows",
       "detail": "Native GUE train partition, before source-specific probe/fine-tuning changes.",
       "evidence_id": "completion-nt-gue-H4"
+    },
+    {
+      "id": "split-rna-structure-aido-train",
+      "audit_id": "split-rna-structure-aido",
+      "name": "train",
+      "row_count": 4025,
+      "unique_sequences": 4025,
+      "row_unit": "RNA sequences",
+      "detail": "{\"rows\": 4025, \"unique_sequences\": 4025, \"min_length\": 11, \"max_length\": 4455, \"sequence_clusters_80\": 957, \"rows_at_most_200_nt\": 2660}",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-validation",
+      "audit_id": "split-rna-structure-aido",
+      "name": "validation",
+      "row_count": 100,
+      "unique_sequences": 100,
+      "row_unit": "RNA sequences",
+      "detail": "{\"rows\": 100, \"unique_sequences\": 100, \"min_length\": 11, \"max_length\": 714, \"sequence_clusters_80\": 70, \"rows_at_most_200_nt\": 92}",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-test",
+      "audit_id": "split-rna-structure-aido",
+      "name": "test",
+      "row_count": 98,
+      "unique_sequences": 98,
+      "row_unit": "RNA sequences",
+      "detail": "{\"rows\": 98, \"unique_sequences\": 98, \"min_length\": 19, \"max_length\": 159, \"sequence_clusters_80\": 29, \"rows_at_most_200_nt\": 98}",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-train",
+      "audit_id": "split-rna-structure-beacon",
+      "name": "train",
+      "row_count": 14049,
+      "unique_sequences": 14034,
+      "row_unit": "100-nt fragments",
+      "detail": "{\"rows\": 14049, \"unique_sequences\": 14034, \"sequence_length\": 100, \"scored_missing_positions\": 463314, \"fragments_with_missing_positions\": 14049, \"fragments_without_missing_positions\": 0, \"fragments_with_all_positions_missing\": 0, \"missing_positions_min\": 12, \"missing_positions_max\": 48, \"all_sequence_and_track_lengths_match\": true, \"all_missing_targets_nonnegative\": true, \"all_observed_values_equal_target\": true}",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-validation",
+      "audit_id": "split-rna-structure-beacon",
+      "name": "validation",
+      "row_count": 1756,
+      "unique_sequences": 1756,
+      "row_unit": "100-nt fragments",
+      "detail": "{\"rows\": 1756, \"unique_sequences\": 1756, \"sequence_length\": 100, \"scored_missing_positions\": 57804, \"fragments_with_missing_positions\": 1756, \"fragments_without_missing_positions\": 0, \"fragments_with_all_positions_missing\": 0, \"missing_positions_min\": 15, \"missing_positions_max\": 48, \"all_sequence_and_track_lengths_match\": true, \"all_missing_targets_nonnegative\": true, \"all_observed_values_equal_target\": true}",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-test",
+      "audit_id": "split-rna-structure-beacon",
+      "name": "test",
+      "row_count": 3095,
+      "unique_sequences": 3093,
+      "row_unit": "100-nt fragments",
+      "detail": "{\"rows\": 3095, \"unique_sequences\": 3093, \"sequence_length\": 100, \"scored_missing_positions\": 123314, \"fragments_with_missing_positions\": 1780, \"fragments_without_missing_positions\": 1315, \"fragments_with_all_positions_missing\": 714, \"missing_positions_min\": 0, \"missing_positions_max\": 100, \"all_sequence_and_track_lengths_match\": true, \"all_missing_targets_nonnegative\": true, \"all_observed_values_equal_target\": true}",
+      "evidence_id": "rna-structure-beacon-data"
     }
   ],
   "split_comparisons": [
@@ -425609,6 +427063,123 @@
       "right_affected": 10491,
       "note": "Cross-release comparison. Full pools are identical and sequences unique; this count does not assert overlap within either release.",
       "evidence_id": "completion-nt-gue-H4"
+    },
+    {
+      "id": "split-rna-structure-aido-train-validation-exact",
+      "audit_id": "split-rna-structure-aido",
+      "left_partition_id": "split-rna-structure-aido-train",
+      "right_partition_id": "split-rna-structure-aido-validation",
+      "overlap_type": "exact-sequence",
+      "shared_count": 0,
+      "unit": "distinct exact RNA sequence strings",
+      "left_affected": null,
+      "right_affected": null,
+      "note": "Exact strings only; not reverse-complement or approximate similarity.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-train-validation-cluster80",
+      "audit_id": "split-rna-structure-aido",
+      "left_partition_id": "split-rna-structure-aido-train",
+      "right_partition_id": "split-rna-structure-aido-validation",
+      "overlap_type": "released-sequence-cluster",
+      "shared_count": 42,
+      "unit": "shared supplied 80%-identity cluster IDs",
+      "left_affected": null,
+      "right_affected": null,
+      "note": "Equality of cluster_seqid0.8 IDs in released metadata; clustering/alignment was not rerun.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-train-test-exact",
+      "audit_id": "split-rna-structure-aido",
+      "left_partition_id": "split-rna-structure-aido-train",
+      "right_partition_id": "split-rna-structure-aido-test",
+      "overlap_type": "exact-sequence",
+      "shared_count": 0,
+      "unit": "distinct exact RNA sequence strings",
+      "left_affected": null,
+      "right_affected": null,
+      "note": "Exact strings only; not reverse-complement or approximate similarity.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-train-test-cluster80",
+      "audit_id": "split-rna-structure-aido",
+      "left_partition_id": "split-rna-structure-aido-train",
+      "right_partition_id": "split-rna-structure-aido-test",
+      "overlap_type": "released-sequence-cluster",
+      "shared_count": 12,
+      "unit": "shared supplied 80%-identity cluster IDs",
+      "left_affected": null,
+      "right_affected": null,
+      "note": "Equality of cluster_seqid0.8 IDs in released metadata; clustering/alignment was not rerun.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-validation-test-exact",
+      "audit_id": "split-rna-structure-aido",
+      "left_partition_id": "split-rna-structure-aido-validation",
+      "right_partition_id": "split-rna-structure-aido-test",
+      "overlap_type": "exact-sequence",
+      "shared_count": 0,
+      "unit": "distinct exact RNA sequence strings",
+      "left_affected": null,
+      "right_affected": null,
+      "note": "Exact strings only; not reverse-complement or approximate similarity.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-validation-test-cluster80",
+      "audit_id": "split-rna-structure-aido",
+      "left_partition_id": "split-rna-structure-aido-validation",
+      "right_partition_id": "split-rna-structure-aido-test",
+      "overlap_type": "released-sequence-cluster",
+      "shared_count": 3,
+      "unit": "shared supplied 80%-identity cluster IDs",
+      "left_affected": null,
+      "right_affected": null,
+      "note": "Equality of cluster_seqid0.8 IDs in released metadata; clustering/alignment was not rerun.",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-train-validation-exact",
+      "audit_id": "split-rna-structure-beacon",
+      "left_partition_id": "split-rna-structure-beacon-train",
+      "right_partition_id": "split-rna-structure-beacon-validation",
+      "overlap_type": "exact-sequence",
+      "shared_count": 7,
+      "unit": "distinct exact RNA sequence strings",
+      "left_affected": 7,
+      "right_affected": 7,
+      "note": "Exact strings only; not reverse-complement or approximate similarity.",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-train-test-exact",
+      "audit_id": "split-rna-structure-beacon",
+      "left_partition_id": "split-rna-structure-beacon-train",
+      "right_partition_id": "split-rna-structure-beacon-test",
+      "overlap_type": "exact-sequence",
+      "shared_count": 0,
+      "unit": "distinct exact RNA sequence strings",
+      "left_affected": 0,
+      "right_affected": 0,
+      "note": "Exact strings only; not reverse-complement or approximate similarity.",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-validation-test-exact",
+      "audit_id": "split-rna-structure-beacon",
+      "left_partition_id": "split-rna-structure-beacon-validation",
+      "right_partition_id": "split-rna-structure-beacon-test",
+      "overlap_type": "exact-sequence",
+      "shared_count": 0,
+      "unit": "distinct exact RNA sequence strings",
+      "left_affected": 0,
+      "right_affected": 0,
+      "note": "Exact strings only; not reverse-complement or approximate similarity.",
+      "evidence_id": "rna-structure-beacon-data"
     }
   ],
   "split_audit_files": [
@@ -433327,6 +434898,66 @@
       "row_count": 11679,
       "scope": "Complete file streamed and checked against its previously recorded hash; no raw copy retained.",
       "evidence_id": "completion-nt-gue-H4"
+    },
+    {
+      "id": "split-rna-structure-aido-aido-das_split.pt",
+      "audit_id": "split-rna-structure-aido",
+      "partition_id": null,
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/das_split.pt",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "sha256": "1ba684092ca833fcfd38d744ec10a047f16ffef778ec05e71d10c70a6ad3f1dd",
+      "bytes": 13308,
+      "row_count": null,
+      "scope": "Complete file",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-aido-aido-processed_df.csv",
+      "audit_id": "split-rna-structure-aido",
+      "partition_id": null,
+      "url": "https://huggingface.co/datasets/genbio-ai/rna-inverse-folding/blob/3e3433d19bed39e4f680961f3a84e7fb1e44f57c/processed_df.csv",
+      "revision": "3e3433d19bed39e4f680961f3a84e7fb1e44f57c",
+      "sha256": "730b0c4e3d1f61a5132643d0ec0bba8f17c13a6a66ba005087479531a3131cef",
+      "bytes": 3698514,
+      "row_count": 4223,
+      "scope": "Complete file",
+      "evidence_id": "rna-structure-aido-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-beacon-train.csv",
+      "audit_id": "split-rna-structure-beacon",
+      "partition_id": "split-rna-structure-beacon-train",
+      "url": "https://drive.google.com/file/d/1vUaLgZifmzWzu3oshvIOOqnJGoarLvMP/view",
+      "revision": null,
+      "sha256": "956a878772589bd488f7d7fa165f8469dcc91a0ce189a97eb8089df11f38f547",
+      "bytes": 16887835,
+      "row_count": 14049,
+      "scope": "Complete file",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-beacon-val.csv",
+      "audit_id": "split-rna-structure-beacon",
+      "partition_id": "split-rna-structure-beacon-validation",
+      "url": "https://drive.google.com/file/d/1wB1BHDk4No_Fr3Qaf9JToy3rYePMpULP/view",
+      "revision": null,
+      "sha256": "de54c7e2dd32838666cc9fdbb9e19c6f8fafcfa141a5ca2ea00172f4883e5f77",
+      "bytes": 2111172,
+      "row_count": 1756,
+      "scope": "Complete file",
+      "evidence_id": "rna-structure-beacon-data"
+    },
+    {
+      "id": "split-rna-structure-beacon-beacon-test.csv",
+      "audit_id": "split-rna-structure-beacon",
+      "partition_id": "split-rna-structure-beacon-test",
+      "url": "https://drive.google.com/file/d/19ZENmgtgaEHIAV0UtHaClQ5YvjpS4vIx/view",
+      "revision": null,
+      "sha256": "7fe71898c79624b423fff11cf912e07192e70e34c9935ce18eceefc999cf9327",
+      "bytes": 3685968,
+      "row_count": 3095,
+      "scope": "Complete file",
+      "evidence_id": "rna-structure-beacon-data"
     }
   ],
   "split_examples": [
@@ -444876,6 +446507,16 @@
       "protocol_id": "public-bacbench-gideon-hemolysis",
       "evaluation_id": "bacbench",
       "evidence_id": "microbial-policy-bacbench-gideon"
+    },
+    {
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "evaluation_id": "aido-rna-structure",
+      "evidence_id": "rna-structure-aido-task"
+    },
+    {
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "evaluation_id": "beacon-structure",
+      "evidence_id": "rna-structure-beacon-head"
     }
   ],
   "protocol_training_components": [
@@ -459899,6 +461540,24 @@
       "rationale": "The evaluated input contains assembled mature-transcript sequence or variable transcript constructs. Source-specific suffix truncation and region-selecting adapters remain explicit. Ordinary downstream probes remain pretraining evaluations.",
       "evidence_id": "final-pgb-primary-methods",
       "attribution": "curatorial"
+    },
+    {
+      "id": "aido-rna-inverse-folding-conditional-diffusion--post-rna-structure--all",
+      "protocol_id": "aido-rna-inverse-folding-conditional-diffusion",
+      "component_id": "post-rna-structure",
+      "population_id": null,
+      "rationale": "Structural information is an explicit inference input: a 3D backbone-derived representation for inverse folding, or observed experimental reactivity scores for imputation. This is additional structural conditioning, not a sequence-only probe or external folding diagnostic.",
+      "evidence_id": "rna-structure-aido-task",
+      "attribution": "curatorial"
+    },
+    {
+      "id": "beacon-structural-imputation-finetune--post-rna-structure--all",
+      "protocol_id": "beacon-structural-imputation-finetune",
+      "component_id": "post-rna-structure",
+      "population_id": null,
+      "rationale": "Structural information is an explicit inference input: a 3D backbone-derived representation for inverse folding, or observed experimental reactivity scores for imputation. This is additional structural conditioning, not a sequence-only probe or external folding diagnostic.",
+      "evidence_id": "rna-structure-beacon-head",
+      "attribution": "curatorial"
     }
   ],
   "policy_selections": [
@@ -460065,6 +461724,13 @@
   ],
   "evaluation_summary": [
     {
+      "id": "aido-rna-structure",
+      "name": "AIDO.RNA structural generation",
+      "status": "audited",
+      "catalogued_tasks": 1,
+      "classifications": 5
+    },
+    {
       "id": "aido2-evals",
       "name": "AIDO.DNA2 evaluations",
       "status": "audited",
@@ -460091,6 +461757,13 @@
       "status": "audited",
       "catalogued_tasks": 12,
       "classifications": 10
+    },
+    {
+      "id": "beacon-structure",
+      "name": "BEACON structural-score imputation",
+      "status": "audited",
+      "catalogued_tasks": 1,
+      "classifications": 5
     },
     {
       "id": "bend",
@@ -558369,6 +560042,117 @@
         "trainingComponents": [
           "mid-genomic"
         ]
+      },
+      {
+        "id": "aido-rna-inverse-folding",
+        "features": [
+          "rna"
+        ],
+        "mode": 1,
+        "source": 5,
+        "groupedFeatures": [
+          "rna-features"
+        ],
+        "output": "output-sequence",
+        "contextProtocols": [],
+        "protein": false,
+        "mappings": [
+          {
+            "row": "unknown",
+            "name": "Taxa not specified by source",
+            "basis": "metadata gap",
+            "url": "https://github.com/eric-czech/marin-glm/blob/main/data/rna-structure-inspections.json",
+            "clade": "unknown",
+            "allSpeciesRow": "unknown",
+            "note": "The inspected table supplies PDB IDs, Rfam/equivalence/cluster annotations and sequences, but no organism identifiers. No chain-level PDB-to-organism expansion is claimed.",
+            "population": null,
+            "evidence": "rna-structure-aido-data",
+            "supporting": [
+              "rna-structure-aido-data"
+            ],
+            "features": [
+              "rna"
+            ],
+            "groupedFeatures": [
+              "rna-features"
+            ],
+            "trainingAssignments": [
+              {
+                "protocol": "aido-rna-inverse-folding-conditional-diffusion",
+                "component": "post-rna-structure",
+                "population": null,
+                "rationale": "Structural information is an explicit inference input: a 3D backbone-derived representation for inverse folding, or observed experimental reactivity scores for imputation. This is additional structural conditioning, not a sequence-only probe or external folding diagnostic.",
+                "evidence": "rna-structure-aido-task",
+                "collections": [
+                  "aido-rna-structure"
+                ]
+              }
+            ],
+            "trainingComponents": [
+              "post-rna-structure"
+            ]
+          }
+        ],
+        "trainingComponents": [
+          "post-rna-structure"
+        ]
+      },
+      {
+        "id": "beacon-structural-imputation",
+        "features": [
+          "rna"
+        ],
+        "mode": 0,
+        "source": 5,
+        "groupedFeatures": [
+          "rna-features"
+        ],
+        "output": "output-sampled-positions",
+        "contextProtocols": [],
+        "protein": false,
+        "mappings": [
+          {
+            "row": "mammalia-sp-9606",
+            "name": "Homo sapiens",
+            "taxonomy": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=9606",
+            "species": "Homo sapiens",
+            "speciesId": 9606,
+            "clade": "mammalia-sp-9606",
+            "allSpeciesRow": "mammalia-sp-9606",
+            "basis": "source-defined population",
+            "url": "https://papers.nips.cc/paper_files/paper/2024/file/a8ea503d91320fcfe12cba61c8a6d285-Paper-Datasets_and_Benchmarks_Track.pdf#page=17",
+            "note": "Human HEK293 transcript fragments; a cell-line assay context, not a separate species.",
+            "population": "human",
+            "evidence": "rna-structure-beacon-task",
+            "supporting": [
+              "rna-structure-beacon-task"
+            ],
+            "features": [
+              "rna"
+            ],
+            "groupedFeatures": [
+              "rna-features"
+            ],
+            "trainingAssignments": [
+              {
+                "protocol": "beacon-structural-imputation-finetune",
+                "component": "post-rna-structure",
+                "population": null,
+                "rationale": "Structural information is an explicit inference input: a 3D backbone-derived representation for inverse folding, or observed experimental reactivity scores for imputation. This is additional structural conditioning, not a sequence-only probe or external folding diagnostic.",
+                "evidence": "rna-structure-beacon-head",
+                "collections": [
+                  "beacon-structure"
+                ]
+              }
+            ],
+            "trainingComponents": [
+              "post-rna-structure"
+            ]
+          }
+        ],
+        "trainingComponents": [
+          "post-rna-structure"
+        ]
       }
     ],
     "features": [
@@ -558485,6 +560269,12 @@
         "label": "Chromatin boundaries",
         "group": "Regulation",
         "definition": "TAD/insulation boundaries and associated genomic intervals."
+      },
+      {
+        "id": "rna",
+        "label": "RNA sequence",
+        "group": "RNA",
+        "definition": "RNA sequence or transcript fragments whose coding/noncoding class is not resolved for the complete evaluation cohort."
       },
       {
         "id": "mrna",
@@ -558616,6 +560406,7 @@
       {
         "label": "RNA",
         "ids": [
+          "rna",
           "mrna",
           "lncrna",
           "ncrna",
@@ -566650,6 +568441,12 @@
             ],
             "nematoda|tfbs": [
               675
+            ],
+            "unknown|rna": [
+              740
+            ],
+            "mammalia-sp-9606|rna": [
+              741
             ]
           },
           "rowTasks": {
@@ -566989,7 +568786,8 @@
               736,
               737,
               738,
-              739
+              739,
+              741
             ],
             "rodentia": [
               8,
@@ -567827,7 +569625,8 @@
               575,
               576,
               682,
-              683
+              683,
+              740
             ]
           }
         },
@@ -576912,6 +578711,12 @@
             ],
             "nematoda-sp-6239|tfbs": [
               675
+            ],
+            "unknown|rna": [
+              740
+            ],
+            "mammalia-sp-9606|rna": [
+              741
             ]
           },
           "rowTasks": {
@@ -577251,7 +579056,8 @@
               736,
               737,
               738,
-              739
+              739,
+              741
             ],
             "mammalia-sp-10090": [
               8,
@@ -578333,7 +580139,8 @@
               575,
               576,
               682,
-              683
+              683,
+              740
             ]
           }
         },
@@ -597278,6 +599085,12 @@
             ],
             "nematoda-sp-6239|tfbs": [
               675
+            ],
+            "unknown|rna": [
+              740
+            ],
+            "mammalia-sp-9606|rna": [
+              741
             ]
           },
           "rowTasks": {
@@ -597617,7 +599430,8 @@
               736,
               737,
               738,
-              739
+              739,
+              741
             ],
             "mammalia-sp-10090": [
               8,
@@ -599245,7 +601059,8 @@
               575,
               576,
               682,
-              683
+              683,
+              740
             ]
           }
         }
