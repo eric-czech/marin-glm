@@ -74,7 +74,8 @@ def populate(d):
         'Public upstream experimental results; prepare and verify variant labels, the scoring cohort and sequence windows. This is the only selected task requiring upstream input preparation.',
         ['https://www.nature.com/articles/s41586-024-08388-8','https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE270424',CARBON+'vep_eval.py'])
     d['policy_selections']=rows
-    next(r for r in d['metadata'] if r['key']=='updated')['value']='2026-11-30'
+    updated=next(r for r in d['metadata'] if r['key']=='updated')
+    updated['value']=max(updated['value'],'2026-11-30')
     return d
 
 

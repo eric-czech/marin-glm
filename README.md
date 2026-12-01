@@ -115,6 +115,8 @@ Coverage defaults to twenty-two columns organized as **training stage → data g
 
 The detailed **Retrieval / context length** feature remains linked to qualifying protocols, with population restrictions. Sequence-only context arms populate midtraining; native functional-track comparisons retain their posttraining measurement columns. Long inputs, embedding-database retrieval and training-context checkpoint comparisons alone do not qualify. [Assignments and exclusions](docs/context-evaluations.md).
 
+The structural-information column includes **AIDO.RNA inverse folding** and **BEACON structural-score imputation**, with papers, model summaries, public data/code links and measured release checks. Structural conditioning, sampled-position scoring and sequence-only RNA benchmarks remain distinct. [Task definitions and release findings](docs/rna-structural-evaluations.md).
+
 [Output audit and source decisions](docs/output-audit.md) explains the important distinctions, including SpliceAI/SpliceAI2, GeneCAD, NTv3, BEND, routing/SAE analyses and sequence diagnostics.
 
 ## Provenance and projects
