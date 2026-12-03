@@ -156,6 +156,10 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .dna-labels dt {font-weight:600}
 .dna-labels dd {margin:0}
 @media(max-width:800px){.head-architecture .dna-labels {grid-template-columns:1fr}}
+.dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
+.dna-objective span {white-space:nowrap}
+.dna-train .dna-loss {row-gap:5px}
+.dna-example {margin:4px 0;padding-left:9px;border-left:3px solid #b4cdbd}
 </style>
 </head>
 <body>
@@ -264,10 +268,22 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
       <div>Compute base CE on p. Gradients flow through both m and R.</div>
       <small>At inference only, optionally zero m<sub>k</sub> here for types absent from the joint call.</small></div>
   </div>
-  <div class="dna-train"><h3>Training losses <small>Sum per window, then average over windows</small></h3>
-    <dl><dt>Window CE</dt><dd>−log P<sub>j</sub> for bitmask j = Σ<sub>k=0…4</sub> 2<sup>k</sup> y<sub>k</sub>. Any overlap sets y<sub>k</sub> = 1.</dd>
-    <dt>Base CE × λ</dt><dd>Average −log p<sub>i,label</sub> within each observed class, then across classes, including <code>neutral</code>.</dd>
-    <dt>Coordinate loss × β</dt><dd>Average −log Σ<sub>i : labelᵢ=k</sub> A<sub>ki</sub> over present functional classes. Zero on <code>neutral</code> windows.</dd></dl>
+  <div class="dna-train">
+    <h3>Training objective</h3>
+    <div class="dna-objective">
+      <strong>ℒ = mean<sub>w</sub> [ ℒ<sub>win</sub>(w) <span>+ λ ℒ<sub>base</sub>(w)</span> <span>+ β ℒ<sub>coord</sub>(w) ]</span></strong>
+      <small>Equal weight per window w. Example weights λ = 1, β = 0.1.</small>
+    </div>
+    <dl class="dna-loss">
+      <dt>ℒ<sub>win</sub> · Window CE</dt>
+      <dd>−log P<sub>j</sub> for the observed joint state j. Set bit k if any base has functional label k. No bits set means j = 0 (<code>neutral</code>).</dd>
+      <dt>ℒ<sub>base</sub> · Base CE</dt>
+      <dd><b>First, average within each label.</b> For label k, let I<sub>k</sub> be its labeled positions in this window. Compute e<sub>k</sub> = mean<sub>i ∈ I<sub>k</sub></sub> (−log p<sub>ik</sub>).<br>
+      <b>Then, average the e<sub>k</sub> equally.</b> Include <code>neutral</code> if present. Skip labels with no bases.
+      <div class="dna-example">Example with 1 <code>cds</code>, 9 <code>utr</code> and 90 <code>neutral</code> bases. Each label gets ⅓ of the base loss weight. Each individual base gets ⅓, 1/27 or 1/270, respectively.</div></dd>
+      <dt>ℒ<sub>coord</sub> · Attention</dt>
+      <dd>For each present functional class k, sum its query’s attention over I<sub>k</sub> and take −log of that sum. Average across those classes. There is no <code>neutral</code> query, so this loss is zero on an entirely <code>neutral</code> window.</dd>
+    </dl>
     <h3>Backpropagation into the window head <small>Two paths from nucleotide labels</small></h3>
     <dl class="dna-grad"><dt>Via probabilities</dt><dd>Base CE → p → <b>m → P → s → h → attention</b> (Q, key and value projections)</dd>
     <dt>Via positions</dt><dd>Coordinate loss → <b>A → Q and key projection</b> → changes which bases contribute to S = AV on the next pass</dd></dl>
@@ -386,7 +402,9 @@ def training_loss(head, H, y, dense_weight=1., attention_weight=0.1):
         prob = out[&quot;base&quot;].gather(-1, y[..., None]).squeeze(-1)
         nll = -prob.clamp_min(1e-30).log()
         sums = torch.zeros_like(counts).scatter_add_(1, y, nll)
-        base_ce = ((sums / counts.clamp_min(1)).sum(1) / observed.sum(1)).mean()
+        class_means = sums / counts.clamp_min(1)             # [B,6], absent = 0
+        per_window = class_means.sum(1) / observed.sum(1)    # only count present labels
+        base_ce = per_window.mean()
 
     batch, kind = present.nonzero(as_tuple=True)
     on_type = y[batch] == kind[:, None]
