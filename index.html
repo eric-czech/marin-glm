@@ -169,6 +169,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .dna-op div {font-size:13.5px}
 .dna-out {grid-area:out;background:#dfefe5;border-color:#a8c7b5}
 .dna-link {grid-area:link;align-self:center;display:grid;text-align:center;color:#245a44}
+.query-net .dna-marginal {font-weight:750;color:#14583f}
 .dna-link b + b,.dna-grad dt {color:#643d80}
 .dna-out div,.dna-gated div {font-size:13.5px}
 .dna-train h4:nth-of-type(2) {margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
@@ -395,12 +396,12 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
       <div>One logit per exact combination. State 0 is <code>neutral</code>.</div>
       <div><strong>P = softmax(z + b)</strong> <code>[32]</code>.</div>
       <div>Offsets b <code>[32]</code> are zero during training. Fit them optionally afterward.</div>
-      <div>Class marginals m = Pᵀ C <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
+      <div>Class marginals <strong class="dna-marginal">m = Pᵀ C</strong> <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
       <small>m₀ = P₀ for <code>neutral</code>. Window-only inference ends here.</small></div>
-    <div class="dna-link" aria-hidden="true"><b>m →</b><b>← ∇</b></div>
+    <div class="dna-link" aria-hidden="true"><b class="dna-marginal">m →</b><b>← ∇</b></div>
     <div class="dna-gated">
       <b>↓ R × window marginals → base probabilities p <code>[L,6]</code></b>
-      <div>Broadcast m<sub>k</sub> over L positions for k = 1…5.</div>
+      <div>Broadcast <strong class="dna-marginal">m<sub>k</sub></strong> over L positions for k = 1…5.</div>
       <div><strong>p<sub>ik</sub> = m<sub>k</sub> r<sub>ik</sub> ≤ m<sub>k</sub></strong> &nbsp; · &nbsp; p<sub>i0</sub> = 1 − Σ<sub>k=1…5</sub> p<sub>ik</sub></div>
       <div>Compute base CE on p. Gradients flow through both m and R.</div>
       <small>At inference only, optionally zero m<sub>k</sub> here for types absent from the joint call.</small></div>
