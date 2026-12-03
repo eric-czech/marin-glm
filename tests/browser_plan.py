@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page.on('request',lambda r:network.append(r.url) if r.url.startswith(('http:','https:')) else None)
     url=(ROOT/'index.html').as_uri()
     page.goto(url);page.wait_for_selector('.plan-mark')
-    assert page.locator('#navigation a').all_text_contents()==['Planning','Architecture','Evaluations','Splits','Sources']
+    assert page.locator('#navigation a').all_text_contents()==['Planning','Architecture','Evaluations','Annotations','Splits','Sources']
     assert page.locator('#navigation a[aria-current="page"]').inner_text()=='Planning'
     assert page.locator('#page-title').inner_text()=='Planning'
     assert 'Audit notes' not in page.locator('body').inner_text()
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     assert page.locator('.plan-construction-mark').count()==0
 
     page.locator('#navigation [data-view="architecture"]').click()
-    assert page.locator('#page-title').inner_text()=='Architecture'
+    page.get_by_role('heading',name='Architecture',exact=True).wait_for()
     tabs=page.locator('#section-navigation')
     assert tabs.locator('a').all_text_contents()==['Base language model','Genomic annotation classifier']
     assert page.locator('.base-architecture figure').count()==2
@@ -32,6 +32,11 @@ with sync_playwright() as p:
     assert page.locator('.head-architecture figure').is_visible()
     page.go_back()
     page.wait_for_selector('.base-architecture')
+    assert page.locator('#coverage').is_hidden()
+
+    page.locator('#navigation [data-view="annotations"]').click()
+    page.get_by_role('heading',name='Annotations',exact=True).wait_for()
+    assert page.get_by_role('button',name='Mammals, CDS, 11 of 11 matrix species with native evidence').is_visible()
     assert page.locator('#coverage').is_hidden()
 
     page.locator('#navigation [data-view="evaluations"]').click();page.wait_for_selector('.coverage-dot')
