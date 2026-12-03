@@ -165,7 +165,7 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Backbone pretraining and supervised annotation of genomic windows across species.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
+    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations"].includes(state.view);
     let subpages=[],current='',label='Section pages';
@@ -183,8 +183,8 @@
         return {id,name,href:'#'+params};
       });
     }else if(state.view==='architecture'){
-      current=state.archView==='classifier'?'classifier':'base';label='Architecture pages';
-      subpages=[['base','Base language model'],['classifier','Genomic annotation classifier']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
+      current=state.archView==='base'?'base':'classifier';label='Architecture pages';
+      subpages=[['classifier','Genomic annotation classifier'],['base','Base language model']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
     }else if(state.view==='splits'){
       current=state.splitAudit?'checks':state.splitDesign?'strategies':['contamination','checks'].includes(state.splitSection)?state.splitSection:state.splitSection?'strategies':'contamination';label='Splits pages';
       subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
@@ -414,9 +414,21 @@
   function renderOther(){
     if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc});return;}
     if(state.view==="architecture"){
-      const id=state.archView==='classifier'?'classifier':'base';
+      const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
+      const copy=$("other-view").querySelector('.copy-code');
+      if(copy)copy.addEventListener('click',async()=>{
+        const code=copy.closest('.head-code').querySelector('pre code');
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent='Copied';
+        } catch {
+          window.getSelection().selectAllChildren(code);
+          copy.textContent='Selected · copy manually';
+        }
+        setTimeout(()=>{copy.textContent='Copy code';},2200);
+      });
       return;
     }
     if(state.view==='plan'){planExplorer.render();return;}

@@ -33,9 +33,6 @@
  .dna-link {display:none}.dna-train dl {grid-template-columns:1fr}
  .dna-train dt:not(:first-child) {margin-top:4px}
 }
-.head-architecture .head-code {margin-top:20px}
-.head-architecture .head-code summary {cursor:pointer; color:var(--accent); font-weight:600}
-.head-architecture pre {padding:14px; overflow:auto; background:var(--soft); border:1px solid var(--line); font-size:13px}
 .head-architecture :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
@@ -53,7 +50,7 @@
 .arch-model > p,.arch-model > details > ul {max-width:84ch;margin:10px 0 14px}
 .arch-model > h3 {margin:23px 0 7px;font-size:17px}
 .arch-model details > summary {cursor:pointer;font-weight:600;color:var(--accent)}
-.arch-model .arch-brief,.arch-model .arch-note,.arch-model .head-code {border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:white}
+.arch-model .arch-brief {border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:white}
 .arch-model .arch-brief {border-left:3px solid var(--accent)}
 .arch-model details > ul {padding-left:1.35em}
 .arch-model details li + li {margin-top:6px}
@@ -87,3 +84,18 @@
  .lm-block {justify-content:space-evenly;gap:2px}
  .lm-block b {padding:3px 5px}
 }
+
+/* Full-height Python example. Only long lines scroll inside the panel. */
+.head-code {background:#14232c;color:#e5edf1;border-radius:7px;overflow:hidden}
+.head-code .code-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 15px;background:#20343f;color:#cbdde5;font-size:13px;font-weight:600}
+.head-code .copy-code {color:#e5edf1;border:1px solid #738c99;border-radius:4px;background:transparent;min-height:30px;padding:3px 10px;font-size:13px}
+.head-code .copy-code:hover {background:#365361}
+.head-code :focus-visible {outline:2px solid #88e3de;outline-offset:-2px}
+.head-code pre {padding:15px 18px 20px;margin:0;overflow:auto;tab-size:4;color-scheme:dark}
+.head-code pre code {font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:inherit;white-space:pre}
+.head-code .py-keyword {color:#dfacff}
+.head-code .py-type {color:#75e0c5}
+.head-code .py-call {color:#8ecfff}
+.head-code .py-string {color:#c8e799}
+.head-code .py-literal {color:#ffc18a}
+.head-code .py-comment {color:#a1b8c5;font-style:italic}
