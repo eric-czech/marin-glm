@@ -31,7 +31,7 @@
         "Eukaryotes",
         "Animals",
         "Vertebrates",
-        "Fishes"
+        "Fish"
       ],
       "leads": [
         7955,
@@ -273,13 +273,13 @@
     "fowl": "Landfowl & waterfowl",
     "perching-birds": "Perching birds",
     "other-birds": "Other birds",
-    "otomorpha": "Carps, catfishes, herrings & relatives",
-    "percomorphs": "Percomorph fishes",
+    "otomorpha": "Carp, catfish, herring & relatives",
+    "percomorphs": "Percomorph fish",
     "salmon-relatives": "Salmon, trout, pike & relatives",
-    "other-ray-finned": "Other ray-finned fishes",
+    "other-ray-finned": "Other ray-finned fish",
     "reptiles": "Non-avian reptiles",
     "amphibians": "Amphibians",
-    "other-fishes": "Other fishes",
+    "other-fishes": "Other fish",
     "lepidoptera": "Butterflies & moths",
     "diptera": "Flies & mosquitoes",
     "hymenoptera": "Bees, wasps & ants",
@@ -440,8 +440,8 @@
     "otomorpha": {
       "branch": "fishes",
       "group": "otomorpha",
-      "label": "Carps, catfishes, herrings & relatives",
-      "description": "Carps, minnows, catfishes, tetras, herrings and relatives.",
+      "label": "Carp, catfish, herring & relatives",
+      "description": "Carp, minnows, catfish, tetras, herring and relatives.",
       "include": [
         186634
       ],
@@ -450,8 +450,8 @@
     "percomorphs": {
       "branch": "fishes",
       "group": "percomorphs",
-      "label": "Percomorph fishes",
-      "description": "Perch relatives span cichlids, killifishes, tunas, seahorses and flatfishes.",
+      "label": "Percomorph fish",
+      "description": "Perch relatives span cichlids, killifish, tuna, seahorses and flatfish.",
       "include": [
         1489872
       ],
@@ -470,7 +470,7 @@
     "other-ray-finned": {
       "branch": "fishes",
       "group": "other-ray-finned",
-      "label": "Other ray-finned fishes",
+      "label": "Other ray-finned fish",
       "description": "Includes cods, eels, sturgeons, gars and bonytongues.",
       "include": [
         7898
@@ -484,8 +484,8 @@
     "other-fishes": {
       "branch": "fishes",
       "group": "other-fishes",
-      "label": "Other fishes",
-      "description": "Cartilaginous, jawless and lobe-finned fishes.",
+      "label": "Other fish",
+      "description": "Cartilaginous, jawless and lobe-finned fish.",
       "include": [
         7742
       ],
