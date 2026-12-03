@@ -8,6 +8,7 @@
 .query-net figcaption strong {font-size:17px}
 .query-net small,.query-net figcaption span,.dna-key {font-size:12px;font-weight:400;color:var(--muted)}
 .query-net code {font:13px ui-monospace,monospace;color:#314654}
+.dna-phylo {margin:4px 0;padding-left:9px;border-left:3px solid #6e8579;font-size:13.5px}
 .query-net .dna-intent {margin:5px 0 0;font-size:13px;line-height:1.4}
 .dna-paths .dna-intent {border-top:1px solid #0002;padding-top:5px}
 .dna-fork {width:100%;height:17px;display:block;color:#6e8579}
