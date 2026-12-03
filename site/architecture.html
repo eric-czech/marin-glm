@@ -106,7 +106,8 @@
   <h3>Model design</h3>
   <p>The <b>primary goal</b> is to give the annotation classifier enough context to recognize functional sequence at single-nucleotide resolution and enough throughput to screen whole genomes across species. The <b>secondary goal</b> is sequence completion. A hybrid model lets us ask how well the same backbone can both recognize a feature and predict its sequence.</p>
   <ul>
-    <li><b>Fast inference.</b> Choose sequence layers and expert routing for high throughput and low memory use at long context lengths. Compare bases per second and peak memory on the same hardware at comparable annotation accuracy.</li>
+    <li><b>Fixed inference budget.</b> Set a ceiling on screening time per million bases on the target hardware. Within that limit, tune the architecture and training data mixture to maximize average performance across the five functional types.</li>
+    <li><b>Fast inference.</b> Choose sequence layers and expert routing that keep bidirectional passes fast and memory use low at long context lengths.</li>
     <li><b>Bidirectional context.</b> Pretrain on diverse DNA by predicting masked bases from both flanks. Use one token per nucleotide and roughly 131 kb of context. For screening, return one representation per base so the classifier can score windows of different lengths within that context.</li>
     <li><b>Balanced recognition.</b> Under a fixed training compute budget, use the classifier’s predictions to sample underrepresented features more often. Accept a modest drop in accuracy on abundant, well-annotated <code>cds</code> if larger gains on rarer features, such as distal <code>enhancer</code> regions, improve performance across the five types on average.</li>
     <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, ask whether a window contains a given feature. For completion, give the hybrid a prefix and score how well it predicts the observed continuation at bases labeled with that feature.</li>
@@ -141,6 +142,7 @@
 
   <h4>Experimental directions</h4>
   <ul>
+    <li><b>Scaling under the inference budget.</b> At each training budget, compare model sizes and token counts at equal training FLOPs (IsoFLOP). Expect to overtrain smaller, faster models by using more tokens than would be compute-optimal for their size. Include these runs when fitting scaling laws to estimate the gains from longer training at fixed screening cost.</li>
     <li><b>Objective mix.</b> Vary the fraction r of training examples used for CLM and use the rest for MLM. Compare at equal training compute, since bidirectional examples require two passes through each sequence layer.</li>
     <li><b>Layer mix.</b> Vary the proportion of NSA layers independently of r. Use the all-Mamba core as the screening baseline. Test whether gains from sparse attention justify its inference cost.</li>
     <li><b>Feature balance.</b> Compare changes in annotation and completion separately for <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code> and <code>ncrna</code>. Within each task, give each feature equal weight in the summary and report <code>neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve held-out test clades for the final comparison.</li>
