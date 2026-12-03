@@ -218,9 +218,9 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
       <div class="dna-op"><b>Five-query cross-attention</b>
         <div>Learned Q <code>[5,d]</code>; K, V = two Linear(D,d)(X) <code>[L,d]</code> each</div>
         <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[5,L]</code> → S = AV <code>[5,d]</code></div>
-        <div>Row s<sub>k</sub> <code>[d]</code> summarizes the window for type k.</div></div>
-      <div class="dna-op"><b>Functional gate</b><div>Flatten S <code>[5d]</code> → Linear(5d,1) → sigmoid → <b>g = 1 − n</b></div></div>
-      <div class="dna-op"><b>Type scores given function</b><div>Each s<sub>k</sub> → Linear<sub>k</sub>(d,1) → sigmoid → a<sub>k</sub></div>
+        <div>Row s<sub>k</sub> <code>[d]</code> summarizes type k. Flatten all five → h <code>[5d]</code>.</div></div>
+      <div class="dna-op"><b>Functional gate</b><div>h <code>[5d]</code> → Linear(5d,1) → sigmoid → <b>g = 1 − n</b></div></div>
+      <div class="dna-op"><b>Type scores given function</b><div>h <code>[5d]</code> → Linear(5d,5) → sigmoid → a <code>[5]</code></div>
         <div>q<sub>k</sub> = a<sub>k</sub> / Z; &nbsp; Z = 1 − ∏<sub>j</sub>(1 − a<sub>j</sub>) excludes all five flags off.</div></div>
     </section>
     <section class="dna-base">
@@ -251,7 +251,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <ul>
     <li><strong>Labels and resolution.</strong> One token and one training label per nucleotide: neutral, promoter, enhancer, coding sequence (CDS), untranslated region (UTR), or non-coding RNA (ncRNA). A single overlapping base makes a window positive for its type; several types can occur in a window. An entirely neutral window contains only neutral labels. This six-class design assumes complete, mutually exclusive base annotations. Missing annotation alone cannot establish neutrality.</li>
     <li><strong>Context and directionality.</strong> Use roughly 131 kb of DNA at single-nucleotide resolution. Mix causal (CLM) and masked (MLM) language modeling during pretraining. Each Bi-Mamba or native sparse attention (NSA) layer runs once for CLM. For MLM, run the same layer weights in both directions, align states by genomic position, and average before the next layer. Default to bidirectional states and compare the same query readout on causal states.</li>
-    <li><strong>Inference budget.</strong> Freeze the pretrained backbone initially. Add five learned queries during supervised training, one per functional type. Screening reads all base states with five queries; only training and optional localization need the six-way nucleotide classifier. The outputs require neither promoter counts nor transcript-isoform reconstruction.</li>
+    <li><strong>Inference budget.</strong> Freeze the pretrained backbone initially. Add five learned queries during supervised training, one per functional type. The gate and each type classifier read all five summaries. Screening reads all base states with five queries; only training and optional localization need the six-way nucleotide classifier. The outputs require neither promoter counts nor transcript-isoform reconstruction.</li>
     <li><strong>Dense supervision.</strong> The window gate caps each base’s functional-class probability. Nucleotide cross-entropy backpropagates through the gate into the window head. A second training signal rewards each present type’s query for attention mass on its annotated positions. Average the nucleotide loss within each observed class, then across classes within the window, then across windows. Neutral participates when present. This gives a one-base overlap its own class contribution without letting a single high nucleotide score drive the window call.</li>
   </ul>
 
@@ -276,8 +276,7 @@ class GenomicHead(nn.Module):
         self.value = nn.Linear(width, d, bias=False)
         self.query = nn.Parameter(torch.randn(5, d) * 0.02)
         self.functional = nn.Linear(5 * d, 1)
-        self.type_weight = nn.Parameter(torch.randn(5, d) / d**0.5)
-        self.type_bias = nn.Parameter(torch.zeros(5))
+        self.type_logits = nn.Linear(5 * d, 5)
         self.base = nn.Linear(width, 6)
 
     def forward(self, H, dense=False, absent=None):
@@ -287,8 +286,9 @@ class GenomicHead(nn.Module):
         scores = self.query @ K.transpose(1, 2) / K.size(-1)**0.5
         log_A = scores.float().log_softmax(-1)            # [B,5,L]
         S = log_A.exp().to(V.dtype) @ V                   # [B,5,d]
-        f = self.functional(S.flatten(1)).float()         # [B,1]
-        t = ((S * self.type_weight).sum(-1) + self.type_bias).float()
+        summaries = S.flatten(1)                        # [B,5*d]
+        f = self.functional(summaries).float()          # [B,1]
+        t = self.type_logits(summaries).float()         # [B,5]
         # Stable log Z: add the five disjoint first-active-type cases.
         log_off = F.logsigmoid(-t)
         prefix = F.pad(log_off.cumsum(-1)[:, :-1], (1, 0))
