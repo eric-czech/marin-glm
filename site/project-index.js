@@ -39,6 +39,7 @@ function projectRows(index,view,expanded,visible){
     row.indexPath=row.sub?[{id:row.sub,label:row.sub}]:[];
     row.displayParent=row.branch;
     const path=index.branches[row.branch]||[];
+    row.domain=path[0] || (row.branch==="viruses"?"Viruses":"");
     row.displayPath=[row.branch];
     if(path[0]==="Eukaryotes"){
       row.displayPath.push("eukaryota",({"Green plants":"plants",Animals:"animals",Fungi:"fungi"})[path[1]]||"other-euk");
@@ -46,17 +47,27 @@ function projectRows(index,view,expanded,visible){
   }
   return rows;
 }
-const indexWidths=n=>n>1060?[118,107,251]:n>740?[104,92,208]:[96,88,181];
-const indexCorner=(extra="")=>'<th class="matrix-division" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">Species or group'+(extra?'<small>'+extra+'</small>':'')+'</th>';
+const indexRailWidth=18;
+const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
+const indexCorner=(extra="")=>'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">Species or group'+(extra?'<small>'+extra+'</small>':'')+'</th>';
 function matrixIndex(entry,{esc,count=""}){
-  const r=entry.row, hint=r.hint?'<small>'+esc(r.hint)+'</small>':'';
+  const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
   const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
   const common=r.common?'<small>'+esc(r.common)+'</small>':'';
   const title=esc(r.label);
   let content=r.source&&r.kind==='species'?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
   if(r.canExpand)content='<button type="button" class="project-toggle" data-expand-organisms="'+esc(r.id)+'" aria-expanded="'+!!r.expanded+'" aria-label="'+esc(r.label)+' · '+r.ids.length+' species">'+title+'</button>';
   const examples=r.source&&r.kind!=='species'?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">'+common+'</a>':common;
-  return lane("division",entry.divisionSpan,hint+esc(r.lane))+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
+  // One continuous rail spans the visible rows. Short sections use horizontal
+  // labels so filtering down to one species never stretches the row.
+  const domain=esc(r.domain), attr=' data-domain="'+domain+'"';
+  const vertical=domain && r.lane!==r.domain && entry.domainSpan>=4;
+  const rail=entry.domainSpan?'<th class="matrix-domain"'+attr+' scope="rowgroup" rowspan="'+entry.domainSpan+
+    '" title="'+(domain||'No shared lineage')+'" aria-label="'+(domain||'No shared lineage')+'">'+
+    (vertical?'<span>'+domain+'</span>':'')+'</th>':'';
+  const label=domain===esc(r.lane)?'<b class="domain-name"'+attr+'>'+domain+'</b>':
+    (domain && entry.domainSpan && !vertical?'<small class="domain-name"'+attr+'>'+domain+'</small>':'')+hint+esc(r.lane);
+  return rail+lane("division",entry.divisionSpan,label)+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
     '<th class="matrix-organism '+(!r.sub?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
     '" scope="row" colspan="'+(r.sub?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+examples+'</span>'+count+'</div></th>';
 }

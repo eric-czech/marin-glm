@@ -18,11 +18,13 @@ def check_sticky_headers(page):
         const corner=rect(w.querySelector('thead .matrix-organism'));
         const label=rect(w.querySelector('tbody .matrix-organism.wide'));
         const aligned=Math.abs(corner.left-label.left)<1;
+        const rail=rect(w.querySelector('.matrix-domain span'));
+        const visible=rail.top>=corner.bottom && rail.top<corner.bottom+12 && rail.left>=rect(w).left;
         const scrolled=w.scrollTop>0 && w.scrollLeft>0;
         w.scrollTop=0; w.scrollLeft=0;
-        return {pinned,aligned,scrolled,tiers:rows.length};
+        return {pinned,aligned,visible,scrolled,tiers:rows.length};
     }""")
-    assert result==dict(pinned=True,aligned=True,scrolled=True,tiers=3), result
+    assert result==dict(pinned=True,aligned=True,visible=True,scrolled=True,tiers=3), result
 
 
 with sync_playwright() as p:

@@ -124,7 +124,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .at-main{min-width:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .at-scroll{overflow:auto;height:min(500px,65dvh);position:relative;scrollbar-gutter:stable}
 .at-caption{padding:6px 9px;background:#f4f7f4}
-.at-matrix{--division-width:96px;--group-width:88px;--matrix-header-height:32px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:708px;width:100%;font-size:12px}
+.at-matrix{--division-width:calc(96px + var(--rail-width));--group-width:88px;--matrix-header-height:32px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(708px + var(--rail-width));width:100%;font-size:12px}
 .at-matrix thead th{position:sticky;top:0;height:32px;background:#e6efe9;z-index:6;text-align:center;font-size:11px;border-bottom:1px solid #aabeb4;padding:3px}
 .at-matrix thead :is(.matrix-division,.matrix-organism){z-index:8;text-align:left;padding-left:7px}
 .at-matrix tbody :is(.matrix-division,.matrix-group){vertical-align:top;padding:6px;font-size:11px}
@@ -300,13 +300,30 @@ button.project-toggle[aria-expanded=true]::before{transform:rotate(135deg)}
 button.project-toggle:hover{color:#12655a;text-decoration:underline}
 button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px}
 .matrix-index-sticky,.project-name{font-style:normal}
+/* A row-spanning cell keeps the domain color unbroken across branch boundaries. */
+:is(.matrix-domain,.domain-name){--rail:#95a29e;--rail-bg:#eef2f0;--rail-ink:#4d605b}
+[data-domain="Eukaryotes"]{--rail:#47847e;--rail-bg:#dcece8;--rail-ink:#225e59}
+[data-domain="Bacteria"]{--rail:#b28143;--rail-bg:#f4ead8;--rail-ink:#765120}
+[data-domain="Archaea"]{--rail:#9072a8;--rail-bg:#eee5f4;--rail-ink:#654981}
+[data-domain="Viruses"]{--rail:#6585b9;--rail-bg:#e5ebf5;--rail-ink:#395985}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) tbody th.matrix-domain{
+  position:sticky;left:0;z-index:5;padding:0;vertical-align:top;border:none;
+  background:var(--rail-bg);box-shadow:inset 3px 0 var(--rail);color:var(--rail-ink)
+}
+.matrix-domain>span{
+  display:block;position:sticky;top:calc(var(--matrix-header-height,0px) + 7px);
+  writing-mode:vertical-rl;white-space:nowrap;margin:7px 0 7px 3px;
+  font:600 10px/15px system-ui,sans-serif;letter-spacing:.035em
+}
+.matrix-index-sticky .domain-name{color:var(--rail-ink);font-weight:600}
+tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
 @media(max-width:780px){
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody :is(.matrix-division,.matrix-group){position:static}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:0}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:var(--rail-width)}
 }
 @media(max-width:490px){
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(-1 * var(--group-width))}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
 }
 </style>
@@ -765,6 +782,7 @@ function projectRows(index,view,expanded,visible){
     row.indexPath=row.sub?[{id:row.sub,label:row.sub}]:[];
     row.displayParent=row.branch;
     const path=index.branches[row.branch]||[];
+    row.domain=path[0] || (row.branch==="viruses"?"Viruses":"");
     row.displayPath=[row.branch];
     if(path[0]==="Eukaryotes"){
       row.displayPath.push("eukaryota",({"Green plants":"plants",Animals:"animals",Fungi:"fungi"})[path[1]]||"other-euk");
@@ -772,17 +790,27 @@ function projectRows(index,view,expanded,visible){
   }
   return rows;
 }
-const indexWidths=n=>n>1060?[118,107,251]:n>740?[104,92,208]:[96,88,181];
-const indexCorner=(extra="")=>'<th class="matrix-division" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">Species or group'+(extra?'<small>'+extra+'</small>':'')+'</th>';
+const indexRailWidth=18;
+const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
+const indexCorner=(extra="")=>'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">Species or group'+(extra?'<small>'+extra+'</small>':'')+'</th>';
 function matrixIndex(entry,{esc,count=""}){
-  const r=entry.row, hint=r.hint?'<small>'+esc(r.hint)+'</small>':'';
+  const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
   const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
   const common=r.common?'<small>'+esc(r.common)+'</small>':'';
   const title=esc(r.label);
   let content=r.source&&r.kind==='species'?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
   if(r.canExpand)content='<button type="button" class="project-toggle" data-expand-organisms="'+esc(r.id)+'" aria-expanded="'+!!r.expanded+'" aria-label="'+esc(r.label)+' · '+r.ids.length+' species">'+title+'</button>';
   const examples=r.source&&r.kind!=='species'?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">'+common+'</a>':common;
-  return lane("division",entry.divisionSpan,hint+esc(r.lane))+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
+  // One continuous rail spans the visible rows. Short sections use horizontal
+  // labels so filtering down to one species never stretches the row.
+  const domain=esc(r.domain), attr=' data-domain="'+domain+'"';
+  const vertical=domain && r.lane!==r.domain && entry.domainSpan>=4;
+  const rail=entry.domainSpan?'<th class="matrix-domain"'+attr+' scope="rowgroup" rowspan="'+entry.domainSpan+
+    '" title="'+(domain||'No shared lineage')+'" aria-label="'+(domain||'No shared lineage')+'">'+
+    (vertical?'<span>'+domain+'</span>':'')+'</th>':'';
+  const label=domain===esc(r.lane)?'<b class="domain-name"'+attr+'>'+domain+'</b>':
+    (domain && entry.domainSpan && !vertical?'<small class="domain-name"'+attr+'>'+domain+'</small>':'')+hint+esc(r.lane);
+  return rail+lane("division",entry.divisionSpan,label)+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
     '<th class="matrix-organism '+(!r.sub?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
     '" scope="row" colspan="'+(r.sub?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+examples+'</span>'+count+'</div></th>';
 }
@@ -843,8 +871,9 @@ window.coverageSizeColumns=function(table,available,fixedWidths,minimum){
   const fixed=fixedWidths.reduce((a,b)=>a+b,0),base=widths.reduce((a,b)=>a+b,0),width=Math.max(fixed+base,available),extra=widths.length?(width-fixed-base)/widths.length:0;
   table.style.width=width+'px';table.style.minWidth=(fixed+base)+'px';
   table.querySelectorAll('col').forEach((col,i)=>col.style.width=(i<fixedWidths.length?fixedWidths[i]:widths[i-fixedWidths.length]+extra)+'px');
-  table.style.setProperty('--division-width',fixedWidths[0]+'px');
-  table.style.setProperty('--group-width',fixedWidths[1]+'px');
+  table.style.setProperty('--rail-width',fixedWidths[0]+'px');
+  table.style.setProperty('--division-width',(fixedWidths[0]+fixedWidths[1])+'px');
+  table.style.setProperty('--group-width',fixedWidths[2]+'px');
 };
 // One projection supplies both graphics. Policy choices are applied afterwards,
 // to the underlying organism/protocol assignments rather than the rolled-up row.
@@ -876,10 +905,12 @@ window.coverageProjection=function(db,taskList,populations,state={}){
   return {view,field,grouped,rows,features,rowTasks,cells,usedMaps};
 };
 window.coverageIndexLayout=function(rows){
-  const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,divisionSpan:0,groupSpan:0}));
-  let divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
+  const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,domainSpan:0,divisionSpan:0,groupSpan:0}));
+  let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
   out.forEach((e,i)=>{
-    const division=e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
+    if(i===0||e.row.domain!==rows[i-1].domain)domainStart=i;
+    out[domainStart].domainSpan++;
+    const division=e.row.domain+'|'+e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
     if(i===0||division!==previousDivision)divisionStart=i;
     if(i===0||group!==previousGroup)groupStart=i;
     out[divisionStart].divisionSpan++;out[groupStart].groupSpan++;
@@ -981,7 +1012,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     $('.coverage-key').textContent=(grouped?'Columns group training data by stage. ':'Columns describe genomic features. ')+'Each symbol is one task. Select a cell to list its tasks.';
     table.setAttribute('aria-label',grouped?'Tasks by biological division, training stage and training data':'Tasks by biological division and genomic feature');
     const corner=indexCorner('Unique tasks per row');
-    table.innerHTML='<colgroup><col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map((entry,index)=>{
+    table.innerHTML='<colgroup><col><col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map((entry,index)=>{
       const r=entry.row,groups=r.displayPath.join(' ');
       const count=`<button type="button" class="coverage-row-count" data-select-row="${esc(r.id)}" title="Show matching tasks" aria-label="${esc('Show '+rowTasks[r.id].length+' matching tasks: '+r.displayLineage+'; '+r.label)}">${rowTasks[r.id].length}</button>`;
       return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.clade)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;
@@ -1205,7 +1236,7 @@ function createPlanExplorer(root,{db,esc,tasks,taskList,coverageMatrix}){
       <div class="plan-legend-line"><strong>Evaluation source (shape)</strong>${db.coverage.sources.map(s=>`<span class="plan-legend">${shape(s.shape)}${esc(s.label)}</span>`).join('')}</div>
       <div class="plan-options"><details class="policy-selection-details"><summary>Selected tasks and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore policy selection</button><p>Checkbox changes affect this browser view only. The published policy is stored in the <a href="data/catalogue.sqlite">database</a>.</p></details>
       <label class="plan-organisms-control">Organisms<select class="plan-organism-view">${matrixViews.map(v=>`<option value="${v.id}" ${v.id===organismView?'selected':''}>${esc(v.label)}</option>`).join('')}</select></label></div>
-      <div class="project-trail"></div><div class="plan-matrix-wrap" tabindex="0" role="region" aria-label="Condensed evaluation policy coverage"><table class="plan-matrix" aria-label="Default evaluation coverage with ID and OD selections"><colgroup><col class="plan-domain-col"><col class="plan-clade-col"><col class="plan-organism-col">${features.map(()=>'<col>').join('')}</colgroup>${coverageHeaderHTML(features,indexCorner(),'plan')}<tbody>${entries.map(entry=>{
+      <div class="project-trail"></div><div class="plan-matrix-wrap" tabindex="0" role="region" aria-label="Condensed evaluation policy coverage"><table class="plan-matrix" aria-label="Default evaluation coverage with ID and OD selections"><colgroup><col><col class="plan-domain-col"><col class="plan-clade-col"><col class="plan-organism-col">${features.map(()=>'<col>').join('')}</colgroup>${coverageHeaderHTML(features,indexCorner(),'plan')}<tbody>${entries.map(entry=>{
         const r=entry.row;
         return `<tr data-plan-row="${esc(r.id)}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc})}${r.cells.map((c,i)=>{
           const n=c.tasks.length,shade=n?Math.min(.17,.025+Math.log2(n+1)*.022):0;
@@ -1354,6 +1385,7 @@ function renderAnnotations(root,{db,esc}){
     const natural=count(picks,q=>role==='OD'&&!records[q].active);
     return `<button class="at-badge ${role}" data-role="${role}" title="${esc(picks.map(q=>name(q)+' · '+status(q)).join(', '))}">${role}${picks.length>1?' '+picks.length:''}${natural?'*':''}</button>`;
   };
+  table.style.setProperty('--rail-width',indexRailWidth+'px');
   function mark(){
     table.querySelectorAll('.at-selected').forEach(b=>b.classList.remove('at-selected'));
     table.querySelector(`[data-at-row="${CSS.escape(current)}"] [data-feature="${f}"]`)?.classList.add('at-selected');
@@ -1367,7 +1399,7 @@ function renderAnnotations(root,{db,esc}){
     });
     rows=projectRows(index,$('.at-view').value,expanded,new Set(ids)).filter(r=>r.ids.length);
     const entries=coverageIndexLayout(rows);
-    table.innerHTML=`<colgroup><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
+    table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
       <thead><tr>${indexCorner().replaceAll('__ROWSPAN__','1')}${fields.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead>
       <tbody>${entries.map(entry=>{
         const r=entry.row,ids=r.ids;

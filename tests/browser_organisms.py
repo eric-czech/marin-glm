@@ -22,6 +22,9 @@ with sync_playwright() as p:
         observed=set(map(tuple,page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')))
         assert observed==expected,(view,len(observed),len(expected))
         assert page.locator('tr[data-taxon]').count()==len({r for r,_,_ in expected})
+        rails=page.locator('.coverage-matrix tbody .matrix-domain')
+        assert rails.evaluate_all('(es)=>es.map(e=>e.dataset.domain)')==['Eukaryotes','Bacteria','Archaea','Viruses','']
+        assert rails.evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==len({r for r,_,_ in expected})
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon] .matrix-organism:not(.wide)').count()
         assert not page.locator('.coverage-division,.coverage-section,a[href="undefined"],a[href="null"]').count()
@@ -33,6 +36,7 @@ with sync_playwright() as p:
     assert 9823 in animals['ids']
     toggle=page.locator(f'button[data-expand-organisms="{rid}"]')
     toggle.click()
+    assert page.locator('.coverage-matrix .matrix-domain').evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==page.locator('tr[data-taxon]').count()
     leaf=C['projectIndex']['species']['9913']['id']
     cell=page.locator(f'.coverage-dot[data-row="{leaf}"]').first
     assert cell.is_visible()
@@ -51,6 +55,8 @@ with sync_playwright() as p:
     assert page.locator('tr[data-at-row]').count()==231
     page.locator('.at-search').fill('10090')
     assert page.locator('tr[data-at-row]').count()==1
+    assert page.locator('.at-matrix .domain-name').inner_text()=='Eukaryotes'
+    assert not page.locator('.at-matrix .matrix-domain span').count()
     page.locator('button[data-feature="Enhancer"]').click()
     assert 'Villar' in page.locator('.at-info').inner_text()
     page.locator('.at-info button[data-pick]').last.evaluate('(b)=>b.click()')

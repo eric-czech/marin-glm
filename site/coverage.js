@@ -37,8 +37,9 @@ window.coverageSizeColumns=function(table,available,fixedWidths,minimum){
   const fixed=fixedWidths.reduce((a,b)=>a+b,0),base=widths.reduce((a,b)=>a+b,0),width=Math.max(fixed+base,available),extra=widths.length?(width-fixed-base)/widths.length:0;
   table.style.width=width+'px';table.style.minWidth=(fixed+base)+'px';
   table.querySelectorAll('col').forEach((col,i)=>col.style.width=(i<fixedWidths.length?fixedWidths[i]:widths[i-fixedWidths.length]+extra)+'px');
-  table.style.setProperty('--division-width',fixedWidths[0]+'px');
-  table.style.setProperty('--group-width',fixedWidths[1]+'px');
+  table.style.setProperty('--rail-width',fixedWidths[0]+'px');
+  table.style.setProperty('--division-width',(fixedWidths[0]+fixedWidths[1])+'px');
+  table.style.setProperty('--group-width',fixedWidths[2]+'px');
 };
 // One projection supplies both graphics. Policy choices are applied afterwards,
 // to the underlying organism/protocol assignments rather than the rolled-up row.
@@ -70,10 +71,12 @@ window.coverageProjection=function(db,taskList,populations,state={}){
   return {view,field,grouped,rows,features,rowTasks,cells,usedMaps};
 };
 window.coverageIndexLayout=function(rows){
-  const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,divisionSpan:0,groupSpan:0}));
-  let divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
+  const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,domainSpan:0,divisionSpan:0,groupSpan:0}));
+  let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
   out.forEach((e,i)=>{
-    const division=e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
+    if(i===0||e.row.domain!==rows[i-1].domain)domainStart=i;
+    out[domainStart].domainSpan++;
+    const division=e.row.domain+'|'+e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
     if(i===0||division!==previousDivision)divisionStart=i;
     if(i===0||group!==previousGroup)groupStart=i;
     out[divisionStart].divisionSpan++;out[groupStart].groupSpan++;
@@ -175,7 +178,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     $('.coverage-key').textContent=(grouped?'Columns group training data by stage. ':'Columns describe genomic features. ')+'Each symbol is one task. Select a cell to list its tasks.';
     table.setAttribute('aria-label',grouped?'Tasks by biological division, training stage and training data':'Tasks by biological division and genomic feature');
     const corner=indexCorner('Unique tasks per row');
-    table.innerHTML='<colgroup><col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map((entry,index)=>{
+    table.innerHTML='<colgroup><col><col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map((entry,index)=>{
       const r=entry.row,groups=r.displayPath.join(' ');
       const count=`<button type="button" class="coverage-row-count" data-select-row="${esc(r.id)}" title="Show matching tasks" aria-label="${esc('Show '+rowTasks[r.id].length+' matching tasks: '+r.displayLineage+'; '+r.label)}">${rowTasks[r.id].length}</button>`;
       return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.clade)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;

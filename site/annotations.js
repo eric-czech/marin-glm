@@ -71,6 +71,7 @@ function renderAnnotations(root,{db,esc}){
     const natural=count(picks,q=>role==='OD'&&!records[q].active);
     return `<button class="at-badge ${role}" data-role="${role}" title="${esc(picks.map(q=>name(q)+' · '+status(q)).join(', '))}">${role}${picks.length>1?' '+picks.length:''}${natural?'*':''}</button>`;
   };
+  table.style.setProperty('--rail-width',indexRailWidth+'px');
   function mark(){
     table.querySelectorAll('.at-selected').forEach(b=>b.classList.remove('at-selected'));
     table.querySelector(`[data-at-row="${CSS.escape(current)}"] [data-feature="${f}"]`)?.classList.add('at-selected');
@@ -84,7 +85,7 @@ function renderAnnotations(root,{db,esc}){
     });
     rows=projectRows(index,$('.at-view').value,expanded,new Set(ids)).filter(r=>r.ids.length);
     const entries=coverageIndexLayout(rows);
-    table.innerHTML=`<colgroup><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
+    table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
       <thead><tr>${indexCorner().replaceAll('__ROWSPAN__','1')}${fields.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead>
       <tbody>${entries.map(entry=>{
         const r=entry.row,ids=r.ids;
