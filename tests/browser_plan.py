@@ -24,9 +24,15 @@ with sync_playwright() as p:
 
     page.locator('#navigation [data-view="architecture"]').click()
     assert page.locator('#page-title').inner_text()=='Architecture'
+    tabs=page.locator('#section-navigation')
+    assert tabs.locator('a').all_text_contents()==['Base language model','Genomic annotation classifier']
+    assert page.locator('.base-architecture figure').count()==2
+    tabs.get_by_text('Genomic annotation classifier').click()
+    assert 'archView=classifier' in page.url
     assert page.locator('.head-architecture figure').is_visible()
+    page.go_back()
+    page.wait_for_selector('.base-architecture')
     assert page.locator('#coverage').is_hidden()
-    assert page.locator('#section-navigation').is_hidden()
 
     page.locator('#navigation [data-view="evaluations"]').click();page.wait_for_selector('.coverage-dot')
     expected=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask,b.querySelector("svg").innerHTML,[...b.classList].filter(c=>c.startsWith("mode-")||["protein","panel"].includes(c)).sort().join(" ")])')
