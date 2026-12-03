@@ -5,16 +5,19 @@ from torch import nn
 from torch.nn import functional as F
 
 TYPES = ("cds", "utr", "promoter", "enhancer", "ncrna")
-CLASSES = ("neutral",) + TYPES  # base IDs and marginal columns
+CLASSES = ("neutral",) + TYPES  # label IDs and marginal columns
 N_TYPES = len(TYPES)
 N_STATES = 1 << N_TYPES
+
 
 @dataclass(frozen=True)
 class HeadConfig:
     num_queries: int = 8          # M, query count
     projection_width: int = 128   # d, projection width
+    coverage_bins: int = 12       # K, positive bins with doubling upper bounds
     alpha: float = 0.25           # maximum deviation of each scale from 1
     bypass_prob: float = 0.10     # per window, during training only
+
 
 class GenomicHead(nn.Module):
     def __init__(self, width, phylo_width, config=HeadConfig()):
@@ -23,6 +26,8 @@ class GenomicHead(nn.Module):
         M, d = config.num_queries, config.projection_width
         if min(M, d, phylo_width) < 1 or not 0 <= config.bypass_prob <= 1:
             raise ValueError("Invalid dimensions or gate bypass probability.")
+        if not 1 <= config.coverage_bins <= 63:
+            raise ValueError("Expected 1 to 63 positive bins.")
         self.phylo = nn.Linear(phylo_width, d, bias=False)
         nn.init.zeros_(self.phylo.weight)                   # start with g = 1
         self.norm = nn.LayerNorm(width)
@@ -30,7 +35,8 @@ class GenomicHead(nn.Module):
         self.value = nn.Linear(width, d, bias=False)
         self.query = nn.Parameter(torch.randn(M, d) * 0.02)
         self.readout = nn.Linear(M * d, N_STATES)  # one row per complete joint state
-        self.base = nn.Linear(d, len(CLASSES))
+        self.coverage = nn.Linear(M * d + 1, N_TYPES * config.coverage_bins)
+        self.base = nn.Linear(d, N_TYPES)
 
         ids = torch.arange(N_STATES)[:, None]
         bits = ((ids >> torch.arange(N_TYPES)) & 1).float()
@@ -54,10 +60,7 @@ class GenomicHead(nn.Module):
         if e.shape != (len(H), self.phylo.in_features):
             raise ValueError("Expected one species embedding per window.")
 
-    def adjust_scores(self, scores, length, offsets):
-        if length < N_TYPES:  # One label per base limits how many types fit.
-            impossible = self.states[:, 1:].sum(1) > length
-            scores = scores.masked_fill(impossible, -torch.inf)
+    def adjust_scores(self, scores, offsets):
         if offsets is not None:
             if self.training or offsets.shape != (N_STATES,):
                 raise ValueError("Offsets require eval mode and one entry per state.")
@@ -66,56 +69,103 @@ class GenomicHead(nn.Module):
                 raise ValueError("Invalid offsets or no allowed state for a window.")
         return scores
 
-    def forward(self, H, e, dense=False, offsets=None, alpha=None):
+    def positive_bins(self, h, L):
+        K = self.config.coverage_bins
+        log_L = h.new_full((len(h), 1), math.log(L))
+        z = self.coverage(torch.cat((h, log_L), dim=1))
+        z = z.float().reshape(len(h), N_TYPES, K)
+        upper = bin_limits(L, K, h.device)
+        lower = F.pad(upper[:-1], (1, 0))
+        return z.masked_fill(upper == lower, -torch.inf)
+
+    def forward(self, H, e, dense=False, offsets=None, alpha=None, *, coverage=False):
         self.check_inputs(H, e)
         X = self.norm(H)
-        K, V = self.key(X), self.value(X)          # [B,L,d]
-        g = self.gate(e, alpha)                    # 1 + α tanh(phylo(e)), or 1
+        keys, V = self.key(X), self.value(X)            # [B,L,d]
+        g = self.gate(e, alpha)                        # shared species scales
 
-        attn = self.query @ K.transpose(1, 2) / math.sqrt(K.size(-1))
-        A = attn.float().softmax(-1)               # [B,M,L], over bases
-        S = A.to(V.dtype) @ V                      # [B,M,d]
-        z = self.readout((S * g).flatten(1))       # one logit per joint state
-        scores = self.adjust_scores(z.float(), H.size(1), offsets)
-        joint = scores.softmax(-1)                 # any feature: 1 - joint[:, 0]
+        attn = self.query @ keys.transpose(1, 2) / math.sqrt(keys.size(-1))
+        A = attn.float().softmax(-1)                   # [B,M,L]
+        h = ((A.to(V.dtype) @ V) * g).flatten(1)       # [B,M*d]
 
-        # Base CE also trains V and g. Skip this branch for window-only inference.
-        base_logits = self.base(V * g).float() if dense else None
-        return dict(scores=scores, joint=joint, base_logits=base_logits,
-                    marginal=joint @ self.states.float(),
-                    calls=self.states[scores.argmax(-1)].bool())
-
-
-def window_targets(y):
-    # y [B,L] is int64. Each observed functional label k sets bit k-1.
-    counts = torch.zeros(len(y), len(CLASSES), dtype=torch.float32, device=y.device)
-    counts.scatter_add_(1, y, torch.ones_like(y, dtype=counts.dtype))
-    present = counts[:, 1:] > 0
-    state = (present.long() << torch.arange(N_TYPES, device=y.device)).sum(1)
-    return state, counts
+        scores = self.adjust_scores(self.readout(h).float(), offsets)
+        joint = scores.softmax(-1)                     # [B,32]
+        bins = self.positive_bins(h, H.size(1)) if coverage else None
+        bases = self.base(V * g).float() if dense else None
+        return dict(scores=scores, joint=joint, marginal=joint @ self.states.float(),
+                    calls=self.states[scores.argmax(-1)].bool(),
+                    bin_logits=bins, base_logits=bases)
 
 
-def balanced_base_ce(logits, y, counts):
-    ce = F.cross_entropy(logits.transpose(1, 2), y, reduction="none")  # [B,L]
-    sums = torch.zeros_like(counts).scatter_add_(1, y, ce)            # [B,6]
-    by_label = sums / counts.clamp_min(1)          # absent labels contribute 0
-    by_window = by_label.sum(1) / (counts > 0).sum(1)
-    return by_window.mean()
+def bin_limits(L, K, device):
+    # Inclusive upper counts floor(L / 2**r) avoid rounding at bin edges.
+    r = torch.arange(K - 1, -1, -1, device=device)
+    return L >> r
 
 
-def training_loss(head, H, e, y, dense_weight=1.0):
-    out = head(H, e, dense=(dense_weight != 0))
-    state, counts = window_targets(y)              # [B], [B,6]
+def coverage_probabilities(out):
+    # [B,5,K+1]. Column 0 means zero coverage of this particular feature.
+    q = out["bin_logits"].softmax(-1)
+    m = out["marginal"][:, 1:, None].clamp(0, 1)
+    return torch.cat((1 - m, m * q), dim=-1)
+
+
+def window_targets(counts):
+    # Column k-1 gives the count for feature ID k. All zeros give state 0.
+    bits = torch.arange(N_TYPES, device=counts.device)
+    return ((counts > 0).long() << bits).sum(1)
+
+
+def coverage_ce(logits, counts, L):
+    upper = bin_limits(L, logits.size(-1), counts.device)
+    present = counts > 0                               # [B,5], from annotations
+    bins = (counts[..., None] > upper).sum(-1)
+    targets = bins.masked_fill(~present, -100)          # CE ignores absent features
+    ce = F.cross_entropy(logits.transpose(1, 2), targets, reduction="none")
+    per_window = ce.sum(1) / present.sum(1).clamp_min(1)
+    return per_window.sum() / present.any(1).sum().clamp_min(1)
+
+
+def balanced_base_ce(logits, y):
+    errors = F.binary_cross_entropy_with_logits(logits, y.float(), reduction="none")
+    per_base = errors.mean(-1, keepdim=True)            # [B,L,1]
+    groups = torch.cat((~y.any(-1, keepdim=True), y), dim=-1)  # neutral first
+    sizes = groups.sum(1)                              # [B,6], groups can overlap
+    per_group = (groups * per_base).sum(1) / sizes.clamp_min(1)
+    return (per_group.sum(1) / (sizes > 0).sum(1)).mean()
+
+
+def objective(out, counts, L, y, dense_weight, coverage_weight):
+    state = window_targets(counts)
     loss = F.cross_entropy(out["scores"], state)
-    if dense_weight != 0:
-        base_ce = balanced_base_ce(out["base_logits"], y, counts)
-        loss = loss + dense_weight * base_ce
+    if dense_weight:
+        loss = loss + dense_weight * balanced_base_ce(out["base_logits"], y)
+    if coverage_weight:
+        loss = loss + coverage_weight * coverage_ce(out["bin_logits"], counts, L)
     return loss, torch.bincount(state, minlength=N_STATES)
+
+
+def training_loss(head, H, e, y=None, *, counts=None, dense_weight=1., coverage_weight):
+    # Supply either multi-hot labels or precomputed counts for window training.
+    B, L, _ = H.shape
+    if y is not None:
+        if y.shape != (B, L, N_TYPES) or y.dtype != torch.bool or counts is not None:
+            raise ValueError("Supply boolean labels [B,L,5] without separate counts.")
+        counts = y.sum(1)
+    elif dense_weight or counts is None:
+        raise ValueError("Counts-only training requires counts and dense_weight=0.")
+    elif (counts.shape != (B, N_TYPES) or counts.dtype != torch.long
+          or ((counts < 0) | (counts > L)).any()):
+        raise ValueError("Expected int64 counts [B,5] between 0 and L.")
+    if dense_weight < 0 or coverage_weight < 0:
+        raise ValueError("Auxiliary weights must be nonnegative.")
+    out = head(H, e, dense=bool(dense_weight), coverage=bool(coverage_weight))
+    return objective(out, counts, L, y, dense_weight, coverage_weight)
 
 
 @torch.no_grad()
 def fit_offsets(scores, target, tol=1e-6, max_steps=500):
-    # Cached unadjusted logits [N,32]. Length masks are already -inf.
+    # Fit the mean joint probabilities on a cache of unadjusted logits [N,32].
     if scores.ndim != 2 or scores.size(1) != N_STATES or scores.size(0) == 0:
         raise ValueError("Expected a nonempty [windows,states] cache.")
     t = target.to(device=scores.device, dtype=torch.float64)
@@ -140,22 +190,23 @@ def fit_offsets(scores, target, tol=1e-6, max_steps=500):
     raise ValueError("Frequency fit did not converge. Check support and step limit.")
 
 
-def example(encoder_states, species_embeddings, species_ids, start, stop, y):
-    # H [B,L,D] covers only the scored bases. y [B,L] labels that slice.
+def example(encoder_states, species_embeddings, species_ids, start, stop, y, mu):
+    # y [B,L,5] contains overlapping boolean labels for this slice.
     H = encoder_states[:, start:stop].detach().float()
     e = species_embeddings[species_ids].to(H.device).float()
     head = GenomicHead(H.size(-1), e.size(-1)).to(H.device)
-    loss, batch_counts = training_loss(head, H, e, y)
+    loss, state_counts = training_loss(head, H, e, y, coverage_weight=mu)
     loss.backward()
+    # Without positions, pass counts=y.sum(1), dense_weight=0, coverage_weight=mu.
 
-    # Illustrate the readouts. In practice, use a trained checkpoint here.
+    # Illustrate inference. Use a trained checkpoint in practice.
     head.eval()
     with torch.no_grad():
-        out = head(H, e)                          # window-only screening
+        out = head(H, e)                          # no coverage or nucleotide readout
         any_feature = 1 - out["joint"][:, 0]
-        cds_and_utr = out["joint"][:, 3::4].sum(-1)  # both low bits on
-        bases = head(H, e, dense=True)["base_logits"].softmax(-1)
-        # Optional: fit b on a cache of unadjusted scores from representative windows.
-        # b = fit_offsets(torch.cat(cached_batches), target_freq)
-        # out = head(H, e, offsets=b)
-    return any_feature, cds_and_utr, bases
+        cds_and_utr = out["joint"][:, 3::4].sum(-1)
+        # Optional prevalence adjustment: pass offsets=fit_offsets(cache, target).
+        detailed = head(H, e, coverage=True, dense=True)
+        coverage = coverage_probabilities(detailed)       # [B,5,K+1]
+        bases = detailed["base_logits"].sigmoid()         # [B,L,5]
+    return any_feature, cds_and_utr, coverage, bases

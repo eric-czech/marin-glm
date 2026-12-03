@@ -162,42 +162,53 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .query-net small,.query-net figcaption span,.dna-key {font-size:12px;font-weight:400;color:var(--muted)}
 .query-net code {font:13px ui-monospace,monospace;color:#314654}
 .dna-phylo {margin:4px 0;padding-left:9px;border-left:3px solid #6e8579;font-size:13.5px}
-.query-net .dna-intent {margin:5px 0 0;font-size:13px;line-height:1.4}
-.dna-paths .dna-intent {border-top:1px solid #0002;padding-top:5px}
 .dna-fork {width:100%;height:17px;display:block;color:#6e8579}
-.dna-paths {display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:0 8px}
-.dna-win {background:#eff6f1;border-color:#b4cdbd}
-.dna-base {background:#f4f1f9;border-color:#cbbfd9}
-.dna-paths section {display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;min-width:0;padding:7px 10px;border-style:solid;border-width:1px;border-radius:4px}
-.query-net h4 {display:flex;align-items:baseline;gap:1px 8px;flex-wrap:wrap;font-size:16px;margin:0}
-.dna-op {padding:4px 0}
-.dna-op+.dna-op {border-top:1px solid #0001}
-.dna-op div {font-size:13.5px}
-.query-net .dna-marginal,.query-net .dna-marginal code {color:var(--muted)}
-.dna-grad dt:nth-of-type(2) {color:#14583f}
-.dna-grad dt:nth-of-type(3) {color:#643d80}
-.dna-train h4:nth-of-type(2) {margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
-.dna-train {padding:8px 12px 5px}
-.dna-train dl {display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:3px 0;font-size:13.5px}
+.dna-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"window window local" "split split down" "presence coverage base";column-gap:7px;margin:0 8px}
+.dna-window {grid-area:window;background:#eff6f1;border-color:#b4cdbd}
+.dna-local,.dna-base {background:#f4f1f9;border-color:#cbbfd9}
+.dna-local {grid-area:local}
+.dna-split {grid-area:split}
+.dna-down {grid-area:down}
+.dna-win {grid-area:presence;background:#e2f2e8;border-color:#9dbfab}
+.dna-cover {grid-area:coverage;background:#edf5f9;border-color:#b1ccd8}
+.dna-base {grid-area:base}
+.dna-paths section {min-width:0;padding:7px 10px;border-style:solid;border-width:1px;border-radius:4px;font-size:13.5px}
+.query-net h4 {display:flex;align-items:baseline;gap:1px 8px;flex-wrap:wrap;font-size:16px;margin:0 0 4px}
+.query-net .dna-paths p {font-size:13px;margin:4px 0 0;line-height:1.4}
+.dna-paths .dna-marginal,.dna-paths .dna-result {border-top:1px solid #0002;margin-top:5px;padding-top:5px}
+.dna-marginal {color:var(--muted)}
+.dna-train {padding:8px 12px;border-top:1px solid var(--line)}
+.dna-train dl {display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:4px 0;font-size:13.5px}
 .dna-train dt {font-weight:600}.dna-train dd {margin:0}
-.dna-key {padding:3px 12px 6px}
-@container(max-width:700px){
- .dna-paths {grid-template-columns:1fr;gap:4px}
- .dna-fork {display:none}.dna-encoder {margin-bottom:5px}
- .dna-train dl {grid-template-columns:1fr}
- .dna-train dt:not(:first-child) {margin-top:4px}
-}
+.dna-loss dt:nth-of-type(1),.dna-win h4 {color:#14583f}
+.dna-loss dt:nth-of-type(2),.dna-cover h4 {color:#214e70}
+.dna-loss dt:nth-of-type(3),.dna-base h4 {color:#643d80}
+.dna-key {padding:6px 12px}
 .arch-model :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
-.dna-train .dna-loss {row-gap:5px}
-.dna-example {margin:4px 0;padding-left:9px;border-left:3px solid #b4cdbd}
-.dna-params {padding:6px 12px;border-block:1px solid var(--line);font-size:13.5px}
-.dna-params dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 12px;margin:5px 0}
-.dna-params dl div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px;padding:3px 6px;background:var(--soft)}
-.dna-params dd {margin:0;font-variant-numeric:tabular-nums}
-@container(max-width:980px){.dna-params dl {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container(max-width:690px){.dna-params dl {grid-template-columns:1fr}}
+.dna-example {margin-top:3px;padding-left:9px;border-left:3px solid #b4cdbd}
+.dna-params {padding:6px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.dna-params .dna-table {width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;margin:4px 0 6px;font-size:13px}
+.dna-table th,.dna-table td {position:static;text-align:left;line-height:1.4;white-space:normal;overflow-wrap:anywhere;padding:3px 7px;border-bottom:1px solid var(--line)}
+.dna-table th {background:var(--soft)}
+.dna-table th:first-child {width:40%}
+.dna-table td:last-child {font-variant-numeric:tabular-nums}
+@container(max-width:800px){
+ .dna-paths {grid-template-columns:1fr 1fr;grid-template-areas:"window window" "split split" "presence coverage" "local base"}
+ .query-net > .dna-fork,.dna-down {display:none}
+ .dna-local,.dna-base {margin-top:7px}
+ .dna-encoder {margin-bottom:7px}
+}
+@container(max-width:550px){
+ .dna-paths {grid-template-columns:1fr;grid-template-areas:"window" "presence" "coverage" "local" "base";gap:4px}
+ .dna-fork {display:none}.dna-base {margin:0}
+ .dna-train dl {grid-template-columns:1fr;row-gap:2px}
+ .dna-train dt:not(:first-child) {margin-top:5px}
+ .dna-params .dna-table {font-size:12px}
+ .dna-table th,.dna-table td {padding:4px 3px}
+ .dna-table th:first-child {width:36%}
+}
 
 /* Shared headings and prose */
 .arch-model {max-width:1000px;container-type:inline-size}
@@ -394,136 +405,158 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
   <template id="architecture-page"><article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
   <h3>Model design</h3>
-  <p>A <b>window</b> is a contiguous stretch of DNA whose length can vary. The <b>primary goal</b> is to determine whether a window contains any of five types of functional sequence. We call a window with none of them <code>neutral</code>. The <b>secondary goal</b> is to identify which features are present. Confidence that a window contains a feature can be high even when its type is uncertain.</p>
-  <p>First, pretrain a genomic language model on DNA from diverse species. Then use annotated windows to train a classifier on the model’s nucleotide representations. Apply it across genomes, including species with few or no annotations. Use its predictions to sample underrepresented features and species more often in subsequent language-model training.</p>
+  <p>The <b>primary goal</b> is to screen a stretch of DNA, or <b>window</b>, for any of five functional features. The <b>secondary goal</b> is to identify which types are present. A window can be very likely to contain functional sequence even when its type is uncertain.</p>
+  <p>Train the classifier on nucleotide representations from a frozen genomic language model. Apply it across species, including those with few annotations. Use the results to balance subsequent language-model training across features and species. Equal numbers of positive windows can contain very different numbers of annotated bases.</p>
   <ul>
-    <li><b>Feature labels.</b> The five classes are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (a region where transcription starts), <code>enhancer</code> (a region that increases transcription) and <code>ncrna</code> (sequence encoding a noncoding RNA).</li>
-    <li><b>Window labels.</b> Assume the training data assign one label per nucleotide, with <code>neutral</code> for bases outside the five annotated classes. One annotated base inside a window makes the window positive for that class. Flanking DNA supplies context but does not count toward the labels. A window may have several functional labels. Only a window of entirely <code>neutral</code> bases gets the <code>neutral</code> label. Sparse coverage can make functional DNA appear <code>neutral</code>.</li>
-    <li><b>Fast screening.</b> A window classifier directly scores each combination of features, including the empty combination (<code>neutral</code>). Sum the probabilities of combinations containing a feature to get its window probability. An auxiliary nucleotide classifier predicts a label at each base. Train both together. At inference, run the nucleotide classifier only when locations matter.</li>
-    <li><b>Nucleotide supervision.</b> Train both classifiers on shared features so that errors at individual bases help shape the evidence used to screen windows. Give each observed label equal total weight within a window. Allow the two predictions to disagree. Use the window prediction for screening, even if an individual base scores highly for a feature.</li>
-    <li><b>Phylogenetic influence.</b> Each species, including an unseen one, comes with an external embedding that represents its evolutionary relationships. Use it to help interpret DNA patterns. Allow its influence to be reduced or disabled for poorly represented lineages.</li>
-    <li><b>Prevalence and sampling.</b> Model co-occurrence without assuming independence. Allow post-training adjustment when the fraction of windows containing a feature changes across species or window lengths. Keep prevalence estimates separate from sampling targets. For example, deployment genomes may have more <code>neutral</code> windows even as the training mixture oversamples rare features.</li>
-    <li><b>Cross-species evaluation.</b> For development, hold out species whose relatives remain in training. For final testing, reserve entire branches of the evolutionary tree (clades). Exclude both groups from language-model pretraining and classifier training. Evaluate each label separately. Use negatives only where annotation coverage for that label is reliable. Where possible, match development and test species by evolutionary distance to the nearest training species annotated for that label.</li>
+    <li><b>Feature labels.</b> The five types are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (a region where transcription starts), <code>enhancer</code> (a region that increases transcription) and <code>ncrna</code> (sequence encoding a noncoding RNA).</li>
+    <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code>neutral</code> only if all five features are absent. The loss assumes complete labels for the scored region. Missing annotations alone cannot establish neutrality.</li>
+    <li><b>Fast screening.</b> Score all combinations of features directly for a window of any length within the model’s context. Flanking DNA informs the prediction but contributes no labels. Screening requires neither a coverage estimate nor a prediction at every base.</li>
+    <li><b>Coverage supervision.</b> Teach the window classifier to distinguish a tiny overlap from extensive coverage. For each feature present, predict a range for the fraction of the window it covers. Overlaps count toward each applicable feature, so fractions can sum to more than 100%.</li>
+    <li><b>Nucleotide supervision.</b> When locations are available, use errors at labeled bases to improve the shared sequence features. Give rare and abundant labels equal weight within each window. At inference, local scores can disagree with the window call and cannot override it.</li>
+    <li><b>Phylogenetic influence.</b> Use an external embedding of each species’ evolutionary relationships to interpret DNA patterns. Allow that influence to be reduced or disabled for poorly represented lineages.</li>
+    <li><b>Prevalence and sampling.</b> Allow post-training adjustment of how often feature combinations occur across species and window lengths. Keep estimates of natural prevalence separate from sampling targets that favor rare features.</li>
+    <li><b>Cross-species evaluation.</b> Use held-out development species to compare binary predictions for each feature. Reserve test lineages for the final comparison. Exclude both groups from pretraining and classifier training. Where possible, match evolutionary distances to the nearest training species annotated for each feature. Use negatives only where coverage is reliable. See <a href="#view=annotations">Annotations</a> for the holdouts.</li>
   </ul>
 
   <h3>Model implementation</h3>
-  <p>The window classifier scores 32 states jointly. State 0 is exclusively <code>neutral</code>. The other 31 states represent all nonempty combinations of the five features. Their total probability, 1 − P₀, measures confidence that at least one feature is present.</p>
+  <p>The window head answers <b>which features?</b> and optionally <b>how much of each?</b> from the same attention summaries. The nucleotide head answers <b>where?</b> directly from the per-base features. Only the first readout is required for screening.</p>
 
-<figure class="query-net" aria-label="A phylogenetic embedding controls how both classifiers weight shared DNA features. Window and nucleotide losses train the shared layers.">
-  <figcaption><strong>Shared features</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span></figcaption>
+<figure class="query-net" aria-label="Shared DNA and phylogenetic features feed two window readouts through attention and a separate nucleotide readout. The training objective, gradient paths and parameter counts follow.">
+  <figcaption><strong>Shared features</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span><span>K positive coverage bins (12)</span></figcaption>
   <div class="dna-encoder">
-    <div><b>Sequence</b> &nbsp; Frozen gLM states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code> → Linear(D,d) → <b>V</b> <code>[L,d]</code></div>
-    <div><b>Phylogeny</b> &nbsp; External phylogenetic embedding e <code>[E]</code> for the species → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
-    <div class="dna-phylo">Both heads can give the same DNA pattern different weight across lineages. <b>Lower α</b> to rely less on phylogeny, or set it to 0 for DNA alone.</div>
-    <small>L scored bases · D backbone width · E embedding width · ⊙ applies the species-specific scales g to each row.</small>
+    <div><b>Sequence</b> &nbsp; Frozen gLM states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code> → Linear(D,d) → V <code>[L,d]</code></div>
+    <div><b>Phylogeny</b> &nbsp; Species embedding e <code>[E]</code> → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
+    <div class="dna-phylo">All three readouts can weight the same DNA pattern differently across lineages. Lower α to reduce this effect. At α = 0, only DNA informs the features.</div>
+    <small>L scored bases · D backbone width · E phylogenetic embedding width · ⊙ applies g to each row · shapes omit the batch dimension.</small>
   </div>
-  <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H240v9 M400 6h240v9 M236 11l4 5 4-5 M636 11l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+  <svg class="dna-fork" viewBox="0 0 900 18" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0v6H300v10 M450 6h300v10 M296 12l4 5 4-5 M746 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
   <div class="dna-paths">
-    <section class="dna-win">
-      <h4>Window head <small>Always on</small></h4>
-      <div class="dna-op"><b>Cross-attention over bases</b>
-        <div>Each query learns which bases to emphasize. Screening skips per-base classification.</div>
-        <div>X → Linear(D,d) → K <code>[L,d]</code> · learned queries Q <code>[M,d]</code></div>
-        <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
-        <div>Flatten(S ⊙ g) → h <code>[Md]</code> → Linear(Md,32) → z <code>[32]</code></div></div>
-      <div class="dna-op"><b>↓ One distribution over feature combinations</b>
-        <div><strong>P = softmax(z + b)</strong> <code>[32]</code> · fit optional offsets b <code>[32]</code> after training to adjust prevalence.</div>
-        <div>Use <strong>1 − P₀</strong> to detect any feature, even when its type is uncertain.</div>
-        <div><code>neutral</code> = P₀ &nbsp;·&nbsp; most likely combination = argmax P</div></div>
-      <p class="dna-intent dna-marginal">For per-class thresholds or binary evaluations, use the optional marginals m = Pᵀ C <code>[6]</code>. Each sums P over the states marked for that label in C <code>[32,6]</code>.</p>
+    <section class="dna-window">
+      <h4>Window head <small>Cross-attention over bases</small></h4>
+      <div>X → Linear(D,d) → keys <code>[L,d]</code> · learned queries Q <code>[M,d]</code></div>
+      <div>A = softmax<sub>bases</sub>(Q · keysᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
+      <div><b>h = flatten(S ⊙ g)</b> <code>[Md]</code> · Presence and coverage errors both teach the queries which bases to emphasize.</div>
     </section>
+    <svg class="dna-fork dna-split" viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v6H150v10 M300 6h150v10 M146 12l4 5 4-5 M446 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    <section class="dna-win">
+      <h4>Presence <small>Primary</small></h4>
+      <div>h → Linear(Md,32) → z <code>[32]</code></div>
+      <div><b>P = softmax(z + δ)</b> <code>[32]</code></div>
+      <div>State offsets δ are zero during training.</div>
+      <p>One probability per feature combination. State 0 is <code>neutral</code>. Screen for <b>any feature with 1 − P₀</b>.</p>
+      <p class="dna-marginal">The marginal m<sub>k</sub> sums P over states containing k. Use it for per-class thresholds, binary evaluations and coverage.</p>
+    </section>
+    <section class="dna-cover">
+      <h4>Coverage <small>Optional</small></h4>
+      <div>Concat(h, log L) → Linear(Md+1,5K)</div>
+      <div>Reshape → mask unreachable bins</div>
+      <div><b>q = softmax<sub>bins</sub>(masked logits)</b> <code>[5,K]</code></div>
+      <p>Given that k is present, q<sub>kb</sub> is the probability its coverage falls in bin b.</p>
+      <div class="dna-result">Pr(zero coverage) = 1 − m<sub>k</sub><br>Pr(positive bin b) = m<sub>k</sub> q<sub>kb</sub></div>
+    </section>
+    <section class="dna-local">
+      <h4>Nucleotide head <small>Per-base features</small></h4>
+      <div><b>V ⊙ g</b> <code>[L,d]</code></div>
+      <p>Each position keeps its own feature vector. Base errors train the shared layers upstream of attention.</p>
+    </section>
+    <svg class="dna-fork dna-down" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0v16 M146 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-base">
-      <h4>Nucleotide head <small>Optional at inference</small></h4>
-      <div class="dna-op"><b>Linear classifier at each base</b>
-        <div>Base labels teach the shared layers which local patterns distinguish the classes.</div>
-        <div>V ⊙ g <code>[L,d]</code> → Linear(d,6) → U <code>[L,6]</code></div>
-      </div>
-      <div class="dna-op"><b>↓ One distribution per base</b>
-        <div><strong>p = softmax<sub>classes</sub>(U)</strong> <code>[L,6]</code></div>
-        <div>Row i gives six probabilities for base i, including <code>neutral</code>.</div></div>
-      <p class="dna-intent">Use these scores to locate features. A high score at one base cannot override the window call.</p>
+      <h4>Location <small>Optional</small></h4>
+      <div>V ⊙ g → Linear(d,5) → U <code>[L,5]</code></div>
+      <div><b>p = sigmoid(U)</b> <code>[L,5]</code></div>
+      <p>Several features can score highly at the same base. A base with no positive calls is <code>neutral</code>.</p>
+      <p class="dna-result">Window scores leave these probabilities unchanged. No base score determines a window call.</p>
     </section>
   </div>
+  <div class="dna-key"><b>Label IDs</b> &nbsp;0 <code>neutral</code> · 1 <code>cds</code> · 2 <code>utr</code> · 3 <code>promoter</code> · 4 <code>enhancer</code> · 5 <code>ncrna</code>. &nbsp; Rows of q and columns of p use IDs 1–5 in order.</div>
   <div class="dna-train">
     <h4>Training objective</h4>
     <div class="dna-objective">
-      <strong>ℒ = mean<sub>w</sub> [ ℒ<sub>win</sub>(w) <span>+ λ ℒ<sub>base</sub>(w) ]</span></strong>
-      <small>Each window counts equally. λ controls the weight of nucleotide supervision (default 1).</small>
+      <strong><span>ℒ = 𝔼[ℒ<sub>win</sub>]</span> <span>+ λ 𝔼[ℒ<sub>base</sub>]</span> <span>+ μ 𝔼[ℒ<sub>coverage</sub> | j ≠ 0]</span></strong>
+      <small>λ nucleotide weight · μ coverage weight · j annotated joint state</small>
     </div>
     <dl class="dna-loss">
-      <dt>ℒ<sub>win</sub> · Window CE</dt>
-      <dd>−log P<sub>j</sub> for the observed joint state j. Set bit k − 1 if any base has label k ≥ 1. No bits set means j = 0 (<code>neutral</code>).</dd>
-      <dt>ℒ<sub>base</sub> · Base CE</dt>
-      <dd><b>First, average within each label.</b> For label k, let I<sub>k</sub> be its labeled positions in this window. Compute e<sub>k</sub> = mean<sub>i ∈ I<sub>k</sub></sub> (−log p<sub>ik</sub>).<br>
-      <b>Then, average e<sub>k</sub> over the labels present.</b> A frequent label such as <code>neutral</code> gets the same total weight as a rare one.
-      <div class="dna-example">Example with 1 <code>cds</code>, 9 <code>utr</code> and 90 <code>neutral</code> bases. Each label gets ⅓ of the base loss weight. Each individual base gets ⅓, 1/27 or 1/270, respectively.</div></dd>
-    </dl>
-    <h4>Which parameters does each loss train?</h4>
-    <dl class="dna-grad">
-      <dt>Both losses</dt><dd><b>LayerNorm, value projection V and phylogenetic projection for g.</b> Updates from base errors carry over to window-only screening.</dd>
-      <dt>Window CE only</dt><dd>Queries Q, key projection K and joint readout.</dd>
-      <dt>Base CE only</dt><dd>Per-base linear readout.</dd>
+      <dt>Window CE</dt>
+      <dd>ℒ<sub>win</sub> = −log P<sub>j</sub>. Count N<sub>k</sub> distinct bases labeled k. Set bit k − 1 in j whenever N<sub>k</sub> &gt; 0. Average over <b>all windows</b>.</dd>
+      <dt>Coverage-bin CE</dt>
+      <dd>ℒ<sub>coverage</sub> averages −log q<sub>k,bₖ</sub> over the <b>features present</b>. The target bin b<sub>k</sub> contains N<sub>k</sub>/L. Then average over <b>positive windows only</b>. Skip this term if the entire batch is <code>neutral</code>.
+      <div class="dna-example">A window with <code>cds</code> and <code>utr</code> gives ½ to each bin loss. Adding <code>neutral</code> windows leaves that coverage average unchanged.</div></dd>
+      <dt>Nucleotide BCE</dt>
+      <dd>At base i, average the five binary cross-entropies to get ℓ<sub>i</sub>. Group positions by annotated label, including <code>neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group. ℒ<sub>base</sub> is the <b>equal average over nonempty groups</b>. Then average over all windows.
+      <div class="dna-example">A base labeled both <code>cds</code> and <code>enhancer</code> contributes to both groups. A rare label gets as much total group weight as an abundant one.</div></dd>
     </dl>
   </div>
   <section class="dna-params">
-    <h4>Parameter count <small>M = 8 · d = 128 · 32 states · 6 base labels</small></h4>
-    <dl>
-      <div><dt>LayerNorm scale + bias</dt><dd>2D</dd></div>
-      <div><dt>Key + value weights</dt><dd>2Dd = 256D</dd></div>
-      <div><dt>Species gate weights</dt><dd>Ed = 128E</dd></div>
-      <div><dt>Learned queries</dt><dd>Md = 1,024</dd></div>
-      <div><dt>Joint readout + bias</dt><dd>32(Md + 1) = 32,800</dd></div>
-      <div><dt>Base readout + bias</dt><dd>6(d + 1) = 774</dd></div>
-    </dl>
-    <div><strong>Total = 258D + 128E + 34,598</strong> &nbsp; Example with D = 1,024 and E = 64 → 306,982 parameters.</div>
-    <small>Window-only inference skips the 774 base readout parameters. The total excludes the frozen gLM, external embeddings and post-hoc offsets.</small>
+    <h4>Trainable parameters <small>M = 8 · d = 128 · K = 12</small></h4>
+    <table class="dna-table" aria-label="Parameters by layer and loss">
+      <thead><tr><th scope="col">Layers</th><th scope="col">Losses that train them</th><th scope="col">Count</th></tr></thead>
+      <tbody>
+        <tr><td>LayerNorm, value and species projections</td><td>All three</td><td>2D + Dd + Ed</td></tr>
+        <tr><td>Key projection and queries</td><td>Window + coverage</td><td>Dd + Md</td></tr>
+        <tr><td>Joint readout</td><td>Window only</td><td>32(Md + 1) = 32,800</td></tr>
+        <tr><td>Coverage readout</td><td>Coverage only</td><td>5K(Md + 2) = 61,560</td></tr>
+        <tr><td>Nucleotide readout</td><td>Base only</td><td>5(d + 1) = 645</td></tr>
+      </tbody>
+    </table>
+    <div><strong>Total = 258D + 128E + 96,029.</strong> For D = 1,024 and E = 64, screening uses 306,208 of 368,413 parameters.</div>
+    <small>Counts exclude the frozen gLM, external embeddings and post-training offsets.</small>
   </section>
-  <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 <code>neutral</code> · 1 <code>cds</code> · 2 <code>utr</code> · 3 <code>promoter</code> · 4 <code>enhancer</code> · 5 <code>ncrna</code>. &nbsp;<b>Joint states</b> &nbsp;0 <code>neutral</code> alone · 1–31 functional bitmasks.</div>
 </figure>
 
-  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening therefore needs to scale only M summaries, even for a long window.</p>
-  <p><b>Interpreting the outputs.</b> Fitting offsets to window prevalence leaves nucleotide scores unchanged. The two heads can disagree, so their outputs need not describe a single joint distribution over positions and window labels. Equal weighting by label also means that nucleotide scores may need calibration against natural base frequencies.</p>
+  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening scales only M summaries, even for long windows.</p>
+  <p><b>Coverage bins.</b> A short feature occupies a smaller fraction in a longer window, so the readout also sees log L. With K = 12, the first positive bin is (0, 1/2048]. Upper bounds double up to 1. Mask bins containing no attainable fraction N/L. Even a one-base window can carry all five features, each at 100% coverage.</p>
+  <p><b>Reading the probabilities.</b> Joint state 0 means all five features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code>cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code>cds</code> coverage and a 30% chance of falling in that bin.</p>
+  <p><b>Prevalence adjustment.</b> Fit offsets δ <code>[32]</code> to make the mean predicted state probabilities match target frequencies on a representative set of windows. This changes P, its class marginals m and the probability assigned to zero versus positive coverage. The conditional bin probabilities q and nucleotide scores p stay fixed. Check coverage and nucleotide calibration on the intended mixture because the auxiliary losses reweight labels.</p>
 
   <h3>Model code</h3>
-  <p>In <code>forward</code>, both predictions use <code>V</code> and <code>g</code>. In <code>balanced_base_ce</code>, <code>scatter_add_</code> groups base errors by their true label within each window. These functions are excerpted directly from the full implementation.</p>
-  <div class="head-code"><div class="code-bar"><span>PyTorch pseudocode</span><button type="button" class="copy-code" aria-label="Copy PyTorch pseudocode" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch pseudocode"><code><span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>):
+  <p>These excerpts come from the full implementation. <code>forward</code> shows which operations screening skips. <code>objective</code> combines the three losses. The two averaging functions use annotations to decide which features and windows count.</p>
+  <div class="head-code"><div class="code-bar"><span>PyTorch pseudocode</span><button type="button" class="copy-code" aria-label="Copy PyTorch pseudocode" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch pseudocode"><code><span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>, *, coverage=<span class="py-literal">False</span>):
     self.<span class="py-call">check_inputs</span>(<span class="py-literal">H</span>, e)
     <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
-    <span class="py-literal">K</span>, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)          <span class="py-comment"># [B,L,d]</span>
-    g = self.<span class="py-call">gate</span>(e, alpha)                    <span class="py-comment"># 1 + α tanh(phylo(e)), or 1</span>
+    keys, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)            <span class="py-comment"># [B,L,d]</span>
+    g = self.<span class="py-call">gate</span>(e, alpha)                        <span class="py-comment"># shared species scales</span>
 
-    attn = self.query @ <span class="py-literal">K</span>.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / math.<span class="py-call">sqrt</span>(<span class="py-literal">K</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>))
-    <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)               <span class="py-comment"># [B,M,L], over bases</span>
-    <span class="py-literal">S</span> = <span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>                      <span class="py-comment"># [B,M,d]</span>
-    z = self.<span class="py-call">readout</span>((<span class="py-literal">S</span> * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>))       <span class="py-comment"># one logit per joint state</span>
-    scores = self.<span class="py-call">adjust_scores</span>(z.<span class="py-type">float</span>(), <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>), offsets)
-    joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                 <span class="py-comment"># any feature: 1 - joint[:, 0]</span>
+    attn = self.query @ keys.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / math.<span class="py-call">sqrt</span>(keys.<span class="py-call">size</span>(-<span class="py-literal">1</span>))
+    <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                   <span class="py-comment"># [B,M,L]</span>
+    h = ((<span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>) * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>)       <span class="py-comment"># [B,M*d]</span>
 
-    <span class="py-comment"># Base CE also trains V and g. Skip this branch for window-only inference.</span>
-    base_logits = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>
-    <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, base_logits=base_logits,
-                marginal=joint @ self.states.<span class="py-type">float</span>(),
-                calls=self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>())
+    scores = self.<span class="py-call">adjust_scores</span>(self.<span class="py-call">readout</span>(h).<span class="py-type">float</span>(), offsets)
+    joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                     <span class="py-comment"># [B,32]</span>
+    bins = self.<span class="py-call">positive_bins</span>(h, <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>)) <span class="py-keyword">if</span> coverage <span class="py-keyword">else</span> <span class="py-literal">None</span>
+    bases = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>
+    <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, marginal=joint @ self.states.<span class="py-type">float</span>(),
+                calls=self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>(),
+                bin_logits=bins, base_logits=bases)
 
-<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, dense_weight=<span class="py-literal">1.0</span>):
-    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=(dense_weight != <span class="py-literal">0</span>))
-    state, counts = <span class="py-call">window_targets</span>(y)              <span class="py-comment"># [B], [B,6]</span>
+<span class="py-keyword">def</span> <span class="py-call">objective</span>(out, counts, <span class="py-literal">L</span>, y, dense_weight, coverage_weight):
+    state = <span class="py-call">window_targets</span>(counts)
     loss = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;scores&quot;</span>], state)
-    <span class="py-keyword">if</span> dense_weight != <span class="py-literal">0</span>:
-        base_ce = <span class="py-call">balanced_base_ce</span>(out[<span class="py-string">&quot;base_logits&quot;</span>], y, counts)
-        loss = loss + dense_weight * base_ce
+    <span class="py-keyword">if</span> dense_weight:
+        loss = loss + dense_weight * <span class="py-call">balanced_base_ce</span>(out[<span class="py-string">&quot;base_logits&quot;</span>], y)
+    <span class="py-keyword">if</span> coverage_weight:
+        loss = loss + coverage_weight * <span class="py-call">coverage_ce</span>(out[<span class="py-string">&quot;bin_logits&quot;</span>], counts, <span class="py-literal">L</span>)
     <span class="py-keyword">return</span> loss, torch.<span class="py-call">bincount</span>(state, minlength=<span class="py-literal">N_STATES</span>)
 
-<span class="py-keyword">def</span> <span class="py-call">balanced_base_ce</span>(logits, y, counts):
-    ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(logits.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), y, reduction=<span class="py-string">&quot;none&quot;</span>)  <span class="py-comment"># [B,L]</span>
-    sums = torch.<span class="py-call">zeros_like</span>(counts).<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, ce)            <span class="py-comment"># [B,6]</span>
-    by_label = sums / counts.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)          <span class="py-comment"># absent labels contribute 0</span>
-    by_window = by_label.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / (counts &gt; <span class="py-literal">0</span>).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
-    <span class="py-keyword">return</span> by_window.<span class="py-call">mean</span>()
+<span class="py-keyword">def</span> <span class="py-call">coverage_ce</span>(logits, counts, <span class="py-literal">L</span>):
+    upper = <span class="py-call">bin_limits</span>(<span class="py-literal">L</span>, logits.<span class="py-call">size</span>(-<span class="py-literal">1</span>), counts.device)
+    present = counts &gt; <span class="py-literal">0</span>                               <span class="py-comment"># [B,5], from annotations</span>
+    bins = (counts[..., <span class="py-literal">None</span>] &gt; upper).<span class="py-call">sum</span>(-<span class="py-literal">1</span>)
+    targets = bins.<span class="py-call">masked_fill</span>(~present, -<span class="py-literal">100</span>)          <span class="py-comment"># CE ignores absent features</span>
+    ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(logits.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), targets, reduction=<span class="py-string">&quot;none&quot;</span>)
+    per_window = ce.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / present.<span class="py-call">sum</span>(<span class="py-literal">1</span>).<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> per_window.<span class="py-call">sum</span>() / present.<span class="py-call">any</span>(<span class="py-literal">1</span>).<span class="py-call">sum</span>().<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)
+
+<span class="py-keyword">def</span> <span class="py-call">balanced_base_ce</span>(logits, y):
+    errors = <span class="py-literal">F</span>.<span class="py-call">binary_cross_entropy_with_logits</span>(logits, y.<span class="py-type">float</span>(), reduction=<span class="py-string">&quot;none&quot;</span>)
+    per_base = errors.<span class="py-call">mean</span>(-<span class="py-literal">1</span>, keepdim=<span class="py-literal">True</span>)            <span class="py-comment"># [B,L,1]</span>
+    groups = torch.<span class="py-call">cat</span>((~y.<span class="py-call">any</span>(-<span class="py-literal">1</span>, keepdim=<span class="py-literal">True</span>), y), dim=-<span class="py-literal">1</span>)  <span class="py-comment"># neutral first</span>
+    sizes = groups.<span class="py-call">sum</span>(<span class="py-literal">1</span>)                              <span class="py-comment"># [B,6], groups can overlap</span>
+    per_group = (groups * per_base).<span class="py-call">sum</span>(<span class="py-literal">1</span>) / sizes.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> (per_group.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / (sizes &gt; <span class="py-literal">0</span>).<span class="py-call">sum</span>(<span class="py-literal">1</span>)).<span class="py-call">mean</span>()
 </code></pre></div>
   <details class="head-full">
     <summary>Full PyTorch implementation</summary>
-    <p>Includes the configuration, species gate, state encoding, prevalence adjustment and an example call. Batch unpadded windows of equal length. Set <code>dense_weight=0</code> to use only the window loss. Index 0 is reserved for <code>neutral</code>. Each new feature doubles the number of joint states.</p>
+    <p>Batch unpadded windows of equal length. Supply five Boolean labels per base, or just five counts per window with <code>dense_weight=0</code>. Set <code>coverage_weight</code> (μ) explicitly. Setting either weight to zero skips its readout. At inference, <code>coverage=True</code> and <code>dense=True</code> can be requested separately.</p>
     <div class="head-code"><div class="code-bar"><span>PyTorch implementation</span><button type="button" class="copy-code" aria-label="Copy PyTorch implementation" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch implementation"><code><span class="py-keyword">from</span> dataclasses <span class="py-keyword">import</span> dataclass
 <span class="py-keyword">import</span> math
 <span class="py-keyword">import</span> torch
@@ -531,16 +564,19 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
 <span class="py-keyword">from</span> torch.nn <span class="py-keyword">import</span> functional <span class="py-keyword">as</span> <span class="py-literal">F</span>
 
 <span class="py-literal">TYPES</span> = (<span class="py-string">&quot;cds&quot;</span>, <span class="py-string">&quot;utr&quot;</span>, <span class="py-string">&quot;promoter&quot;</span>, <span class="py-string">&quot;enhancer&quot;</span>, <span class="py-string">&quot;ncrna&quot;</span>)
-<span class="py-literal">CLASSES</span> = (<span class="py-string">&quot;neutral&quot;</span>,) + <span class="py-literal">TYPES</span>  <span class="py-comment"># base IDs and marginal columns</span>
+<span class="py-literal">CLASSES</span> = (<span class="py-string">&quot;neutral&quot;</span>,) + <span class="py-literal">TYPES</span>  <span class="py-comment"># label IDs and marginal columns</span>
 <span class="py-literal">N_TYPES</span> = <span class="py-call">len</span>(<span class="py-literal">TYPES</span>)
 <span class="py-literal">N_STATES</span> = <span class="py-literal">1</span> &lt;&lt; <span class="py-literal">N_TYPES</span>
+
 
 @<span class="py-call">dataclass</span>(frozen=<span class="py-literal">True</span>)
 <span class="py-keyword">class</span> <span class="py-type">HeadConfig</span>:
     num_queries: <span class="py-type">int</span> = <span class="py-literal">8</span>          <span class="py-comment"># M, query count</span>
     projection_width: <span class="py-type">int</span> = <span class="py-literal">128</span>   <span class="py-comment"># d, projection width</span>
+    coverage_bins: <span class="py-type">int</span> = <span class="py-literal">12</span>       <span class="py-comment"># K, positive bins with doubling upper bounds</span>
     alpha: <span class="py-type">float</span> = <span class="py-literal">0.25</span>           <span class="py-comment"># maximum deviation of each scale from 1</span>
     bypass_prob: <span class="py-type">float</span> = <span class="py-literal">0.10</span>     <span class="py-comment"># per window, during training only</span>
+
 
 <span class="py-keyword">class</span> <span class="py-type">GenomicHead</span>(nn.<span class="py-type">Module</span>):
     <span class="py-keyword">def</span> <span class="py-call">__init__</span>(self, width, phylo_width, config=<span class="py-type">HeadConfig</span>()):
@@ -549,6 +585,8 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
         <span class="py-literal">M</span>, d = config.num_queries, config.projection_width
         <span class="py-keyword">if</span> <span class="py-call">min</span>(<span class="py-literal">M</span>, d, phylo_width) &lt; <span class="py-literal">1</span> <span class="py-keyword">or</span> <span class="py-keyword">not</span> <span class="py-literal">0</span> &lt;= config.bypass_prob &lt;= <span class="py-literal">1</span>:
             <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Invalid dimensions or gate bypass probability.&quot;</span>)
+        <span class="py-keyword">if</span> <span class="py-keyword">not</span> <span class="py-literal">1</span> &lt;= config.coverage_bins &lt;= <span class="py-literal">63</span>:
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected 1 to 63 positive bins.&quot;</span>)
         self.phylo = nn.<span class="py-type">Linear</span>(phylo_width, d, bias=<span class="py-literal">False</span>)
         nn.init.<span class="py-call">zeros_</span>(self.phylo.weight)                   <span class="py-comment"># start with g = 1</span>
         self.norm = nn.<span class="py-type">LayerNorm</span>(width)
@@ -556,7 +594,8 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
         self.value = nn.<span class="py-type">Linear</span>(width, d, bias=<span class="py-literal">False</span>)
         self.query = nn.<span class="py-type">Parameter</span>(torch.<span class="py-call">randn</span>(<span class="py-literal">M</span>, d) * <span class="py-literal">0.02</span>)
         self.readout = nn.<span class="py-type">Linear</span>(<span class="py-literal">M</span> * d, <span class="py-literal">N_STATES</span>)  <span class="py-comment"># one row per complete joint state</span>
-        self.base = nn.<span class="py-type">Linear</span>(d, <span class="py-call">len</span>(<span class="py-literal">CLASSES</span>))
+        self.coverage = nn.<span class="py-type">Linear</span>(<span class="py-literal">M</span> * d + <span class="py-literal">1</span>, <span class="py-literal">N_TYPES</span> * config.coverage_bins)
+        self.base = nn.<span class="py-type">Linear</span>(d, <span class="py-literal">N_TYPES</span>)
 
         ids = torch.<span class="py-call">arange</span>(<span class="py-literal">N_STATES</span>)[:, <span class="py-literal">None</span>]
         bits = ((ids &gt;&gt; torch.<span class="py-call">arange</span>(<span class="py-literal">N_TYPES</span>)) &amp; <span class="py-literal">1</span>).<span class="py-type">float</span>()
@@ -580,10 +619,7 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
         <span class="py-keyword">if</span> e.shape != (<span class="py-call">len</span>(<span class="py-literal">H</span>), self.phylo.in_features):
             <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected one species embedding per window.&quot;</span>)
 
-    <span class="py-keyword">def</span> <span class="py-call">adjust_scores</span>(self, scores, length, offsets):
-        <span class="py-keyword">if</span> length &lt; <span class="py-literal">N_TYPES</span>:  <span class="py-comment"># One label per base limits how many types fit.</span>
-            impossible = self.states[:, <span class="py-literal">1</span>:].<span class="py-call">sum</span>(<span class="py-literal">1</span>) &gt; length
-            scores = scores.<span class="py-call">masked_fill</span>(impossible, -torch.inf)
+    <span class="py-keyword">def</span> <span class="py-call">adjust_scores</span>(self, scores, offsets):
         <span class="py-keyword">if</span> offsets <span class="py-keyword">is</span> <span class="py-keyword">not</span> <span class="py-literal">None</span>:
             <span class="py-keyword">if</span> self.training <span class="py-keyword">or</span> offsets.shape != (<span class="py-literal">N_STATES</span>,):
                 <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Offsets require eval mode and one entry per state.&quot;</span>)
@@ -592,56 +628,103 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
                 <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Invalid offsets or no allowed state for a window.&quot;</span>)
         <span class="py-keyword">return</span> scores
 
-    <span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>):
+    <span class="py-keyword">def</span> <span class="py-call">positive_bins</span>(self, h, <span class="py-literal">L</span>):
+        <span class="py-literal">K</span> = self.config.coverage_bins
+        log_L = h.<span class="py-call">new_full</span>((<span class="py-call">len</span>(h), <span class="py-literal">1</span>), math.<span class="py-call">log</span>(<span class="py-literal">L</span>))
+        z = self.<span class="py-call">coverage</span>(torch.<span class="py-call">cat</span>((h, log_L), dim=<span class="py-literal">1</span>))
+        z = z.<span class="py-type">float</span>().<span class="py-call">reshape</span>(<span class="py-call">len</span>(h), <span class="py-literal">N_TYPES</span>, <span class="py-literal">K</span>)
+        upper = <span class="py-call">bin_limits</span>(<span class="py-literal">L</span>, <span class="py-literal">K</span>, h.device)
+        lower = <span class="py-literal">F</span>.<span class="py-call">pad</span>(upper[:-<span class="py-literal">1</span>], (<span class="py-literal">1</span>, <span class="py-literal">0</span>))
+        <span class="py-keyword">return</span> z.<span class="py-call">masked_fill</span>(upper == lower, -torch.inf)
+
+    <span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>, *, coverage=<span class="py-literal">False</span>):
         self.<span class="py-call">check_inputs</span>(<span class="py-literal">H</span>, e)
         <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
-        <span class="py-literal">K</span>, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)          <span class="py-comment"># [B,L,d]</span>
-        g = self.<span class="py-call">gate</span>(e, alpha)                    <span class="py-comment"># 1 + α tanh(phylo(e)), or 1</span>
+        keys, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)            <span class="py-comment"># [B,L,d]</span>
+        g = self.<span class="py-call">gate</span>(e, alpha)                        <span class="py-comment"># shared species scales</span>
 
-        attn = self.query @ <span class="py-literal">K</span>.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / math.<span class="py-call">sqrt</span>(<span class="py-literal">K</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>))
-        <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)               <span class="py-comment"># [B,M,L], over bases</span>
-        <span class="py-literal">S</span> = <span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>                      <span class="py-comment"># [B,M,d]</span>
-        z = self.<span class="py-call">readout</span>((<span class="py-literal">S</span> * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>))       <span class="py-comment"># one logit per joint state</span>
-        scores = self.<span class="py-call">adjust_scores</span>(z.<span class="py-type">float</span>(), <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>), offsets)
-        joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                 <span class="py-comment"># any feature: 1 - joint[:, 0]</span>
+        attn = self.query @ keys.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / math.<span class="py-call">sqrt</span>(keys.<span class="py-call">size</span>(-<span class="py-literal">1</span>))
+        <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                   <span class="py-comment"># [B,M,L]</span>
+        h = ((<span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>) * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>)       <span class="py-comment"># [B,M*d]</span>
 
-        <span class="py-comment"># Base CE also trains V and g. Skip this branch for window-only inference.</span>
-        base_logits = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>
-        <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, base_logits=base_logits,
-                    marginal=joint @ self.states.<span class="py-type">float</span>(),
-                    calls=self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>())
-
-
-<span class="py-keyword">def</span> <span class="py-call">window_targets</span>(y):
-    <span class="py-comment"># y [B,L] is int64. Each observed functional label k sets bit k-1.</span>
-    counts = torch.<span class="py-call">zeros</span>(<span class="py-call">len</span>(y), <span class="py-call">len</span>(<span class="py-literal">CLASSES</span>), dtype=torch.float32, device=y.device)
-    counts.<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, torch.<span class="py-call">ones_like</span>(y, dtype=counts.dtype))
-    present = counts[:, <span class="py-literal">1</span>:] &gt; <span class="py-literal">0</span>
-    state = (present.<span class="py-call">long</span>() &lt;&lt; torch.<span class="py-call">arange</span>(<span class="py-literal">N_TYPES</span>, device=y.device)).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
-    <span class="py-keyword">return</span> state, counts
+        scores = self.<span class="py-call">adjust_scores</span>(self.<span class="py-call">readout</span>(h).<span class="py-type">float</span>(), offsets)
+        joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                     <span class="py-comment"># [B,32]</span>
+        bins = self.<span class="py-call">positive_bins</span>(h, <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>)) <span class="py-keyword">if</span> coverage <span class="py-keyword">else</span> <span class="py-literal">None</span>
+        bases = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>
+        <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, marginal=joint @ self.states.<span class="py-type">float</span>(),
+                    calls=self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>(),
+                    bin_logits=bins, base_logits=bases)
 
 
-<span class="py-keyword">def</span> <span class="py-call">balanced_base_ce</span>(logits, y, counts):
-    ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(logits.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), y, reduction=<span class="py-string">&quot;none&quot;</span>)  <span class="py-comment"># [B,L]</span>
-    sums = torch.<span class="py-call">zeros_like</span>(counts).<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, ce)            <span class="py-comment"># [B,6]</span>
-    by_label = sums / counts.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)          <span class="py-comment"># absent labels contribute 0</span>
-    by_window = by_label.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / (counts &gt; <span class="py-literal">0</span>).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
-    <span class="py-keyword">return</span> by_window.<span class="py-call">mean</span>()
+<span class="py-keyword">def</span> <span class="py-call">bin_limits</span>(<span class="py-literal">L</span>, <span class="py-literal">K</span>, device):
+    <span class="py-comment"># Inclusive upper counts floor(L / 2**r) avoid rounding at bin edges.</span>
+    r = torch.<span class="py-call">arange</span>(<span class="py-literal">K</span> - <span class="py-literal">1</span>, -<span class="py-literal">1</span>, -<span class="py-literal">1</span>, device=device)
+    <span class="py-keyword">return</span> <span class="py-literal">L</span> &gt;&gt; r
 
 
-<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, dense_weight=<span class="py-literal">1.0</span>):
-    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=(dense_weight != <span class="py-literal">0</span>))
-    state, counts = <span class="py-call">window_targets</span>(y)              <span class="py-comment"># [B], [B,6]</span>
+<span class="py-keyword">def</span> <span class="py-call">coverage_probabilities</span>(out):
+    <span class="py-comment"># [B,5,K+1]. Column 0 means zero coverage of this particular feature.</span>
+    q = out[<span class="py-string">&quot;bin_logits&quot;</span>].<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)
+    m = out[<span class="py-string">&quot;marginal&quot;</span>][:, <span class="py-literal">1</span>:, <span class="py-literal">None</span>].<span class="py-call">clamp</span>(<span class="py-literal">0</span>, <span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> torch.<span class="py-call">cat</span>((<span class="py-literal">1</span> - m, m * q), dim=-<span class="py-literal">1</span>)
+
+
+<span class="py-keyword">def</span> <span class="py-call">window_targets</span>(counts):
+    <span class="py-comment"># Column k-1 gives the count for feature ID k. All zeros give state 0.</span>
+    bits = torch.<span class="py-call">arange</span>(<span class="py-literal">N_TYPES</span>, device=counts.device)
+    <span class="py-keyword">return</span> ((counts &gt; <span class="py-literal">0</span>).<span class="py-call">long</span>() &lt;&lt; bits).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
+
+
+<span class="py-keyword">def</span> <span class="py-call">coverage_ce</span>(logits, counts, <span class="py-literal">L</span>):
+    upper = <span class="py-call">bin_limits</span>(<span class="py-literal">L</span>, logits.<span class="py-call">size</span>(-<span class="py-literal">1</span>), counts.device)
+    present = counts &gt; <span class="py-literal">0</span>                               <span class="py-comment"># [B,5], from annotations</span>
+    bins = (counts[..., <span class="py-literal">None</span>] &gt; upper).<span class="py-call">sum</span>(-<span class="py-literal">1</span>)
+    targets = bins.<span class="py-call">masked_fill</span>(~present, -<span class="py-literal">100</span>)          <span class="py-comment"># CE ignores absent features</span>
+    ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(logits.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), targets, reduction=<span class="py-string">&quot;none&quot;</span>)
+    per_window = ce.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / present.<span class="py-call">sum</span>(<span class="py-literal">1</span>).<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> per_window.<span class="py-call">sum</span>() / present.<span class="py-call">any</span>(<span class="py-literal">1</span>).<span class="py-call">sum</span>().<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)
+
+
+<span class="py-keyword">def</span> <span class="py-call">balanced_base_ce</span>(logits, y):
+    errors = <span class="py-literal">F</span>.<span class="py-call">binary_cross_entropy_with_logits</span>(logits, y.<span class="py-type">float</span>(), reduction=<span class="py-string">&quot;none&quot;</span>)
+    per_base = errors.<span class="py-call">mean</span>(-<span class="py-literal">1</span>, keepdim=<span class="py-literal">True</span>)            <span class="py-comment"># [B,L,1]</span>
+    groups = torch.<span class="py-call">cat</span>((~y.<span class="py-call">any</span>(-<span class="py-literal">1</span>, keepdim=<span class="py-literal">True</span>), y), dim=-<span class="py-literal">1</span>)  <span class="py-comment"># neutral first</span>
+    sizes = groups.<span class="py-call">sum</span>(<span class="py-literal">1</span>)                              <span class="py-comment"># [B,6], groups can overlap</span>
+    per_group = (groups * per_base).<span class="py-call">sum</span>(<span class="py-literal">1</span>) / sizes.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> (per_group.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / (sizes &gt; <span class="py-literal">0</span>).<span class="py-call">sum</span>(<span class="py-literal">1</span>)).<span class="py-call">mean</span>()
+
+
+<span class="py-keyword">def</span> <span class="py-call">objective</span>(out, counts, <span class="py-literal">L</span>, y, dense_weight, coverage_weight):
+    state = <span class="py-call">window_targets</span>(counts)
     loss = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;scores&quot;</span>], state)
-    <span class="py-keyword">if</span> dense_weight != <span class="py-literal">0</span>:
-        base_ce = <span class="py-call">balanced_base_ce</span>(out[<span class="py-string">&quot;base_logits&quot;</span>], y, counts)
-        loss = loss + dense_weight * base_ce
+    <span class="py-keyword">if</span> dense_weight:
+        loss = loss + dense_weight * <span class="py-call">balanced_base_ce</span>(out[<span class="py-string">&quot;base_logits&quot;</span>], y)
+    <span class="py-keyword">if</span> coverage_weight:
+        loss = loss + coverage_weight * <span class="py-call">coverage_ce</span>(out[<span class="py-string">&quot;bin_logits&quot;</span>], counts, <span class="py-literal">L</span>)
     <span class="py-keyword">return</span> loss, torch.<span class="py-call">bincount</span>(state, minlength=<span class="py-literal">N_STATES</span>)
+
+
+<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y=<span class="py-literal">None</span>, *, counts=<span class="py-literal">None</span>, dense_weight=<span class="py-literal">1.</span>, coverage_weight):
+    <span class="py-comment"># Supply either multi-hot labels or precomputed counts for window training.</span>
+    <span class="py-literal">B</span>, <span class="py-literal">L</span>, _ = <span class="py-literal">H</span>.shape
+    <span class="py-keyword">if</span> y <span class="py-keyword">is</span> <span class="py-keyword">not</span> <span class="py-literal">None</span>:
+        <span class="py-keyword">if</span> y.shape != (<span class="py-literal">B</span>, <span class="py-literal">L</span>, <span class="py-literal">N_TYPES</span>) <span class="py-keyword">or</span> y.dtype != torch.<span class="py-type">bool</span> <span class="py-keyword">or</span> counts <span class="py-keyword">is</span> <span class="py-keyword">not</span> <span class="py-literal">None</span>:
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Supply boolean labels [B,L,5] without separate counts.&quot;</span>)
+        counts = y.<span class="py-call">sum</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">elif</span> dense_weight <span class="py-keyword">or</span> counts <span class="py-keyword">is</span> <span class="py-literal">None</span>:
+        <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Counts-only training requires counts and dense_weight=0.&quot;</span>)
+    <span class="py-keyword">elif</span> (counts.shape != (<span class="py-literal">B</span>, <span class="py-literal">N_TYPES</span>) <span class="py-keyword">or</span> counts.dtype != torch.long
+          <span class="py-keyword">or</span> ((counts &lt; <span class="py-literal">0</span>) | (counts &gt; <span class="py-literal">L</span>)).<span class="py-call">any</span>()):
+        <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected int64 counts [B,5] between 0 and L.&quot;</span>)
+    <span class="py-keyword">if</span> dense_weight &lt; <span class="py-literal">0</span> <span class="py-keyword">or</span> coverage_weight &lt; <span class="py-literal">0</span>:
+        <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Auxiliary weights must be nonnegative.&quot;</span>)
+    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=<span class="py-type">bool</span>(dense_weight), coverage=<span class="py-type">bool</span>(coverage_weight))
+    <span class="py-keyword">return</span> <span class="py-call">objective</span>(out, counts, <span class="py-literal">L</span>, y, dense_weight, coverage_weight)
 
 
 @torch.<span class="py-call">no_grad</span>()
 <span class="py-keyword">def</span> <span class="py-call">fit_offsets</span>(scores, target, tol=<span class="py-literal">1e-6</span>, max_steps=<span class="py-literal">500</span>):
-    <span class="py-comment"># Cached unadjusted logits [N,32]. Length masks are already -inf.</span>
+    <span class="py-comment"># Fit the mean joint probabilities on a cache of unadjusted logits [N,32].</span>
     <span class="py-keyword">if</span> scores.ndim != <span class="py-literal">2</span> <span class="py-keyword">or</span> scores.<span class="py-call">size</span>(<span class="py-literal">1</span>) != <span class="py-literal">N_STATES</span> <span class="py-keyword">or</span> scores.<span class="py-call">size</span>(<span class="py-literal">0</span>) == <span class="py-literal">0</span>:
         <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected a nonempty [windows,states] cache.&quot;</span>)
     t = target.<span class="py-call">to</span>(device=scores.device, dtype=torch.float64)
@@ -666,25 +749,26 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
     <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Frequency fit did not converge. Check support and step limit.&quot;</span>)
 
 
-<span class="py-keyword">def</span> <span class="py-call">example</span>(encoder_states, species_embeddings, species_ids, start, stop, y):
-    <span class="py-comment"># H [B,L,D] covers only the scored bases. y [B,L] labels that slice.</span>
+<span class="py-keyword">def</span> <span class="py-call">example</span>(encoder_states, species_embeddings, species_ids, start, stop, y, mu):
+    <span class="py-comment"># y [B,L,5] contains overlapping boolean labels for this slice.</span>
     <span class="py-literal">H</span> = encoder_states[:, start:stop].<span class="py-call">detach</span>().<span class="py-type">float</span>()
     e = species_embeddings[species_ids].<span class="py-call">to</span>(<span class="py-literal">H</span>.device).<span class="py-type">float</span>()
     head = <span class="py-type">GenomicHead</span>(<span class="py-literal">H</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>), e.<span class="py-call">size</span>(-<span class="py-literal">1</span>)).<span class="py-call">to</span>(<span class="py-literal">H</span>.device)
-    loss, batch_counts = <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y)
+    loss, state_counts = <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, coverage_weight=mu)
     loss.<span class="py-call">backward</span>()
+    <span class="py-comment"># Without positions, pass counts=y.sum(1), dense_weight=0, coverage_weight=mu.</span>
 
-    <span class="py-comment"># Illustrate the readouts. In practice, use a trained checkpoint here.</span>
+    <span class="py-comment"># Illustrate inference. Use a trained checkpoint in practice.</span>
     head.<span class="py-call">eval</span>()
     <span class="py-keyword">with</span> torch.<span class="py-call">no_grad</span>():
-        out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e)                          <span class="py-comment"># window-only screening</span>
+        out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e)                          <span class="py-comment"># no coverage or nucleotide readout</span>
         any_feature = <span class="py-literal">1</span> - out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">0</span>]
-        cds_and_utr = out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">3</span>::<span class="py-literal">4</span>].<span class="py-call">sum</span>(-<span class="py-literal">1</span>)  <span class="py-comment"># both low bits on</span>
-        bases = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=<span class="py-literal">True</span>)[<span class="py-string">&quot;base_logits&quot;</span>].<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)
-        <span class="py-comment"># Optional: fit b on a cache of unadjusted scores from representative windows.</span>
-        <span class="py-comment"># b = fit_offsets(torch.cat(cached_batches), target_freq)</span>
-        <span class="py-comment"># out = head(H, e, offsets=b)</span>
-    <span class="py-keyword">return</span> any_feature, cds_and_utr, bases
+        cds_and_utr = out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">3</span>::<span class="py-literal">4</span>].<span class="py-call">sum</span>(-<span class="py-literal">1</span>)
+        <span class="py-comment"># Optional prevalence adjustment: pass offsets=fit_offsets(cache, target).</span>
+        detailed = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, coverage=<span class="py-literal">True</span>, dense=<span class="py-literal">True</span>)
+        coverage = <span class="py-call">coverage_probabilities</span>(detailed)       <span class="py-comment"># [B,5,K+1]</span>
+        bases = detailed[<span class="py-string">&quot;base_logits&quot;</span>].<span class="py-call">sigmoid</span>()         <span class="py-comment"># [B,L,5]</span>
+    <span class="py-keyword">return</span> any_feature, cds_and_utr, coverage, bases
 </code></pre></div>
   </details>
 </article>
@@ -697,7 +781,7 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
     <li><b>Fixed inference budget.</b> Set a ceiling on screening time per million bases on the target hardware. Within that limit, tune the architecture and training data mixture to maximize average performance across the five functional types.</li>
     <li><b>Fast inference.</b> Choose sequence layers and expert routing that keep bidirectional passes fast and memory use low at long context lengths.</li>
     <li><b>Bidirectional context.</b> Pretrain on diverse DNA by predicting masked bases from both flanks. Use one token per nucleotide and roughly 131 kb of context. For screening, return one representation per base so the classifier can score windows of different lengths within that context.</li>
-    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use the classifier’s predictions to sample underrepresented features more often. Accept a modest drop in accuracy on abundant, well-annotated <code>cds</code> if larger gains on rarer features, such as distal <code>enhancer</code> regions, improve performance across the five types on average.</li>
+    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use predicted presence to sample underrepresented features more often. Use coverage estimates to check how many bases of each type the mixture supplies. Accept a modest drop in accuracy on abundant, well-annotated <code>cds</code> if larger gains on rarer features, such as distal <code>enhancer</code> regions, improve performance across the five types on average.</li>
     <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, ask whether a window contains a given feature. For completion, give the hybrid a prefix and score how well it predicts the observed continuation at bases labeled with that feature.</li>
   </ul>
 
