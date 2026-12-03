@@ -22,7 +22,9 @@ with sync_playwright() as p:
 
     visit('architecture&archView=classifier')
     assert nav.locator('button').all_text_contents() == [
-        'Model design', 'PyTorch example']
+        'Model design', 'Model implementation', 'PyTorch example']
+    assert page.locator('.head-architecture .arch-brief').count() == 0
+    expect(page.get_by_text('Phylogenetic influence.', exact=True)).to_be_visible()
     expect(page.locator('.head-code pre')).to_be_visible()
     expect(page.locator('.head-code .py-keyword').first).to_have_text('from')
     button('PyTorch example').click()
@@ -31,7 +33,7 @@ with sync_playwright() as p:
     page.keyboard.press('Enter')
     expect(current).to_have_text('Model design')
     assert page.evaluate('document.activeElement.textContent') == 'Model design'
-    for title in ('PyTorch example','Model design'):
+    for title in ('PyTorch example','Model implementation','Model design'):
         page.get_by_role('heading',name=title,exact=True).evaluate('e=>e.scrollIntoView()')
         expect(current).to_have_text(title)
     toggle.click()
