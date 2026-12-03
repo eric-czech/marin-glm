@@ -234,30 +234,31 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <p>For example, a window with <code>cds</code>, <code>utr</code> and <code>neutral</code> bases gets just two labels, <code>cds</code> and <code>utr</code>.</p>
 
   <h2>Architecture diagram</h2>
-<figure class="query-net" aria-label="Class-query attention with 32 joint window states and an optional nucleotide classifier">
-  <figcaption><strong>Joint window classifier</strong><span>L scored bases · D backbone width · d query width (example 128)</span></figcaption>
-  <div class="dna-encoder"><b>Frozen gLM</b> &nbsp; Encode context → select window states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code></div>
+<figure class="query-net" aria-label="Shared value projection and learned attention queries with 32 joint window states and an optional nucleotide classifier">
+  <figcaption><strong>Joint window classifier</strong><span>L scored bases · D backbone width · d projection width (128)</span><b>M = <code>HeadConfig.num_queries</code> (default 8)</b></figcaption>
+  <div class="dna-encoder"><b>Frozen gLM</b> &nbsp; Encode context → select window states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code>
+    <div><b>Trainable projections</b> &nbsp; Two separate Linear(D,d) layers on X → K, V <code>[L,d]</code>. Both heads read the same V.</div></div>
   <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H200v9 M400 6h200v9 M196 11l4 5 4-5 M596 11l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
   <div class="dna-paths">
     <section class="dna-win">
       <h3>Window head <small>Every inference call</small></h3>
-      <div class="dna-op"><b>Five-query cross-attention</b>
-        <div>Learned Q <code>[5,d]</code>. Two Linear(D,d) layers on X → K, V <code>[L,d]</code>.</div>
-        <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[5,L]</code> → S = AV <code>[5,d]</code></div>
-        <div>Row k summarizes type k. Flatten all five → h <code>[5d]</code>.</div></div>
+      <div class="dna-op"><b>K, V → cross-attention</b>
+        <div>M learned queries Q <code>[M,d]</code>, free to specialize across classes.</div>
+        <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
+        <div>Flatten all M summaries → h <code>[Md]</code> (1,024 by default).</div></div>
     </section>
     <section class="dna-base">
       <h3>Nucleotide head <small>Training or localization</small></h3>
-      <div class="dna-op"><b>Local class scores from the same X</b>
-        <div>Each X<sub>i</sub> <code>[D]</code> → shared Linear(D,6) → U <code>[L,6]</code></div>
+      <div class="dna-op"><b>V → per-base classifier</b>
+        <div>Apply Linear(d,6) to every V<sub>i</sub> <code>[d]</code> → U <code>[L,6]</code></div>
         <div>R = softmax<sub>classes</sub>(U) <code>[L,6]</code></div>
         <div>Row i scores the five functional classes and <code>neutral</code>.</div></div>
     </section>
     <div class="dna-out">
       <b>↓ h → 32 joint logits → window marginals m</b>
-      <div>Linear(5d,15) → 5 unary scores z + 10 pair scores J</div>
-      <div>Linear(5d,1) → <code>neutral</code> score s₀. Fixed M <code>[31,15]</code>.</div>
-      <div>s = concat(s₀, M [z, J]) → optional prior shift → softmax → P <code>[32]</code></div>
+      <div>Linear(Md,15) → 5 unary scores z + 10 pair scores J</div>
+      <div>Linear(Md,1) → <code>neutral</code> score s₀. Fixed T <code>[31,15]</code>.</div>
+      <div>s = concat(s₀, T [z, J]) → optional prior shift → softmax → P <code>[32]</code></div>
       <div>m = Pᵀ C <code>[6]</code> with state indicators C <code>[32,6]</code>.</div>
       <small>m<sub><code>neutral</code></sub> = P₀. Window-only inference ends here.</small></div>
     <div class="dna-link" aria-hidden="true"><b>m →</b><b>← ∇</b></div>
@@ -271,8 +272,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <div class="dna-train">
     <h3>Training objective</h3>
     <div class="dna-objective">
-      <strong>ℒ = mean<sub>w</sub> [ ℒ<sub>win</sub>(w) <span>+ λ ℒ<sub>base</sub>(w)</span> <span>+ β ℒ<sub>coord</sub>(w) ]</span></strong>
-      <small>Equal weight per window w. Example weights λ = 1, β = 0.1.</small>
+      <strong>ℒ = mean<sub>w</sub> [ ℒ<sub>win</sub>(w) <span>+ λ ℒ<sub>base</sub>(w) ]</span></strong>
+      <small>Equal weight per window w. λ = <code>dense_weight</code> (default 1).</small>
     </div>
     <dl class="dna-loss">
       <dt>ℒ<sub>win</sub> · Window CE</dt>
@@ -281,21 +282,19 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
       <dd><b>First, average within each label.</b> For label k, let I<sub>k</sub> be its labeled positions in this window. Compute e<sub>k</sub> = mean<sub>i ∈ I<sub>k</sub></sub> (−log p<sub>ik</sub>).<br>
       <b>Then, average the e<sub>k</sub> equally.</b> Include <code>neutral</code> if present. Skip labels with no bases.
       <div class="dna-example">Example with 1 <code>cds</code>, 9 <code>utr</code> and 90 <code>neutral</code> bases. Each label gets ⅓ of the base loss weight. Each individual base gets ⅓, 1/27 or 1/270, respectively.</div></dd>
-      <dt>ℒ<sub>coord</sub> · Attention</dt>
-      <dd>For each present functional class k, sum its query’s attention over I<sub>k</sub> and take −log of that sum. Average across those classes. There is no <code>neutral</code> query, so this loss is zero on an entirely <code>neutral</code> window.</dd>
     </dl>
-    <h3>Backpropagation into the window head <small>Two paths from nucleotide labels</small></h3>
-    <dl class="dna-grad"><dt>Via probabilities</dt><dd>Base CE → p → <b>m → P → s → h → attention</b> (Q, key and value projections)</dd>
-    <dt>Via positions</dt><dd>Coordinate loss → <b>A → Q and key projection</b> → changes which bases contribute to S = AV on the next pass</dd></dl>
+    <h3>Backpropagation into the window head <small>Two paths from the same base CE</small></h3>
+    <dl class="dna-grad"><dt>Via shared values</dt><dd>Base CE → p → R → <b>V → value projection</b>. Changes the features every query can read.</dd>
+    <dt>Via marginals</dt><dd>Base CE → p → <b>m → P → s → h → S = AV</b>. Updates the window scores, queries and both projections.</dd></dl>
   </div>
   <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 <code>cds</code> · 1 <code>utr</code> · 2 <code>promoter</code> · 3 <code>enhancer</code> · 4 <code>ncrna</code> · 5 <code>neutral</code>. &nbsp;<b>Joint states</b> &nbsp;0 <code>neutral</code> alone · 1–31 functional bitmasks.</div>
 </figure>
 
   <h2>How nucleotide labels train the window head</h2>
   <ul>
-    <li><strong>Presence.</strong> For a base labeled k in a functional class, −log p<sub>ik</sub> = −log m<sub>k</sub> − log r<sub>ik</sub>. The first term rewards all window states containing k. After averaging within k, it contributes once regardless of how many bases carry k. This term carries no information about their positions.</li>
-    <li><strong>Local errors.</strong> At a <code>neutral</code> base, the loss is −log(1 − Σ<sub>k</sub> m<sub>k</sub> r<sub>ik</sub>). A large local score can push the corresponding window marginal down, even if that class occurs elsewhere. Both heads also update the shared LayerNorm. The gLM stays frozen.</li>
-    <li><strong>Location.</strong> The coordinate loss rewards attention mass on bases labeled k. This trains the window query and key projection directly, even without the nucleotide classifier. It can focus on a subset of those bases. For window screening, compare window CE + coordinate loss with and without base CE to measure whether the extra classifier helps. Set <code>dense_weight=0</code> to skip it during training.</li>
+    <li><strong>Shared values.</strong> For a functional base i labeled k, −log p<sub>ik</sub> = −log r<sub>ik</sub> − log m<sub>k</sub>. The first term trains the value projection at that position, even if attention there is weak. On the next pass, every query can read the updated features. This path has no direct gradient to Q or the key projection.</li>
+    <li><strong>Window marginals.</strong> The second term rewards window states containing k. After averaging within k, it contributes once per observed functional class. This term and window CE train attention through the summaries. Neither specifies which query should attend to which bases.</li>
+    <li><strong>Local errors.</strong> At a <code>neutral</code> base, the loss is −log(1 − Σ<sub>k</sub> m<sub>k</sub> r<sub>ik</sub>). A large local score can push the corresponding window marginal down, even if that class occurs elsewhere. Both paths also update the shared LayerNorm. The gLM stays frozen.</li>
   </ul>
 
   <h2>Design constraints</h2>
@@ -303,7 +302,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
     <li><strong>Scored interval.</strong> Window length L is variable. Encode up to roughly 131 kb of context, then select the L nucleotide states inside the requested interval. Flanking DNA can inform those states. Only positions inside the interval contribute to attention, labels and losses.</li>
     <li><strong>Annotation scope.</strong> The <code>neutral</code> label is relative to these five classes and their annotation coverage. It does not establish that the DNA lacks biological function.</li>
     <li><strong>Backbone.</strong> Pretrain with causal and masked language modeling. Bi-Mamba and native sparse attention layers run once for causal examples. For masked examples, run shared weights in both directions, align by position and average between layers. Freeze the backbone initially. Use bidirectional states by default and compare causal states with the same head.</li>
-    <li><strong>Joint scores.</strong> Five learned attention queries read the whole scored interval. All 16 scores use all five summaries. Each row of M contains the five state bits followed by their ten pairwise products in lexicographic order. Pair scores can favor or discourage co-occurrence. Higher-order combinations share these terms. The <code>neutral</code> state has its own score and no presence bit or pair terms.</li>
+    <li><strong>Query capacity.</strong> <code>HeadConfig.num_queries</code> sets M independently of the class count. Start with 8 so several queries can contribute to a class or share evidence across classes. Attention work grows linearly with M. Save the config with the checkpoint because M determines the readout width.</li>
+    <li><strong>Joint scores.</strong> All 16 scores read all M summaries. Each row of T contains the five state bits followed by their ten pairwise products in lexicographic order. Pair scores can favor or discourage co-occurrence. Higher-order combinations share these terms. The <code>neutral</code> state has its own score and no presence bit or pair terms.</li>
   </ul>
 
   <h2>Inference</h2>
@@ -321,8 +321,9 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
     <li><strong>Evaluation and calibration.</strong> Evaluate each of the six marginals separately with a class-specific threshold. Independent thresholds can yield conflicting calls, so use the joint state for a consistent assignment. Account for variation in scored length and annotation coverage. Use ID results to tune sampling weights across species, types and combinations. Reserve OD results for final reporting.</li>
   </ul>
   <details class="head-code"><summary>PyTorch head, training loss and inference</summary>
-    <p>The example batches unpadded windows of the same length per call. L can change between calls. Base IDs and marginal columns follow the diagram. Joint state 0 represents <code>neutral</code>.</p>
-    <pre><code>import warnings
+    <p>The example batches unpadded windows of the same length per call. L can change between calls. Setting <code>dense_weight=0</code> trains only the window classifier. Base IDs and marginal columns follow the diagram. Joint state 0 represents <code>neutral</code>.</p>
+    <pre><code>from dataclasses import dataclass
+import warnings
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -330,22 +331,31 @@ from torch.nn import functional as F
 TYPES = (&quot;cds&quot;, &quot;utr&quot;, &quot;promoter&quot;, &quot;enhancer&quot;, &quot;ncrna&quot;)
 CLASSES = TYPES + (&quot;neutral&quot;,)  # base IDs and marginal columns
 
+@dataclass(frozen=True)
+class HeadConfig:
+    num_queries: int = 8    # M, independent of the number of classes
+    query_width: int = 128  # d, shared by queries, keys and values
+
 class GenomicHead(nn.Module):
-    def __init__(self, width, d=128):
+    def __init__(self, width, config=HeadConfig()):
         super().__init__()
+        self.config = config
+        M, d = config.num_queries, config.query_width
+        if M &lt; 1 or d &lt; 1:
+            raise ValueError(&quot;Query count and width must be positive.&quot;)
         self.norm = nn.LayerNorm(width)
         self.key = nn.Linear(width, d, bias=False)
         self.value = nn.Linear(width, d, bias=False)
-        self.query = nn.Parameter(torch.randn(5, d) * 0.02)
-        self.terms = nn.Linear(5 * d, 15)     # 5 unary + 10 pair scores
-        self.neutral = nn.Linear(5 * d, 1)
-        self.base = nn.Linear(width, 6)
+        self.query = nn.Parameter(torch.randn(M, d) * 0.02)
+        self.terms = nn.Linear(M * d, 15)     # 5 unary + 10 pair scores
+        self.neutral = nn.Linear(M * d, 1)
+        self.base = nn.Linear(d, 6)
 
         ids = torch.arange(32)[:, None]
         bits = ((ids &gt;&gt; torch.arange(5)) &amp; 1).float()
         i, k = torch.triu_indices(5, 5, offset=1)
         pairs = bits[:, i] * bits[:, k]
-        self.register_buffer(&quot;M&quot;, torch.cat((bits, pairs), dim=1)[1:])  # [31,15]
+        self.register_buffer(&quot;T&quot;, torch.cat((bits, pairs), dim=1)[1:])  # [31,15]
         self.register_buffer(&quot;states&quot;, torch.cat((bits, ids == 0), dim=1))  # neutral column is true only in state 0
 
     def forward(self, H, dense=False, shift=None, mask_to_map=False):
@@ -356,10 +366,10 @@ class GenomicHead(nn.Module):
         X = self.norm(H)
         K, V = self.key(X), self.value(X)
         attn = self.query @ K.transpose(1, 2) / K.size(-1)**0.5
-        log_A = attn.float().log_softmax(-1)                 # [B,5,L]
-        S = log_A.exp().to(V.dtype) @ V                      # [B,5,d]
-        h = S.flatten(1)
-        functional = self.terms(h).float() @ self.M.float().T
+        A = attn.float().softmax(-1)                        # [B,M,L]
+        S = A.to(V.dtype) @ V                               # [B,M,d]
+        h = S.flatten(1)                                    # [B,M*d]
+        functional = self.terms(h).float() @ self.T.float().T
         scores = torch.cat((self.neutral(h).float(), functional), dim=1)
         if shift is not None:
             if self.training:
@@ -376,7 +386,7 @@ class GenomicHead(nn.Module):
         calls = self.states[scores.argmax(-1)].bool()        # joint MAP
         base = None
         if dense:
-            r = self.base(X).float().softmax(-1)             # [B,L,6]
+            r = self.base(V).float().softmax(-1)             # [B,L,6]
             # Keep the gradient path from base CE to the joint window logits.
             ceiling = marginal[:, :5].clamp(max=1.)
             if mask_to_map:
@@ -385,9 +395,9 @@ class GenomicHead(nn.Module):
             neutral = r[..., 5:] + (r[..., :5] - positive).sum(-1, keepdim=True)
             base = torch.cat((positive, neutral), dim=-1)
         return dict(scores=scores, joint=joint, marginal=marginal, calls=calls,
-                    base=base, log_A=log_A)
+                    base=base)
 
-def training_loss(head, H, y, dense_weight=1., attention_weight=0.1):
+def training_loss(head, H, y, dense_weight=1.):
     # y [B,L] is int64. Base IDs 0..4 follow TYPES; base ID 5 is neutral.
     out = head(H, dense=(dense_weight != 0))
     counts = out[&quot;scores&quot;].new_zeros(y.size(0), 6)
@@ -406,12 +416,7 @@ def training_loss(head, H, y, dense_weight=1., attention_weight=0.1):
         per_window = class_means.sum(1) / observed.sum(1)    # only count present labels
         base_ce = per_window.mean()
 
-    batch, kind = present.nonzero(as_tuple=True)
-    on_type = y[batch] == kind[:, None]
-    # Supervise window attention directly using labeled positions.
-    selected = out[&quot;log_A&quot;][batch, kind].masked_fill(~on_type, -torch.inf)
-    align = -selected.logsumexp(-1) / present.sum(1)[batch]
-    loss = window_ce + dense_weight * base_ce + attention_weight * align.sum() / len(y)
+    loss = window_ce + dense_weight * base_ce
     return loss, torch.bincount(state, minlength=32)
 
 def prior_shift(train_prior, target_prior, train_counts):
@@ -430,11 +435,12 @@ def prior_shift(train_prior, target_prior, train_counts):
 
 # Slice a target window from the frozen encoder output. y labels this slice.
 H = encoder_states[:, start:stop].detach()
-head = GenomicHead(H.size(-1)).to(H.device)
+config = HeadConfig()  # override num_queries here to change capacity
+head = GenomicHead(H.size(-1), config).to(H.device)
 loss, batch_counts = training_loss(head, H, y)
 loss.backward()
 # Accumulate batch_counts across sampled batches and workers. Save counts,
-# state ordering and train_prior with the checkpoint. For example, replace
+# config, state ordering and train_prior with the checkpoint. For example, replace
 # zero counts by 0.5 before normalizing; retain raw counts for support checks.
 
 head.eval()
