@@ -158,6 +158,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .query-net figcaption strong {font-size:17px}
 .query-net small,.query-net figcaption span,.dna-key {font-size:12px;font-weight:400;color:var(--muted)}
 .query-net code {font:13px ui-monospace,monospace;color:#314654}
+.query-net .dna-intent {margin:5px 0 0;font-size:13px;line-height:1.4}
+.dna-paths .dna-intent {border-top:1px solid #0002;padding-top:5px}
 .dna-fork {width:100%;height:17px;display:block;color:#6e8579}
 .dna-paths {display:grid;grid-template-columns:1fr 44px 1fr;grid-template-areas:"win . base" "out link gated";gap:5px 0;margin:0 8px}
 .dna-win {grid-area:win;background:#eff6f1;border-color:#b4cdbd}
@@ -373,7 +375,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <div class="dna-encoder">
     <div><b>Sequence</b> &nbsp; Frozen gLM → L scored bases H <code>[L,D]</code> → LayerNorm(D) → two Linear(D,d) projections → K, V <code>[L,d]</code></div>
     <div><b>Species</b> &nbsp; External phylogenetic embedding e <code>[E]</code> → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
-    <small>D backbone width · E embedding width · g scales the same d features in both heads. At α = 0 every scale is 1.</small>
+    <small>D backbone width · E embedding width · g scales the same d features in both heads.</small>
+    <p class="dna-intent">Lower α to rely less on phylogeny for poorly represented lineages, or set it to zero to use sequence alone.</p>
   </div>
   <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H200v9 M400 6h200v9 M196 11l4 5 4-5 M596 11l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
   <div class="dna-paths">
@@ -383,6 +386,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
         <div>M learned queries Q <code>[M,d]</code>, free to specialize across classes.</div>
         <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
         <div><b>S′ = S ⊙ g</b> across all M rows → flatten → h <code>[Md]</code> (1,024).</div></div>
+      <p class="dna-intent">Reading the sequence representations directly lets us screen a window without classifying every base.</p>
     </section>
     <section class="dna-base">
       <h4>Nucleotide head <small>Training or localization</small></h4>
@@ -397,14 +401,16 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
       <div><strong>P = softmax(z + b)</strong> <code>[32]</code>.</div>
       <div>Offsets b <code>[32]</code> are zero during training. Fit them optionally afterward.</div>
       <div>Class marginals <strong class="dna-marginal">m = Pᵀ C</strong> <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
-      <small>m₀ = P₀ for <code>neutral</code>. Window-only inference ends here.</small></div>
+      <small>m₀ = P₀ for <code>neutral</code>. Window-only inference ends here.</small>
+      <p class="dna-intent">Even when no single feature is likely, <b>1 − P₀</b> can be high because it sums the probabilities of all combinations containing at least one feature.</p></div>
     <div class="dna-link" aria-hidden="true"><b class="dna-marginal">m →</b><b>← ∇</b></div>
     <div class="dna-gated">
       <b>↓ R × window marginals → base probabilities p <code>[L,6]</code></b>
       <div>Broadcast <strong class="dna-marginal">m<sub>k</sub></strong> over L positions for k = 1…5.</div>
       <div><strong>p<sub>ik</sub> = m<sub>k</sub> r<sub>ik</sub> ≤ m<sub>k</sub></strong> &nbsp; · &nbsp; p<sub>i0</sub> = 1 − Σ<sub>k=1…5</sub> p<sub>ik</sub></div>
       <div>Compute base CE on p. Gradients flow through both m and R.</div>
-      <small>At inference only, optionally zero m<sub>k</sub> here for types absent from the joint call.</small></div>
+      <small>At inference only, optionally zero m<sub>k</sub> here for types absent from the joint call.</small>
+      <p class="dna-intent">A low window probability limits every base score for that feature, while a high probability can still leave its location uncertain.</p></div>
   </div>
   <div class="dna-train">
     <h4>Training objective</h4>
@@ -423,6 +429,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
     <h4>Gradient paths <small>From base CE to the window head</small></h4>
     <dl class="dna-grad"><dt>Via shared values</dt><dd>Base CE → p → R → <b>V′ = V ⊙ g</b> → value and species projections.</dd>
     <dt>Via marginals</dt><dd>Base CE → p → <b>m → P → z → h → S′ = (AV) ⊙ g</b> → readout, attention and species gate.</dd></dl>
+    <p class="dna-intent">A prediction error at one base can change both the features the window classifier reads and how it weighs evidence across positions.</p>
   </div>
   <section class="dna-params">
     <h4>Parameter count <small>M = 8 · d = 128 · 32 states · 6 base labels</small></h4>
