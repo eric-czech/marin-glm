@@ -42,3 +42,7 @@
 .dna-labels dt {font-weight:600}
 .dna-labels dd {margin:0}
 @media(max-width:800px){.head-architecture .dna-labels {grid-template-columns:1fr}}
+.dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
+.dna-objective span {white-space:nowrap}
+.dna-train .dna-loss {row-gap:5px}
+.dna-example {margin:4px 0;padding-left:9px;border-left:3px solid #b4cdbd}
