@@ -90,7 +90,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .coverage-matrix .coverage-phase[data-header-stage=posttraining],.plan-matrix .plan-phase[data-header-stage=posttraining]{background:#eeeaf2;color:#534363}
 .coverage-matrix .group-start{border-left:1px solid #c4d0c8}.coverage-matrix .stage-start{border-left:2px solid #91a69a}
 .protocol-training{margin:8px 0;font-size:12px}.protocol-training strong{font-weight:600}
-.section-nav{max-width:none;padding:0;margin:0 0 18px;border-bottom:1px solid var(--line);gap:24px;display:flex;flex-wrap:wrap;font-size:14px;overflow:visible;white-space:normal}.section-nav a{padding:5px 0 8px;border-bottom-width:2px}.subview-heading{margin:0 0 8px}.split-subpage>.split-synthesis{border-top:0;padding-top:0;margin-top:0}.split-subpage>h2:first-child{margin-top:0}
+.subview-heading{margin:0 0 8px}.split-subpage>.split-synthesis{border-top:0;padding-top:0;margin-top:0}.split-subpage>h2:first-child{margin-top:0}
 
 @media(max-width:600px){:is(.coverage-matrix,.plan-matrix) tbody :is(.matrix-group,.matrix-organism){position:static}:is(.coverage-matrix,.plan-matrix) thead :is(.matrix-group,.matrix-organism){left:auto}}
 .matrix-group:has(.matrix-taxonomy[open]){z-index:11}

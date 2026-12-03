@@ -22,12 +22,19 @@
 </nav>
 <main id="content">
   <noscript>This page’s filters require JavaScript. The complete catalogue is available as <a href="data/catalogue.json">JSON</a> or <a href="data/catalogue.sqlite">SQLite</a>.</noscript>
+  <aside id="section-sidebar">
+    <button type="button" id="outline-toggle" aria-controls="section-navigation" aria-expanded="false">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14 M4 7h2 M4 10h2"/></svg>
+      <span class="outline-title">Contents</span><span id="outline-location"></span>
+    </button>
+    <nav id="section-navigation" aria-label="Section pages" hidden></nav>
+  </aside>
+  <div id="section-body">
   <section class="intro">
     <h1 id="page-title">Planning</h1>
     <p id="page-description">Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting.</p>
     <p class="muted" id="coverage"></p>
   </section>
-  <nav id="section-navigation" class="section-nav" aria-label="Section pages" hidden></nav>
   <section id="eval-view" aria-label="Evaluation explorer">
     <form id="filters" aria-label="Filter evaluation tasks">
       <div class="primary-filters">
@@ -55,12 +62,13 @@
     <p class="filter-note" id="active-filters" aria-live="polite"></p>
     <p class="filter-note" id="capability-definition" hidden></p>
     <p class="filter-note" id="output-definition" hidden></p>
-    <div class="toolbar"><div class="switch" aria-label="Evaluation display"><button id="coverage-mode" type="button" aria-pressed="true">Coverage</button><button id="task-mode" type="button" aria-pressed="false">Tasks</button><button id="suite-mode" type="button" aria-pressed="false">Collections</button></div><p role="status" aria-live="polite" id="result-count"></p></div>
+    <div class="toolbar"><p role="status" aria-live="polite" id="result-count"></p></div>
     <section id="coverage-view" aria-label="Evaluation coverage"></section>
     <div id="table-tools" class="table-tools"><p id="table-count" role="status" aria-live="polite"></p><div class="table-controls"><button type="button" id="export" class="secondary">Export tasks (CSV)</button><div class="table-pages"><label>Rows<select id="page-size"><option>25</option><option>50</option><option selected>100</option><option>250</option></select></label><button type="button" id="previous-page" class="secondary">Previous</button><span id="page-number"></span><button type="button" id="next-page" class="secondary">Next</button></div></div></div>
     <div id="results"></div>
   </section>
   <section id="other-view" hidden></section>
+  </div>
   <template id="architecture-page">__ARCHITECTURE_HTML__</template>
 </main>
 <footer>Sources reviewed <span id="updated"></span>. Counts and protocols refer to the cited version. Missing published details and release discrepancies are stated in the records. Policy ID/OD describes development and held-out reporting use, not verified pretraining sequence exclusion.</footer>

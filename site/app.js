@@ -52,6 +52,7 @@
     return t;
   }).sort((a,b)=>a.name.localeCompare(b.name));
   const tasks=index(taskList);
+  const sidebar=createSectionSidebar();
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
@@ -111,16 +112,27 @@
   $('section-navigation').addEventListener('click',e=>{
     const a=e.target.closest('a');
     if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    e.preventDefault();setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
+    e.preventDefault();
+    sidebar.dismiss();
+    const samePage=a.hasAttribute('aria-current');
+    if(!samePage && state.view!=='evaluations')setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
+    else if(!samePage)setState({...state,mode:new URLSearchParams(a.hash.slice(1)).get('mode'),page:''});
+    if(samePage || state.view!=='splits'){
+      $('page-title').tabIndex=-1;
+      $('page-title').focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  });
+  document.querySelector('.skip').addEventListener('click',e=>{
+    e.preventDefault();$('page-title').tabIndex=-1;$('page-title').focus();
   });
   function fromControls(){const next={view:"evaluations",mode:state.mode,taxonDetail:state.taxonDetail,featureDetail:state.featureDetail,sort:state.sort,dir:state.dir,perPage:state.perPage};for(const key of filterKeys)next[key]=$(controls[key]).value;setState(next);}
   $("filters").addEventListener("submit",e=>e.preventDefault());
-  $("filters").addEventListener("change",fromControls);
-  $("search").addEventListener("input",()=>{const next={...state,q:$("search").value,task:"",cellRow:"",cellFeature:"",open:"",page:""};history.replaceState(null,"","#"+new URLSearchParams(Object.entries(next).filter(([,v])=>v)));state=next;renderEvaluations();});
+  // Search already renders on input. Rendering on blur would replace the
+  // sidebar link between pointerdown and click.
+  $("filters").addEventListener("change",e=>{if(e.target!==$("search"))fromControls();});
+  $("search").addEventListener("input",()=>{const next={...state,q:$("search").value,task:"",cellRow:"",cellFeature:"",open:"",page:""};history.replaceState(null,"","#"+new URLSearchParams(Object.entries(next).filter(([,v])=>v)));state=next;render();});
   $("filters").addEventListener("reset",e=>{e.preventDefault();$("more-filters").open=false;const next={view:"evaluations"};for(const key of ["mode","taxonDetail","featureDetail","sort","dir","perPage"])next[key]=state[key];setState(next);});
-  $("coverage-mode").addEventListener("click",()=>setState({...state,mode:"coverage",page:""}));
-  $("task-mode").addEventListener("click",()=>setState({...state,mode:"tasks",page:""}));
-  $("suite-mode").addEventListener("click",()=>setState({...state,mode:"collections",page:""}));
   $("page-size").addEventListener("change",()=>setState({...state,perPage:$("page-size").value,page:""}));
   function changePage(page){setState({...state,page:String(Math.max(1,page))});$('table-tools').scrollIntoView({block:'start'});}
   $("previous-page").addEventListener("click",()=>changePage(Number(state.page||1)-1));
@@ -160,6 +172,16 @@
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
       subpages=[['models','Models'],['papers','Papers'],['projects','Projects']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
+    }else if(state.view==='annotations'){
+      current='atlas';label='Annotations pages';
+      subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
+    }else if(state.view==='evaluations'){
+      current=state.mode;label='Evaluations pages';
+      subpages=[['coverage','Coverage'],['tasks','Tasks'],['collections','Collections']].map(([id,name])=>{
+        const params=new URLSearchParams(location.hash.slice(1));
+        params.set('view','evaluations');params.set('mode',id);params.delete('page');
+        return {id,name,href:'#'+params};
+      });
     }else if(state.view==='architecture'){
       current=state.archView==='classifier'?'classifier':'base';label='Architecture pages';
       subpages=[['base','Base language model'],['classifier','Genomic annotation classifier']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
@@ -167,14 +189,13 @@
       current=state.splitAudit?'checks':state.splitDesign?'strategies':['contamination','checks'].includes(state.splitSection)?state.splitSection:state.splitSection?'strategies':'contamination';label='Splits pages';
       subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
     }else if(state.view==='plan'){
-      current=state.step||db.plan_steps[0].id;label='Planning steps';
+      current=db.plan_steps.find(s=>s.id===state.step)?.id||db.plan_steps[0].id;label='Planning steps';
       subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.sort_order+'. '+s.title,href:'#view=plan&step='+s.id}));
     }
-    $('section-navigation').hidden=!subpages.length;$('section-navigation').setAttribute('aria-label',label);
-    $('section-navigation').innerHTML=subpages.map(p=>`<a href="${esc(p.href)}" ${p.id===current?'aria-current="page"':''}>${esc(p.name)}</a>`).join('');
     $("coverage").textContent=`${db.models.filter(m=>m.scope==="primary").length} primary models · ${db.projects.length} benchmark projects · ${db.papers.length} paper/report sources · ${db.evaluations.length} collections · ${taskList.length} task/panel records · ${db.evidence.length} evidence records. Updated ${$("updated").textContent}.`;
     $("eval-view").hidden=state.view!=="evaluations";$("other-view").hidden=state.view==="evaluations";
     if(state.view==="evaluations")renderEvaluations();else{coverageMatrix.close();renderOther();}
+    sidebar.render(subpages,current,label,$(state.view==="evaluations"?"eval-view":"other-view"));
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);
@@ -199,7 +220,6 @@
     matching=coverage.tasks;
     const coverageMode=state.mode==='coverage';
     $("coverage-view").hidden=!coverageMode;
-    for(const mode of ['coverage','tasks','collections'])$(mode==='collections'?'suite-mode':mode==='tasks'?'task-mode':'coverage-mode').setAttribute('aria-pressed',String(state.mode===mode));
     if(!coverageMode)coverageMatrix.close();
     $("result-count").textContent=`${matching.length} matching records`+(coverageMode?` · ${coverage.rows} rows · ${coverage.associations.toLocaleString()} markers`:'');
     if(state.mode==='collections')renderCollectionTable();else renderTaskTable();
@@ -363,6 +383,9 @@
     const href=id=>'#view=sources&sourceView=models&model='+encodeURIComponent(id);
     const summaryCell=(id,field)=>esc(summaries[id][field])+citations(db.field_evidence.filter(r=>r.entity_table==='model_summaries'&&r.entity_id===id&&r.field===field).map(r=>r.evidence_id));
     $('other-view').innerHTML=`<p class="catalogue-table-note">${rows.length} models. Select a model for source notes, detailed properties and evaluation associations. Context lengths refer to training unless inference, adaptation or output is specified.</p><div class="table-wrap catalogue-table-wrap"><table class="catalogue-table model-table"><thead><tr><th>Model</th><th>Architecture / encoding</th><th>Training data</th><th>Context</th><th>Paper / report</th></tr></thead><tbody>${rows.map(m=>`<tr class="catalogue-row ${state.model===m.id?'selected':''}" data-model-id="${esc(m.id)}"><td><a class="record-toggle" href="${href(m.id)}" data-model-open="${esc(m.id)}" aria-expanded="${state.model===m.id}" aria-controls="model-detail-${esc(m.id)}">${esc(m.name)}</a><small>${m.scope==='primary'?'Primary model':'Evaluation source'}</small></td><td>${summaryCell(m.id,'architecture')}<small>${summaryCell(m.id,'tokenization')}</small></td><td>${summaryCell(m.id,'training_data')}</td><td>${summaryCell(m.id,'context')}</td><td><a href="${esc(sources[papers[m.paper_id].source_id].url)}" title="${esc(papers[m.paper_id].title)}">${papers[m.paper_id].year} · ${esc(papers[m.paper_id].status)}</a><small><a href="#view=sources&sourceView=papers&paper=${encodeURIComponent(m.paper_id)}">Source details</a></small></td></tr>${state.model===m.id?`<tr class="catalogue-expanded" id="model-detail-${esc(m.id)}"><td colspan="5">${modelDetail(m)}</td></tr>`:''}`).join('')}</tbody></table></div>`;
+    rows.forEach((m,i)=>{
+      if(m.scope!==rows[i-1]?.scope)$('other-view').querySelector(`[data-model-id="${CSS.escape(m.id)}"]`).dataset.outline=m.scope==='primary'?'Primary models':'Evaluation sources';
+    });
     for(const el of $('other-view').querySelectorAll('[data-model-open]'))el.addEventListener('click',e=>{e.preventDefault();const id=el.dataset.modelOpen;setState({...state,model:state.model===id?'':id});$('other-view').querySelector(`[data-model-open="${CSS.escape(id)}"]`)?.focus({preventScroll:true});});
     if(state.model)$('other-view').querySelector(`[data-model-id="${CSS.escape(state.model)}"]`)?.scrollIntoView({block:'nearest'});
   }
@@ -382,6 +405,9 @@
     };
     const representation=s=>s.availability!=='available'?'Abstract / metadata':({'paper':'Full text','documentation':'Official documentation','technical-web-report':'Technical web report','leaderboard':'Leaderboard'}[s.kind]||s.kind);
     $('other-view').innerHTML=`<p class="catalogue-table-note">${rows.length} papers and reports. Titles link to primary sources; Details shows the inspected version, source notes and associated projects.</p><div class="table-wrap catalogue-table-wrap"><table class="catalogue-table paper-table"><thead><tr><th>Year</th><th>Paper / report</th><th>Models / collections / projects</th><th>Inspected source</th><th>Details</th></tr></thead><tbody>${rows.map(p=>{const s=sources[p.source_id];return `<tr class="catalogue-row ${state.paper===p.id?'selected':''}" data-paper-id="${esc(p.id)}"><td>${esc(p.year)}</td><td>${paperLink(p.id)}<small>${esc(p.status)} · ${esc(p.scope.replaceAll('-',' '))}</small></td><td>${related(p)}</td><td>${esc(representation(s))}</td><td><a class="record-toggle" href="${href(p.id)}" data-paper-open="${esc(p.id)}" aria-expanded="${state.paper===p.id}" aria-controls="paper-detail-${esc(p.id)}" aria-label="Details for ${esc(p.title)}">Details</a></td></tr>${state.paper===p.id?`<tr class="catalogue-expanded" id="paper-detail-${esc(p.id)}"><td colspan="5">${paperDetail(p)}</td></tr>`:''}`;}).join('')}</tbody></table></div>`;
+    rows.forEach((p,i)=>{
+      if(p.year!==rows[i-1]?.year)$('other-view').querySelector(`[data-paper-id="${CSS.escape(p.id)}"]`).dataset.outline=String(p.year);
+    });
     for(const el of $('other-view').querySelectorAll('[data-paper-open]'))el.addEventListener('click',e=>{e.preventDefault();const id=el.dataset.paperOpen;setState({...state,paper:state.paper===id?'':id});$('other-view').querySelector(`[data-paper-open="${CSS.escape(id)}"]`)?.focus({preventScroll:true});});
     if(state.paper)$('other-view').querySelector(`[data-paper-id="${CSS.escape(state.paper)}"]`)?.scrollIntoView({block:'nearest'});
   }

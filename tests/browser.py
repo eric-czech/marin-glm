@@ -23,7 +23,9 @@ with sync_playwright() as p:
         page.goto(url+fragment)
         page.wait_for_function('document.querySelector("nav a[aria-current=page]") !== null')
     def rows():return page.locator('.compact-task-row').evaluate_all('(els)=>els.map(e=>e.dataset.id)')
-    def click_mode(mode):page.locator('#'+{'coverage':'coverage-mode','tasks':'task-mode','collections':'suite-mode'}[mode]).click()
+    def click_mode(mode):
+        if page.locator('#section-navigation').is_hidden():page.locator('#outline-toggle').click()
+        page.locator('#section-navigation').get_by_role('link',name=mode.title(),exact=True).click()
     def reset():
         if page.locator('#clear-filters').is_enabled():page.locator('#clear-filters').click()
     def all_rows():
@@ -36,7 +38,7 @@ with sync_playwright() as p:
         return result
     visit()
     assert page.locator('#page-title').inner_text()=='Evaluations'
-    assert page.locator('#coverage-mode').get_attribute('aria-pressed')=='true'
+    assert page.locator('#section-navigation [aria-current=page]').inner_text()=='Coverage'
     assert page.locator('#status').count()==0
     assert page.locator('#evo').count()==0
     assert page.locator('.primary-filters input,.primary-filters select').evaluate_all('(els)=>els.map(e=>e.id)')==['search','suite','population','region']
