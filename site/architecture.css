@@ -19,6 +19,7 @@
 .dna-op div {font-size:13.5px}
 .dna-out {grid-area:out;background:#dfefe5;border-color:#a8c7b5}
 .dna-link {grid-area:link;align-self:center;display:grid;text-align:center;color:#245a44}
+.query-net .dna-marginal {font-weight:750;color:#14583f}
 .dna-link b + b,.dna-grad dt {color:#643d80}
 .dna-out div,.dna-gated div {font-size:13.5px}
 .dna-train h4:nth-of-type(2) {margin-top:6px;border-top:1px solid var(--line);padding-top:5px}

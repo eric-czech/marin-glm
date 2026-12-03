@@ -44,12 +44,12 @@
       <div>One logit per exact combination. State 0 is <code>neutral</code>.</div>
       <div><strong>P = softmax(z + b)</strong> <code>[32]</code>.</div>
       <div>Offsets b <code>[32]</code> are zero during training. Fit them optionally afterward.</div>
-      <div>Class marginals m = Pᵀ C <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
+      <div>Class marginals <strong class="dna-marginal">m = Pᵀ C</strong> <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
       <small>m₀ = P₀ for <code>neutral</code>. Window-only inference ends here.</small></div>
-    <div class="dna-link" aria-hidden="true"><b>m →</b><b>← ∇</b></div>
+    <div class="dna-link" aria-hidden="true"><b class="dna-marginal">m →</b><b>← ∇</b></div>
     <div class="dna-gated">
       <b>↓ R × window marginals → base probabilities p <code>[L,6]</code></b>
-      <div>Broadcast m<sub>k</sub> over L positions for k = 1…5.</div>
+      <div>Broadcast <strong class="dna-marginal">m<sub>k</sub></strong> over L positions for k = 1…5.</div>
       <div><strong>p<sub>ik</sub> = m<sub>k</sub> r<sub>ik</sub> ≤ m<sub>k</sub></strong> &nbsp; · &nbsp; p<sub>i0</sub> = 1 − Σ<sub>k=1…5</sub> p<sub>ik</sub></div>
       <div>Compute base CE on p. Gradients flow through both m and R.</div>
       <small>At inference only, optionally zero m<sub>k</sub> here for types absent from the joint call.</small></div>
