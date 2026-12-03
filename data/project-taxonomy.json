@@ -266,7 +266,7 @@
   },
   "groups": {
     "primates-rodents": "Primates, rodents & relatives",
-    "ungulates-cetaceans": "Ungulates & cetaceans",
+    "ungulates-cetaceans": "Hoofed mammals & whales",
     "carnivora": "Carnivorans",
     "bats": "Bats",
     "other-mammals": "Other mammals",
@@ -360,8 +360,8 @@
     "ungulates-cetaceans": {
       "branch": "mammals",
       "group": "ungulates-cetaceans",
-      "label": "Ungulates & cetaceans",
-      "description": "Two orders spanning hoofed mammals, whales and dolphins.",
+      "label": "Hoofed mammals & whales",
+      "description": "Includes cattle, pigs, horses, deer and their relatives, plus whales, dolphins and porpoises.",
       "include": [
         91561,
         9787
