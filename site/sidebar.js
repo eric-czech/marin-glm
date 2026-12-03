@@ -64,7 +64,7 @@ function createSectionSidebar() {
     const bottom = window.scrollY > 0 && window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2;
     let current;
     for (const entry of entries) {
-      if (!entry.target.getClientRects().length) continue;
+      if (!entry.target.getClientRects().length || entry.target.matches('.head-code:not([open]) > summary')) continue;
       const y = entry.target.getBoundingClientRect().top;
       if (y <= line || (bottom && y < window.innerHeight)) current = entry;
     }
@@ -97,7 +97,7 @@ function createSectionSidebar() {
     '.catalogue-table-wrap':'Catalogue'
   };
   const selector = [...Object.keys(landmarks), '[data-outline]', 'h2','h3','h4',
-    'figcaption > strong', '.arch-model > details > summary',
+    'figcaption > strong',
     '.policy-selection-details > summary', '.at-scope > summary', '.at-info > details > summary',
     '.coverage-notes > details > summary', '.split-methods > summary',
     '.project-policy > summary', '.project-reviews > summary',
@@ -111,9 +111,12 @@ function createSectionSidebar() {
     jumpY = undefined;
     caption.textContent = page.textContent;
     let group, catalogue;
-    for (const target of root.querySelectorAll(selector)) {
+    // Keep the Architecture outline at section level, including the full code example.
+    const model = root.querySelector('.arch-model');
+    const headings = model ? model.querySelectorAll(':scope > h3, :scope > .head-code > summary') : root.querySelectorAll(selector);
+    for (const target of headings) {
       if (target.closest('[hidden]') || !target.getClientRects().length ||
-          target.matches('.at-title h2,.query-net figcaption > strong,.dna-paths h4')) continue;
+          target.matches('.at-title h2')) continue;
       const rule = Object.keys(landmarks).find(key=>target.matches(key));
       let label = target.dataset.outline || landmarks[rule];
       if (!label) {

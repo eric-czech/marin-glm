@@ -37,11 +37,6 @@
 .head-architecture .head-code summary {cursor:pointer; color:var(--accent); font-weight:600}
 .head-architecture pre {padding:14px; overflow:auto; background:var(--soft); border:1px solid var(--line); font-size:13px}
 .head-architecture :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
-.head-architecture .dna-labels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;max-width:1000px;margin:8px 0 12px}
-.dna-labels > div {display:grid;grid-template-columns:6em 1fr;align-items:baseline;gap:0 6px;padding:4px 8px;border-radius:4px;background:var(--soft)}
-.dna-labels dt {font-weight:600}
-.dna-labels dd {margin:0}
-@container(max-width:800px){.head-architecture .dna-labels {grid-template-columns:1fr}}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
 .dna-train .dna-loss {row-gap:5px}
@@ -53,28 +48,15 @@
 @container(max-width:980px){.dna-params dl {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:690px){.dna-params dl {grid-template-columns:1fr}}
 
-/* Model briefs and worked examples */
+/* Design briefs and prose */
 .arch-model {max-width:1000px;container-type:inline-size}
-.arch-model > p,.arch-model > details > ul {max-width:98ch;margin:8px 0 12px}
+.arch-model > p,.arch-model > details > ul {max-width:84ch;margin:10px 0 14px}
 .arch-model > h3 {margin:23px 0 7px;font-size:17px}
 .arch-model details > summary {cursor:pointer;font-weight:600;color:var(--accent)}
-.arch-model summary small {margin-left:6px;font-weight:400;color:var(--muted)}
 .arch-model .arch-brief,.arch-model .arch-note,.arch-model .head-code {border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:white}
 .arch-model .arch-brief {border-left:3px solid var(--accent)}
 .arch-model details > ul {padding-left:1.35em}
 .arch-model details li + li {margin-top:6px}
-.arch-grid {display:grid;gap:7px;font-size:14px;line-height:1.48}
-.arch-two {grid-template-columns:repeat(2,minmax(0,1fr))}
-.arch-three {grid-template-columns:repeat(3,minmax(0,1fr))}
-.arch-grid > div {border:1px solid var(--line);border-radius:4px;padding:8px 11px;background:white}
-.arch-grid > div > b,.arch-grid small {display:block}
-.arch-grid small {font-size:12px;color:var(--muted);margin-bottom:4px}
-.arch-equation {margin-bottom:6px;background:var(--soft);padding:7px 11px;font-size:14px}
-.arch-scale {display:flex;justify-content:space-between;position:relative;padding-top:8px;margin:12px 0 4px;font-size:12px;font-variant-numeric:tabular-nums}
-.arch-scale::before {content:"";position:absolute;top:0;left:12px;right:12px;height:5px;border-radius:5px;background:#6eaa92}
-.arch-scale.fixed::before {background:var(--line)}
-.arch-scale::after {content:"";position:absolute;top:-3px;left:calc(50% - 5px);width:11px;height:11px;border-radius:50%;background:var(--accent)}
-
 /* Each outlined block passes one representation to the next block. */
 .lm-figure {border:1px solid var(--line);border-radius:5px;background:white;overflow:hidden;margin:16px 0;font-size:14px}
 .lm-figure figcaption {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
@@ -100,17 +82,8 @@
  .lm-lane > i:last-of-type {display:none}
 }
 @container(max-width:700px){
- .arch-grid {grid-template-columns:1fr}
  .lm-lane {grid-template-columns:1fr}
  .lm-arrow {transform:rotate(90deg);justify-self:center;line-height:1}
  .lm-block {justify-content:space-evenly;gap:2px}
  .lm-block b {padding:3px 5px}
- .arch-model summary small {display:block;margin-left:1.25em}
 }
-.state-example {margin:8px 0;font-size:14px}
-.state-example small {color:var(--muted)}
-.state-bar {display:grid;grid-template-columns:2fr 5fr 3fr;gap:2px;margin:3px 0 5px;font-size:13px}
-.state-bar span {background:#e7eae6;text-align:center;padding:4px}
-.state-bar span:nth-child(2) {background:#d5ede1}
-.state-bar span:nth-child(3) {background:#e3eff8}
-@container(max-width:700px){.state-bar{display:block}.state-bar span{display:block;text-align:left;border-left:4px solid #0001;margin-bottom:2px}}
