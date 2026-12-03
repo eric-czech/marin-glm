@@ -113,8 +113,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 @media(max-width:850px){.plan-summary{gap:5px;flex-direction:column}}@media(max-width:540px){.plan-step-heading{align-items:flex-start;flex-direction:column}.plan-options{font-size:14px}}@media print{.plan-options{display:none}.plan-matrix-wrap{overflow:visible}.plan-matrix{min-width:0}.plan-mark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 .head-architecture {max-width: 1040px}
-.head-architecture > p, .head-architecture > ul {max-width: 94ch}
-.head-architecture > ul {padding-left: 1.4em}
+.head-architecture > p, .head-architecture > ul, .head-architecture > ol {max-width: 94ch}
+.head-architecture > ul, .head-architecture > ol {padding-left: 1.4em}
 .head-architecture li + li {margin-top: .55em}
 .head-architecture .query-net {max-width:1000px;margin:0;border:1px solid var(--line);border-radius:5px;background:white;overflow:hidden;font-size:14px;line-height:1.42}
 .query-net figcaption,.query-net .dna-encoder {padding:6px 12px;border-bottom:1px solid var(--line)}
@@ -205,68 +205,86 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <section id="other-view" hidden></section>
   <template id="architecture-page"><article class="head-architecture" aria-label="Proposed genomic feature recognition head">
   <h2>Feature recognition head</h2>
-  <p>Screen long DNA windows across species for functional sequence, then estimate which element types are present. Use the six window probabilities to tune the training mixture by species and element type. Nucleotide predictions provide training signal and optional localization.</p>
+  <p>Screen DNA windows across species for five annotated functional types. Predict a joint distribution over their 32 possible combinations, including background (BG). Use the resulting type and co-occurrence probabilities to adjust the training mixture by species and feature.</p>
 
   <h2>Architecture diagram</h2>
-<figure class="query-net" aria-label="Two-head genomic classifier with gated per-nucleotide class probabilities">
-  <figcaption><strong>Genomic feature recognition head</strong><span>One window · L bases · D backbone width · d = 128</span></figcaption>
-  <div class="dna-encoder"><b>Frozen gLM</b> &nbsp; DNA <code>[L]</code> → contextual states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code></div>
-  <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H200v9 M400 6h200v9 m-404-4 4 5 4-5 m392 0 4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+<figure class="query-net" aria-label="Class-query attention with 32 joint window states and an optional nucleotide classifier">
+  <figcaption><strong>Joint window classifier</strong><span>L scored bases · D backbone width · d query width (example 128)</span></figcaption>
+  <div class="dna-encoder"><b>Frozen gLM</b> &nbsp; Encode context → select window states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code></div>
+  <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H200v9 M400 6h200v9 M196 11l4 5 4-5 M596 11l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
   <div class="dna-paths">
     <section class="dna-win">
       <h3>Window head <small>Every inference call</small></h3>
       <div class="dna-op"><b>Five-query cross-attention</b>
-        <div>Learned Q <code>[5,d]</code>; K, V = two Linear(D,d)(X) <code>[L,d]</code> each</div>
+        <div>Learned Q <code>[5,d]</code>. Two Linear(D,d) layers on X → K, V <code>[L,d]</code>.</div>
         <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[5,L]</code> → S = AV <code>[5,d]</code></div>
-        <div>Row s<sub>k</sub> <code>[d]</code> summarizes type k. Flatten all five → h <code>[5d]</code>.</div></div>
-      <div class="dna-op"><b>Functional gate</b><div>h <code>[5d]</code> → Linear(5d,1) → sigmoid → <b>g = 1 − n</b></div></div>
-      <div class="dna-op"><b>Type scores given function</b><div>h <code>[5d]</code> → Linear(5d,5) → sigmoid → a <code>[5]</code></div>
-        <div>q<sub>k</sub> = a<sub>k</sub> / Z; &nbsp; Z = 1 − ∏<sub>j</sub>(1 − a<sub>j</sub>) excludes all five flags off.</div></div>
+        <div>Row k summarizes type k. Flatten all five → h <code>[5d]</code>.</div></div>
+      <div class="dna-op"><b>16 scores from the same h</b>
+        <div>Linear(5d,15) → 5 unary scores z + 10 pair scores J</div>
+        <div>Linear(5d,1) → background score b</div></div>
+      <div class="dna-op"><b>Assemble 32 joint logits</b>
+        <div>Fixed M <code>[31,15]</code> sums active unary and pair terms.</div>
+        <div>s = concat(b, M [z, J]) <code>[32]</code> → optional prior shift → softmax</div></div>
     </section>
     <section class="dna-base">
       <h3>Nucleotide head <small>Training or localization</small></h3>
       <div class="dna-op"><b>Per-base classifier</b>
-        <div>Each x<sub>i</sub> <code>[D]</code> → Linear(D,6), shared across positions</div>
-        <div>Stack local logits U <code>[L,6]</code>.</div></div>
-      <div class="dna-op"><b>Local class probabilities</b>
-        <div>r<sub>i</sub> = softmax<sub>classes</sub>(U<sub>i</sub>) <code>[6]</code>; &nbsp; R <code>[L,6]</code></div>
-        <div>One categorical distribution per base: neutral + five types.</div></div>
-      <div class="dna-op"><b>Inputs to the gate ↓</b><div>Local functional columns R[:,1:6] <code>[L,5]</code><br>Window probabilities π <code>[5]</code>, broadcast over L positions</div></div>
+        <div>Each X<sub>i</sub> <code>[D]</code> → shared Linear(D,6) → U <code>[L,6]</code></div>
+        <div>R = softmax<sub>classes</sub>(U) <code>[L,6]</code></div>
+        <div>Five functional types and background at each base.</div></div>
+      <div class="dna-op"><b>Window marginals → probability ceilings</b>
+        <div>Broadcast the five m<sub>k</sub> over L positions.</div>
+        <div>p<sub>ik</sub> = m<sub>k</sub> r<sub>ik</sub> ≤ m<sub>k</sub> &nbsp; (k = 0…4)</div></div>
+      <div class="dna-op"><b>Background receives the remaining mass</b>
+        <div>p<sub>i,BG</sub> = 1 − Σ<sub>k=0…4</sub> p<sub>ik</sub></div>
+        <div>A window containing functional types may include BG bases.</div></div>
     </section>
-    <div class="dna-out"><b>Window output <code>[6]</code></b><div>Neutral: n = 1 − g. &nbsp; Type k: <b>π<sub>k</sub> = g q<sub>k</sub></b>.</div><small>Stop here for window-only screening.</small></div>
-    <div class="dna-gated"><b>Nucleotide output P <code>[L,6]</code></b>
-      <div>p<sub>ik</sub> = <strong>π<sub>k</sub></strong> r<sub>ik</sub> ≤ π<sub>k</sub> &nbsp; (k = 1…5)</div>
-      <div>p<sub>i0</sub> = r<sub>i0</sub> + Σ<sub>k&gt;0</sub> (1 − π<sub>k</sub>) r<sub>ik</sub> &nbsp; · &nbsp; Σ<sub>c</sub> p<sub>ic</sub> = 1</div>
-      <small>Hard absence at inference: set that class’s gate to zero.</small></div>
+    <div class="dna-out"><b>Joint P <code>[32]</code> → marginals m <code>[6]</code></b>
+      <div>m = Pᵀ C, with state indicators C <code>[32,6]</code>. &nbsp; m<sub>BG</sub> = P₀.</div>
+      <small>Window-only inference ends here.</small></div>
+    <div class="dna-gated"><b>Optional nucleotide probabilities p <code>[L,6]</code></b>
+      <div>Each row sums to one. Base CE updates both heads via R and m.</div>
+      <small>For a hard window call, optionally zero the ceilings of absent types.</small></div>
   </div>
-  <div class="dna-train"><h3>Training losses <small>Sum terms per window, then average windows</small></h3>
-    <dl><dt>Window labels → n, q</dt><dd>Neutral: −log n. Functional: −log g + Σ<sub>k</sub> BCE(a<sub>k</sub>, y<sub>k</sub>) + log Z.</dd>
-    <dt>Base labels → P</dt><dd>λ × CE: −log p<sub>i,label</sub> → mean by observed class → mean across classes, including neutral. Gradients reach the local classifier through R and both window branches through π.</dd>
-    <dt>Coordinates → A</dt><dd>For each present type k, −log Σ<sub>i : labelᵢ=k</sub> A<sub>ki</sub>. Average over present types and weight by β. Zero for neutral windows.</dd></dl>
+  <div class="dna-train"><h3>Training objective <small>Sum per window, then average over windows</small></h3>
+    <dl><dt>Window CE</dt><dd>−log P<sub>j</sub> for the observed bitmask j = Σ<sub>k=0…4</sub> 2<sup>k</sup> y<sub>k</sub>. Presence y<sub>k</sub> = 1 for any overlap.</dd>
+    <dt>Base CE × λ</dt><dd>Mean −log p<sub>i,label</sub> within each observed class, then mean across classes, including BG when present.</dd>
+    <dt>Coordinate loss × β</dt><dd>Mean −log Σ<sub>i : labelᵢ=k</sub> A<sub>ki</sub> over present functional types. Zero on BG windows.</dd></dl>
   </div>
-  <div class="dna-key">Class IDs: 0 neutral; 1–5 promoter, enhancer, CDS, UTR, ncRNA.</div>
+  <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 CDS · 1 UTR · 2 promoter · 3 enhancer · 4 ncRNA · 5 BG. &nbsp;<b>Joint states</b> &nbsp;0 BG · 1–31 functional bitmasks.</div>
 </figure>
 
   <h2>Design constraints</h2>
   <ul>
-    <li><strong>Labels and resolution.</strong> One token and one training label per nucleotide: neutral, promoter, enhancer, coding sequence (CDS), untranslated region (UTR), or non-coding RNA (ncRNA). A single overlapping base makes a window positive for its type; several types can occur in a window. An entirely neutral window contains only neutral labels. This six-class design assumes complete, mutually exclusive base annotations. Missing annotation alone cannot establish neutrality.</li>
-    <li><strong>Context and directionality.</strong> Use roughly 131 kb of DNA at single-nucleotide resolution. Mix causal (CLM) and masked (MLM) language modeling during pretraining. Each Bi-Mamba or native sparse attention (NSA) layer runs once for CLM. For MLM, run the same layer weights in both directions, align states by genomic position, and average before the next layer. Default to bidirectional states and compare the same query readout on causal states.</li>
-    <li><strong>Inference budget.</strong> Freeze the pretrained backbone initially. Add five learned queries during supervised training, one per functional type. The gate and each type classifier read all five summaries. Screening reads all base states with five queries; only training and optional localization need the six-way nucleotide classifier. The outputs require neither promoter counts nor transcript-isoform reconstruction.</li>
-    <li><strong>Dense supervision.</strong> The window gate caps each base’s functional-class probability. Nucleotide cross-entropy backpropagates through the gate into the window head. A second training signal rewards each present type’s query for attention mass on its annotated positions. Average the nucleotide loss within each observed class, then across classes within the window, then across windows. Neutral participates when present. This gives a one-base overlap its own class contribution without letting a single high nucleotide score drive the window call.</li>
+    <li><strong>Scored interval.</strong> Window length L is variable. Encode up to roughly 131 kb of context, then select the L nucleotide states inside the requested interval. Flanking DNA can inform those states. Only positions inside the interval contribute to attention, labels and losses.</li>
+    <li><strong>Labels.</strong> Each base has one label. The five functional bits, from least to most significant, are coding sequence (CDS), untranslated region (UTR), promoter, enhancer and non-coding RNA (ncRNA). One overlapping base sets the corresponding window bit. BG means none of these types is annotated in the window. Annotation coverage limits what BG says about biological function.</li>
+    <li><strong>Backbone.</strong> Pretrain with causal and masked language modeling. Bi-Mamba and native sparse attention layers run once for causal examples. For masked examples, run shared weights in both directions, align by position and average between layers. Freeze the backbone initially. Use bidirectional states by default and compare causal states with the same head.</li>
+    <li><strong>Joint scores.</strong> Five learned attention queries read the whole scored interval. All 16 scores use all five summaries. Each row of M contains the five state bits followed by their ten pairwise products in lexicographic order. Pair scores can favor or discourage co-occurrence. Higher-order combinations share these terms. BG competes with the 31 functional states in the same softmax.</li>
+    <li><strong>Dense supervision.</strong> The joint state supplies one window cross-entropy target. Class-balanced nucleotide CE trains both heads through the marginals. Coordinate supervision directs each query toward labeled bases. A positive window call can have uncertain locations. No individual base score determines the window prediction.</li>
   </ul>
+
+  <h2>Inference</h2>
+  <ol>
+    <li><strong>Score the window.</strong> State 0 gets score b. Each other state sums the scores of its member types and every pair among them. For example, state 3 (CDS + UTR only) gets z<sub>CDS</sub> + z<sub>UTR</sub> + J<sub>CDS,UTR</sub>. All 32 states share one softmax.</li>
+    <li><strong>Optionally adjust for deployment.</strong> Before softmax, add log(π<sub>target,j</sub> / π<sub>train,j</sub>) to each joint score. Supply frequencies for the same label definitions and window sampling scheme, including length. To change only BG prevalence, preserve the relative frequencies of the 31 functional states. Default to no adjustment.</li>
+    <li><strong>Read out the probabilities.</strong> Use P₀ for BG and 1 − P₀ for any annotated function. Sum all states containing a type or pair for its marginal probability. For CDS and UTR together, include states containing additional types too. Use joint argmax for one compatible label combination. Run the nucleotide classifier only when locations are needed.</li>
+  </ol>
+  <p><strong>Prior correction assumptions.</strong> Save state ordering, raw counts and effective training frequencies after sampling. Smooth zero training counts explicitly and flag unsupported target states. A zero target frequency excludes that state. The correction assumes calibrated predictions and stable sequence distributions within each state. Across clades it may be approximate.</p>
 
   <h2>Evaluation and mixture design</h2>
   <ul>
     <li><strong>Species holdouts.</strong> For this head, reserve target species and close relatives as untouched out-of-distribution (OD) test clades. For in-distribution (ID) development, hold out species from lineages represented in training. Exclude both holdouts from pretraining and supervised head training.</li>
     <li><strong>Comparable evolutionary distances.</strong> For each type, match ID and OD windows by distance to the nearest training species labeled for that type where possible. Report distances and annotation coverage per class and clade when matching is infeasible.</li>
-    <li><strong>Independent binary evaluations.</strong> Score each window against one question at a time: entirely neutral, or any overlap with a specified type. Use ID results to guide mixture changes and reserve OD results for final reporting.</li>
-    <li><strong>Deployment calibration.</strong> Expect more neutral windows at deployment. Calibrate the neutral gate and per-type thresholds on representative data; monitor class and species performance as sampling weights change. A hard absence call can set that type’s nucleotide gate to zero.</li>
+    <li><strong>Evaluation and calibration.</strong> Evaluate BG and each type as binary window tasks using their marginals and class-specific thresholds. Account for variation in scored length and annotation coverage. Use ID results to tune sampling weights across species, types and combinations. Reserve OD results for final reporting.</li>
   </ul>
-  <details class="head-code"><summary>PyTorch head and training loss</summary>
-    <p>One batch of fixed-length, unpadded windows. Class IDs 0–5 follow the order in the diagram.</p>
-    <pre><code>import torch
+  <details class="head-code"><summary>PyTorch head, training loss and inference</summary>
+    <p>The example batches unpadded windows of the same length per call. L can change between calls. Base IDs and marginal columns follow the diagram. Joint state 0 represents BG.</p>
+    <pre><code>import warnings
+import torch
 from torch import nn
 from torch.nn import functional as F
+
+TYPES = (&quot;CDS&quot;, &quot;UTR&quot;, &quot;promoter&quot;, &quot;enhancer&quot;, &quot;ncRNA&quot;)
 
 class GenomicHead(nn.Module):
     def __init__(self, width, d=128):
@@ -275,67 +293,106 @@ class GenomicHead(nn.Module):
         self.key = nn.Linear(width, d, bias=False)
         self.value = nn.Linear(width, d, bias=False)
         self.query = nn.Parameter(torch.randn(5, d) * 0.02)
-        self.functional = nn.Linear(5 * d, 1)
-        self.type_logits = nn.Linear(5 * d, 5)
+        self.terms = nn.Linear(5 * d, 15)     # 5 unary + 10 pair scores
+        self.bg = nn.Linear(5 * d, 1)
         self.base = nn.Linear(width, 6)
 
-    def forward(self, H, dense=False, absent=None):
-        # Fixed-length, unpadded H [B,L,D] from the frozen backbone.
-        h = self.norm(H)
-        K, V = self.key(h), self.value(h)                # each [B,L,d]
-        scores = self.query @ K.transpose(1, 2) / K.size(-1)**0.5
-        log_A = scores.float().log_softmax(-1)            # [B,5,L]
-        S = log_A.exp().to(V.dtype) @ V                   # [B,5,d]
-        summaries = S.flatten(1)                        # [B,5*d]
-        f = self.functional(summaries).float()          # [B,1]
-        t = self.type_logits(summaries).float()         # [B,5]
-        # Stable log Z: add the five disjoint first-active-type cases.
-        log_off = F.logsigmoid(-t)
-        prefix = F.pad(log_off.cumsum(-1)[:, :-1], (1, 0))
-        log_Z = torch.logsumexp(prefix + F.logsigmoid(t), -1, keepdim=True)
-        pi = (F.logsigmoid(f) + F.logsigmoid(t) - log_Z).exp().clamp(max=1)
-        window = torch.cat(((-f).sigmoid(), pi), dim=1)
+        ids = torch.arange(32)[:, None]
+        bits = ((ids &gt;&gt; torch.arange(5)) &amp; 1).float()
+        i, k = torch.triu_indices(5, 5, offset=1)
+        pairs = bits[:, i] * bits[:, k]
+        self.register_buffer(&quot;M&quot;, torch.cat((bits, pairs), dim=1)[1:])  # [31,15]
+        self.register_buffer(&quot;states&quot;, torch.cat((bits, ids == 0), dim=1))  # BG last
+
+    def forward(self, H, dense=False, shift=None, mask_to_map=False):
+        # H [B,L,D] contains only the scored window&#x27;s contextual states.
+        length = H.size(1)
+        if length == 0:
+            raise ValueError(&quot;Empty target window.&quot;)
+        X = self.norm(H)
+        K, V = self.key(X), self.value(X)
+        attn = self.query @ K.transpose(1, 2) / K.size(-1)**0.5
+        log_A = attn.float().log_softmax(-1)                 # [B,5,L]
+        S = log_A.exp().to(V.dtype) @ V                      # [B,5,d]
+        h = S.flatten(1)
+        functional = self.terms(h).float() @ self.M.float().T
+        scores = torch.cat((self.bg(h).float(), functional), dim=1)
+        if shift is not None:
+            if self.training:
+                raise ValueError(&quot;Prior correction is inference-only.&quot;)
+            scores = scores + shift.to(scores)              # [32] broadcast
+
+        if length &lt; 5:  # One label per base limits how many types fit.
+            impossible = self.states[:, :5].sum(1) &gt; length
+            scores = scores.masked_fill(impossible, -torch.inf)
+            if not torch.isfinite(scores).any(dim=1).all():
+                raise ValueError(&quot;No supported state fits this window.&quot;)
+        joint = scores.softmax(-1)                          # [B,32]
+        marginal = joint @ self.states.float()              # [B,6]
+        calls = self.states[scores.argmax(-1)].bool()        # joint MAP
         base = None
         if dense:
-            r = self.base(h).float().softmax(-1)         # [B,L,6]
-            gate = pi if absent is None else pi.masked_fill(absent, 0.)
-            positive = r[..., 1:] * gate[:, None, :]
-            neutral = r[..., :1] + (r[..., 1:] * (1 - gate[:, None, :])).sum(-1, keepdim=True)
-            base = torch.cat((neutral, positive), dim=-1)
-        return window, base, (f, t, log_Z, log_A)
+            r = self.base(X).float().softmax(-1)             # [B,L,6]
+            ceiling = marginal[:, :5].clamp(max=1.)
+            if mask_to_map:
+                ceiling = ceiling * calls[:, :5]
+            positive = r[..., :5] * ceiling[:, None, :]
+            bg = r[..., 5:] + (r[..., :5] - positive).sum(-1, keepdim=True)
+            base = torch.cat((positive, bg), dim=-1)
+        return dict(scores=scores, joint=joint, marginal=marginal, calls=calls,
+                    base=base, log_A=log_A)
 
 def training_loss(head, H, y, dense_weight=1., attention_weight=0.1):
-    # y [B,L] contains exactly one of the six class IDs per base.
-    _, base, (f, t, log_Z, log_A) = head(H, dense=True)
-    counts = base.new_zeros(y.size(0), 6)
+    # y [B,L] is int64. Base IDs 0..4 follow TYPES; base ID 5 is BG.
+    out = head(H, dense=True)
+    counts = out[&quot;base&quot;].new_zeros(y.size(0), 6)
     counts.scatter_add_(1, y, torch.ones_like(y, dtype=counts.dtype))
     observed = counts &gt; 0
-    present = observed[:, 1:]
-    functional = present.any(-1)
-    gate_loss = F.binary_cross_entropy_with_logits(f[:, 0], functional.float())
-    type_nll = F.binary_cross_entropy_with_logits(t, present.float(), reduction=&quot;none&quot;).sum(1)
-    window_loss = gate_loss + (type_nll + log_Z[:, 0]).masked_fill(~functional, 0.).mean()
+    present = observed[:, :5]
+    state = (present.long() &lt;&lt; torch.arange(5, device=y.device)).sum(1)
+    window_ce = F.cross_entropy(out[&quot;scores&quot;], state)
 
-    nll = -base.gather(-1, y[..., None]).squeeze(-1).clamp_min(1e-30).log()
+    prob = out[&quot;base&quot;].gather(-1, y[..., None]).squeeze(-1)
+    nll = -prob.clamp_min(1e-30).log()
     sums = torch.zeros_like(counts).scatter_add_(1, y, nll)
-    dense_loss = ((sums / counts.clamp_min(1)).sum(1) / observed.sum(1)).mean()
+    base_ce = ((sums / counts.clamp_min(1)).sum(1) / observed.sum(1)).mean()
 
-    # Only present (window, type) pairs have coordinate supervision.
     batch, kind = present.nonzero(as_tuple=True)
-    correct = y[batch] == (kind[:, None] + 1)
-    selected = log_A[batch, kind].masked_fill(~correct, -torch.inf)
-    align_nll = -selected.logsumexp(-1) / present.sum(1)[batch]
-    alignment = align_nll.sum() / y.size(0)
-    return window_loss + dense_weight * dense_loss + attention_weight * alignment
+    on_type = y[batch] == kind[:, None]
+    selected = out[&quot;log_A&quot;][batch, kind].masked_fill(~on_type, -torch.inf)
+    align = -selected.logsumexp(-1) / present.sum(1)[batch]
+    loss = window_ce + dense_weight * base_ce + attention_weight * align.sum() / len(y)
+    return loss, torch.bincount(state, minlength=32)
 
-# H contains one frozen state per nucleotide, with no special token.
+def prior_shift(train_prior, target_prior, train_counts):
+    # Compute once per target distribution. Inputs use joint-state ID order.
+    for p in (train_prior, target_prior):
+        if p.shape != (32,) or not torch.isfinite(p).all() or (p &lt; 0).any():
+            raise ValueError(&quot;Expected 32 finite, nonnegative frequencies.&quot;)
+        if not torch.isclose(p.sum(), p.new_tensor(1.)):
+            raise ValueError(&quot;Prior must sum to 1.&quot;)
+    if (train_prior == 0).any():
+        raise ValueError(&quot;Source prior must be strictly positive.&quot;)
+    unsupported = (train_counts == 0) &amp; (target_prior &gt; 0)
+    if unsupported.any():
+        warnings.warn(f&quot;No source examples for states {unsupported.nonzero().flatten().tolist()}&quot;)
+    return target_prior.log() - train_prior.log()           # log(0) masks a state
+
+# Slice a target window from the frozen encoder output. y labels this slice.
+H = encoder_states[:, start:stop].detach()
 head = GenomicHead(H.size(-1)).to(H.device)
-loss = training_loss(head, H.detach(), y)
+loss, batch_counts = training_loss(head, H, y)
 loss.backward()
+# Accumulate batch_counts across sampled batches and workers. Save counts,
+# state ordering and train_prior with the checkpoint. For example, replace
+# zero counts by 0.5 before normalizing; retain raw counts for support checks.
 
+head.eval()
 with torch.no_grad():
-    window, _, _ = head(H)                    # [B,6]
-    _, base, _ = head(H, dense=True)           # [B,L,6]
+    out = head(H)                                            # default screening
+    cds_and_utr = out[&quot;joint&quot;][:, 3::4].sum(-1)               # both low bits on
+    # Optional: delta = prior_shift(train_prior, target_prior, train_counts)
+    # out = head(H, shift=delta, dense=True, mask_to_map=True)
 </code></pre>
   </details>
 </article>
