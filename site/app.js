@@ -417,8 +417,7 @@
       const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
-      const copy=$("other-view").querySelector('.copy-code');
-      if(copy)copy.addEventListener('click',async()=>{
+      for(const copy of $("other-view").querySelectorAll('.copy-code'))copy.addEventListener('click',async()=>{
         const code=copy.closest('.head-code').querySelector('pre code');
         try {
           await navigator.clipboard.writeText(code.textContent);

@@ -22,18 +22,25 @@ with sync_playwright() as p:
 
     visit('architecture&archView=classifier')
     assert nav.locator('button').all_text_contents() == [
-        'Model design', 'Model implementation', 'PyTorch example']
+        'Model design', 'Model implementation', 'Model code']
     assert page.locator('.head-architecture .arch-brief').count() == 0
     expect(page.get_by_text('Phylogenetic influence.', exact=True)).to_be_visible()
-    expect(page.locator('.head-code pre')).to_be_visible()
-    expect(page.locator('.head-code .py-keyword').first).to_have_text('from')
-    button('PyTorch example').click()
-    expect(current).to_have_text('PyTorch example')
+    sketch = page.locator('.head-architecture > .head-code')
+    full = page.locator('.head-full')
+    expect(sketch.locator('pre')).to_be_visible()
+    expect(sketch.locator('.py-keyword').first).to_have_text('def')
+    expect(full.locator('pre')).to_be_hidden()
+    full.locator('summary').click()
+    expect(full.locator('pre')).to_be_visible()
+    expect(full.locator('.py-keyword').first).to_have_text('from')
+    full.locator('summary').click()
+    button('Model code').click()
+    expect(current).to_have_text('Model code')
     button('Model design').focus()
     page.keyboard.press('Enter')
     expect(current).to_have_text('Model design')
     assert page.evaluate('document.activeElement.textContent') == 'Model design'
-    for title in ('PyTorch example','Model implementation','Model design'):
+    for title in ('Model code','Model implementation','Model design'):
         page.get_by_role('heading',name=title,exact=True).evaluate('e=>e.scrollIntoView()')
         expect(current).to_have_text(title)
     toggle.click()
@@ -73,9 +80,9 @@ with sync_playwright() as p:
     expect(toggle).to_be_focused()
     expect(nav).to_be_hidden()
     toggle.click()
-    button('PyTorch example').click()
+    button('Model code').click()
     expect(nav).to_be_hidden()
-    expect(page.locator('#outline-location')).to_have_text('PyTorch example')
+    expect(page.locator('#outline-location')).to_have_text('Model code')
     assert page.evaluate('document.activeElement.getBoundingClientRect().top') >= toggle.bounding_box()['height']
     toggle.click()
     nav.get_by_role('link',name='Base language model').click()

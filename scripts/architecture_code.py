@@ -1,8 +1,13 @@
-"""Color the Architecture page's Python example at build time, without dependencies."""
-from html import escape, unescape
+"""Build both Architecture code views from one Python module without importing torch."""
+import ast
+from html import escape
 from io import StringIO
 import keyword
+from pathlib import Path
+from textwrap import dedent
 import tokenize
+
+SOURCE = Path(__file__).resolve().parents[1] / 'site' / 'genomic_head.py'
 
 
 def highlight_python(source):
@@ -35,8 +40,36 @@ def highlight_python(source):
     return ''.join(parts) + escape(source[cursor:])
 
 
+def head_sketch(source):
+    """Select whole definitions, preserving comments and whitespace inside each."""
+    module = ast.parse(source)
+    lines = source.splitlines()
+    head, = [n for n in module.body if isinstance(n, ast.ClassDef) and n.name == 'GenomicHead']
+
+    def extract(scope, name):
+        node, = [n for n in scope.body if isinstance(n, ast.FunctionDef) and n.name == name]
+        start = node.decorator_list[0].lineno if node.decorator_list else node.lineno
+        return dedent('\n'.join(lines[start - 1:node.end_lineno]))
+
+    return '\n\n'.join([extract(head, 'forward'), extract(module, 'training_loss'),
+                         extract(module, 'balanced_base_ce')]) + '\n'
+
+
+def code_panel(label, source):
+    return (f'<div class="head-code"><div class="code-bar"><span>{label}</span>'
+            f'<button type="button" class="copy-code" aria-label="Copy {label}" '
+            'aria-live="polite">Copy code</button></div>'
+            f'<pre tabindex="0" role="region" aria-label="{label}"><code>'
+            + highlight_python(source) + '</code></pre></div>')
+
+
 def render_architecture(markup):
-    before, example = markup.split('<pre><code>')
-    code, after = example.split('</code></pre>')
-    opening = '<pre tabindex="0" role="region" aria-label="PyTorch source"><code>'
-    return before + opening + highlight_python(unescape(code)) + '</code></pre>' + after
+    source = SOURCE.read_text(encoding='utf-8')
+    for marker, label, code in [
+        ('__HEAD_SKETCH__', 'PyTorch pseudocode', head_sketch(source)),
+        ('__HEAD_SOURCE__', 'PyTorch implementation', source),
+    ]:
+        if markup.count(marker) != 1:
+            raise ValueError(f'Expected one {marker} in the Architecture template.')
+        markup = markup.replace(marker, code_panel(label, code))
+    return markup
