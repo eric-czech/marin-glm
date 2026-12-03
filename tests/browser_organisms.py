@@ -10,9 +10,9 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri();page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.locator('.coverage-detail').input_value()=='clade'
-    assert page.locator('.coverage-detail option').all_text_contents()==['Clade','Model species','Identified organisms']
+    assert page.locator('.coverage-detail option').all_text_contents()==['Species & groups','Taxonomy groups','Identified organisms']
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
-    for view,field in [('clade','clade'),('species','row'),('allSpecies','allSpeciesRow')]:
+    for view,field in [('clade','projectRow'),('units','unitRow'),('allSpecies','allSpeciesRow')]:
         page.locator('.coverage-detail').select_option(view)
         expected=set()
         for t in C['tasks']:
@@ -21,56 +21,44 @@ with sync_playwright() as p:
             expected|={(m[field],f,t['id']) for m in t['mappings'] if m[field] in rows for f in m['trainingComponents']}
         observed=set(map(tuple,page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')))
         assert observed==expected,(view,len(observed),len(expected))
-        assert page.locator('tr[data-taxon]').count()==len(C['presentation']['views'][view]['rows'])
+        assert page.locator('tr[data-taxon]').count()==len({r for r,_,_ in expected})
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
-        assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
-        assert not page.locator('.coverage-division,.coverage-section').count()
-        assert not page.locator('a[href="undefined"],a[href="null"]').count()
-    # Full names accompany the common names, rather than replacing them.
-    page.locator('.coverage-detail').select_option('species')
-    for key,scientific,common in [('mammalia-sp-9606','Homo sapiens','human'),('mammalia-sp-10090','Mus musculus','mouse'),('angiosperms-sp-3635','Gossypium hirsutum','cotton')]:
-        row=page.locator(f'tr[data-taxon="{key}"] .matrix-organism')
-        assert scientific in row.inner_text() and common in row.inner_text()
-        assert 'ncbi.nlm.nih.gov' in row.locator('a').get_attribute('href')
-    remainder=page.locator('[data-expand-organisms="eudicots"]');assert remainder.count()==1
-    remainder.click();assert page.locator('.coverage-detail').input_value()=='allSpecies'
-    assert page.locator('tr[data-taxon="eudicots-sp-51240"]').count()==1
-    assert page.locator('tr[data-taxon="cyanobacteriota-sp-1148"] .matrix-organism').inner_text().count('Synechocystis')>=1
-    hdv=page.locator('tr[data-taxon="ribozyviria-sp-12475"] .matrix-organism')
-    assert hdv.locator('.organism-scientific').count()==0
-    assert 'ncbi.nlm.nih.gov' in hdv.locator('a').get_attribute('href')
+        assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon] .matrix-organism:not(.wide)').count()
+        assert not page.locator('.coverage-division,.coverage-section,a[href="undefined"],a[href="null"]').count()
     page.locator('.coverage-detail').select_option('clade')
-    assert page.locator('tr[data-taxon="angiosperms"]').count()==0
-    assert page.locator('tr[data-taxon="angiosperms-unresolved"]').count()==0
-    assert page.locator('tr[data-taxon="magnoliids"]').count()==1
-    assert page.locator('tr[data-taxon="nymphaeales"]').count()==1
-    assert page.locator('tr[data-taxon="monocots-other"]').count()==1
-    assert 'Species not specified' not in page.locator('.coverage-matrix').inner_text()
-    assert 'Species not identified' in page.locator('.coverage-matrix').inner_text()
-    assert page.locator('tr[data-taxon="bacillariophyta"] .matrix-organism a').get_attribute('href').endswith('id=2836')
-    assert page.locator('tr[data-taxon="pandanales"] .matrix-organism a').get_attribute('href').endswith('id=40550')
-    details=page.locator('.matrix-taxonomy summary').first;details.click()
-    assert page.locator('.matrix-taxonomy[open]').count()==1
-    details.click()
-    # Filtering and alternate resolutions in Evaluations do not change Plan.
-    page.locator('.coverage-detail').select_option('allSpecies');page.locator('#suite').select_option('spliceai2-evals')
-    page.locator('#navigation [data-view="plan"]').click();page.wait_for_selector('.plan-mark')
-    observed=page.locator('.plan-mark').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')
-    assert observed==default
-    assert page.locator('.plan-construction-mark').count()==0
-    assert {r['distribution'] for r in D['policy_selections']}=={'ID','OD'}
-    # Plan exposes the same three resolutions independently, preserving policy.
-    for view in ['species','allSpecies','clade']:
-        page.locator('.plan-organism-view').select_option(view)
-        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark")].map(e=>e.dataset.planTask)).size')==len(C['tasks'])
-        assert page.evaluate('new Set([...document.querySelectorAll(".plan-mark.chosen")].map(e=>e.dataset.planTask)).size')==len(D['policy_selections'])
-        assert page.locator('tr[data-plan-row]').count()==len(C['presentation']['views'][view]['rows'])
-    # Index columns do not consume the entire phone viewport when scrolling.
-    page.set_viewport_size({'width':390,'height':844});page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
+    assert page.locator('tr[data-taxon="focus-9606"]').count()==1
+    assert page.locator('tr[data-taxon="focus-10090"]').count()==1
+    animals=next(r for r in C['projectIndex']['rows'] if 9913 in r['ids'])
+    rid=animals['id']
+    assert 9823 in animals['ids']
+    toggle=page.locator(f'button[data-expand-organisms="{rid}"]')
+    toggle.click()
+    leaf=C['projectIndex']['species']['9913']['id']
+    cell=page.locator(f'.coverage-dot[data-row="{leaf}"]').first
+    assert cell.is_visible()
+    cell.click()
+    page.reload()
+    assert toggle.get_attribute('aria-expanded')=='true'
+    assert cell.is_visible()
+    page.goto(url+'#view=annotations')
+    assert page.locator('[data-at-row="focus-10090"] [data-feature="CDS"]').inner_text()=='1'
+    page.select_option('.at-filter','focal')
+    page.select_option('.at-view','units')
+    assert page.locator('tr[data-at-row]').count()==85
+    page.select_option('.at-view','allSpecies')
+    assert page.locator('tr[data-at-row]').count()==170
+    page.select_option('.at-filter','ref')
+    assert page.locator('tr[data-at-row]').count()==231
+    page.locator('.at-search').fill('10090')
+    assert page.locator('tr[data-at-row]').count()==1
+    page.locator('button[data-feature="Enhancer"]').click()
+    assert 'Villar' in page.locator('.at-info').inner_text()
+    page.locator('.at-info button[data-pick]').last.evaluate('(b)=>b.click()')
+    assert page.locator('.at-species').count()==1
+    page.set_viewport_size({'width':390,'height':844})
+    page.locator('.at-reset').click()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    page.locator('.coverage-scroll').evaluate('(e)=>e.scrollLeft=500')
-    assert page.locator('.coverage-matrix tbody .matrix-organism').first.evaluate('(e)=>getComputedStyle(e).position')=='static'
-    assert page.locator('.coverage-matrix tbody .matrix-division').first.evaluate('(e)=>getComputedStyle(e).position')=='sticky'
+    assert page.locator('.at-scroll').evaluate('(e)=>e.scrollWidth>e.clientWidth')
     assert not errors,errors
     browser.close()
-print('All organism projections, source limits, index spans, Plan selection rollups and narrow-screen scrolling passed.')
+print('Verified all task contributions in all three views, drill-down, species scopes and annotation filters.')

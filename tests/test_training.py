@@ -116,7 +116,7 @@ class TrainingTests(unittest.TestCase):
 
     def test_policy_does_not_inherit_ceno_msa_or_unselected_context_protocols(self):
         selected={r['protocol_id'] for r in self.d['policy_selections']}
-        self.assertTrue({'carbon-traitgym-mendelian','carbon-evo-brca2','carbon-niah-protocol'}<=selected)
+        self.assertFalse({'carbon-traitgym-mendelian','carbon-evo-brca2','carbon-niah-protocol'} & selected)
         self.assertFalse(any(pid.startswith('ceno-') for pid in selected))
         self.assertNotIn('carbon-niah-likelihood-diagnostic',selected)
         self.assertTrue(all(not c.startswith('post-') for pid in selected for c in self.a[pid]))

@@ -1,10 +1,10 @@
 # Project taxonomy
 
-[Explore the preview](https://eric-czech.github.io/marin-glm/taxonomy/). The existing matrices retain their own rows. This registry defines new groupings and display examples. It makes no holdout decisions.
+[Explore the taxonomy](https://eric-czech.github.io/marin-glm/taxonomy/). Evaluations, Planning and Annotations use the same species registry. The matrix policy specifies individual breakouts, pooled branches and residual labels. The builder projects source records through these rules. The original published organism scope is preserved, including viral and unresolved records.
 
 ## Keys and joins
 
-- [Taxonomy](../data/project-taxonomy.json) holds 23 readable branch paths, 80 comparison groups and 83 display units. A unit is the part of one group shown in one branch. Use the string keys as stable IDs. Labels and paths can change.
+- [Taxonomy](../data/project-taxonomy.json) holds 23 readable branch paths, 80 comparison groups and 85 exclusive units. A unit belongs to one comparison group and one branch. The primate and rodent group has three units for primates, rodents and rabbits, and tree shrews and colugos. Use the string keys as stable IDs. Labels and paths can change.
 - [Species](../data/project-species.tsv.gz) is a gzipped UTF-8 TSV. Join on NCBI species `taxid`. Each cellular record has one `unit`. Look up its `branch` and `group` in the taxonomy. The three non-flowering land plant units share one group, and two remaining flowering plant units share another. Sum by group for comparisons.
 - `atlas_key` joins to `species` in the [annotation atlas](../data/annotation-atlas.json), including `ref` for identified evaluation species and `tasks` for their catalogue counts. Atlas keys preserve original names. Atlas records without taxonomy IDs were matched by exact name. The 11 viral references live in a separate JSON list outside the cellular groups.
 - For new taxa, resolve merged IDs and subspecies to the current species with [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/taxonomy/). Supply the complete lineage **including the species** to `classifyLineage(definition, taxids)`. A unit matches any included ID and no excluded ID. Overlaps throw, unmatched lineages return null. Leave incomplete lineages unresolved because broad remainder groups can match partial paths.
@@ -41,6 +41,6 @@ Each letter in `evidence` records a species-level finding. Different sources may
 | N | Positive NCBI non-coding gene count on a screened assembly |
 | E | Gene build in [Ensembl 116](https://ftp.ensembl.org/pub/release-116/), [Genomes 63](https://ftp.ensemblgenomes.ebi.ac.uk/pub/release-63/) or [Rapid Release](https://ftp.ensembl.org/pub/rapid-release/) |
 | P | Species matched to a [Phytozome bundle](https://portal.nersc.gov/cfs/plant/phytozome_bundle/) |
-| A | Native CDS evidence in the annotation atlas |
+| A | Native CDS evidence in the original annotation screen (frozen flag) |
 
 Genomes counts G. Gene sets counts G with any of C, E, P or A. Evals counts distinct identified eval species regardless of G. Missing evidence means coverage is unconfirmed. The gene-set screen does not assess annotation completeness or regulatory features.

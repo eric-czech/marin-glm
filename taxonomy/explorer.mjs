@@ -168,7 +168,7 @@ function start(reg) {
   function render() {
     const query = new URLSearchParams(location.hash.slice(1));
     const selected = byTaxid.get(Number(query.get('taxid')));
-    const unit = selected ? selected.unit : query.get('unit');
+    const unit = selected ? selected.unit : (reg.definition.unitRedirects?.[query.get('unit')] || query.get('unit'));
     const candidate = selected?.molecule ? 'viruses' : units[unit]?.branch || query.get('branch');
     const branch = candidate === 'viruses' || Object.hasOwn(branches,candidate) ? candidate : 'mammals';
     const focus = document.activeElement?.id;

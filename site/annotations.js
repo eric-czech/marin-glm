@@ -1,142 +1,205 @@
 "use strict";
 
-const annotationAtlas = JSON.parse(document.getElementById('annotation-evidence').textContent);
+const annotationAtlas=JSON.parse(document.getElementById('annotation-evidence').textContent);
 let annotationDistancesReady;
 function loadAnnotationDistances(){
-  if (!annotationDistancesReady) {
-    const local = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-    annotationDistancesReady = local ? new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = 'research/artifacts/annotation-atlas-distances.js';
-      script.onload = () => resolve(window.annotationAtlasDistances);
-      script.onerror = () => resolve(null);
+  if(!annotationDistancesReady){
+    const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+    annotationDistancesReady=local?new Promise(resolve=>{
+      const script=document.createElement('script');
+      script.src='research/artifacts/annotation-age-v2.js';
+      script.onload=()=>resolve(window.annotationAges);
+      script.onerror=()=>resolve(null);
       document.head.append(script);
-    }) : Promise.resolve(null);
+    }):Promise.resolve(null);
   }
   return annotationDistancesReady;
 }
 
-async function renderAnnotations(root,{esc}){
-  const {features,groups,rows,species} = annotationAtlas;
-  const named = groups.filter(g => g.refs.length);
-  const empty = groups.filter(g => !g.refs.length);
-  const label = g => g.path || g.division.split(' / ').pop();
-  const number = v => v.toLocaleString('en-US');
-  const age = x => x < 0.1 ? '<0.1' : x.toFixed(1);
-  const unit = x => esc(age(x))+' Myr';
-  const option = (value,name,sel) => `<option value="${esc(value)}"${sel===value?' selected':''}>${esc(name)}</option>`;
-  let group=named[0], who=group.roles[0], feature='CDS', sub='', local=null;
-  root.innerHTML = `<section class="atlas"><header class="at-title"><h2>Annotation coverage and species holdouts</h2><span>${named.length} named groups · ${named.reduce((s,g)=>s+g.refs.length,0)} matrix species</span></header>
-    <div class="at-frame"><div class="at-matrix-scroll" role="region" aria-label="Annotation coverage by clade" tabindex="0"><table class="at-grid"><thead></thead><tbody></tbody></table></div>
-    <div class="at-legend"><span><i class="at-swatch"></i> Species with native feature evidence · superscript + additional species with limited evidence</span><span class="at-key"></span></div>
-    <section class="at-inspect" aria-label="Selected group and evidence"><div class="at-picks"></div><div class="at-info" aria-live="polite"></div></section></div>
-    <details class="at-scope"><summary>Scope and source notes</summary><div></div></details></section>`;
-  const panel=root.querySelector('.atlas'),head=panel.querySelector('thead'),body=panel.querySelector('tbody'),picks=panel.querySelector('.at-picks'),info=panel.querySelector('.at-info');
-  const groupIndex=g=>groups.indexOf(g);
-  function track(g) {
-    if (!g.roles.length) return '<span class="at-open">Open</span>';
-    const candidates = g.roles.slice().sort((a,b)=>species[a].role.localeCompare(species[b].role));
-    if (!local) return candidates.map(n=>{
-      const role = species[n].role;
-      const short = n.replace(/^(\w)\w+ /, '$1. ');
-      return `<button type="button" class="at-candidate" data-group="${groupIndex(g)}" data-species="${esc(n)}" title="${esc(n)}" aria-label="${role} · ${esc(n)}" aria-pressed="${who===n}"><b class="at-${role.toLowerCase()}">${role}</b> <i>${esc(short)}</i></button>`;
-    }).join('');
-    return candidates.map(n=>{
-      const role=species[n].role, match=local.species[n]?.near[feature];
-      if(!match) return `<span class="at-line no-age" title="${esc(n)} · no comparable training labels located">—</span>`;
-      const [donor,d]=match,pos=Math.min(100,100*d/25);
-      const title=`${role} · ${n} → ${donor}, ${age(d)} Myr · ${match[2]}`;
-      return `<span class="at-line" title="${esc(title)}" aria-label="${esc(title)}"><i style="left:${pos}%" class="at-mark at-${role.toLowerCase()}">${role==='ID'?'●':'◆'}</i><small>${esc(age(d))}</small></span>`;
-    }).join('');
+function renderAnnotations(root,{db,esc}){
+  const a=annotationAtlas,index=db.coverage.projectIndex,units=Object.fromEntries(index.units.map(u=>[u.id,u]));
+  const records=Object.fromEntries(Object.values(a.species).map(s=>[s.tax,s]));
+  const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
+  const focal=t=>records[t].owner===t;
+  const cases=all.filter(focal),active=cases.filter(t=>records[t].role==='OD'&&records[t].active);
+  const fields=a.features,meta=t=>index.species[t],name=t=>meta(t).label;
+  const evidence=(t,f)=>records[t].features[f]||[];
+  const native=(t,f)=>evidence(t,f).some(x=>x.s==='native');
+  const links=(t,f)=>records[t].near?.[f]||[];
+  const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+  const count=(xs,p)=>xs.filter(p).length;
+  const option=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+  const external=(u,l)=>`<a target="_blank" rel="noopener" href="${esc(u)}">${esc(l)}</a>`;
+  const jump=t=>`<button class="at-link" data-pick="${t}">${esc(name(t))}</button>`;
+  const unit=t=>units['unit-'+meta(t).unit]||units[meta(t).unit];
+  const status=t=>{
+    const s=records[t];
+    if(!s.role)return s.genome?'Retained candidate':s.placed?'Outside genome pool':'Unplaced';
+    return s.role+(focal(t)?s.role==='OD'&&!s.active?' · distance only':' · focal':' · relative');
+  };
+  const supported=(t,f,x)=>evidence(t,f).some(e=>e.k===x.k&&e.s==='native'&&e.t>=100&&e.full>=10);
+  let t=Number(params.get('species'))||10090,f=fields.includes(params.get('element'))?params.get('element'):'CDS';
+  if(!records[t])t=10090;
+  let ages=null,rows=[],choices=[t],current='';
+  root.innerHTML=`<section class="atlas">
+    <header class="at-title"><h2>Species &amp; annotation coverage</h2><span>${num(all.length)} reviewed · ${num(a.screen)} genome species screened</span></header>
+    <div class="at-controls">
+      <label>Organisms<select class="at-view">${matrixViews.map(v=>option(v.id,v.label)).join('')}</select></label>
+      <label>Show<select class="at-filter">${[['all','Reviewed species'],['ref','Evaluation species'],['focal','ID & OD focal species'],['held','All reserved species'],['ID','ID incl. relatives'],['OD','OD incl. relatives'],['retained','Retained candidates'],['unplaced','Unplaced species']].map(v=>option(...v)).join('')}</select></label>
+      <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.slice(path[0]==='Eukaryotes'?1:0).join(' › '))).join('')+option('viruses','Viruses')}</select></label>
+      <label>Find<input type="search" class="at-search" placeholder="Species, taxon or ID"></label><button class="secondary at-reset">Reset</button>
+    </div>
+    <p class="at-scope"><b>Each number counts distinct species</b> with evidence on their own DNA or reference. <i>+n</i> counts additional species with limited evidence only. A dash means no evidence recorded. Row badges count focal species.</p>
+    <div class="at-layout"><div class="at-main"><div class="project-trail"></div>
+      <div class="at-scroll" tabindex="0" role="region" aria-label="Annotation matrix"><table class="at-matrix"></table></div>
+      <div class="at-caption" role="status"></div></div>
+      <aside class="at-info" aria-label="Species and feature details"></aside>
+    </div>
+    <details class="at-reach"><summary>Holdout coverage &amp; distance matching <span>${cases.length/2} ID · ${active.length} buffered OD · ${cases.length/2-active.length} distance-only OD</span></summary><div></div></details>
+    <details class="at-policy"><summary>Selection rules &amp; sources</summary>
+    <p>Each of ${cases.length/2} exclusive units has a development species (ID) and a final-only species (OD). Exclude both and their reserved relatives from gLM and annotation-head training. Keep OD relatives sealed too. OD normally excludes splits younger than 10 million years. Three units use 5. Distance-only cases have no extra genome inside the radius. ID buffers improve the match where affordable.</p>
+    <p>Reserve ${num(count(all,q=>records[q].owner))} species in total. Distances are <a href="https://timetree.org/">TimeTree 5</a> common-ancestor ages. The pool contains ${num(a.dated)} dated genome candidates before exclusions. The genome comparison approximates pretraining exposure. Feature comparisons require the same evidence family. Unplaced genomes require separate clearance. A missing label says nothing about functional absence.</p>
+    <p><a href="data/species-reservations.tsv" download>Reserved species (TSV)</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection and evidence notes</a> · <a href="#view=plan">Published tests</a> · <a href="taxonomy/">Taxonomy explorer</a></p></details>
+  </section>`;
+  const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
+  const table=$('.at-matrix'),wrap=$('.at-scroll'),info=$('.at-info');
+  const age=(id,field,x,n=0)=>ages?.[id]?.[field]?.[x.k]?.[n];
+  const date=n=>n==null?'':` · ${num(n)} Myr`;
+  const badge=(ids,role)=>{
+    const picks=ids.filter(q=>focal(q)&&records[q].role===role);
+    if(!picks.length)return '';
+    const natural=count(picks,q=>role==='OD'&&!records[q].active);
+    return `<button class="at-badge ${role}" data-role="${role}" title="${esc(picks.map(q=>name(q)+' · '+status(q)).join(', '))}">${role}${picks.length>1?' '+picks.length:''}${natural?'*':''}</button>`;
+  };
+  function mark(){
+    table.querySelectorAll('.at-selected').forEach(b=>b.classList.remove('at-selected'));
+    table.querySelector(`[data-at-row="${CSS.escape(current)}"] [data-feature="${f}"]`)?.classList.add('at-selected');
   }
-  function matrix(){
-    const comparison = local ? `${esc(feature)} gap · Myr <small>0 <span>25+</span></small>` : 'Proposed holdouts';
-    head.innerHTML=`<tr><th scope="col">Clade / group</th><th scope="col" title="Distinct species named in the Evaluations matrix">Refs</th>${features.map(f=>`<th scope="col"><button type="button" data-feature="${f}" aria-pressed="${feature===f}" title="Inspect ${f} evidence">${f}</button></th>`).join('')}<th scope="col" class="at-dist-head">${comparison}</th></tr>`;
-    body.innerHTML=named.map(g=>`<tr class="${g===group?'at-active':''}"><th scope="row"><button type="button" data-group="${groupIndex(g)}" aria-pressed="${group===g}">${esc(label(g))}</button></th><td>${g.refs.length}</td>${g.counts.map((c,i)=>`<td><button type="button" class="at-heat ${feature===features[i]?'at-col':''}" data-group="${groupIndex(g)}" data-feature="${features[i]}" style="--shade:${Math.round(8+80*c/g.refs.length)}%" aria-label="${esc(label(g))}, ${features[i]}, ${c} of ${g.refs.length} matrix species with native evidence">${c}${g.secondary[i]?'<sup title="Additional species with fragment or prediction evidence">+'+g.secondary[i]+'</sup>':''}</button></td>`).join('')}<td class="at-track">${track(g)}</td></tr>`).join('');
+  function render(){
+    const filter=$('.at-filter').value,b=$('.at-branch').value,txt=$('.at-search').value.trim().toLowerCase();
+    const ids=all.filter(q=>{
+      const s=records[q],v=meta(q);
+      const good={all:true,ref:s.ref,focal:focal(q),held:s.owner,ID:s.role==='ID',OD:s.role==='OD',retained:s.genome&&!s.owner,unplaced:!s.placed};
+      return good[filter]&&(!b||unit(q).branch===b)&&(!txt||[q,v.key,v.label,v.name,v.alias,unit(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
+    });
+    rows=projectRows(index,$('.at-view').value,expanded,new Set(ids)).filter(r=>r.ids.length);
+    const entries=coverageIndexLayout(rows);
+    table.innerHTML=`<colgroup><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
+      <thead><tr>${indexCorner().replaceAll('__ROWSPAN__','1')}${fields.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead>
+      <tbody>${entries.map(entry=>{
+        const r=entry.row,ids=r.ids;
+        const tags=badge(ids,'ID')+badge(ids,'OD');
+        return `<tr data-at-row="${esc(r.id)}">${matrixIndex(entry,{esc,count:tags?'<span class="at-tags">'+tags+'</span>':''})}${fields.map(x=>{
+          const n=count(ids,q=>native(q,x)),l=count(ids,q=>evidence(q,x).length&&!native(q,x));
+          const desc=`${r.label} · ${x} · ${n} of ${ids.length} species with native evidence, ${l} limited only`;
+          return `<td><button data-feature="${x}" title="${esc(desc)}" aria-label="${esc(desc)}" style="--tint:${n?0.08+0.26*n/ids.length:0}">${n||(!l?'–':'')}${l?'<i>+'+l+'</i>':''}</button></td>`;
+        }).join('')}</tr>`;
+      }).join('')}</tbody>`;
+    bindMatrixPaths(table,$('.project-trail'));
+    $('.at-caption').textContent=`${num(ids.length)} species shown · Tint shows the fraction with native evidence. * Includes distance-only OD.`;
+    if(!ids.length){info.textContent='No matching species. Change the filter or reset.';return;}
+    if(!ids.includes(t))t=ids[0];
+    const row=rows.find(r=>r.id===current&&r.ids.includes(t))||rows.find(r=>r.ids.includes(t));
+    choices=row.ids;current=row.id;
+    inspect();
   }
-  function selectable(){
-    const focal=sub?rows[sub].roles:group.roles;
-    const buffer=focal.flatMap(n=>local?.species[n]?.buffer||[]);
-    const leads=group.leads.filter(n=>!sub||species[n].row===sub);
-    return [...focal,...(sub?rows[sub].refs:group.refs),...buffer,...leads];
-  }
-  function resetSpecies(){
-    const names=selectable();
-    if(!names.includes(who))who=names[0]||'';
+  function comparison(x,field){
+    const donor=(id,n)=>id?jump(id)+date(age(t,field,x,n)):'None documented';
+    const label=field==='Genome'?'Nearest retained genome':esc(x.k);
+    const before=x.before&&records[records[t].owner].radius;
+    const dev=x.id&&links(x.id,field).find(v=>v.k===x.k);
+    const match=dev?(x.matched?(field==='Genome'?'similar gap':x.genomeMatched?'both gaps similar':'feature gap similar, genome gap differs'):'gap differs'):'';
+    return `<div class="at-pair"><b>${label}</b><div>${donor(x.donor,0)}${x.widened?' <em>gap widened</em>':''}</div>
+      ${records[t].role==='OD'?(dev?`<small>ID ${jump(x.id)}${date(age(x.id,field,dev))} · ${match}${unit(t)!==unit(x.id)?' · different unit':''}</small>`:'<small>No comparable ID donor pair</small>'):''}
+      <details><summary>Alternative training pools</summary>
+        ${before?`<small>Restore this buffer · ${donor(x.before,1)}</small>`:''}
+        <small>Retained evaluation species only · ${donor(x.reference,2)}</small></details></div>`;
   }
   function inspect(){
-    const options=selectable();
-    const names=[...new Set(options)];
-    picks.innerHTML=`<strong>${esc(label(group))}</strong>
-      <label>Lineage <select data-pick="lineage">${option('','All matrix rows',sub)}${group.rows.map(r=>option(r,rows[r].name,sub)).join('')}</select></label>
-      <label>Species <select data-pick="species" ${names.length?'':'disabled'}>${names.length?names.map(n=>option(n,(species[n].role?species[n].role+' · ':local?.species[n]?.owners?.length?'Buffer · ':'')+n,who)).join(''):'<option>Unidentified</option>'}</select></label>
-      <label>Feature <select data-pick="feature">${features.map(f=>option(f,f,feature)).join('')}</select></label>`;
-    if(!who){info.innerHTML='<p>This matrix row supplies no identified species for a holdout.</p>';return;}
-    const s=species[who],ds=local?.species[who],ev=s.features[feature]||[],links=(s.acc?`<a href="https://www.ncbi.nlm.nih.gov/datasets/genome/${esc(s.acc)}/">${esc(s.acc)}</a> · ${esc(s.level)} assembly`:esc(s.build||''));
-    function gap(d,focal){
-      if(!d)return 'No comparable donor located';
-      const e=species[d[0]]?.features[feature]?.find(x=>x.k===d[2]&&x.s==='native');
-      return `${unit(d[1])} · <i>${esc(d[0])}</i>${d[2]?' · '+esc(d[2]):''}${focal&&e?' · <a href="'+esc(e.u)+'">donor evidence</a>':''}`;
-    }
-    const rowNote=sub&&rows[sub].note?rows[sub].note:group.note;
-    const recent=ds?.buffer||[], owner=ds?.owners||[];
-    const status=s.role?`${s.role} focal species`:owner.length?'OD buffer species':s.ref?'Matrix reference':'Additional candidate';
-    const evo=ds?`<div class="at-neighbors"><div><small>Closest genome</small>${gap(ds.near.genome,false)}</div><div><small>Closest comparable ${esc(feature)} labels</small>${gap(ds.near[feature],true)}</div><div><small>Using matrix donors only</small>${gap(ds.matrix[feature],false)}</div></div>`:'';
-    const alt=sub&&local?.species['@'+sub];
-    const reasons=sub&&local?.species['?'+sub];
-    const heldNames=[...new Set(group.roles.flatMap(n=>[n,...(local?.species[n]?.buffer||[])]))];
-    const comparable=heldNames.flatMap(n=>{
-      const match=local?.species[n]?.near[feature];
-      return match && match[1]<=25 ? [[n,match[1]]] : [];
-    }).sort((a,b)=>a[1]-b[1]);
-    const reach=local&&heldNames.length?`<details><summary>${esc(feature)} coverage among reserved species</summary><p>${comparable.length} of ${heldNames.length} focal and buffer species have comparable ${esc(feature)} labels within 25 Myr. ${comparable.length?'Observed range '+unit(comparable[0][1])+' to '+unit(comparable.at(-1)[1])+'.':''} Each species supplies one distance to its nearest eligible donor. Select a buffer species to inspect its labels.</p></details>`:'';
-
-    info.innerHTML=`<p class="at-note">${esc(rowNote)}</p><p><b>${esc(status)}</b> · <i>${esc(who)}</i> ${links?' · '+links:''}${s.ref?' · '+s.tasks+' associated catalogue tasks':''}</p>
-      ${evo}${local&&!s.role&&!owner.length?'<small>Reference distances show the effect of also holding this species out.</small>':''}
-      <details><summary>${esc(feature)} evidence · ${ev.length} source record${ev.length===1?'':'s'}</summary>${ev.length?ev.map(e=>`<p><b>${e.n!=null?number(e.n)+' '+esc(e.unit):'Documented release'}</b> · ${esc(e.m)} ${e.s==='native'?'':' · <em>'+esc(e.s)+'</em>'}${e.t?' · '+number(e.t)+' occupied 2 kb tiles':''}${e.b?' · '+number(e.b)+' occupied 128 kb blocks':''}${e.full!=null?' ('+number(e.full)+' full-length)':''} · <a href="${esc(e.u)}">Source</a></p>`).join(''):'<p>No qualifying release was located in the sources screened.</p>'}
-      ${feature==='CDS'&&s.carbon?`<p>Carbon-A includes ${esc(s.carbon)} · predicted coding sequence, possibly partial. <a href="https://huggingface.co/spaces/HuggingFaceBio/carbon-a-database-explorer/blob/main/data/coverage.json">Accession inventory</a></p>`:''}</details>
-      ${reach}${recent.length?`<details><summary>${recent.length} additional species reserved within ${ds.radius} Myr</summary><p>${recent.map(esc).join(', ')}</p></details>`:''}
-      ${owner.length?`<p>Reserved with ${owner.map(esc).join(', ')}.</p>`:''}
-      ${reasons&&Object.keys(reasons).length?`<details><summary>Open split roles in this lineage</summary>${Object.entries(reasons).map(([r,reason])=>`<p>${r} · ${esc(reason)}</p>`).join('')}</details>`:''}
-      ${alt&&Object.keys(alt).length?`<details><summary>Other candidates in this matrix row</summary>${Object.entries(alt).map(([role,[n,k,d,c]])=>`<p>${role} · <i>${esc(n)}</i> · coding donor <i>${esc(k)}</i> at ${unit(d)} · ${c} additional exclusions. Independently screened alternative.</p>`).join('')}</details>`:''}`;
+    const s=records[t],d=a.decisions[s.unit],own=records[s.owner],sources=evidence(t,f);
+    const n=meta(t),at=unit(t),role=s.role;
+    const which=role?focal(t)?(s.radius?`${s.radius} Myr radius · ${s.buffer.length} relatives${s.buffer.length?`<details><summary>Reserved with this species</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}`:'Species only'):'Reserved with '+jump(s.owner)+' · '+own.radius+' Myr radius':s.placed?'Outside the reserved set':'No comparable TimeTree placement';
+    info.innerHTML=`<div class="at-pick"><select aria-label="Species in selected row" class="at-species">${choices.map(q=>option(q,name(q)+(records[q].role?' · '+status(q):'')+(native(q,f)?' ✓':''))).join('')}</select><select aria-label="Feature" class="at-feature">${fields.map(x=>option(x,x)).join('')}</select></div>
+      <small>${esc(at.trail.join(' › '))}</small>
+      <h3>${esc(n.name)} <a href="#view=annotations&species=${t}&element=${f}" aria-label="Link to this species and feature">↗</a></h3>
+      <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI '+t)}${s.tasks?' · '+num(s.tasks)+' published tasks':''}</small>
+      <p><b>${status(t)}</b> · ${which}</p>
+      ${role?links(t,'Genome').map(x=>comparison(x,'Genome')).join(''):''}
+      <h4>${f} evidence</h4>
+      ${sources.length?sources.map(e=>`<div class="at-evidence">${external(e.u,e.m)}<small>${esc(e.s==='native'?'Native reference':e.s)}${e.n!=null?' · '+num(e.n)+' '+esc(e.unit):''}${e.t!=null?' · '+num(e.t)+' tiles':''}${e.full!=null?' · '+(e.bound?'≥':'')+num(e.full)+' full blocks':''}</small></div>`).join(''):'<p>No source recorded for this feature.</p>'}
+      ${f==='CDS'&&s.carbon?`<small>${external('https://huggingface.co/spaces/HuggingFaceBio/carbon-a-database-explorer/blob/main/data/coverage.json','Carbon-A · '+s.carbon)} · prediction only, potentially partial</small>`:''}
+      ${links(t,f).length?'<h4>Nearest compatible donors</h4>'+links(t,f).map(x=>comparison(x,f)).join(''):''}
+      <details class="at-context"><summary>Reference &amp; unit choices</summary>
+      ${s.acc?`<p>${esc(s.acc)} · ${esc(s.level||'')} · ${esc(s.annotation||s.build||'')}</p>`:''}
+      ${s.catalogues?'<p>Also indexed by '+[s.catalogues.includes('E')?'Ensembl':'',s.catalogues.includes('P')?'Phytozome':''].filter(Boolean).join(' and ')+'.</p>':''}
+      ${d?`<p>ID ${jump(d.ID)} · OD ${jump(d.OD)}</p><p>${num(d.screen)} screened genome species · ${num(d.dated)} dated candidates · ${num(d.coding)} retained with coding evidence in this unit.</p>`:'<p>Viral references are outside the cellular species policy.</p>'}</details>
+      <small>${ages?'Distances in millions of years (Myr).':'Exact ages are available in the local edition under TimeTree’s reuse terms.'}</small>`;
+    $('.at-species').value=t;$('.at-feature').value=f;
+    mark();
   }
-  function draw(){matrix();inspect();}
-  function chooseCell(e){
-    const btn=e.target.closest('button');if(!btn)return;
-    if(btn.dataset.group!==undefined){const next=groups[Number(btn.dataset.group)];if(next!==group){group=next;sub='';who=group.roles[0]||group.refs[0];}}
-    if(btn.dataset.species){
-      who = btn.dataset.species;
-      sub = '';
-      draw();
-      body.querySelector(`[data-species="${CSS.escape(who)}"]`)?.focus({preventScroll:true});
-      return;
-    }
-    if(btn.dataset.feature){
-      feature=btn.dataset.feature;
-      if(btn.dataset.group!==undefined && !species[who]?.features[feature]?.some(e=>e.s==='native')){
-        const eligible=[...group.roles,...group.refs].find(n=>species[n]?.features[feature]?.some(e=>e.s==='native'));
-        if(eligible){who=eligible;sub='';}
-      }
-    }
-    const target=btn.dataset;draw();
-    const selector=target.group!==undefined?`button[data-group="${target.group}"]${target.feature?'[data-feature="'+target.feature+'"]':':not([data-feature])'}`:`thead button[data-feature="${feature}"]`;
-    panel.querySelector(selector)?.focus({preventScroll:true});
+  function reach(){
+    const cells=[cases.filter(t=>records[t].role==='ID'),active,cases.filter(t=>records[t].role==='OD'&&!records[t].active),all.filter(q=>records[q].role&&!focal(q))];
+    const counts=fields.map(x=>{
+      const pairs=q=>links(q,x).filter(v=>v.donor);
+      const stats=cells.map(ids=>{
+        const support=ids.filter(q=>pairs(q).some(v=>supported(q,x,v)));
+        const xs=support.flatMap(q=>pairs(q).filter(v=>supported(q,x,v)).map(v=>age(q,x,v))).filter(y=>y!=null);
+        return `<td>${count(ids,q=>native(q,x))} / ${count(ids,q=>pairs(q).length)} / ${support.length}${xs.length?'<small>'+num(Math.min(...xs))+'–'+num(Math.max(...xs))+' Myr</small>':''}</td>`;
+      });
+      const ready=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched&&supported(q,x,v)&&supported(v.id,x,v)));
+      const same=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched&&unit(q)===unit(v.id)));
+      const both=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched));
+      return `<tr><th>${x}</th>${stats.join('')}<td>${both} <small>${same} same unit · ${ready} both supported</small></td></tr>`;
+    });
+    $('.at-reach>div').innerHTML=`<p>Whole panel, independent of filters. Each triplet counts species with native labels / a compatible retained donor / a donor and spatial support. Support requires ≥100 occupied 2,048 bp tiles and ≥10 complete 131,072 bp blocks in one source. Unknown spread does not qualify. These counts measure coverage. Accuracy and independent test size are unknown.</p>
+      <div class="at-overflow"><table><thead><tr><th>Feature</th>${['ID','Buffered OD','Distance only','Relatives'].map((l,i)=>'<th>'+l+' ('+cells[i].length+')</th>').join('')}<th>Both gaps similar</th></tr></thead><tbody>${counts.join('')}</tbody></table></div>
+      <p>The last column counts buffered OD species with an ID control in the same evidence family and broad lineage. Both genome and donor gaps must differ by ≤5 Myr or a factor of ≤1.5. Same unit and spatial support on both sides are independent subsets. Controls can recur. ${ages?'Ranges span the supported subset. <a href="research/artifacts/annotation-holdouts.html">Local report by unit and role</a>.':'Numeric ranges and the distance plot are local only under the <a href="https://timetree.org/faqs">TimeTree reuse terms</a>.'}</p><div class="at-chart"></div>`;
+    if(ages)chart();
   }
-  head.onclick=body.onclick=chooseCell;
-  picks.onchange=e=>{
-    if(e.target.dataset.pick==='lineage'){sub=e.target.value;resetSpecies();}
-    if(e.target.dataset.pick==='species')who=e.target.value;
-    if(e.target.dataset.pick==='feature')feature=e.target.value;
-    const k=e.target.dataset.pick;draw();picks.querySelector(`[data-pick="${k}"]`)?.focus({preventScroll:true});
-  };
-  function scope(){
-    panel.querySelector('.at-key').innerHTML = local
-      ? '<b class="at-id">●</b> ID <b class="at-od">◆</b> OD · nearest comparable training labels'
-      : '<b class="at-id">ID</b> species only <b class="at-od">OD</b> species and close relatives';
-    panel.querySelector('.at-scope div').innerHTML=`<p>Counts cover distinct named matrix species with a native gene model, a mapped experimental assay or a study-defined chromatin candidate. Zero means no qualifying source was found in this inventory. RNA-genome references, short fragments, coordinate remaps and standalone predictions appear in species details. Additional evaluation candidates sit outside the denominators.</p>
-    <p>ID reserves a species. OD also reserves screened relatives that diverged less than 10 million years ago. ${local?'A feature gap requires a compatible label source on both species. Points past 25 Myr sit at the right edge with their actual age. The <a href="research/artifacts/annotation-holdout-analysis.md">full local report</a> lists label counts and distance ranges. The <a href="research/artifacts/annotation-reservations.json">reservation manifest</a> gives the species and NCBI taxon IDs.':'TimeTree restricts redistribution. Pairwise divergence estimates are available in the local research copy.'} <a href="https://www.timetree.org/downloads">TimeTree v6</a></p>
-    <p>${empty.map(g=>esc(label(g))+' ('+g.rows.map(r=>esc(rows[r].name)).join(', ')+')').join(' · ')}. These matrix groups have no named reference species.</p>${local?`<p>${local.unmapped.length} named references lack an exact dated placement in this screen. ${local.unmapped.map(esc).join(', ')}.</p>`:''}`;
+  function chart(){
+    const stage=q=>records[q].role==='ID'?0:records[q].active?1:2;
+    const pos=n=>125+630*Math.log1p(n)/Math.log1p(5000);
+    const ticks=[0,5,10,25,50,100,250,500,1000,4000];
+    $('.at-chart').innerHTML=`<p>Focal species by nearest compatible donor · logarithmic scale (Myr + 1). Each dot represents one source family. Hover for the species or select to inspect.</p>
+      <div class="at-overflow"><svg viewBox="0 0 795 325" aria-label="TimeTree donor distances by genomic feature">
+      ${ticks.map(z=>`<text x="${pos(z)}" y="14" text-anchor="middle">${num(z)}</text><path d="M${pos(z)} 20v300" stroke="#d9e2db"/>`).join('')}
+      ${fields.map((x,i)=>{
+        const y=34+60*i;
+        return `<text x="5" y="${y+17}">${x}</text>`+['ID','OD','OD*'].map((l,j)=>`<text x="81" y="${y+16*j+4}">${l}</text>`).join('')+
+          cases.flatMap(q=>links(q,x).filter(v=>v.donor).map(v=>`<circle data-pick="${q}" data-plot="${x}" cx="${pos(age(q,x,v))}" cy="${y+16*stage(q)+q%7-3}" r="3" fill="${['#167465','#b45022','#7253a6'][stage(q)]}"><title>${esc(name(q)+' · '+v.k+' → '+name(v.donor))}${date(age(q,x,v))}</title></circle>`)).join('');
+      }).join('')}</svg></div>`;
   }
-  draw();scope();local=await loadAnnotationDistances();
-  if(panel.isConnected){draw();scope();}
+  function resetFilters(){
+    $('.at-filter').value='all';$('.at-branch').value='';$('.at-search').value='';
+  }
+  function locate(){
+    const el=table.querySelector('.at-selected');
+    if(el)wrap.scrollTop=Math.max(0,el.offsetTop-wrap.clientHeight/2);
+  }
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('button,[data-pick]');
+    if(!b)return;
+    if(b.matches('.at-reset')){resetFilters();expanded.clear();$('.at-view').value='clade';render();wrap.scrollTop=0;return;}
+    if(b.dataset.expandOrganisms){toggleRow(expanded,b.dataset.expandOrganisms);render();table.querySelector(`[data-expand-organisms="${CSS.escape(b.dataset.expandOrganisms)}"]`)?.focus({preventScroll:true});return;}
+    if(b.dataset.pick){
+      t=+b.dataset.pick;f=b.dataset.plot||f;
+      if(!rows.some(r=>r.ids.includes(t)))resetFilters();
+      current='';render();locate();
+    }else if(b.dataset.feature||b.dataset.role){
+      current=b.closest('tr').dataset.atRow;choices=rows.find(r=>r.id===current).ids;
+      f=b.dataset.feature||f;
+      const match=choices.filter(q=>b.dataset.role?focal(q)&&records[q].role===b.dataset.role:native(q,f));
+      t=match.includes(t)?t:match[0]||choices.find(q=>evidence(q,f).length)||choices[0];
+      inspect();
+    }else return;
+    info.scrollTop=0;
+    if(b.dataset.plot||info.getBoundingClientRect().top>innerHeight-110)info.scrollIntoView({block:'nearest'});
+  });
+  panel.addEventListener('change',e=>{
+    if(e.target.matches('.at-species,.at-feature')){t=+$('.at-species').value;f=$('.at-feature').value;inspect();}
+    if(e.target.matches('.at-controls select')){render();wrap.scrollTop=0;}
+  });
+  $('.at-search').oninput=()=>{render();wrap.scrollTop=0;};
+  render();reach();if(params.has('species'))locate();
+  loadAnnotationDistances().then(d=>{if(d&&panel.isConnected){ages=d;reach();if(rows.length)inspect();}});
 }

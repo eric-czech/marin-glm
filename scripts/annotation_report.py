@@ -1,0 +1,104 @@
+"""Build the private distance report from the atlas and a local TimeTree snapshot."""
+from html import escape
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCAL = ROOT / 'research/artifacts'
+
+
+def render():
+    raw = (LOCAL / 'annotation-age-v2.js').read_text()
+    ages = json.loads(raw.removeprefix('window.annotationAges=').rstrip(';\n'))
+    a = json.loads((ROOT / 'data/annotation-atlas.json').read_text())
+    taxonomy = json.loads((ROOT / 'data/project-taxonomy.json').read_text())
+    rec = {s['tax']:s for s in a['species'].values()}
+    names = {s['tax']:n for n,s in a['species'].items()}
+    held = [q for q,s in rec.items() if s.get('role')]
+    assert {int(q) for q in ages} == set(held)
+
+    def case(q):
+        s=rec[q]
+        if s['owner']!=q:return s['role']+' relatives'
+        if s['role']=='OD' and not s['active']:return 'OD*'
+        return s['role']
+
+    def spread(q,f,k):
+        return any(e['s']=='native' and e['k']==k and e.get('t',0)>=100 and e.get('full',0)>=10
+                   for e in rec[q]['features'].get(f,[]))
+
+    def ref(q,f='CDS'):
+        return f'<a href="../../index.html#view=annotations&amp;species={q}&amp;element={f}">{escape(names[q])}</a>'
+
+    parts=['''<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Species holdouts and distance reach</title><style>
+body{max-width:1210px;margin:2rem auto;padding:0 1rem;font:15px/1.48 system-ui;color:#19352b}h1{font-size:26px}h2{font-size:20px}a{color:#126859}
+section{overflow:auto;max-height:76vh;border:1px solid #bdcfc3;border-radius:6px}table{border-spacing:0;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 9px;vertical-align:top;text-align:left;border-bottom:1px solid #dce6df}thead th{position:sticky;top:0;background:#e5efe7;z-index:1}
+small{color:#52695d;display:block}td.d{background:#f4faf6}tr:hover{background:#f4f7f4}strong{color:#146350}i{color:#994117}
+</style><h1>Species holdouts and distance reach</h1>
+<p>Local TimeTree edition · <a href="../../index.html#view=annotations">Interactive matrix</a> ·
+<a href="../../data/species-reservations.tsv">Species exclusions</a> · <a href="../../docs/annotation-policy.md">Selection rules &amp; sources</a></p>
+<p>Use ID to guide development. Seal OD and its relatives until the model is fixed. Both sets stay out of model training.
+OD* denotes a naturally distant case with no extra genome removed. Distances are common-ancestor ages in millions of years (Myr).
+The retained pool is a planning assumption. Recompute both gaps against actual genomes and feature sources before attributing performance changes to distance.</p>
+<h2>How far do labels reach?</h2><p>Each cell counts species with a comparable donor and at least 100 occupied 2,048 bp tiles and 10 full 131,072 bp blocks in one source.
+Ranges span those source families. Extremes can be single cases. Separate assay families and clades when interpreting degradation.</p>''']
+    pools=['ID','OD','OD*','ID relatives','OD relatives']
+
+    def table(head,rows):
+        parts.extend(['<section><table><thead><tr>',*(f'<th>{h}</th>' for h in head),
+                      '</tr></thead><tbody>',*rows,'</tbody></table></section>'])
+
+    summary=[]
+    for f in a['features']:
+        row=f'<tr><th>{f}</th>'
+        for pool in pools:
+            hits=[(ages[str(q)][f][x['k']][0],q,x['k']) for q in held if case(q)==pool
+                  for x in rec[q]['near'].get(f,[]) if x.get('donor') and spread(q,f,x['k'])]
+            if not hits:
+                row+='<td>0</td>'
+                continue
+            hi,q,k=max(hits)
+            row+=(f'<td><b>{len({t for _,t,_ in hits})}</b> · {min(hits)[0]:.2f}–{hi:.2f}'
+                  f'<small>Max {ref(q,f)} · {escape(k)}</small></td>')
+        summary.append(row+'</tr>')
+    table(['Feature',*pools],summary)
+    parts.append('''<h2>Focal pairs by unit</h2><p>Genome shows the gap with just this buffer restored → the gap after all exclusions.
+Feature cells give the gap by source family. Bold indicates spatial support. ✓ marks an OD case with a comparable ID control for both gaps. A blank indicates no native family. ∅ means no retained donor.
+Point to a value for the donor and ID control or open the species in the matrix.</p>''')
+    rows=[]
+    for u,d in a['decisions'].items():
+        group=taxonomy['units'][u]
+        path=taxonomy['branches'][group['branch']]['path']
+        for stage in ['ID','OD']:
+            t=d[stage]
+            s=rec[t]
+            row='<tr>'
+            if stage=='ID':
+                row+=f'<th rowspan="2"><small>{escape(path[-1])}</small>{escape(group["label"])}</th>'
+            row+=f'<td>{case(t)} · {ref(t)}<small>{s["radius"]} Myr · {len(s["buffer"])} relatives</small></td>'
+            now,pre,_=ages[str(t)]['Genome']['Genome']
+            row+=f'<td class="d">{pre:.2f} → {now:.2f}<small>{escape(names[s["near"]["Genome"][0]["donor"]])}</small></td>'
+            for f in a['features']:
+                row+='<td>'
+                for x in s['near'].get(f,[]):
+                    k=x['k']
+                    after=ages[str(t)][f][k][0]
+                    label=f'{after:.2f}' if after is not None else '∅'
+                    if x.get('matched') and x.get('genomeMatched'):label+=' ✓'
+                    if spread(t,f,k):label=f'<strong>{label}</strong>'
+                    donor=names.get(x.get('donor'),'No donor')
+                    if x.get('id'):donor+=' · ID '+names[x['id']]
+                    row+=f'<div title="{escape(donor)}">{label} <small>{escape(k)}</small></div>'
+                row+='</td>'
+            rows.append(row+'</tr>')
+    table(['Unit','Focal species','Genome',*a['features']],rows)
+    parts.append('<h2>Unplaced evaluation species</h2><p>Keep these cellular references visible but outside distance estimates. Missing placement does not clear a species for training.</p>')
+    parts.append(' · '.join(ref(q) for q,s in rec.items() if s.get('ref') and not s['placed'] and not s['unit'].startswith('viral-')))
+    parts.append('<p><a href="https://timetree.org/faqs">TimeTree terms</a> · Local use only.</p></html>')
+    (LOCAL/'annotation-holdouts.html').write_text('\n'.join(parts))
+
+
+if __name__ == '__main__':
+    render()

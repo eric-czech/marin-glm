@@ -437,7 +437,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_policy_has_explicit_protocol_and_variant_ownership(self):
         selections=self.db.execute('SELECT * FROM policy_selections').fetchall()
-        self.assertEqual(len(selections),10)
+        self.assertEqual(len(selections),6)
         for s in selections:
             self.assertIn(s['distribution'],{'ID','OD'})
             self.assertTrue(json.loads(s['evidence_urls_json']))
