@@ -18,6 +18,6 @@ class ArchitectureCodeTest(unittest.TestCase):
         definitions = {node.name: node for node in ast.walk(ast.parse(full))
                        if isinstance(node, ast.FunctionDef)}
         shown = ast.parse(sketch).body
-        self.assertEqual([n.name for n in shown], ['forward', 'training_loss', 'balanced_base_ce'])
+        self.assertEqual([n.name for n in shown], ['forward', 'objective', 'coverage_ce', 'balanced_base_ce'])
         for node in shown:
             self.assertEqual(ast.dump(node), ast.dump(definitions[node.name]))

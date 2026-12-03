@@ -51,8 +51,8 @@ def head_sketch(source):
         start = node.decorator_list[0].lineno if node.decorator_list else node.lineno
         return dedent('\n'.join(lines[start - 1:node.end_lineno]))
 
-    return '\n\n'.join([extract(head, 'forward'), extract(module, 'training_loss'),
-                         extract(module, 'balanced_base_ce')]) + '\n'
+    return '\n\n'.join([extract(head, 'forward'), extract(module, 'objective'),
+                         extract(module, 'coverage_ce'), extract(module, 'balanced_base_ce')]) + '\n'
 
 
 def code_panel(label, source):
