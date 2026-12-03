@@ -1,22 +1,20 @@
 <article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
-  <p>Screen DNA windows across diverse species, including clades with little or no annotation data. The <strong>primary goal</strong> is to distinguish entirely <code>neutral</code> windows from those containing functional sequence. The <strong>secondary goal</strong> is to identify which features are present. The model should be able to say “there’s likely something functional here” even when it’s uncertain about the type.</p>
-  <p>Use these predictions to build a language-model training mixture that improves recognition across feature types and species, including those poorly represented in the original data.</p>
-  <details class="arch-brief">
-    <summary>Design brief</summary>
-    <ul>
-      <li><b>Window labels.</b> Predict any combination of <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code>, and <code>ncrna</code>. Each nucleotide has one label. Even a one-base overlap makes the window positive for that feature. A window is <code>neutral</code> only when every base is <code>neutral</code>. This designation is limited by the five classes and their annotation coverage.</li>
-      <li><b>Fast screening.</b> Compute window probabilities directly, without running a nucleotide classifier. Support variable-length windows. Flanking sequence can inform the prediction, but only features inside the requested interval count.</li>
-      <li><b>Dense supervision.</b> Use nucleotide labels to help the window classifier learn more from each training example. Balance their contribution so long features and stretches of <code>neutral</code> DNA don’t overwhelm short features. An isolated high nucleotide score should never determine the window call.</li>
-      <li><b>Optional localization.</b> When positions matter, return nucleotide probabilities consistent with the window prediction. A feature can be confidently present even when its location is uncertain.</li>
-      <li><b>Cross-species transfer.</b> Use externally supplied phylogenetic information to help interpret sequence evidence. Allow its influence to be reduced or disabled for poorly represented lineages. Sparse annotation alone is weak evidence that a feature is rare.</li>
-      <li><b>Probabilities and sampling.</b> Model which features occur together without assuming independence. Allow post-training adjustment for differences in prevalence, especially a higher fraction of <code>neutral</code> windows at deployment. Keep estimated biological prevalence separate from the sampling proportions chosen for training.</li>
-      <li><b>Evaluation.</b> Exclude held-out species from both pretraining and classifier training. Use unseen species from represented lineages for development and reserve entire target clades for final testing. Evaluate <code>neutral</code> and each feature separately, using reliable labels and comparable evolutionary distances where possible.</li>
-    </ul>
-  </details>
-
   <h3>Model design</h3>
-  <p>Each base has one label. The five functional labels are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (transcription initiation), <code>enhancer</code> (increased transcription) and <code>ncrna</code> (noncoding RNA). A base with none of these annotations is <code>neutral</code>.</p>
+  <p>Screen DNA across diverse species, including clades with few or no annotations. The <strong>primary goal</strong> is to distinguish entirely <code>neutral</code> windows from those containing functional sequence. The <strong>secondary goal</strong> is to identify the features present. Confidence that a window contains a feature can be high even when its type is uncertain.</p>
+  <p>Use these predictions to build a language-model training mixture that improves recognition across feature types and species, especially those poorly represented in the original data.</p>
+  <ul>
+    <li><b>Window labels.</b> Predict any combination of <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code> and <code>ncrna</code>. Each base has one label. A single overlapping base establishes presence. A window is <code>neutral</code> only if every base is <code>neutral</code>, relative to these five classes and their annotation coverage.</li>
+    <li><b>Fast screening.</b> Score variable-length windows directly, without running the nucleotide classifier. Flanking DNA can inform the prediction, but only features inside the window count.</li>
+    <li><b>Phylogenetic influence.</b> Use external species embeddings to help interpret sequence evidence. Make their influence adjustable, including the option to disable it for poorly represented lineages. Sparse annotations alone do not establish that a feature is rare.</li>
+    <li><b>Dense supervision.</b> Use nucleotide labels to help the window classifier learn more from each example. Balance the loss across labels so long features and stretches of <code>neutral</code> DNA do not overwhelm short features.</li>
+    <li><b>Optional localization.</b> Keep nucleotide probabilities consistent with window probabilities. An isolated high nucleotide score should never decide the window call. A feature can be confidently present even when its location is uncertain.</li>
+    <li><b>Prevalence and sampling.</b> Learn which features occur together without assuming independence. Allow post-training adjustments for shifts in prevalence, especially more <code>neutral</code> DNA at deployment. Keep prevalence estimates separate from training-mixture targets.</li>
+    <li><b>Cross-species evaluation.</b> Exclude held-out species from both pretraining and classifier training. Use unseen species from represented lineages for development and reserve whole clades for final testing. Evaluate each label separately with reliable examples and comparable evolutionary distances where possible.</li>
+  </ul>
+
+  <h3>Model implementation</h3>
+  <p>The five functional labels are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (transcription initiation), <code>enhancer</code> (increased transcription) and <code>ncrna</code> (noncoding RNA). A base with none of these annotations is <code>neutral</code>.</p>
   <p>The window classifier scores 32 states jointly. State 0 is exclusively <code>neutral</code>. The other 31 states represent all nonempty combinations of the five features. Their total probability, 1 − P₀, measures confidence that at least one feature is present.</p>
 
 <figure class="query-net" aria-label="Phylogenetic feature gate, shared value projection and learned attention queries with 32 joint window states and an optional nucleotide classifier">
@@ -91,7 +89,7 @@
   <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 <code>neutral</code> · 1 <code>cds</code> · 2 <code>utr</code> · 3 <code>promoter</code> · 4 <code>enhancer</code> · 5 <code>ncrna</code>. &nbsp;<b>Joint states</b> &nbsp;0 <code>neutral</code> alone · 1–31 functional bitmasks.</div>
 </figure>
 
-  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. This bound applies only to the scales. Set α = 0 to disable conditioning. The gate leaves attention weights unchanged, so screening can scale the eight summaries without scaling every nucleotide vector.</p>
+  <p><b>Species conditioning.</b> The species embedding sets a scale for each shared feature. α controls how far that scale can move from 1. At α = 0.25, scales range from 0.75 to 1.25. Lower α to reduce phylogenetic influence or set it to 0 to disable conditioning. The bound applies to feature scales only. The gate leaves attention weights unchanged, so screening can scale the eight summaries without scaling every nucleotide vector.</p>
   <p><b>Dense supervision.</b> For a functional base i labeled k, −log p<sub>ik</sub> = −log r<sub>ik</sub> − log m<sub>k</sub>. The local term updates shared features even where attention is weak. The marginal term trains the readout and attention once per observed class after averaging. At a <code>neutral</code> base, a high local score can push a class’s window probability down even if it occurs elsewhere.</p>
 
   <h3>PyTorch example</h3>

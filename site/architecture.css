@@ -1,5 +1,5 @@
 .head-architecture {max-width: 1040px}
-.head-architecture > p, .head-architecture > ul, .head-architecture > ol {max-width: 94ch}
+.head-architecture > ul {max-width:84ch}
 .head-architecture > ul, .head-architecture > ol {padding-left: 1.4em}
 .head-architecture li + li {margin-top: .55em}
 .head-architecture .query-net {max-width:1000px;margin:0;border:1px solid var(--line);border-radius:5px;background:white;overflow:hidden;font-size:14px;line-height:1.42}
