@@ -17,7 +17,7 @@
 
   <h2>Architecture diagram</h2>
 <figure class="query-net" aria-label="Shared value projection and learned attention queries with 32 joint window states and an optional nucleotide classifier">
-  <figcaption><strong>Joint window classifier</strong><span>L scored bases · D backbone width · d projection width (128)</span><b>M = <code>HeadConfig.num_queries</code> (default 8)</b></figcaption>
+  <figcaption><strong>Joint window classifier</strong><span>L scored bases · D backbone width · d projection width (128)</span><b>M = <code>HeadConfig.num_queries</code> (default 32)</b></figcaption>
   <div class="dna-encoder"><b>Frozen gLM</b> &nbsp; Encode context → select window states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code>
     <div><b>Trainable projections</b> &nbsp; Two separate Linear(D,d) layers on X → K, V <code>[L,d]</code>. Both heads read the same V.</div></div>
   <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H200v9 M400 6h200v9 M196 11l4 5 4-5 M596 11l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
@@ -27,7 +27,7 @@
       <div class="dna-op"><b>K, V → cross-attention</b>
         <div>M learned queries Q <code>[M,d]</code>, free to specialize across classes.</div>
         <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
-        <div>Flatten all M summaries → h <code>[Md]</code> (1,024 by default).</div></div>
+        <div>Flatten all M summaries → h <code>[Md]</code> (4,096 by default).</div></div>
     </section>
     <section class="dna-base">
       <h3>Nucleotide head <small>Training or localization</small></h3>
@@ -37,11 +37,11 @@
         <div>Row i scores the five functional classes and <code>neutral</code>.</div></div>
     </section>
     <div class="dna-out">
-      <b>↓ h → 32 joint logits → window marginals m</b>
-      <div>Linear(Md,15) → 5 unary scores z + 10 pair scores J</div>
-      <div>Linear(Md,1) → <code>neutral</code> score s₀. Fixed T <code>[31,15]</code>.</div>
-      <div>s = concat(s₀, T [z, J]) → optional prior shift → softmax → P <code>[32]</code></div>
-      <div>m = Pᵀ C <code>[6]</code> with state indicators C <code>[32,6]</code>.</div>
+      <b>↓ h → Linear(Md,32) → joint logits z <code>[32]</code></b>
+      <div>One logit per exact combination. State 0 is <code>neutral</code>.</div>
+      <div><strong>P = softmax(z + b)</strong> <code>[32]</code>. Mask states with more than L types.</div>
+      <div>Offsets b <code>[32]</code> are zero during training. Fit them optionally afterward.</div>
+      <div>Class marginals m = Pᵀ C <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
       <small>m<sub><code>neutral</code></sub> = P₀. Window-only inference ends here.</small></div>
     <div class="dna-link" aria-hidden="true"><b>m →</b><b>← ∇</b></div>
     <div class="dna-gated">
@@ -67,7 +67,7 @@
     </dl>
     <h3>Backpropagation into the window head <small>Two paths from the same base CE</small></h3>
     <dl class="dna-grad"><dt>Via shared values</dt><dd>Base CE → p → R → <b>V → value projection</b>. Changes the features every query can read.</dd>
-    <dt>Via marginals</dt><dd>Base CE → p → <b>m → P → s → h → S = AV</b>. Updates the window scores, queries and both projections.</dd></dl>
+    <dt>Via marginals</dt><dd>Base CE → p → <b>m → P → z → h → S = AV</b>. Updates the window scores, queries and both projections.</dd></dl>
   </div>
   <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 <code>cds</code> · 1 <code>utr</code> · 2 <code>promoter</code> · 3 <code>enhancer</code> · 4 <code>ncrna</code> · 5 <code>neutral</code>. &nbsp;<b>Joint states</b> &nbsp;0 <code>neutral</code> alone · 1–31 functional bitmasks.</div>
 </figure>
@@ -84,17 +84,25 @@
     <li><strong>Scored interval.</strong> Window length L is variable. Encode up to roughly 131 kb of context, then select the L nucleotide states inside the requested interval. Flanking DNA can inform those states. Only positions inside the interval contribute to attention, labels and losses.</li>
     <li><strong>Annotation scope.</strong> The <code>neutral</code> label is relative to these five classes and their annotation coverage. It does not establish that the DNA lacks biological function.</li>
     <li><strong>Backbone.</strong> Pretrain with causal and masked language modeling. Bi-Mamba and native sparse attention layers run once for causal examples. For masked examples, run shared weights in both directions, align by position and average between layers. Freeze the backbone initially. Use bidirectional states by default and compare causal states with the same head.</li>
-    <li><strong>Query capacity.</strong> <code>HeadConfig.num_queries</code> sets M independently of the class count. Start with 8 so several queries can contribute to a class or share evidence across classes. Attention work grows linearly with M. Save the config with the checkpoint because M determines the readout width.</li>
-    <li><strong>Joint scores.</strong> All 16 scores read all M summaries. Each row of T contains the five state bits followed by their ten pairwise products in lexicographic order. Pair scores can favor or discourage co-occurrence. Higher-order combinations share these terms. The <code>neutral</code> state has its own score and no presence bit or pair terms.</li>
+    <li><strong>Query capacity.</strong> <code>HeadConfig.num_queries</code> defaults to 32. The query count M is tunable. The state count is fixed at 2⁵ = 32. There is no query-to-state assignment. Attention work grows linearly with M.</li>
+    <li><strong>Direct joint prediction.</strong> With M = 32 and d = 128, one <code>Linear(4096, 32)</code> reads all summaries. Each combination gets its own learned weights and intercept. Rare combinations may have few examples to train their weights. Marginals are sums of joint probabilities and never serve as inputs to the window classifier.</li>
   </ul>
 
   <h2>Inference</h2>
   <ol>
-    <li><strong>Score the window.</strong> State 0 (<code>neutral</code>) gets its own score s₀. Each other state sums the scores of its member types and every pair among them. For example, state 3 (<code>cds</code> + <code>utr</code> only) gets z<sub><code>cds</code></sub> + z<sub><code>utr</code></sub> + J<sub><code>cds</code>,<code>utr</code></sub>. All 32 states share one softmax.</li>
-    <li><strong>Optionally adjust for deployment.</strong> Before softmax, add log(π<sub>target,j</sub> / π<sub>train,j</sub>) to each joint score. Supply frequencies for the same label definitions and window sampling scheme, including length. To change only <code>neutral</code> prevalence, preserve the relative frequencies of the 31 functional states. Default to no adjustment.</li>
-    <li><strong>Read out the probabilities.</strong> Use P₀ for <code>neutral</code> and 1 − P₀ for any of the five functional classes. Sum all states containing a type or pair for its marginal probability. For <code>cds</code> and <code>utr</code> together, include states containing additional types too. For a single call, take the highest-probability joint state. This keeps <code>neutral</code> exclusive. Run the nucleotide classifier only when locations are needed.</li>
+    <li><strong>Score the window.</strong> Compute 32 logits z. Mask any state with more functional types than scored bases. Add optional offsets b and take one softmax. The highest-probability state gives a compatible label assignment.</li>
+    <li><strong>Read out probabilities.</strong> P₀ gives <code>neutral</code> and 1 − P₀ gives any functional label. P₃ gives exactly <code>cds</code> + <code>utr</code>. To include additional labels, sum all states with both bits set.</li>
+    <li><strong>Localize only if needed.</strong> Sum states containing each class to get its marginal. Use the same adjusted probabilities for the nucleotide ceilings. Optionally suppress classes absent from the selected state.</li>
   </ol>
-  <p><strong>Prior correction assumptions.</strong> Save state ordering, raw counts and effective training frequencies after sampling. Smooth zero training counts explicitly and flag unsupported target states. A zero target frequency excludes that state. The correction assumes calibrated predictions and stable sequence distributions within each state. Across clades it may be approximate.</p>
+
+  <h2>Optional post-hoc frequency matching</h2>
+  <p>Freeze the trained model and cache its unadjusted, length-masked logits on representative deployment windows. Supply a target frequency t<sub>j</sub> for each exact state. Fit one offset per state so that <strong>mean<sub>w</sub> softmax(z<sub>w</sub> + b)<sub>j</sub> = t<sub>j</sub></strong> on that sample. Save b separately to keep the original predictions available.</p>
+  <ul>
+    <li><strong>Fit on cached logits.</strong> Start at zero. Repeatedly add log(target frequency / current mean probability) to each offset until the maximum frequency error meets tolerance. A common shift leaves softmax unchanged, so center the finite offsets.</li>
+    <li><strong>Check feasibility.</strong> Any strictly positive target is attainable if every state is allowed in every window. Mask zero targets with −∞. Short windows can restrict attainable frequencies. Check the fit and flag states with little or no training data.</li>
+    <li><strong>Interpret the result.</strong> The fit matches average probability mass on the fitting sample. It does not guarantee calibrated probabilities, the same frequencies in a new clade, or exact counts after argmax. Use sampling quotas for exact mixture counts.</li>
+  </ul>
+  <p>If deployment priors are known and only state prevalence changes, an alternative is b<sub>j</sub> = log(π<sub>target,j</sub> / π<sub>train,j</sub>). This assumes calibrated source predictions and positive effective training frequencies. It need not match a finite sample’s target frequencies exactly.</p>
 
   <h2>Evaluation and mixture design</h2>
   <ul>
@@ -105,7 +113,7 @@
   <details class="head-code"><summary>PyTorch head, training loss and inference</summary>
     <p>The example batches unpadded windows of the same length per call. L can change between calls. Setting <code>dense_weight=0</code> trains only the window classifier. Base IDs and marginal columns follow the diagram. Joint state 0 represents <code>neutral</code>.</p>
     <pre><code>from dataclasses import dataclass
-import warnings
+import math
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -115,7 +123,7 @@ CLASSES = TYPES + (&quot;neutral&quot;,)  # base IDs and marginal columns
 
 @dataclass(frozen=True)
 class HeadConfig:
-    num_queries: int = 8    # M, independent of the number of classes
+    num_queries: int = 32   # M, independent of the number of joint states
     query_width: int = 128  # d, shared by queries, keys and values
 
 class GenomicHead(nn.Module):
@@ -129,18 +137,14 @@ class GenomicHead(nn.Module):
         self.key = nn.Linear(width, d, bias=False)
         self.value = nn.Linear(width, d, bias=False)
         self.query = nn.Parameter(torch.randn(M, d) * 0.02)
-        self.terms = nn.Linear(M * d, 15)     # 5 unary + 10 pair scores
-        self.neutral = nn.Linear(M * d, 1)
+        self.readout = nn.Linear(M * d, 32)  # one row per complete joint state
         self.base = nn.Linear(d, 6)
 
         ids = torch.arange(32)[:, None]
         bits = ((ids &gt;&gt; torch.arange(5)) &amp; 1).float()
-        i, k = torch.triu_indices(5, 5, offset=1)
-        pairs = bits[:, i] * bits[:, k]
-        self.register_buffer(&quot;T&quot;, torch.cat((bits, pairs), dim=1)[1:])  # [31,15]
         self.register_buffer(&quot;states&quot;, torch.cat((bits, ids == 0), dim=1))  # neutral column is true only in state 0
 
-    def forward(self, H, dense=False, shift=None, mask_to_map=False):
+    def forward(self, H, dense=False, offsets=None, mask_to_map=False):
         # H [B,L,D] contains only the scored window&#x27;s contextual states.
         length = H.size(1)
         if length == 0:
@@ -151,18 +155,16 @@ class GenomicHead(nn.Module):
         A = attn.float().softmax(-1)                        # [B,M,L]
         S = A.to(V.dtype) @ V                               # [B,M,d]
         h = S.flatten(1)                                    # [B,M*d]
-        functional = self.terms(h).float() @ self.T.float().T
-        scores = torch.cat((self.neutral(h).float(), functional), dim=1)
-        if shift is not None:
-            if self.training:
-                raise ValueError(&quot;Prior correction is inference-only.&quot;)
-            scores = scores + shift.to(scores)              # [32] broadcast
-
+        scores = self.readout(h).float()                    # [B,32]
         if length &lt; 5:  # One label per base limits how many types fit.
             impossible = self.states[:, :5].sum(1) &gt; length
             scores = scores.masked_fill(impossible, -torch.inf)
-            if not torch.isfinite(scores).any(dim=1).all():
-                raise ValueError(&quot;No supported state fits this window.&quot;)
+        if offsets is not None:
+            if self.training or offsets.shape != (32,):
+                raise ValueError(&quot;Offsets require eval mode and shape [32].&quot;)
+            scores = scores + offsets.to(scores)
+            if not torch.isfinite(scores.amax(dim=1)).all():
+                raise ValueError(&quot;Invalid offsets or no allowed state for a window.&quot;)
         joint = scores.softmax(-1)                          # [B,32]
         marginal = joint @ self.states.float()              # [B,6]
         calls = self.states[scores.argmax(-1)].bool()        # joint MAP
@@ -201,19 +203,31 @@ def training_loss(head, H, y, dense_weight=1.):
     loss = window_ce + dense_weight * base_ce
     return loss, torch.bincount(state, minlength=32)
 
-def prior_shift(train_prior, target_prior, train_counts):
-    # Compute once per target distribution. Inputs use joint-state ID order.
-    for p in (train_prior, target_prior):
-        if p.shape != (32,) or not torch.isfinite(p).all() or (p &lt; 0).any():
-            raise ValueError(&quot;Expected 32 finite, nonnegative frequencies.&quot;)
-        if not torch.isclose(p.sum(), p.new_tensor(1.)):
-            raise ValueError(&quot;Prior must sum to 1.&quot;)
-    if (train_prior == 0).any():
-        raise ValueError(&quot;Source prior must be strictly positive.&quot;)
-    unsupported = (train_counts == 0) &amp; (target_prior &gt; 0)
-    if unsupported.any():
-        warnings.warn(f&quot;No source examples for states {unsupported.nonzero().flatten().tolist()}&quot;)
-    return target_prior.log() - train_prior.log()           # log(0) masks a state
+@torch.no_grad()
+def fit_offsets(scores, target, tol=1e-6, max_steps=500):
+    # Cached unadjusted logits [N,32]. Length masks are already -inf.
+    if scores.ndim != 2 or scores.size(1) != 32 or scores.size(0) == 0:
+        raise ValueError(&quot;Expected a nonempty [N,32] cache.&quot;)
+    t = target.to(device=scores.device, dtype=torch.float64)
+    if t.shape != (32,) or (t &lt; 0).any() or not torch.isclose(t.sum(), t.new_tensor(1.)):
+        raise ValueError(&quot;Expected 32 nonnegative frequencies summing to one.&quot;)
+    t = t / t.sum()
+    keep = t &gt; 0
+    z = scores[:, keep].double()
+    if not torch.isfinite(z.amax(1)).all() or not torch.isfinite(z.amax(0)).all():
+        raise ValueError(&quot;Invalid logits or no support for a window or target state.&quot;)
+
+    b = torch.zeros_like(t[keep])
+    for _ in range(max_steps):
+        log_p = (z + b).log_softmax(dim=1)
+        log_mean = log_p.logsumexp(dim=0) - math.log(len(z))
+        if (log_mean.exp() - t[keep]).abs().max() &lt;= tol:
+            offsets = torch.full_like(t, -torch.inf)       # mask zero targets
+            offsets[keep] = b
+            return offsets
+        b += t[keep].log() - log_mean
+        b -= b.mean()
+    raise ValueError(&quot;Frequency fit did not converge. Check support and step limit.&quot;)
 
 # Slice a target window from the frozen encoder output. y labels this slice.
 H = encoder_states[:, start:stop].detach()
@@ -221,16 +235,16 @@ config = HeadConfig()  # override num_queries here to change capacity
 head = GenomicHead(H.size(-1), config).to(H.device)
 loss, batch_counts = training_loss(head, H, y)
 loss.backward()
-# Accumulate batch_counts across sampled batches and workers. Save counts,
-# config, state ordering and train_prior with the checkpoint. For example, replace
-# zero counts by 0.5 before normalizing; retain raw counts for support checks.
+# Save config, state ordering and accumulated training counts with the model.
+# Check support for rare and unseen states before choosing targets.
 
 head.eval()
 with torch.no_grad():
     out = head(H)                                            # default screening
     cds_and_utr = out[&quot;joint&quot;][:, 3::4].sum(-1)               # both low bits on
-    # Optional: delta = prior_shift(train_prior, target_prior, train_counts)
-    # out = head(H, shift=delta, dense=True, mask_to_map=True)
+    # Optional: cache head(batch)[&quot;scores&quot;] across representative windows.
+    # b = fit_offsets(torch.cat(cached_batches), target_freq)
+    # out = head(H, offsets=b, dense=True, mask_to_map=True)
 </code></pre>
   </details>
 </article>
