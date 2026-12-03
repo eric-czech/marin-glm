@@ -153,13 +153,16 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={architecture:"Proposed window classifier, nucleotide supervision and cross-species evaluation.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
+    const descriptions={architecture:"Backbone pretraining and supervised annotation of genomic windows across species.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture"].includes(state.view);
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
       subpages=[['models','Models'],['papers','Papers'],['projects','Projects']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
+    }else if(state.view==='architecture'){
+      current=state.archView==='classifier'?'classifier':'base';label='Architecture pages';
+      subpages=[['base','Base language model'],['classifier','Genomic annotation classifier']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
     }else if(state.view==='splits'){
       current=state.splitAudit?'checks':state.splitDesign?'strategies':['contamination','checks'].includes(state.splitSection)?state.splitSection:state.splitSection?'strategies':'contamination';label='Splits pages';
       subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
@@ -384,7 +387,9 @@
   }
   function renderOther(){
     if(state.view==="architecture"){
-      $("other-view").replaceChildren($("architecture-page").content.cloneNode(true));
+      const id=state.archView==='classifier'?'classifier':'base';
+      const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
+      $("other-view").replaceChildren(model.cloneNode(true));
       return;
     }
     if(state.view==='plan'){planExplorer.render();return;}
