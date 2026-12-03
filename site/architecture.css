@@ -2,31 +2,34 @@
 .head-architecture > p, .head-architecture > ul {max-width: 94ch}
 .head-architecture > ul {padding-left: 1.4em}
 .head-architecture li + li {margin-top: .55em}
-.head-architecture .query-net {max-width: 960px; margin: 0; border: 1px solid var(--line); border-radius: 5px; background: white; overflow: hidden; font-size: 14px; line-height: 1.4}
-.query-net figcaption, .query-net .qn-row, .qn-inputs, .qn-split, .qn-loss, .qn-key, .qn-note {padding: 6px 12px}
-.query-net figcaption {display:flex; align-items:baseline; flex-wrap:wrap; gap: 4px 16px; background: var(--soft); border-bottom: 1px solid var(--line)}
-.query-net figcaption strong {font-size: 17px}
-.query-net figcaption span, .qn-key {color: var(--muted); font-size: 13px}
-.query-net .qn-row {display:grid; grid-template-columns: 148px 1fr; gap: 8px; align-items:baseline}
-.query-net code {font: 13px ui-monospace, monospace; color: #354951}
-.qn-attn {background:#f0f6f8; border-block:1px solid var(--line)}
-.qn-inputs,.qn-split {display:grid; grid-template-columns: 1fr 1fr; gap: 5px 12px}
-.qn-inputs > div + div,.qn-split > div + div {border-left:1px solid var(--line); padding-left:12px}
-.qn-attn .qn-row {padding-block: 3px}
-.qn-note {font-size:13px}
-.qn-split {background:#f4f7f3}
-.qn-split em {font-style:normal}
-.qn-output {background:#e7f2e8; border-block:1px solid #c0d2c4}
-.qn-loss {border-top:1px solid var(--line)}
-.qn-loss dl {display:grid; grid-template-columns:148px 1fr; gap:3px 8px; margin:4px 0 0}
-.qn-loss dt {font-weight:550}
-.qn-loss dd {margin:0}
-.qn-key {border-top:1px solid var(--line)}
+.head-architecture .query-net {max-width:1000px;margin:0;border:1px solid var(--line);border-radius:5px;background:white;overflow:hidden;font-size:14px;line-height:1.42}
+.query-net figcaption,.query-net .dna-encoder {padding:6px 12px;border-bottom:1px solid var(--line)}
+.query-net figcaption {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 15px;background:var(--soft)}
+.query-net figcaption strong {font-size:17px}
+.query-net small,.query-net figcaption span,.dna-key {font-size:12px;font-weight:400;color:var(--muted)}
+.query-net code {font:13px ui-monospace,monospace;color:#314654}
+.dna-fork {width:100%;height:17px;display:block;color:#6e8579}
+.dna-paths {display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"win base" "out gated";gap:5px 22px;margin:0 8px}
+.dna-win {grid-area:win;background:#eff6f1;border-color:#b4cdbd}
+.dna-base {grid-area:base;background:#f4f1f9;border-color:#cbbfd9}
+.dna-paths section,.dna-out,.dna-gated {min-width:0;padding:7px 10px;border-style:solid;border-width:1px;border-radius:4px}
+.query-net h3 {display:flex;align-items:baseline;gap:1px 8px;flex-wrap:wrap;font-size:16px;margin:0}
+.dna-op {padding:4px 0}
+.dna-op+.dna-op {border-top:1px solid #0001}
+.dna-op div {font-size:13.5px}
+.dna-out {grid-area:out;position:relative;align-self:start;background:#dfefe5;border-color:#a8c7b5}
+.dna-out::after {content:"→";position:absolute;left:100%;top:7px;width:23px;text-align:center;font-size:20px;color:#245a44}
+.dna-gated {grid-area:gated;background:#ece6f4;border-color:#beafcc}
+.dna-train {padding:8px 12px 5px}
+.dna-train dl {display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:3px 0;font-size:13.5px}
+.dna-train dt {font-weight:600}.dna-train dd {margin:0}
+.dna-key {padding:3px 12px 6px}
+@media(max-width:700px){
+ .dna-paths {grid-template-columns:1fr;grid-template-areas:"win" "out" "base" "gated";gap:4px}
+ .dna-fork {display:none}.dna-encoder {margin-bottom:5px}
+ .dna-out::after {display:none}.dna-train dl {grid-template-columns:1fr}
+ .dna-train dt:not(:first-child) {margin-top:4px}
+}
 .head-architecture .head-code {margin-top:20px}
 .head-architecture .head-code summary {cursor:pointer; color:var(--accent); font-weight:600}
 .head-architecture pre {padding:14px; overflow:auto; background:var(--soft); border:1px solid var(--line); font-size:13px}
-@media(max-width:650px){
-  .query-net .qn-row,.qn-inputs,.qn-split,.qn-loss dl {grid-template-columns:1fr; gap:2px}
-  .qn-inputs > div + div,.qn-split > div + div {border-left:0; border-top:1px solid var(--line); padding:4px 0 0; margin-top:2px}
-  .qn-loss dd + dt {margin-top:3px}
-}
