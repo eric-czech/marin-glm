@@ -88,7 +88,9 @@ with sync_playwright() as p:
     nav.get_by_role('link',name='Base language model').click()
     expect(page.locator('.base-architecture')).to_be_visible()
     expect(nav).to_be_hidden()
-    assert nav.locator('button').all_text_contents() == ['Model design', 'Training and evaluation']
+    assert nav.locator('button').all_text_contents() == ['Model design', 'Model implementation']
+    assert page.locator('.base-architecture details, .base-architecture pre').count() == 0
+    expect(page.get_by_role('heading', name='Experimental directions')).to_be_visible()
     for width in (320,375,961,1001,1200):
         page.set_viewport_size({'width':width,'height':760})
         assert page.locator('.lm-block').evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)')
