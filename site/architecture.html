@@ -1,0 +1,120 @@
+<article class="head-architecture" aria-label="Proposed genomic feature recognition head">
+  <h2>Feature recognition head</h2>
+  <p>Screen long DNA windows across species for functional sequence, then estimate which element types are present. Use the six window probabilities to tune the training mixture by species and element type. Nucleotide predictions provide training signal and optional localization.</p>
+
+  <h2>Design constraints</h2>
+  <ul>
+    <li><strong>Labels and resolution.</strong> One token and one training label per nucleotide: neutral, promoter, enhancer, coding sequence (CDS), untranslated region (UTR), or non-coding RNA (ncRNA). A single overlapping base makes a window positive for its type; several types can occur in a window. An entirely neutral window contains only neutral labels. This six-class design assumes complete, mutually exclusive base annotations. Missing annotation alone cannot establish neutrality.</li>
+    <li><strong>Context and directionality.</strong> Use roughly 131 kb of DNA plus a terminal window token. Mix causal (CLM) and masked (MLM) language modeling during pretraining. Each Bi-Mamba or native sparse attention (NSA) layer runs once for CLM. For MLM, run the same layer weights in both directions, align states by genomic position, and average before the next layer. Default to bidirectional states and compare the same terminal readout on causal states.</li>
+    <li><strong>Inference budget.</strong> Screen with a single projection of the window state. Compute per-base scores only during dense training or when localization is requested. The outputs require neither promoter counts nor transcript-isoform reconstruction.</li>
+    <li><strong>Dense supervision.</strong> The window gate caps each base’s functional-class probability. Nucleotide cross-entropy backpropagates through the gate into the window head. Average the nucleotide loss within each observed class, then across classes within the window, then across windows. Neutral participates when present. This gives a one-base overlap its own class contribution without letting a single high nucleotide score drive the window call.</li>
+  </ul>
+
+  <h2>Architecture diagram</h2>
+<figure class="diagram compact" aria-label="Genomic classifier with window-gated base probabilities and class-balanced nucleotide cross entropy">
+<div class="node center"><h3>gLM encoder</h3><p class="tensor">[x₁ … x<sub>L</sub>, WIN] → H ∈ ℝ<sup>(L+1)×D</sup></p></div>
+<div class="arr" aria-hidden="true">↓</div>
+<section class="window-module">
+<div class="center"><h3>Window head</h3><p class="tensor">h = H[WIN] &nbsp;→&nbsp; LayerNorm &nbsp;→&nbsp; Linear(D, 6) &nbsp;→&nbsp; (z₀, z₁, …, z₅)</p></div>
+<svg class="fork" viewBox="0 0 800 29" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v11H200v15 M400 11h200v15" stroke="#52676b" stroke-width="1.5" fill="none"/><path d="m196 21 4 6 4-6m392 0 4 6 4-6" fill="none" stroke="#52676b" stroke-width="1.5"/></svg>
+<div class="branches"><div class="branch win"><h3>Logit 0 · neutral / functional gate</h3><div class="eqrow"><b>z₀ → sigmoid → n</b></div>
+<p class="math"><b>n</b> = P(entire window neutral)<br><b>1 − n</b> = P(window functional)</p></div>
+<div class="branch types"><h3>Logits 1–5 · types given functional</h3><div class="eqrow"><b>zₖ → sigmoid → aₖ</b></div><p class="math">qₖ = aₖ / Z = P(type k present | functional)</p><p class="small">Z = 1 − ∏<sub>j=1…5</sub>(1 − aⱼ). Z is the probability that at least one raw flag is on. Divide by Z to exclude the all-off outcome in a functional window.</p></div></div>
+<svg class="linklines" viewBox="0 0 800 37" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0v15h200v17 M600 0v15H400" fill="none" stroke="#23664d" stroke-width="2"/><path d="m394 26 6 8 6-8" fill="none" stroke="#23664d" stroke-width="2"/></svg>
+<div class="wire center"><h3>Window outputs · fast path ends here</h3><p class="math">Neutral: <b>n</b> &emsp; Type k: <b>πₖ = (1 − n) qₖ</b></p></div></section>
+<div class="arr" aria-hidden="true">↓</div>
+<section class="dense-module"><h2 class="center">Optional nucleotide head</h3>
+<div class="join"><div><b>Window input</b><p>π₁…π₅ from window head</p></div><span aria-hidden="true">×</span><div><b>Base input</b><p>rᵢ = softmax(Linear(LN(H[i]))) ∈ ℝ⁶</p></div></div>
+<div class="wire center"><h3>Window → nucleotide gate</h3><p class="math">pᵢₖ = <b>πₖ</b> rᵢₖ ≤ πₖ &nbsp; (k &gt; 0) &emsp; pᵢ₀ = 1 − ∑<sub>k&gt;0</sub> pᵢₖ</p>
+<p class="small">Base CE backpropagates through πₖ to both window branches.</p></div></section>
+<div class="arr" aria-hidden="true">↓</div>
+<section class="lossbox"><h3>Class-balanced nucleotide CE</h3>
+<div class="reduction"><div><b>Base</b><span>ℓᵢ = −log p<sub>i,yᵢ</sub></span></div><i>→</i><div><b>Class within window</b><span>ℓ̄<sub>w,c</sub> = mean<sub>i : yᵢ = c</sub> ℓᵢ</span></div><i>→</i><div><b>Window</b><span>ℓ̄<sub>w</sub> = mean<sub>c ∈ C<sub>w</sub></sub> ℓ̄<sub>w,c</sub></span></div></div>
+<p class="small"><i>C<sub>w</sub></i> = observed classes in window <i>w</i>, including neutral when present.</p>
+<p class="balance">80 promoter + 2,000 CDS + 100,000 neutral &nbsp;→&nbsp; <b>⅓ weight per class</b></p></section>
+<div class="arr" aria-hidden="true">↓</div>
+<div class="node center"><strong>ℒ = mean<sub>w</sub> [window NLL<sub>w</sub> + λ ℓ̄<sub>w</sub>]</strong><p class="small">Neutral window: NLL = −log n. Functional window: NLL = −log(1 − n) + ∑ₖ BCE(aₖ, yₖ) + log Z.<br>yₖ = 1 if any nucleotide has type k.</p></div>
+<figcaption class="small">0 = neutral. &nbsp;1–5 = promoter, enhancer, CDS, UTR, ncRNA.</figcaption></figure>
+
+  <h2>Evaluation and mixture design</h2>
+  <ul>
+    <li><strong>Species holdouts.</strong> For this head, reserve target species and close relatives as untouched out-of-distribution (OD) test clades. For in-distribution (ID) development, hold out species from lineages represented in training. Exclude both holdouts from pretraining and supervised head training.</li>
+    <li><strong>Comparable evolutionary distances.</strong> For each type, match ID and OD windows by distance to the nearest training species labeled for that type where possible. Report distances and annotation coverage per class and clade when matching is infeasible.</li>
+    <li><strong>Independent binary evaluations.</strong> Score each window against one question at a time: entirely neutral, or any overlap with a specified type. Use ID results to guide mixture changes and reserve OD results for final reporting.</li>
+    <li><strong>Deployment calibration.</strong> Expect more neutral windows at deployment. Calibrate the neutral gate and per-type thresholds on representative data; monitor class and species performance as sampling weights change. A hard absence call can set that type’s nucleotide gate to zero.</li>
+  </ul>
+  <details class="head-code"><summary>PyTorch head and training loss</summary>
+    <p>One batch of fixed-length, unpadded windows. Class IDs 0–5 follow the order in the diagram.</p>
+    <pre><code>import torch
+from torch import nn
+from torch.nn import functional as F
+
+# Each base is neutral (0), promoter (1), enhancer (2), CDS (3),
+# UTR (4), or ncRNA (5). H is [B, L+1, D]; the last token is [WIN].
+def gate_bases(local, window_type):
+    # local: [B, L, 6] softmax; window_type: [B, 5] probabilities.
+    weights = window_type[:, None, :]
+    positive = local[..., 1:] * weights
+    rejected = (local[..., 1:] * (1 - weights)).sum(-1, keepdim=True)
+    neutral = local[..., :1] + rejected
+    return torch.cat((neutral, positive), dim=-1)
+
+class GenomicHead(nn.Module):
+    def __init__(self, width):
+        super().__init__()
+        self.norm = nn.LayerNorm(width)
+        self.window = nn.Linear(width, 6)
+        self.base = nn.Linear(width, 6)
+
+    def forward(self, H, dense=False, absent=None):
+        w = self.window(self.norm(H[:, -1])).float()
+        neutral_logit, type_logits = w[:, :1], w[:, 1:]  # neutral logit and five type logits
+        # Normalize the type flags given that a functional window has &gt;=1 type.
+        log_off = F.logsigmoid(-type_logits)
+        prefix = F.pad(log_off.cumsum(-1)[:, :-1], (1, 0))
+        log_Z = torch.logsumexp(prefix + F.logsigmoid(type_logits), -1, keepdim=True)
+        log_q = F.logsigmoid(type_logits) - log_Z
+        log_functional = F.logsigmoid(-neutral_logit)
+        pi = (log_functional + log_q).exp().clamp(max=1)
+        window = torch.cat((neutral_logit.sigmoid(), pi), dim=-1)
+        base = None
+        if dense:
+            local = self.base(self.norm(H[:, :-1])).float().softmax(-1)
+            # Optional Boolean [B, 5] from deployment thresholds; inference only.
+            weights = pi if absent is None else pi.masked_fill(absent, 0.)
+            base = gate_bases(local, weights)
+        return window, base, w, log_Z
+
+def training_loss(head, H, y, dense_weight=1.0):
+    _, base, w, log_Z = head(H, dense=True)
+    # One class histogram per window; 0 is neutral.
+    counts = base.new_zeros(y.size(0), 6)
+    counts.scatter_add_(1, y, torch.ones_like(y, dtype=counts.dtype))
+    observed = counts &gt; 0
+    present = observed[:, 1:]
+    neutral = ~present.any(dim=1, keepdim=True)
+
+    neutral_ce = F.binary_cross_entropy_with_logits(w[:, :1], neutral.float())
+    type_nll = F.binary_cross_entropy_with_logits(
+        w[:, 1:], present.float(), reduction=&quot;none&quot;).sum(-1)
+    type_nll = (type_nll + log_Z[:, 0]).masked_fill(neutral[:, 0], 0.)
+    window_loss = neutral_ce + type_nll.mean()
+
+    base_prob = base.gather(-1, y[..., None]).squeeze(-1)
+    base_nll = -base_prob.clamp_min(1e-30).log()
+    sums = torch.zeros_like(counts).scatter_add_(1, y, base_nll)
+    class_means = sums / counts.clamp_min(1)
+    per_window = class_means.sum(1) / observed.sum(1)
+    return window_loss + dense_weight * per_window.mean()
+
+loss = training_loss(head, H, y)
+loss.backward()
+
+with torch.no_grad():
+    window, _, _, _ = head(H)                 # fast path
+    _, base, _, _ = head(H, dense=True)       # continuous probabilities
+    # Optional: enforce deployment decisions on a reported nucleotide map.
+    absent = (window[:, 1:] &lt; type_cut) | (window[:, :1] &gt;= neutral_cut)
+    _, hard_base, _, _ = head(H, dense=True, absent=absent)</code></pre>
+  </details>
+</article>

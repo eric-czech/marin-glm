@@ -93,7 +93,7 @@
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
     state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
-    if(!["evaluations","splits","sources","plan"].includes(state.view))state.view="plan";
+    if(!["evaluations","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     if(!["species","allSpecies","clade"].includes(state.taxonDetail)){
       state.taxonDetail=db.coverage.organismViews.default;
@@ -152,10 +152,10 @@
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
-    const titles={splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
+    const titles={architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
+    const descriptions={architecture:"Proposed window classifier, nucleotide supervision and cross-species evaluation.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
-    $("coverage").hidden=state.view==='plan';
+    $("coverage").hidden=["plan","architecture"].includes(state.view);
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
@@ -383,6 +383,10 @@
     if(state.paper)$('other-view').querySelector(`[data-paper-id="${CSS.escape(state.paper)}"]`)?.scrollIntoView({block:'nearest'});
   }
   function renderOther(){
+    if(state.view==="architecture"){
+      $("other-view").replaceChildren($("architecture-page").content.cloneNode(true));
+      return;
+    }
     if(state.view==='plan'){planExplorer.render();return;}
     if(state.view==="splits"){splitsExplorer.render(state);return;}
     if(state.view==='sources'){

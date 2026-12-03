@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page.on('request',lambda r:network.append(r.url) if r.url.startswith(('http:','https:')) else None)
     url=(ROOT/'index.html').as_uri()
     page.goto(url);page.wait_for_selector('.plan-mark')
-    assert page.locator('#navigation a').all_text_contents()==['Planning','Evaluations','Splits','Sources']
+    assert page.locator('#navigation a').all_text_contents()==['Planning','Architecture','Evaluations','Splits','Sources']
     assert page.locator('#navigation a[aria-current="page"]').inner_text()=='Planning'
     assert page.locator('#page-title').inner_text()=='Planning'
     assert 'Audit notes' not in page.locator('body').inner_text()
@@ -21,6 +21,12 @@ with sync_playwright() as p:
     assert '3 OD' in page.locator('.plan-summary').inner_text()
     assert '1 task requires input preparation' in page.locator('.plan-summary').inner_text()
     assert page.locator('.plan-construction-mark').count()==0
+
+    page.locator('#navigation [data-view="architecture"]').click()
+    assert page.locator('#page-title').inner_text()=='Architecture'
+    assert page.locator('.head-architecture figure').is_visible()
+    assert page.locator('#coverage').is_hidden()
+    assert page.locator('#section-navigation').is_hidden()
 
     page.locator('#navigation [data-view="evaluations"]').click();page.wait_for_selector('.coverage-dot')
     expected=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask,b.querySelector("svg").innerHTML,[...b.classList].filter(c=>c.startsWith("mode-")||["protein","panel"].includes(c)).sort().join(" ")])')
