@@ -2,7 +2,7 @@
   <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
   <p>Pretrain on DNA from diverse species. Use the core model for bidirectional annotation and compare a hybrid that also learns to predict the next nucleotide.</p>
   <details class="arch-brief">
-    <summary>Base model design brief <small>Inputs, layer order, training objectives and open choices</small></summary>
+    <summary>Design brief</summary>
     <ul>
       <li><b>Interface.</b> One token per nucleotide, up to roughly 131 kb of context, one contextual vector per base. Provide the annotation head with aligned states from unmasked DNA. It selects its own variable-length interval. No classification token is required.</li>
       <li><b>Core.</b> Repeat bidirectional Mamba (Bi-Mamba) blocks with a mixture of experts (MoE). Train by masked language modeling (MLM), predicting original bases at selected positions.</li>
@@ -13,6 +13,7 @@
     </ul>
   </details>
 
+  <h3>Model design</h3>
   <figure class="lm-figure">
     <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>Masked language modeling (MLM) only</span></figcaption>
     <div class="lm-lane">
@@ -38,21 +39,17 @@
     <div class="lm-legend"><b>One stack, two training paths.</b> Native sparse attention (NSA) follows the same two-pass rule as Mamba. For causal language modeling (CLM), each block runs forward. At position i it can use only bases 1 through i. There is no reverse pass or mean.</div>
   </figure>
 
-  <h3>Choosing the hybrid training mix</h3>
-  <p><b>r</b> is the fraction of examples trained with CLM. Tune it independently of the layer ratio. The hypothesis is that the hybrid can improve generative performance while retaining annotation accuracy.</p>
-  <div class="arch-grid arch-three">
-    <div><b>Annotation</b><small>Discriminative</small>Given a window, is the feature present?</div>
-    <div><b>Sequence likelihood</b><small>Candidate evaluation</small>Can sequence likelihood distinguish windows with and without that feature?</div>
-    <div><b>Feature-directed generation</b><small>Candidate evaluation</small>Does a generated window exhibit the requested feature under independent assessment?</div>
-  </div>
-  <p>Explore a generative counterpart for every annotation evaluation. Compare results by feature and held-out species. The scoring rule, conditioning method and choice of generative tasks remain open.</p>
+  <h3>Training and evaluation</h3>
+  <p>The hybrid has two independent settings. The <b>layer ratio</b> determines how often the stack uses Mamba or NSA. The <b>training mix</b> determines how often it predicts the next base (fraction r) or reconstructs masked bases (1 − r). A 1:1 layer ratio leaves r open.</p>
+  <p>For each annotation task, explore two generative evaluations. One asks whether sequence likelihood distinguishes windows with and without the feature. The other asks whether independent assessment finds the requested feature in generated DNA. The scoring and conditioning methods remain open.</p>
+  <p>Use held-out development species to choose r. Compare both backbones by feature and species to see whether the hybrid improves generative performance while preserving annotation accuracy. Reserve the test clades for the final comparison.</p>
 </article>
 
 <article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
   <p>Screen windows across species. One joint prediction estimates whether the whole window is <code>neutral</code> and which functional classes are present. Nucleotide labels help train the window classifier. Locating those features at inference is optional.</p>
   <details class="arch-brief">
-    <summary>Classifier design brief <small>Labels, readout, supervision and deployment</small></summary>
+    <summary>Design brief</summary>
     <ul>
       <li><b>Inputs.</b> Freeze the base model initially. Use bidirectional states from unmasked DNA by default and compare causal states with the same head. Score only the requested L positions. Flanks can inform those states but contribute no labels, attention positions or losses to the head.</li>
       <li><b>Targets.</b> Assign one label per nucleotide in the order <code>neutral</code>, <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code>, <code>ncrna</code>. One base establishes presence. Encode functional class k ≥ 1 as bit k − 1. State 0 is exclusively <code>neutral</code>. Its meaning depends on annotation coverage.</li>
@@ -63,21 +60,10 @@
     </ul>
   </details>
 
-  <h3>From nucleotide labels to window states</h3>
-  <dl class="dna-labels">
-    <div><dt><code>neutral</code></dt><dd>None of the five annotated features</dd></div>
-    <div><dt><code>cds</code></dt><dd>Protein-coding sequence</dd></div>
-    <div><dt><code>utr</code></dt><dd>5′ or 3′ untranslated region</dd></div>
-    <div><dt><code>promoter</code></dt><dd>Region where transcription initiates</dd></div>
-    <div><dt><code>enhancer</code></dt><dd>Regulatory region that increases transcription</dd></div>
-    <div><dt><code>ncrna</code></dt><dd>Sequence encoding a noncoding RNA</dd></div>
-  </dl>
-  <div class="arch-grid arch-two">
-    <div><b>All bases <code>neutral</code> → state 0</b>Every nucleotide has one label. A window is <code>neutral</code> only if every base is. Coverage limits what this says about biological function.</div>
-    <div><b><code>cds</code> and <code>utr</code> only → state 3</b>One base suffices for each functional label. Other bases may be <code>neutral</code>. There are 31 nonempty combinations. None includes <code>neutral</code>.</div>
-  </div>
+  <h3>Model design</h3>
+  <p>Each base has one label. The five functional labels are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (transcription initiation), <code>enhancer</code> (increased transcription) and <code>ncrna</code> (noncoding RNA). A base with none of these annotations is <code>neutral</code>.</p>
+  <p>One base establishes a functional label for the window. Only an entirely <code>neutral</code> window gets state 0. The other 31 states encode combinations of functional labels. Sparse annotation can make a functional window appear <code>neutral</code>.</p>
 
-  <h3>Classifier architecture</h3>
 <figure class="query-net" aria-label="Phylogenetic feature gate, shared value projection and learned attention queries with 32 joint window states and an optional nucleotide classifier">
   <figcaption><strong>Joint window classifier</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span></figcaption>
   <div class="dna-encoder">
@@ -130,12 +116,12 @@
       <b>Then, average the e<sub>k</sub> equally.</b> Include <code>neutral</code> if present. Skip labels with no bases.
       <div class="dna-example">Example with 1 <code>cds</code>, 9 <code>utr</code> and 90 <code>neutral</code> bases. Each label gets ⅓ of the base loss weight. Each individual base gets ⅓, 1/27 or 1/270, respectively.</div></dd>
     </dl>
-    <h4>Backpropagation into the window head <small>Two paths from the same base CE</small></h4>
+    <h4>Gradient paths <small>From base CE to the window head</small></h4>
     <dl class="dna-grad"><dt>Via shared values</dt><dd>Base CE → p → R → <b>V′ = V ⊙ g</b> → value and species projections.</dd>
     <dt>Via marginals</dt><dd>Base CE → p → <b>m → P → z → h → S′ = (AV) ⊙ g</b> → readout, attention and species gate.</dd></dl>
   </div>
   <section class="dna-params">
-    <h4>Trainable head parameters <small>M = 8 · d = 128 · 32 states · 6 base labels</small></h4>
+    <h4>Parameter count <small>M = 8 · d = 128 · 32 states · 6 base labels</small></h4>
     <dl>
       <div><dt>LayerNorm scale + bias</dt><dd>2D</dd></div>
       <div><dt>Key + value weights</dt><dd>2Dd = 256D</dd></div>
@@ -150,47 +136,16 @@
   <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 <code>neutral</code> · 1 <code>cds</code> · 2 <code>utr</code> · 3 <code>promoter</code> · 4 <code>enhancer</code> · 5 <code>ncrna</code>. &nbsp;<b>Joint states</b> &nbsp;0 <code>neutral</code> alone · 1–31 functional bitmasks.</div>
 </figure>
 
-  <h3>How much can species change a feature?</h3>
-  <div class="arch-grid arch-two">
-    <div><b>α = 0 · Shared classifier</b>
-      <div class="arch-scale fixed"><span>0.75</span><b>1.00</b><span>1.25</span></div>
-      Every scale stays at 1. Use this as a fallback for poorly represented lineages.</div>
-    <div><b>α = 0.25 · Species conditioning</b>
-      <div class="arch-scale"><span>0.75</span><b>1.00</b><span>1.25</span></div>
-      Each feature can scale by up to ±25%. This does not bound the change in a predicted probability.</div>
-  </div>
-  <p>Attention weights stay the same for a given input. Since (AV) ⊙ g = A(V ⊙ g), screening scales only eight summaries, even in a long window.</p>
+  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. This bound applies only to the scales. Set α = 0 to disable conditioning. The gate leaves attention weights unchanged, so screening can scale the eight summaries without scaling every nucleotide vector.</p>
+  <p><b>Dense supervision.</b> For a functional base i labeled k, −log p<sub>ik</sub> = −log r<sub>ik</sub> − log m<sub>k</sub>. The local term updates shared features even where attention is weak. The marginal term trains the readout and attention once per observed class after averaging. At a <code>neutral</code> base, a high local score can push a class’s window probability down even if it occurs elsewhere.</p>
 
-  <h3>What a labeled base teaches the window classifier</h3>
-  <div class="arch-equation">For functional label k at position i &nbsp; <b>−log p<sub>ik</sub> = −log r<sub>ik</sub> − log m<sub>k</sub></b></div>
-  <div class="arch-grid arch-two">
-    <div><b>−log r<sub>ik</sub> → local features</b>Trains the shared value and species projections at base i, even if attention there is weak.</div>
-    <div><b>−log m<sub>k</sub> → class presence</b>Trains the readout and attention. After averaging within k, this term counts once regardless of how many bases carry k.</div>
-  </div>
-  <p>At a <code>neutral</code> base, a high local functional score can push its window marginal down even if the class occurs elsewhere. No loss assigns a query to a particular class or position.</p>
-
-  <h3>Inference</h3>
-  <div class="arch-equation"><b>Window logits z → add optional offsets b → softmax → joint probabilities P</b></div>
-  <div class="arch-grid arch-three">
-    <div><b>Screen</b><small>Whole window</small>P₀ for <code>neutral</code><br>1 − P₀ for any functional class</div>
-    <div><b>Identify</b><small>Exact or inclusive</small>P₃ for exactly <code>cds</code> + <code>utr</code><br>P₃ + P₇ + … + P₃₁ for both, allowing other classes</div>
-    <div><b>Localize</b><small>Optional base readout</small>Cap each class score at its window marginal. Optionally suppress classes absent from the highest-probability state.</div>
-  </div>
-  <div class="state-example">
-    <small>Illustrative window · all other states have zero probability</small>
-    <div class="state-bar"><span>20% <code>neutral</code></span><span>50% <code>cds</code> + <code>utr</code></span><span>30% <code>cds</code> + <code>utr</code> + <code>promoter</code></span></div>
-    <b>50% exactly the pair · 80% both present.</b> The highest-probability state calls <code>cds</code> and <code>utr</code>. Their locations can remain uncertain.
-  </div>
-
-  <h3>Optional frequency matching</h3>
-  <div class="arch-grid arch-three">
-    <div><b>1 · Cache scores</b>Fix α. Save pre-offset logits z on representative deployment windows.</div>
-    <div><b>2 · Fit offsets</b>Choose state frequencies t. Adjust b until mean<sub>w</sub> softmax(z<sub>w</sub> + b) ≈ t.</div>
-    <div><b>3 · Apply and retain</b>Save b separately. Use the adjusted P for both heads. Refit if α changes.</div>
-  </div>
-  <p>The fit matches average probability mass on the sample. It does not establish calibration in a new clade. Use sampling quotas for exact counts.</p>
+  <h3>Inference and evaluation</h3>
+  <p><b>Window calls.</b> Use P₀ for <code>neutral</code> and 1 − P₀ for any functional class. The most probable state gives one compatible set of labels. To ask whether two labels occur together, sum over every state containing both.</p>
+  <p>For example, suppose a window has 50% probability of exactly <code>cds</code> + <code>utr</code>, 30% of those two plus <code>promoter</code>, and 20% of <code>neutral</code>. The probability that both <code>cds</code> and <code>utr</code> are present is 80%.</p>
+  <p><b>Localization.</b> Run the nucleotide readout only when positions matter. A functional class’s window probability caps its score at every base. For a hard assignment, optionally suppress classes absent from the chosen state. A positive window can still have uncertain locations.</p>
+  <p><b>Frequency matching.</b> Fix α and cache logits on representative deployment windows. Fit one offset per joint state to match its average predicted probability to a target frequency. Save the offsets separately and refit if α changes. Matching frequencies cannot establish calibration in a new clade. Use sampling quotas for exact counts.</p>
   <details class="arch-note">
-    <summary>Fitting assumptions and very short windows</summary>
+    <summary>Offset fitting details</summary>
     <ul>
       <li><b>Update.</b> Start b at zero. Repeatedly add log(target frequency / current mean probability) and center the finite offsets. Stop at the error tolerance. Set zero-target logits to −∞ and flag states with little training support.</li>
       <li><b>Very short windows.</b> A single base can have only one label, so a one-base window cannot contain both <code>cds</code> and <code>utr</code>. The code gives impossible combinations zero probability. With five or more bases, all 32 combinations are allowed.</li>
@@ -199,13 +154,10 @@
     </ul>
   </details>
 
-  <h3>Cross-species evaluation and mixture design</h3>
-  <div class="arch-grid arch-two">
-    <div><b>In-distribution (ID) · Development</b><small>Unseen species in represented lineages</small>Tune class thresholds and sampling weights across species, features and combinations.</div>
-    <div><b>Out-of-distribution (OD) · Final test</b><small>Unseen target clades, including close relatives</small>Freeze choices before assessing generalization. Exclude both holdout groups from base and head training.</div>
-  </div>
-  <p>Evaluate each marginal as a separate binary question. Match ID and OD distances to the nearest training species labeled for that class where possible. Report unmatched distances, annotation coverage and scored lengths by class and clade.</p>
-  <details class="head-code"><summary>PyTorch head, training loss and inference</summary>
+  <p><b>Species holdouts.</b> For in-distribution (ID) development, hold out species in represented lineages and tune thresholds and sampling weights. For out-of-distribution (OD) testing, hold out whole target clades, including close relatives. Exclude both groups from all training and freeze choices before OD testing.</p>
+  <p>Evaluate each class as a separate binary question. Where possible, match ID and OD examples by distance to the nearest training species labeled for that class. Report unmatched distances, annotation coverage and window lengths by class and clade.</p>
+
+  <details class="head-code"><summary>PyTorch example</summary>
     <p>The example batches unpadded windows of the same length per call. L can change between calls. Setting <code>dense_weight=0</code> trains only the window classifier. Reserve index 0 for <code>neutral</code>. Append new functional labels to preserve all existing class IDs and bitmasks. Each added class doubles the number of joint states.</p>
     <pre><code>from dataclasses import dataclass
 import math

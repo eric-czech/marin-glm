@@ -21,13 +21,15 @@ with sync_playwright() as p:
         return nav.get_by_role('button', name=label, exact=True)
 
     visit('architecture&archView=classifier')
-    button('Classifier design brief').click()
-    assert page.locator('.arch-brief').evaluate('e => e.open')
-    button('Training objective').focus()
+    assert nav.locator('button').all_text_contents() == [
+        'Model design', 'Inference and evaluation', 'PyTorch example']
+    button('PyTorch example').click()
+    assert page.locator('.head-code').evaluate('e => e.open')
+    button('Model design').focus()
     page.keyboard.press('Enter')
-    expect(current).to_have_text('Training objective')
-    assert page.evaluate('document.activeElement.textContent') == 'Training objective'
-    for title in ('Inference','Classifier architecture'):
+    expect(current).to_have_text('Model design')
+    assert page.evaluate('document.activeElement.textContent') == 'Model design'
+    for title in ('Inference and evaluation','Model design'):
         page.get_by_role('heading',name=title,exact=True).evaluate('e=>e.scrollIntoView()')
         expect(current).to_have_text(title)
     toggle.click()
@@ -67,14 +69,15 @@ with sync_playwright() as p:
     expect(toggle).to_be_focused()
     expect(nav).to_be_hidden()
     toggle.click()
-    button('Training objective').click()
+    button('Inference and evaluation').click()
     expect(nav).to_be_hidden()
-    expect(page.locator('#outline-location')).to_have_text('Training objective')
+    expect(page.locator('#outline-location')).to_have_text('Inference and evaluation')
     assert page.evaluate('document.activeElement.getBoundingClientRect().top') >= toggle.bounding_box()['height']
     toggle.click()
     nav.get_by_role('link',name='Base language model').click()
     expect(page.locator('.base-architecture')).to_be_visible()
     expect(nav).to_be_hidden()
+    assert nav.locator('button').all_text_contents() == ['Model design', 'Training and evaluation']
     for width in (320,375,961,1001,1200):
         page.set_viewport_size({'width':width,'height':760})
         assert page.locator('.lm-block').evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)')
