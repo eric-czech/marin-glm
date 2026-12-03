@@ -63,7 +63,7 @@ function createPlanExplorer(root,{db,esc,tasks,taskList,coverageMatrix}){
         }).join('')}</tr>`;
       }).join('')}</tbody></table></div><div class="plan-tooltip" id="plan-task-tooltip" role="tooltip" hidden></div></section>`;
     const matrix=root.querySelector('.plan-matrix'),matrixWrap=root.querySelector('.plan-matrix-wrap');
-    const size=()=>{coverageSizeColumns(matrix,matrixWrap.clientWidth,indexWidths(matrixWrap.clientWidth),66);matrix.style.setProperty('--matrix-header-height',matrix.tHead.offsetHeight+'px');};
+    const size=()=>{coverageSizeColumns(matrix,matrixWrap.clientWidth,indexWidths(matrixWrap.clientWidth),66);matrixWrap.style.setProperty('--matrix-header-height',matrix.tHead.offsetHeight+'px');};
     widthObserver?.disconnect();if(window.ResizeObserver){widthObserver=new ResizeObserver(size);widthObserver.observe(matrixWrap);}size();
     bindMatrixPaths(matrix,root.querySelector('.project-trail'));
     matrix.addEventListener('click',e=>{

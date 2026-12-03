@@ -6,6 +6,25 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 D=json.loads((ROOT/'data/site-data.json').read_text())
 S={s['task_id']:s for s in D['policy_selections']}
+def check_sticky_headers(page):
+    wrap=page.locator('.plan-matrix-wrap')
+    wrap.scroll_into_view_if_needed()
+    result=wrap.evaluate("""w=>{
+        const rows=[...w.querySelector('thead').rows];
+        const rect=e=>e.getBoundingClientRect();
+        const start=rows.map(r=>rect(r.cells[r.cells.length-1]).top);
+        w.scrollTop=320; w.scrollLeft=500;
+        const pinned=rows.every((r,i)=>Math.abs(rect(r.cells[r.cells.length-1]).top-start[i])<1);
+        const corner=rect(w.querySelector('thead .matrix-organism'));
+        const label=rect(w.querySelector('tbody .matrix-organism.wide'));
+        const aligned=Math.abs(corner.left-label.left)<1;
+        const scrolled=w.scrollTop>0 && w.scrollLeft>0;
+        w.scrollTop=0; w.scrollLeft=0;
+        return {pinned,aligned,scrolled,tiers:rows.length};
+    }""")
+    assert result==dict(pinned=True,aligned=True,scrolled=True,tiers=3), result
+
+
 with sync_playwright() as p:
     b=p.chromium.launch();page=b.new_page(viewport={'width':1920,'height':1080});errors=[];network=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -49,6 +68,7 @@ with sync_playwright() as p:
     assert page.locator('.coverage-dot').count()<len(expected)
     page.locator('#navigation [data-view="plan"]').click();page.wait_for_selector('.plan-mark')
     observed=page.locator('.plan-mark').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask,b.querySelector("svg").innerHTML,[...b.classList].filter(c=>c.startsWith("mode-")||["protein","panel"].includes(c)).sort().join(" ")])')
+    check_sticky_headers(page)
     assert observed==expected
     assert page.locator('tr[data-plan-row]').evaluate_all('(rs)=>rs.map(r=>r.dataset.planRow)')==expected_rows
     assert page.locator('thead [data-plan-feature]').evaluate_all('(fs)=>fs.map(f=>f.dataset.planFeature)')==features
@@ -120,6 +140,7 @@ with sync_playwright() as p:
     page.evaluate('window.scrollTo(0,0)')
     page.screenshot(path='/tmp/marin-glm-planning-desktop.png')
     page.set_viewport_size({'width':390,'height':844});page.goto(url);page.wait_for_selector('.plan-mark')
+    check_sticky_headers(page)
     assert page.locator('.plan-matrix-wrap').evaluate('(e)=>e.scrollWidth>e.clientWidth')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.locator('.policy-selection-details>summary').click()
