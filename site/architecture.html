@@ -33,9 +33,9 @@
         <div>Flatten(S ⊙ g) → h <code>[Md]</code> → Linear(Md,32) → z <code>[32]</code></div></div>
       <div class="dna-op"><b>↓ One distribution over feature combinations</b>
         <div><strong>P = softmax(z + b)</strong> <code>[32]</code> · optional offsets b <code>[32]</code>, zero during training.</div>
-        <div>Class marginals <strong class="dna-marginal">m = Pᵀ C</strong> <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
-        <div><code>neutral</code> = P₀ &nbsp;·&nbsp; any feature = 1 − P₀ &nbsp;·&nbsp; most likely combination = argmax P</div></div>
-      <p class="dna-intent">Screen a window directly, even when the feature type or location is uncertain.</p>
+        <div>Screen for <strong>any feature with 1 − P₀</strong>, even when its type is uncertain.</div>
+        <div><code>neutral</code> = P₀ &nbsp;·&nbsp; most likely combination = argmax P</div></div>
+      <p class="dna-intent dna-marginal">For per-class thresholds or binary evaluations, sum P over the states containing each label. These optional window scores are the marginals m = Pᵀ C <code>[6]</code>, where C <code>[32,6]</code> marks which labels each state contains.</p>
     </section>
     <section class="dna-base">
       <h4>Nucleotide head <small>Optional at inference</small></h4>

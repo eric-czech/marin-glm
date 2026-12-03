@@ -19,8 +19,8 @@
 .dna-op {padding:4px 0}
 .dna-op+.dna-op {border-top:1px solid #0001}
 .dna-op div {font-size:13.5px}
-.query-net .dna-marginal,.dna-grad dt:nth-of-type(2) {color:#14583f}
-.query-net .dna-marginal {font-weight:750}
+.query-net .dna-marginal,.query-net .dna-marginal code {color:var(--muted)}
+.dna-grad dt:nth-of-type(2) {color:#14583f}
 .dna-grad dt:nth-of-type(3) {color:#643d80}
 .dna-train h4:nth-of-type(2) {margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
 .dna-train {padding:8px 12px 5px}

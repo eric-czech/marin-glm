@@ -169,8 +169,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .dna-op {padding:4px 0}
 .dna-op+.dna-op {border-top:1px solid #0001}
 .dna-op div {font-size:13.5px}
-.query-net .dna-marginal,.dna-grad dt:nth-of-type(2) {color:#14583f}
-.query-net .dna-marginal {font-weight:750}
+.query-net .dna-marginal,.query-net .dna-marginal code {color:var(--muted)}
+.dna-grad dt:nth-of-type(2) {color:#14583f}
 .dna-grad dt:nth-of-type(3) {color:#643d80}
 .dna-train h4:nth-of-type(2) {margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
 .dna-train {padding:8px 12px 5px}
@@ -384,9 +384,9 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
         <div>Flatten(S ⊙ g) → h <code>[Md]</code> → Linear(Md,32) → z <code>[32]</code></div></div>
       <div class="dna-op"><b>↓ One distribution over feature combinations</b>
         <div><strong>P = softmax(z + b)</strong> <code>[32]</code> · optional offsets b <code>[32]</code>, zero during training.</div>
-        <div>Class marginals <strong class="dna-marginal">m = Pᵀ C</strong> <code>[6]</code> from state indicators C <code>[32,6]</code>.</div>
-        <div><code>neutral</code> = P₀ &nbsp;·&nbsp; any feature = 1 − P₀ &nbsp;·&nbsp; most likely combination = argmax P</div></div>
-      <p class="dna-intent">Screen a window directly, even when the feature type or location is uncertain.</p>
+        <div>Screen for <strong>any feature with 1 − P₀</strong>, even when its type is uncertain.</div>
+        <div><code>neutral</code> = P₀ &nbsp;·&nbsp; most likely combination = argmax P</div></div>
+      <p class="dna-intent dna-marginal">For per-class thresholds or binary evaluations, sum P over the states containing each label. These optional window scores are the marginals m = Pᵀ C <code>[6]</code>, where C <code>[32,6]</code> marks which labels each state contains.</p>
     </section>
     <section class="dna-base">
       <h4>Nucleotide head <small>Optional at inference</small></h4>
