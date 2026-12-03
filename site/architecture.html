@@ -100,7 +100,9 @@
 </figure>
 
   <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening scales only M summaries, even for long windows.</p>
-  <p><b>Coverage bins.</b> A short feature occupies a smaller fraction in a longer window, so the readout also sees log L. With K = 12, the first positive bin is (0, 1/2048]. Upper bounds double up to 1. Mask bins containing no attainable fraction N/L. Even a one-base window can carry all five features, each at 100% coverage.</p>
+  <p><b>Default coverage bins.</b> For each feature, divide its annotated base count by the scored window length L. Each bin excludes its lower bound and includes its upper bound. Exactly zero means the feature is absent and has its own probability, 1 − m<sub>k</sub>.</p>
+  __COVERAGE_BINS__
+  <p>The fraction boundaries stay fixed across window lengths. The readout sees log L and skips bins that no whole number of bases can reach. For a one-base window, the only possible positive coverage is 100%.</p>
   <p><b>Reading the probabilities.</b> Joint state 0 means all five features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code>cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code>cds</code> coverage and a 30% chance of falling in that bin.</p>
   <p><b>Prevalence adjustment.</b> Fit offsets δ <code>[32]</code> to make the mean predicted state probabilities match target frequencies on a representative set of windows. This changes P, its class marginals m and the probability assigned to zero versus positive coverage. The conditional bin probabilities q and nucleotide scores p stay fixed. Check coverage and nucleotide calibration on the intended mixture because the auxiliary losses reweight labels.</p>
 

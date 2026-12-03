@@ -3,7 +3,7 @@ from importlib.util import find_spec
 import runpy
 import unittest
 
-from scripts.architecture_code import SOURCE
+from scripts.architecture_code import SOURCE, coverage_edges
 
 if find_spec('torch') is not None:
     import torch
@@ -75,6 +75,10 @@ class HeadTest(unittest.TestCase):
         self.assertTrue((self.head.coverage.weight.grad == 0).all())
 
     def test_reachable_bins(self):
+        edges = coverage_edges(SOURCE.read_text(encoding="utf-8"))
+        for L in (1, 2048, 8193):
+            limits = model['bin_limits'](L, Config().coverage_bins, 'cpu')
+            self.assertEqual(limits.tolist(), [int(L * edge) for edge in edges[1:]])
         for K in (1, 4, 12):
             head = Head(16, 4, Config(coverage_bins=K))
             for L in (1, 3, 8, 257, 2048, 8193):

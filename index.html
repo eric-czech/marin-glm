@@ -194,6 +194,13 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .dna-table th {background:var(--soft)}
 .dna-table th:first-child {width:40%}
 .dna-table td:last-child {font-variant-numeric:tabular-nums}
+.coverage-bins {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:84ch}
+.coverage-bins table {width:100%;min-width:0;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.coverage-bins th,.coverage-bins td {position:static;padding:4px 7px;line-height:1.35;text-align:left;white-space:normal;border-bottom:1px solid var(--line)}
+.coverage-bins thead th {background:#edf5f9;color:#214e70}
+.coverage-bins tbody th {font-weight:500;background:transparent}
+@container(max-width:720px){.coverage-bins {grid-template-columns:1fr}}
+@container(max-width:360px){.coverage-bins table {font-size:12px}.coverage-bins th,.coverage-bins td {padding:4px 3px}}
 @container(max-width:800px){
  .dna-paths {grid-template-columns:1fr 1fr;grid-template-areas:"window window" "split split" "presence coverage" "local base"}
  .query-net > .dna-fork,.dna-down {display:none}
@@ -504,7 +511,9 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
 </figure>
 
   <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening scales only M summaries, even for long windows.</p>
-  <p><b>Coverage bins.</b> A short feature occupies a smaller fraction in a longer window, so the readout also sees log L. With K = 12, the first positive bin is (0, 1/2048]. Upper bounds double up to 1. Mask bins containing no attainable fraction N/L. Even a one-base window can carry all five features, each at 100% coverage.</p>
+  <p><b>Default coverage bins.</b> For each feature, divide its annotated base count by the scored window length L. Each bin excludes its lower bound and includes its upper bound. Exactly zero means the feature is absent and has its own probability, 1 − m<sub>k</sub>.</p>
+  <div class="coverage-bins"><table aria-label="Positive coverage bins 1 to 6"><thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th><th scope="col">Approx. coverage</th></tr></thead><tbody><tr><th scope="row">1</th><td>(0, 1/2048]</td><td>0–0.0488%</td></tr><tr><th scope="row">2</th><td>(1/2048, 1/1024]</td><td>0.0488–0.0977%</td></tr><tr><th scope="row">3</th><td>(1/1024, 1/512]</td><td>0.0977–0.1953%</td></tr><tr><th scope="row">4</th><td>(1/512, 1/256]</td><td>0.1953–0.3906%</td></tr><tr><th scope="row">5</th><td>(1/256, 1/128]</td><td>0.3906–0.7812%</td></tr><tr><th scope="row">6</th><td>(1/128, 1/64]</td><td>0.7812–1.5625%</td></tr></tbody></table><table aria-label="Positive coverage bins 7 to 12"><thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th><th scope="col">Approx. coverage</th></tr></thead><tbody><tr><th scope="row">7</th><td>(1/64, 1/32]</td><td>1.5625–3.125%</td></tr><tr><th scope="row">8</th><td>(1/32, 1/16]</td><td>3.125–6.25%</td></tr><tr><th scope="row">9</th><td>(1/16, 1/8]</td><td>6.25–12.5%</td></tr><tr><th scope="row">10</th><td>(1/8, 1/4]</td><td>12.5–25%</td></tr><tr><th scope="row">11</th><td>(1/4, 1/2]</td><td>25–50%</td></tr><tr><th scope="row">12</th><td>(1/2, 1]</td><td>50–100%</td></tr></tbody></table></div>
+  <p>The fraction boundaries stay fixed across window lengths. The readout sees log L and skips bins that no whole number of bases can reach. For a one-base window, the only possible positive coverage is 100%.</p>
   <p><b>Reading the probabilities.</b> Joint state 0 means all five features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code>cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code>cds</code> coverage and a 30% chance of falling in that bin.</p>
   <p><b>Prevalence adjustment.</b> Fit offsets δ <code>[32]</code> to make the mean predicted state probabilities match target frequencies on a representative set of windows. This changes P, its class marginals m and the probability assigned to zero versus positive coverage. The conditional bin probabilities q and nucleotide scores p stay fixed. Check coverage and nucleotide calibration on the intended mixture because the auxiliary losses reweight labels.</p>
 
