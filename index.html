@@ -185,6 +185,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .dna-loss dt:nth-of-type(3),.dna-base h4 {color:#643d80}
 .dna-key {padding:6px 12px}
 .arch-model :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
+.arch-model code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.09em .32em;white-space:nowrap}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
 .dna-example {margin-top:3px;padding-left:9px;border-left:3px solid #b4cdbd}
@@ -415,8 +416,8 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
   <p>The <b>primary goal</b> is to screen a stretch of DNA, or <b>window</b>, for any of five functional features. The <b>secondary goal</b> is to identify which types are present. A window can be very likely to contain functional sequence even when its type is uncertain.</p>
   <p>Train the classifier on nucleotide representations from a frozen genomic language model. Apply it across species, including those with few annotations. Use the results to balance subsequent language-model training across features and species. Equal numbers of positive windows can contain very different numbers of annotated bases.</p>
   <ul>
-    <li><b>Feature labels.</b> The five types are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (a region where transcription starts), <code>enhancer</code> (a region that increases transcription) and <code>ncrna</code> (sequence encoding a noncoding RNA).</li>
-    <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code>neutral</code> only if all five features are absent. The loss assumes complete labels for the scored region. Missing annotations alone cannot establish neutrality.</li>
+    <li><b>Feature labels.</b> The five types are <code class="feature-label">cds</code> (protein-coding sequence), <code class="feature-label">utr</code> (5′ or 3′ untranslated region), <code class="feature-label">promoter</code> (a region where transcription starts), <code class="feature-label">enhancer</code> (a region that increases transcription) and <code class="feature-label">ncrna</code> (sequence encoding a noncoding RNA).</li>
+    <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code class="feature-label">neutral</code> only if all five features are absent. The loss assumes complete labels for the scored region. Missing annotations alone cannot establish neutrality.</li>
     <li><b>Fast screening.</b> Score all combinations of features directly for a window of any length within the model’s context. Flanking DNA informs the prediction but contributes no labels. Screening requires neither a coverage estimate nor a prediction at every base.</li>
     <li><b>Coverage supervision.</b> Teach the window classifier to distinguish a tiny overlap from extensive coverage. For each feature present, predict a range for the fraction of the window it covers. Overlaps count toward each applicable feature, so fractions can sum to more than 100%.</li>
     <li><b>Nucleotide supervision.</b> When locations are available, use errors at labeled bases to improve the shared sequence features. Give rare and abundant labels equal weight within each window. At inference, local scores can disagree with the window call and cannot override it.</li>
@@ -450,7 +451,7 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
       <div>h → Linear(Md,32) → z <code>[32]</code></div>
       <div><b>P = softmax(z + δ)</b> <code>[32]</code></div>
       <div>State offsets δ are zero during training.</div>
-      <p>One probability per feature combination. State 0 is <code>neutral</code>. Screen for <b>any feature with 1 − P₀</b>.</p>
+      <p>One probability per feature combination. State 0 is <code class="feature-label">neutral</code>. Screen for <b>any feature with 1 − P₀</b>.</p>
       <p class="dna-marginal">The marginal m<sub>k</sub> sums P over states containing k. Use it for per-class thresholds, binary evaluations and coverage.</p>
     </section>
     <section class="dna-cover">
@@ -471,11 +472,11 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
       <h4>Location <small>Optional</small></h4>
       <div>V ⊙ g → Linear(d,5) → U <code>[L,5]</code></div>
       <div><b>p = sigmoid(U)</b> <code>[L,5]</code></div>
-      <p>Several features can score highly at the same base. A base with no positive calls is <code>neutral</code>.</p>
+      <p>Several features can score highly at the same base. A base with no positive calls is <code class="feature-label">neutral</code>.</p>
       <p class="dna-result">Window scores leave these probabilities unchanged. No base score determines a window call.</p>
     </section>
   </div>
-  <div class="dna-key"><b>Label IDs</b> &nbsp;0 <code>neutral</code> · 1 <code>cds</code> · 2 <code>utr</code> · 3 <code>promoter</code> · 4 <code>enhancer</code> · 5 <code>ncrna</code>. &nbsp; Rows of q and columns of p use IDs 1–5 in order.</div>
+  <div class="dna-key"><b>Label IDs</b> &nbsp;0 <code class="feature-label">neutral</code> · 1 <code class="feature-label">cds</code> · 2 <code class="feature-label">utr</code> · 3 <code class="feature-label">promoter</code> · 4 <code class="feature-label">enhancer</code> · 5 <code class="feature-label">ncrna</code>. &nbsp; Rows of q and columns of p use IDs 1–5 in order.</div>
   <div class="dna-train">
     <h4>Training objective</h4>
     <div class="dna-objective">
@@ -486,11 +487,11 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
       <dt>Window CE</dt>
       <dd>ℒ<sub>win</sub> = −log P<sub>j</sub>. Count N<sub>k</sub> distinct bases labeled k. Set bit k − 1 in j whenever N<sub>k</sub> &gt; 0. Average over <b>all windows</b>.</dd>
       <dt>Coverage-bin CE</dt>
-      <dd>ℒ<sub>coverage</sub> averages −log q<sub>k,bₖ</sub> over the <b>features present</b>. The target bin b<sub>k</sub> contains N<sub>k</sub>/L. Then average over <b>positive windows only</b>. Skip this term if the entire batch is <code>neutral</code>.
-      <div class="dna-example">A window with <code>cds</code> and <code>utr</code> gives ½ to each bin loss. Adding <code>neutral</code> windows leaves that coverage average unchanged.</div></dd>
+      <dd>ℒ<sub>coverage</sub> averages −log q<sub>k,bₖ</sub> over the <b>features present</b>. The target bin b<sub>k</sub> contains N<sub>k</sub>/L. Then average over <b>positive windows only</b>. Skip this term if the entire batch is <code class="feature-label">neutral</code>.
+      <div class="dna-example">A window with <code class="feature-label">cds</code> and <code class="feature-label">utr</code> gives ½ to each bin loss. Adding <code class="feature-label">neutral</code> windows leaves that coverage average unchanged.</div></dd>
       <dt>Nucleotide BCE</dt>
-      <dd>At base i, average the five binary cross-entropies to get ℓ<sub>i</sub>. Group positions by annotated label, including <code>neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group. ℒ<sub>base</sub> is the <b>equal average over nonempty groups</b>. Then average over all windows.
-      <div class="dna-example">A base labeled both <code>cds</code> and <code>enhancer</code> contributes to both groups. A rare label gets as much total group weight as an abundant one.</div></dd>
+      <dd>At base i, average the five binary cross-entropies to get ℓ<sub>i</sub>. Group positions by annotated label, including <code class="feature-label">neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group. ℒ<sub>base</sub> is the <b>equal average over nonempty groups</b>. Then average over all windows.
+      <div class="dna-example">A base labeled both <code class="feature-label">cds</code> and <code class="feature-label">enhancer</code> contributes to both groups. A rare label gets as much total group weight as an abundant one.</div></dd>
     </dl>
   </div>
   <section class="dna-params">
@@ -514,7 +515,7 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
   <p><b>Default coverage bins.</b> For each feature, divide its annotated base count by the scored window length L. Each bin excludes its lower bound and includes its upper bound. Exactly zero means the feature is absent and has its own probability, 1 − m<sub>k</sub>.</p>
   <div class="coverage-bins"><table aria-label="Positive coverage bins 1 to 6"><thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th><th scope="col">Approx. coverage</th></tr></thead><tbody><tr><th scope="row">1</th><td>(0, 1/2048]</td><td>0–0.0488%</td></tr><tr><th scope="row">2</th><td>(1/2048, 1/1024]</td><td>0.0488–0.0977%</td></tr><tr><th scope="row">3</th><td>(1/1024, 1/512]</td><td>0.0977–0.1953%</td></tr><tr><th scope="row">4</th><td>(1/512, 1/256]</td><td>0.1953–0.3906%</td></tr><tr><th scope="row">5</th><td>(1/256, 1/128]</td><td>0.3906–0.7812%</td></tr><tr><th scope="row">6</th><td>(1/128, 1/64]</td><td>0.7812–1.5625%</td></tr></tbody></table><table aria-label="Positive coverage bins 7 to 12"><thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th><th scope="col">Approx. coverage</th></tr></thead><tbody><tr><th scope="row">7</th><td>(1/64, 1/32]</td><td>1.5625–3.125%</td></tr><tr><th scope="row">8</th><td>(1/32, 1/16]</td><td>3.125–6.25%</td></tr><tr><th scope="row">9</th><td>(1/16, 1/8]</td><td>6.25–12.5%</td></tr><tr><th scope="row">10</th><td>(1/8, 1/4]</td><td>12.5–25%</td></tr><tr><th scope="row">11</th><td>(1/4, 1/2]</td><td>25–50%</td></tr><tr><th scope="row">12</th><td>(1/2, 1]</td><td>50–100%</td></tr></tbody></table></div>
   <p>The fraction boundaries stay fixed across window lengths. The readout sees log L and skips bins that no whole number of bases can reach. For a one-base window, the only possible positive coverage is 100%.</p>
-  <p><b>Reading the probabilities.</b> Joint state 0 means all five features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code>cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code>cds</code> coverage and a 30% chance of falling in that bin.</p>
+  <p><b>Reading the probabilities.</b> Joint state 0 means all five features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code class="feature-label">cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code class="feature-label">cds</code> coverage and a 30% chance of falling in that bin.</p>
   <p><b>Prevalence adjustment.</b> Fit offsets δ <code>[32]</code> to make the mean predicted state probabilities match target frequencies on a representative set of windows. This changes P, its class marginals m and the probability assigned to zero versus positive coverage. The conditional bin probabilities q and nucleotide scores p stay fixed. Check coverage and nucleotide calibration on the intended mixture because the auxiliary losses reweight labels.</p>
 
   <h3>Model code</h3>
@@ -790,7 +791,7 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
     <li><b>Fixed inference budget.</b> Set a ceiling on screening time per million bases on the target hardware. Within that limit, tune the architecture and training data mixture to maximize average performance across the five functional types.</li>
     <li><b>Fast inference.</b> Choose sequence layers and expert routing that keep bidirectional passes fast and memory use low at long context lengths.</li>
     <li><b>Bidirectional context.</b> Pretrain on diverse DNA by predicting masked bases from both flanks. Use one token per nucleotide and roughly 131 kb of context. For screening, return one representation per base so the classifier can score windows of different lengths within that context.</li>
-    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use predicted presence to sample underrepresented features more often. Use coverage estimates to check how many bases of each type the mixture supplies. Accept a modest drop in accuracy on abundant, well-annotated <code>cds</code> if larger gains on rarer features, such as distal <code>enhancer</code> regions, improve performance across the five types on average.</li>
+    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use predicted presence to sample underrepresented features more often. Use coverage estimates to check how many bases of each type the mixture supplies. Accept a modest drop in accuracy on abundant, well-annotated <code class="feature-label">cds</code> if larger gains on rarer features, such as distal <code class="feature-label">enhancer</code> regions, improve performance across the five types on average.</li>
     <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, ask whether a window contains a given feature. For completion, give the hybrid a prefix and score how well it predicts the observed continuation at bases labeled with that feature.</li>
   </ul>
 
@@ -826,7 +827,7 @@ tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
     <li><b>Scaling under the inference budget.</b> At each training budget, compare model sizes and token counts at equal training FLOPs (IsoFLOP). Expect to overtrain smaller, faster models by using more tokens than would be compute-optimal for their size. Include these runs when fitting scaling laws to estimate the gains from longer training at fixed screening cost.</li>
     <li><b>Objective mix.</b> Vary the fraction r of training examples used for CLM and use the rest for MLM. Compare at equal training compute, since bidirectional examples require two passes through each sequence layer.</li>
     <li><b>Layer mix.</b> Vary the proportion of NSA layers independently of r. Use the all-Mamba core as the screening baseline. Test whether gains from sparse attention justify its inference cost.</li>
-    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code> and <code>ncrna</code>. Within each task, give each feature equal weight in the summary and report <code>neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve held-out test clades for the final comparison.</li>
+    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for <code class="feature-label">cds</code>, <code class="feature-label">utr</code>, <code class="feature-label">promoter</code>, <code class="feature-label">enhancer</code> and <code class="feature-label">ncrna</code>. Within each task, give each feature equal weight in the summary and report <code class="feature-label">neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve held-out test clades for the final comparison.</li>
   </ul>
 </article>
 </template>
