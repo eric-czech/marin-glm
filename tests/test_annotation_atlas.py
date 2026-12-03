@@ -1,47 +1,87 @@
-"""The atlas and Evaluations matrix must cover the same populations."""
+"""Shared index, species exclusions and qualified donors across the entire atlas."""
+import csv
 import json
-import unittest
+from collections import Counter
 from pathlib import Path
+import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+DATA = Path(__file__).resolve().parents[1] / 'data'
 
 
-class AnnotationAtlasTest(unittest.TestCase):
+class AtlasTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.atlas = json.loads((ROOT / "data/annotation-atlas.json").read_text())
-        catalogue = json.loads((ROOT / "data/site-data.json").read_text())
-        cls.views = catalogue["coverage"]["presentation"]["views"]
+        cls.atlas = json.loads((DATA / 'annotation-atlas.json').read_text())
+        cls.rec = {s['tax']: s for s in cls.atlas['species'].values()}
+        cls.cov = json.loads((DATA / 'site-data.json').read_text())['coverage']
+        cls.index = cls.cov['projectIndex']
 
-    def test_group_paths_and_reference_species_match_evaluations(self):
-        rows = {row["id"]: row for row in self.views["clade"]["rows"]}
-        expected = {row["label"]: row["clade"] for row in self.views["allSpecies"]["rows"]
-                    if row["kind"] == "species"}
-        actual = {}
-        seen_rows = []
-        for group in self.atlas["groups"]:
-            for row_id in group["rows"]:
-                row = rows[row_id]
-                seen_rows.append(row_id)
-                for field, key in (("indexDivision", "division"), ("indexPath", "path")):
-                    self.assertEqual(" / ".join(node["label"] for node in row[field]), group[key])
-            for name in group["refs"]:
-                row_id = self.atlas["species"][name]["row"]
-                self.assertIn(row_id, group["rows"])
-                self.assertNotIn(name, actual)
-                actual[name] = row_id
-        self.assertCountEqual(seen_rows, rows.keys())
-        self.assertEqual(actual, expected)
+    def test_index_partitions_and_exact_task_contributors(self):
+        for key, mapping in [('rows', 'projectRow'), ('units', 'unitRow')]:
+            rows = {r['id']:set(r['ids']) for r in self.index[key]}
+            self.assertCountEqual([i for ids in rows.values() for i in ids],self.rec.keys())
+            for task in self.cov['tasks']:
+                for m in task['mappings']:
+                    ids=rows[m[mapping]]
+                    if ids:
+                        self.assertIn(m['speciesId'],ids)
+                    else:
+                        self.assertEqual(m[mapping],m['allSpeciesRow'])
+        where = {i:r['id'] for r in self.index['rows'] for i in r['ids']}
+        self.assertEqual(where[9913],where[9823])
+        self.assertEqual(where[9544],where[9483])
+        for t in (9606,10090,4577,4530,3702,3847,4081,562):
+            self.assertEqual(where[t],'focus-'+str(t))
+        self.assertEqual(sum(bool(s.get('ref')) for s in self.rec.values()),231)
+        self.assertTrue(any(e.get('n',0)>20000 and e['s']=='native' for e in self.rec[10090]['features']['CDS']))
+        self.assertFalse(any(e['s']=='native' for e in self.rec[60711]['features']['Enhancer'] if e['k']=='Villar'))
 
-    def test_each_species_contributes_at_most_once_per_feature(self):
-        for group in self.atlas["groups"]:
-            for i, feature in enumerate(self.atlas["features"]):
-                primary = secondary = 0
-                for name in group["refs"]:
-                    evidence = self.atlas["species"][name]["features"].get(feature, [])
-                    if any(record["s"] == "native" for record in evidence):
-                        primary += 1
-                    elif evidence:
-                        secondary += 1
-                self.assertEqual(group["counts"][i], primary, (group["division"], feature))
-                self.assertEqual(group["secondary"][i], secondary, (group["division"], feature))
+    def test_whole_species_reservations(self):
+        held = {}
+        self.assertEqual(len(self.atlas['decisions']),85)
+        for u,d in self.atlas['decisions'].items():
+            for role in ('ID','OD'):
+                t=d[role]
+                rec=self.rec[t]
+                self.assertEqual((rec['role'],rec['unit'],rec['owner']),(role,u,t))
+                self.assertIn(rec['radius'],(5,10) if role=='OD' else (0,5,10))
+                self.assertEqual(rec['active'],rec['near']['Genome'][0]['widened'])
+                self.assertTrue(rec['near']['CDS'][0]['donor'])
+                for q in [t,*rec['buffer']]:
+                    self.assertNotIn(q,held)
+                    self.assertEqual((self.rec[q]['owner'],self.rec[q]['role']),(t,role))
+                    self.assertTrue(self.rec[q]['placed'])
+                    held[q]=(t,role)
+        with (DATA/'species-reservations.tsv').open() as stream:
+            manifest=list(csv.DictReader(stream,delimiter='\t'))
+        self.assertEqual(len(manifest),len(held))
+        self.assertEqual(held,{int(r['taxid']):(int(r['focal_taxid']),r['role']) for r in manifest})
+        self.assertEqual(set(held),{t for t,r in self.rec.items() if r.get('role')})
+
+    def test_feature_and_genome_comparisons(self):
+        def native(s,f):
+            return {e['k'] for e in s['features'].get(f,[]) if e['s']=='native'}
+        for t,s in self.rec.items():
+            for f,links in s.get('near',{}).items():
+                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else native(s,f))
+                for x in links:
+                    self.assertLessEqual(set(x),{'k','before','donor','reference','id','matched','genomeMatched','widened'})
+                    for key in ('donor','reference','before'):
+                        if key not in x:
+                            continue
+                        q=self.rec[x[key]]
+                        self.assertNotEqual(t,q['tax'])
+                        self.assertTrue(q['genome'])
+                        if q.get('role'):
+                            self.assertEqual(key,'before')
+                            self.assertEqual(s['owner'],q['owner'])
+                            self.assertNotEqual(q['tax'],q['owner'])
+                        if key=='reference':
+                            self.assertTrue(q['ref'])
+                        if f!='Genome':
+                            self.assertIn(x['k'],native(q,f))
+                    if x.get('id'):
+                        self.assertEqual(s['role'],'OD')
+                        control=self.rec[x['id']]
+                        self.assertEqual((control['role'],control['owner']),('ID',control['tax']))
+                        self.assertTrue(any(y['k']==x['k'] and y.get('donor') for y in control['near'][f]))

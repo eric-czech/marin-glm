@@ -177,7 +177,7 @@
         "Eukaryotes",
         "Green plants",
         "Flowering plants",
-        "Other flowering lineages"
+        "Other flowering plants"
       ],
       "leads": [
         210225,
@@ -292,17 +292,17 @@
     "nematodes": "Roundworms",
     "flatworms": "Flatworms",
     "cnidarians": "Cnidarians",
-    "other-invertebrates": "Remaining invertebrates",
+    "other-invertebrates": "Other invertebrates",
     "grasses": "Monocots / Grasses",
-    "other-monocots": "Monocots / Other families",
+    "other-monocots": "Other monocots",
     "legumes": "Rosids / Legumes",
     "mustards": "Rosids / Mustard family",
     "roses": "Rosids / Rose family",
-    "other-rosids": "Rosids / Other families",
+    "other-rosids": "Other rosids",
     "nightshades": "Asterids / Nightshades",
     "daisies": "Asterids / Daisy family",
-    "other-asterids": "Asterids / Other families",
-    "remaining-flowering-plants": "Remaining flowering plants",
+    "other-asterids": "Other asterids",
+    "remaining-flowering-plants": "Other flowering plant lineages",
     "non-flowering-land-plants": "Non-flowering land plants",
     "green-algae": "Green algae",
     "budding-yeasts": "Ascomycetes / Budding yeasts",
@@ -316,7 +316,7 @@
     "stramenopiles": "Stramenopiles",
     "alveolates": "Alveolates",
     "discoba": "Discoba",
-    "other-eukaryotes": "Remaining eukaryotes",
+    "other-eukaryotes": "Other eukaryotes",
     "hyphomicrobiales": "Alpha / Hyphomicrobiales",
     "other-alpha": "Other Alphaproteobacteria",
     "enterobacterales": "Gamma / Enterobacterales",
@@ -324,7 +324,7 @@
     "vibrionales": "Gamma / Vibrionales",
     "alteromonadales": "Gamma / Alteromonadales",
     "other-gamma": "Other Gammaproteobacteria",
-    "other-proteobacteria": "Beta & remaining Proteobacteria",
+    "other-proteobacteria": "Other Proteobacteria",
     "micrococcales": "Micrococcales",
     "kitasatosporales": "Kitasatosporales",
     "mycobacteriales": "Mycobacteriales",
@@ -341,19 +341,40 @@
     "mycoplasmas": "Mycoplasmatota",
     "campylobacterota": "Campylobacterota",
     "spirochetes": "Spirochetes",
-    "other-bacteria": "Remaining bacterial phyla",
+    "other-bacteria": "Other bacteria",
     "halobacteria": "Halobacteria",
     "other-methanobacteriota": "Other Methanobacteriota",
     "other-archaea": "Other archaea"
   },
   "units": {
-    "primates-rodents": {
+    "primates": {
       "branch": "mammals",
       "group": "primates-rodents",
-      "label": "Primates, rodents & relatives",
-      "description": "Primates, rodents, rabbits, tree shrews and colugos.",
+      "label": "Primates",
+      "description": "Apes, monkeys, lemurs, lorises and tarsiers.",
       "include": [
-        314146
+        9443
+      ],
+      "exclude": []
+    },
+    "glires": {
+      "branch": "mammals",
+      "group": "primates-rodents",
+      "label": "Rodents & rabbits",
+      "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
+      "include": [
+        314147
+      ],
+      "exclude": []
+    },
+    "tree-shrews-colugos": {
+      "branch": "mammals",
+      "group": "primates-rodents",
+      "label": "Tree shrews & colugos",
+      "description": "Two small mammal orders closely related to primates.",
+      "include": [
+        9392,
+        30656
       ],
       "exclude": []
     },
@@ -651,7 +672,7 @@
     "other-invertebrates": {
       "branch": "other-invertebrates",
       "group": "other-invertebrates",
-      "label": "Remaining invertebrates",
+      "label": "Other invertebrates",
       "description": "Includes sea urchins, segmented worms, sea squirts and sponges.",
       "include": [
         33208
@@ -726,7 +747,7 @@
     "other-monocots": {
       "branch": "monocots",
       "group": "other-monocots",
-      "label": "Other families",
+      "label": "Other monocots",
       "description": "Palms, bananas, orchids, lilies, onions and other monocots.",
       "include": [
         4447
@@ -768,7 +789,7 @@
     "other-rosids": {
       "branch": "rosids",
       "group": "other-rosids",
-      "label": "Other families",
+      "label": "Other rosids",
       "description": "Includes grapes, citrus, cotton, oaks, poplars and cucurbits.",
       "include": [
         71275
@@ -802,7 +823,7 @@
     "other-asterids": {
       "branch": "asterids",
       "group": "other-asterids",
-      "label": "Other families",
+      "label": "Other asterids",
       "description": "Includes coffee, olive, mint, carrot, blueberry and relatives.",
       "include": [
         71274
@@ -832,7 +853,7 @@
     "other-angiosperms": {
       "branch": "other-angiosperms",
       "group": "remaining-flowering-plants",
-      "label": "Other flowering lineages",
+      "label": "Other flowering plants",
       "description": "Magnoliids, water lilies and other early flowering lineages.",
       "include": [
         3398
@@ -969,7 +990,7 @@
     "other-eukaryotes": {
       "branch": "other-eukaryotes",
       "group": "other-eukaryotes",
-      "label": "Remaining eukaryotes",
+      "label": "Other eukaryotes",
       "description": "Red algae, amoebozoans, rhizarians and other eukaryotic lineages.",
       "include": [
         2759
@@ -1063,7 +1084,7 @@
     "other-proteobacteria": {
       "branch": "proteobacteria",
       "group": "other-proteobacteria",
-      "label": "Beta & remaining Proteobacteria",
+      "label": "Other Proteobacteria",
       "description": "Includes Betaproteobacteria and smaller related classes.",
       "include": [
         1224
@@ -1247,7 +1268,7 @@
     "other-bacteria": {
       "branch": "other-bacteria",
       "group": "other-bacteria",
-      "label": "Remaining bacterial phyla",
+      "label": "Other bacteria",
       "description": "Includes green sulfur bacteria, Deinococcus, myxobacteria and other phyla.",
       "include": [
         2
@@ -1387,56 +1408,13 @@
     "544448": "Mycoplasmatota",
     "1489872": "Percomorphaceae",
     "1549675": "Galloanserae",
-    "2611352": "Discoba"
+    "2611352": "Discoba",
+    "9443": "Primates",
+    "314147": "Glires",
+    "9392": "Scandentia",
+    "30656": "Dermoptera"
   },
   "representatives": {
-    "primates-rodents": [
-      {
-        "taxid": 9606,
-        "tier": 1,
-        "label": "Human"
-      },
-      {
-        "taxid": 10090,
-        "tier": 1,
-        "label": "House mouse"
-      },
-      {
-        "taxid": 10116,
-        "tier": 2,
-        "label": "Brown rat"
-      },
-      {
-        "taxid": 9483,
-        "tier": 2,
-        "label": "Common marmoset"
-      },
-      {
-        "taxid": 9544,
-        "tier": 2,
-        "label": "Rhesus macaque"
-      },
-      {
-        "taxid": 9598,
-        "tier": 2,
-        "label": "Chimpanzee"
-      },
-      {
-        "taxid": 9986,
-        "tier": 2,
-        "label": "European rabbit"
-      },
-      {
-        "taxid": 10141,
-        "tier": 2,
-        "label": "Guinea pig"
-      },
-      {
-        "taxid": 37347,
-        "tier": 2,
-        "label": "Northern tree shrew"
-      }
-    ],
     "ungulates-cetaceans": [
       {
         "taxid": 9913,
@@ -4023,6 +4001,97 @@
         "taxid": 2303,
         "tier": 2
       }
+    ],
+    "primates": [
+      {
+        "taxid": 9606,
+        "label": "Human",
+        "tier": 1
+      },
+      {
+        "taxid": 9483,
+        "label": "Common marmoset",
+        "tier": 1
+      },
+      {
+        "taxid": 9544,
+        "label": "Rhesus macaque",
+        "tier": 2
+      },
+      {
+        "taxid": 9598,
+        "label": "Chimpanzee",
+        "tier": 2
+      },
+      {
+        "taxid": 9593,
+        "label": "Western gorilla",
+        "tier": 2
+      },
+      {
+        "taxid": 9601,
+        "label": "Sumatran orangutan",
+        "tier": 2
+      }
+    ],
+    "glires": [
+      {
+        "taxid": 10090,
+        "label": "House mouse",
+        "tier": 1
+      },
+      {
+        "taxid": 10116,
+        "label": "Brown rat",
+        "tier": 1
+      },
+      {
+        "taxid": 9986,
+        "label": "European rabbit",
+        "tier": 2
+      },
+      {
+        "taxid": 10141,
+        "label": "Guinea pig",
+        "tier": 2
+      },
+      {
+        "taxid": 10036,
+        "label": "Golden hamster",
+        "tier": 2
+      },
+      {
+        "taxid": 10181,
+        "label": "Naked mole-rat",
+        "tier": 2
+      },
+      {
+        "taxid": 79684,
+        "label": "Prairie vole",
+        "tier": 2
+      }
+    ],
+    "tree-shrews-colugos": [
+      {
+        "taxid": 37347,
+        "label": "Northern tree shrew",
+        "tier": 1
+      },
+      {
+        "taxid": 482537,
+        "label": "Sunda colugo",
+        "tier": 1
+      },
+      {
+        "taxid": 70687,
+        "label": "Large tree shrew",
+        "tier": 2
+      },
+      {
+        "taxid": 110931,
+        "label": "Philippine colugo",
+        "tier": 2
+      }
     ]
   },
   "viralReferences": [
@@ -4092,5 +4161,58 @@
       "label": "Sapporo virus",
       "genome": "RNA"
     }
-  ]
+  ],
+  "unitRedirects": {
+    "primates-rodents": "primates"
+  },
+  "matrix": {
+    "breakouts": {
+      "primates": [
+        9606
+      ],
+      "glires": [
+        10090
+      ],
+      "grasses": [
+        4577,
+        4530
+      ],
+      "mustards": [
+        3702
+      ],
+      "legumes": [
+        3847
+      ],
+      "nightshades": [
+        4081
+      ],
+      "enterobacterales": [
+        562
+      ]
+    },
+    "remainderLabels": {
+      "primates": "Non-human primates",
+      "glires": "Other rodents & rabbits",
+      "grasses": "Other grasses",
+      "mustards": "Other mustards",
+      "legumes": "Other legumes",
+      "nightshades": "Other nightshades"
+    },
+    "subgroups": {
+      "primates": "Primates",
+      "glires": "Rodents & rabbits",
+      "grasses": "Grasses",
+      "mustards": "Mustards",
+      "legumes": "Legumes",
+      "nightshades": "Nightshades"
+    },
+    "branchRollups": {
+      "proteobacteria": "Other Proteobacteria",
+      "actinobacteria": "Actinobacteria (Actinomycetota)",
+      "firmicutes": "Firmicutes (Bacillota)",
+      "bacteroidota": "Bacteroidetes (Bacteroidota)",
+      "other-bacteria": "Other bacteria",
+      "archaea": "Archaea"
+    }
+  }
 }

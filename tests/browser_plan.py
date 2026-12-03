@@ -16,10 +16,10 @@ with sync_playwright() as p:
     assert page.locator('#navigation a[aria-current="page"]').inner_text()=='Planning'
     assert page.locator('#page-title').inner_text()=='Planning'
     assert 'Audit notes' not in page.locator('body').inner_text()
-    assert page.locator('.policy-table tbody tr').count()==10
-    assert '7 ID' in page.locator('.plan-summary').inner_text()
+    assert page.locator('.policy-table tbody tr').count()==6
+    assert '3 ID' in page.locator('.plan-summary').inner_text()
     assert '3 OD' in page.locator('.plan-summary').inner_text()
-    assert '1 task requires input preparation' in page.locator('.plan-summary').inner_text()
+    assert '2 slices require overlap removal' in page.locator('.plan-summary').inner_text()
     assert page.locator('.plan-construction-mark').count()==0
 
     page.locator('#navigation [data-view="architecture"]').click()
@@ -36,7 +36,7 @@ with sync_playwright() as p:
 
     page.locator('#navigation [data-view="annotations"]').click()
     page.get_by_role('heading',name='Annotations',exact=True).wait_for()
-    assert page.get_by_role('button',name='Mammals, CDS, 11 of 11 matrix species with native evidence').is_visible()
+    assert page.locator('[data-at-row="focus-10090"] button[data-feature="CDS"]').is_visible()
     assert page.locator('#coverage').is_hidden()
 
     page.locator('#navigation [data-view="evaluations"]').click();page.wait_for_selector('.coverage-dot')
@@ -54,13 +54,14 @@ with sync_playwright() as p:
     assert page.locator('thead [data-plan-feature]').evaluate_all('(fs)=>fs.map(f=>f.dataset.planFeature)')==features
     assert page.locator('.plan-matrix [data-header-stage],.plan-matrix [data-header-group]').evaluate_all('(hs)=>hs.map(h=>[h.textContent,h.colSpan])')==headers
     assert page.locator('thead [data-plan-feature]').evaluate_all('(bs)=>bs.every(b=>b.scrollWidth<=b.clientWidth)')
-    assert page.locator('#section-navigation a').all_text_contents()==['1. Define evaluation policy']
+    assert page.locator('#section-navigation a').all_text_contents()==['1. Published evaluations']
 
     metadata={t['id']:t for t in D['coverage']['tasks']}
-    def selected_organisms(row,feature,tid):
-        s=S.get(tid)
-        if not s:return set()
-        return {m['allSpeciesRow'] for m in metadata[tid]['mappings'] if m['clade']==row
+    def selected_organisms(row,feature,tid,role=None):
+        return {m['allSpeciesRow'] for s in D['policy_selections']
+                if s['task_id']==tid and (role is None or s['distribution']==role)
+                for m in metadata[tid]['mappings']
+                if m['projectRow']==row and m['speciesId']==s['species_taxid']
                 and any(a['component']==feature and a['protocol']==s['protocol_id']
                         and s['evaluation_id'] in a['collections'] for a in m['trainingAssignments'])}
     triples={(r,f,t) for r,f,t,*_ in expected}
@@ -70,9 +71,9 @@ with sync_playwright() as p:
     assert {t for r,f,t in selected}==set(S)
     for distribution in ['ID','OD']:
         seen=set(map(tuple,page.locator(f'.plan-mark[data-selection="{distribution}"]').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))
-        assert seen=={(r,f,t) for r,f,t in selected if S[t]['distribution']==distribution}
+        assert seen=={(r,f,t) for r,f,t in selected if selected_organisms(r,f,t,distribution)}
     occupied={(r,f) for r,f,t in triples};covered={(r,f) for r,f,t in selected}
-    partial={(r,f,t) for r,f,t in selected if selected_organisms(r,f,t)<{m['allSpeciesRow'] for m in metadata[t]['mappings'] if m['clade']==r and f in m['trainingComponents']}}
+    partial={(r,f,t) for r,f,t in selected if selected_organisms(r,f,t)<{m['allSpeciesRow'] for m in metadata[t]['mappings'] if m['projectRow']==r and f in m['trainingComponents']}}
     assert set(map(tuple,page.locator('.plan-mark.partial').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))==partial
     assert f'{len(covered)} of {len(occupied)}' in page.locator('.plan-summary').inner_text()
     assert not page.locator('.plan-mark[data-plan-feature="post-msa"].chosen').count()
@@ -84,25 +85,18 @@ with sync_playwright() as p:
     clipped=page.locator('.plan-mark').evaluate_all('(bs)=>bs.filter(b=>{const r=b.getBoundingClientRect(),p=b.closest("td").getBoundingClientRect();return r.left<p.left||r.right>p.right||r.top<p.top||r.bottom>p.bottom}).length')
     assert clipped==0
 
-    page.locator('.plan-mark[data-plan-task="evo-brca2"].chosen').first.focus()
-    tooltip=page.locator('.plan-tooltip').inner_text()
-    assert 'OD · Held-out task / assay reporting' in tooltip
-    assert 'Carbon centered-window BRCA2 scoring' in tooltip
-    assert 'prepare and verify' in tooltip
-    page.locator('.plan-mark[data-plan-task="mrna-mrl-sample-egfp"].chosen').first.focus()
-    assert 'target_mrl_egfp_unmod' in page.locator('.plan-tooltip').inner_text()
+    page.locator('.plan-mark[data-plan-task="pgb-lncrna"].policy-od').first.focus()
+    assert 'OD' in page.locator('.plan-tooltip').inner_text()
     page.locator('.policy-selection-details>summary').click()
-    assert page.locator('.policy-table a[href*="huggingface.co/datasets/"]').count()==8
-    assert page.locator('.policy-table a[href*="GSE270424"]').count()==1
-    page.locator('.plan-selection-input[value="policy-evo-brca2"]').uncheck()
-    assert not page.locator('.plan-mark[data-plan-task="evo-brca2"].chosen').count()
-    assert '9 selected tasks' in page.locator('.plan-summary').inner_text()
-    assert '2 OD' in page.locator('.plan-summary').inner_text()
-    assert '0 tasks require input preparation' in page.locator('.plan-summary').inner_text()
-    page.locator('.plan-reset').click()
+    box=page.locator('input[value="pgb-lncrna-3847"]')
+    box.uncheck()
+    assert not page.locator('.plan-mark[data-plan-task="pgb-lncrna"].policy-od').count()
+    assert page.locator('.plan-mark[data-plan-task="pgb-lncrna"].policy-id').count()==2
+    box.check()
     assert page.locator('.plan-mark.chosen').count()==len(selected)
-    page.locator('.policy-table a[href*="task=carbon-clinvar-coding"]').click()
-    page.wait_for_selector('.task-detail-cell');assert 'task=carbon-clinvar-coding' in page.url
+    page.locator('.policy-table a[href*="species=3847"]').click()
+    assert page.locator('.at-species').input_value()=='3847'
+    assert page.locator('.at-feature').input_value()=='ncRNA'
 
     page.goto(url+'#view=sources');page.wait_for_selector('.model-table')
     assert page.locator('#section-navigation a').all_text_contents()==['Models','Papers','Projects']
@@ -136,4 +130,4 @@ with sync_playwright() as p:
     assert not errors,errors
     assert not network,network
     b.close()
-print(f'Planning: exact default coverage preserved; 10 ID/OD selections scoped to source protocols; {len(covered)} / {len(occupied)} combinations selected; navigation, variants, links and mobile layout verified.')
+print(f'Planning: exact default coverage preserved; 6 ID/OD species slices scoped to source protocols; {len(covered)} / {len(occupied)} combinations selected; navigation, variants, links and mobile layout verified.')

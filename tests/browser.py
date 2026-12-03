@@ -145,13 +145,13 @@ with sync_playwright() as p:
     assert set(rows())==expected
     reset();click_mode('coverage');page.select_option('#population','human')
     assert page.locator('[data-taxon]').count()==1
-    assert page.locator('[data-taxon]').get_attribute('data-taxon').endswith('sp-9606')
+    assert page.locator('[data-taxon]').get_attribute('data-taxon').endswith('9606')
     page.locator('.coverage-feature-detail').select_option('individual');page.select_option('#region','cds')
     assert page.locator('.coverage-feature').count()==1 and page.locator('.coverage-feature').inner_text()=='CDS'
     reset();page.select_option('#population','phages')
     assert page.locator('.coverage-dot[data-coverage-task="evo-phage-essential"]').count()>0
-    reset();page.locator('.coverage-feature-detail').select_option('individual');page.locator('.coverage-detail').select_option('species')
-    dots=page.locator('.coverage-dot[data-row="pseudomonadota-sp-562"][data-feature="cds"]')
+    reset();page.locator('.coverage-feature-detail').select_option('individual');page.locator('.coverage-detail').select_option('clade')
+    dots=page.locator('.coverage-dot[data-row="focus-562"][data-feature="cds"]')
     expected=set(dots.evaluate_all('(els)=>els.map(e=>e.dataset.coverageTask)'))
     dots.first.click();assert set(rows())==expected
     assert page.locator('[data-clear-filter="cellRow"]').count()==1
@@ -188,22 +188,21 @@ with sync_playwright() as p:
     assert page.locator('#active-filters').is_hidden()
     # Native taxonomy remains separate from the compact display hierarchy.
     visit()
-    for detail in ['allSpecies','clade','species']:
+    for detail in ['allSpecies','clade','units']:
         page.locator('.coverage-detail').select_option(detail)
         assert page.evaluate('new Set([...document.querySelectorAll(".coverage-dot")].map(e=>e.dataset.coverageTask)).size')==TOTAL
     assert page.locator('.coverage-division,.coverage-section').count()==0
-    assert page.locator('.coverage-matrix thead .matrix-division').inner_text().startswith('Division')
+    assert page.locator('.coverage-matrix thead .matrix-division').inner_text().startswith('Branch')
     assert page.locator('.coverage-matrix tbody .matrix-division').count()>5
     assert 'Cellular life' not in page.locator('.coverage-matrix tbody').inner_text()
     page.locator('[data-jump="plants"]').click()
-    page.wait_for_function('document.querySelector(".coverage-lineage").textContent==="Eukaryota › Green plants"')
-    page.locator('.coverage-scroll').evaluate('(e)=>e.scrollTop+=180')
-    page.wait_for_timeout(100)
-    assert page.locator('.coverage-lineage').inner_text()=='Eukaryota › Green plants'
-    assert page.locator('tr[data-groups~="plants"]').first.bounding_box()['y']<page.locator('.coverage-scroll').bounding_box()['y']
+    cell=page.locator('tr[data-groups~="plants"] th.matrix-organism').first
+    cell.hover()
+    assert 'Green plants' in page.locator('.coverage-pane .project-trail').inner_text()
     page.locator('[data-jump="bacteria"]').click()
-    page.wait_for_function('document.querySelector(".coverage-lineage").textContent.includes("Bacteria")')
-    assert 'Eukaryota' not in page.locator('.coverage-lineage').inner_text()
+    cell=page.locator('tr[data-groups~="bacteria"] th.matrix-organism').first
+    cell.hover()
+    assert 'Bacteria' in page.locator('.coverage-pane .project-trail').inner_text()
     # The matrix permits native scroll chaining to the page at either boundary.
     assert page.locator('.coverage-scroll').evaluate('(e)=>getComputedStyle(e).overscrollBehaviorY')=='auto'
     page.locator('.coverage-expand').click();assert page.locator('body').evaluate('(e)=>e.classList.contains("matrix-expanded")')

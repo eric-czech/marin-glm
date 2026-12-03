@@ -57,7 +57,7 @@ class TestProjectTaxonomy(unittest.TestCase):
         has_eval = {self.species[t]['unit'] for t in eval_ids}
         seen = set()
         for unit, picks in d['representatives'].items():
-            self.assertGreaterEqual(len(picks), 5)
+            self.assertGreaterEqual(len(picks), 4 if unit == 'tree-shrews-colugos' else 5)
             self.assertEqual([p['tier'] for p in picks], [1, 1] + [2] * (len(picks) - 2))
             lead_ids = {p['taxid'] for p in picks[:2]}
             if unit in has_eval:

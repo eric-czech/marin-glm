@@ -90,7 +90,8 @@ function createSectionSidebar() {
   // Include meaningful destinations on data-heavy pages without listing every row.
   const landmarks = {
     '.plan-summary':'Policy overview', '.plan-matrix-wrap':'Coverage matrix',
-    '.at-matrix-scroll':'Clade coverage', '.at-inspect':'Species and holdouts',
+    '.at-scroll':'Clade coverage', '.at-info':'Species and holdouts',
+    '.at-reach > summary':'Holdout coverage & distance matching', '.at-policy > summary':'Selection rules & sources',
     '#filters':'Filters', '#coverage-view':'Coverage matrix',
     '#table-tools':'Matching records', '#split-filters':'Filters',
     '.split-pagination':'Matching checks', '.split-summary-wrap':'Partition construction',
@@ -116,7 +117,7 @@ function createSectionSidebar() {
     const headings = model ? model.querySelectorAll(':scope > h3') : root.querySelectorAll(selector);
     for (const target of headings) {
       if (target.closest('[hidden]') || !target.getClientRects().length ||
-          target.matches('.at-title h2')) continue;
+          target.matches('.at-title h2,.at-info h3,.at-info summary')) continue;
       const rule = Object.keys(landmarks).find(key=>target.matches(key));
       let label = target.dataset.outline || landmarks[rule];
       if (!label) {

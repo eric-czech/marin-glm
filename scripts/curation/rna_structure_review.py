@@ -33,7 +33,8 @@ def curate(d):
 def _populate(d):
     c = Catalogue(d)
     receipt = json.loads((ROOT/'data/rna-structure-inspections.json').read_text())
-    c.put('metadata', dict(key='updated', value=DATE), ('key',))
+    updated = next(row['value'] for row in d['metadata'] if row['key'] == 'updated')
+    c.put('metadata', dict(key='updated', value=max(updated, DATE)), ('key',))
 
     def ev(key, source, locator, statement, basis='paper', url=None):
         return c.evidence('rna-structure-'+key, source, locator, statement, basis, url)

@@ -1,0 +1,20 @@
+.project-trail{font-size:11px;color:var(--muted);background:#f4f7f4;padding:5px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-top:1px solid var(--line)}
+.matrix-organism.wide{left:var(--division-width)}
+.matrix-index-sticky small,.matrix-organism.wide>small{display:block;color:var(--muted);font-weight:450;font-size:10px;margin-bottom:2px}
+.matrix-organism .project-name{overflow-wrap:anywhere;font-weight:540}
+.matrix-organism.child .project-name{padding-left:10px;border-left:2px solid #a7c3b3;margin-left:4px}
+button.project-toggle{all:unset;display:inline;cursor:pointer;line-height:1.24;color:inherit;font-weight:600}
+button.project-toggle::before{content:"";display:inline-block;vertical-align:2px;width:5px;height:5px;margin-right:8px;border:solid #487065;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+button.project-toggle[aria-expanded=true]::before{transform:rotate(135deg)}
+button.project-toggle:hover{color:#12655a;text-decoration:underline}
+button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px}
+.matrix-index-sticky,.project-name{font-style:normal}
+@media(max-width:780px){
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody :is(.matrix-division,.matrix-group){position:static}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:0}
+}
+@media(max-width:490px){
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(-1 * var(--group-width))}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
+}

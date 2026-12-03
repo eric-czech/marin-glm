@@ -96,11 +96,15 @@
     state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
     if(!["evaluations","annotations","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
-    if(!["species","allSpecies","clade"].includes(state.taxonDetail)){
-      state.taxonDetail=db.coverage.organismViews.default;
-      if(state.cellRow&&!db.coverage.presentation.views[state.taxonDetail].rows.some(r=>r.id===state.cellRow)){
-        const compatible=['species','allSpecies'].find(v=>db.coverage.presentation.views[v].rows.some(r=>r.id===state.cellRow));
-        if(compatible)state.taxonDetail=compatible;
+    if(!matrixViews.some(v=>v.id===state.taxonDetail))state.taxonDetail='clade';
+    if(state.cellRow && !state.expandedRows){
+      const idx=db.coverage.projectIndex;
+      if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.units.some(r=>r.id===state.cellRow))state.taxonDetail='clade'; }
+      else if(idx.units.some(r=>r.id===state.cellRow))state.taxonDetail='units';
+      else if(Object.values(idx.species).some(s=>s.id===state.cellRow))state.taxonDetail='allSpecies';
+      else {
+        const mapped=new Set(db.coverage.tasks.flatMap(t=>t.mappings.filter(m=>[m.row,m.clade].includes(state.cellRow)).map(m=>m.projectRow)));
+        if(mapped.size===1){state.cellRow=[...mapped][0];state.taxonDetail='clade';}
       }
     }
     for(const key of filterKeys)$(controls[key]).value=state[key]??"";
@@ -165,7 +169,7 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
+    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Published tests on reserved species. Use ID during development and OD only for the final model."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations"].includes(state.view);
     let subpages=[],current='',label='Section pages';
@@ -199,7 +203,7 @@
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);
-    const cellLabel=()=>{const r=db.coverage.presentation.views[state.taxonDetail||'clade'].rows.find(r=>r.id===state.cellRow),f=[...db.coverage.features,...db.coverage.trainingFeatures].find(f=>f.id===state.cellFeature);return (r?.displayLabel||state.cellRow)+(f?' × '+f.label:' — all features');};
+    const cellLabel=()=>{const r=coverageMatrix.getCell()?.organism,f=[...db.coverage.features,...db.coverage.trainingFeatures].find(f=>f.id===state.cellFeature);return (r?.displayLabel||state.cellRow)+(f?' × '+f.label:' — all features');};
     $("active-filters").hidden=!active.length;
     $("clear-filters").disabled=!active.length;
     const secondaryCount=additionalFilterKeys.filter(key=>state[key]).length;

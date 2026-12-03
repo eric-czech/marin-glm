@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import sqlite3
 from coverage_data import export_coverage
+from project_index import build_index, check_slices
 from architecture_code import render_architecture
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -214,6 +215,9 @@ def build():
     payload.pop('assay_tracks')
     payload.pop('task_tracks')
     payload['coverage']=export_coverage(payload)
+    atlas=json.loads((ROOT/'data/annotation-atlas.json').read_text())
+    payload['coverage']['projectIndex']=build_index(payload['coverage'],atlas)
+    check_slices(payload,atlas)
     # Layout and mapping tables are normalized in SQLite/catalogue.json. The
     # page receives only their compiled form, without embedding both copies.
     for table in INSERT_ORDER:
@@ -224,9 +228,9 @@ def build():
     compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
-    script='\n'.join((ROOT/path).read_text() for path in ['site/coverage.js','site/splits.js','site/plan.js','site/annotations.js','site/sidebar.js','site/app.js'])
-    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css'])
-    annotation_data=json.dumps(json.loads((ROOT/'data/annotation-atlas.json').read_text()),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    script='\n'.join((ROOT/path).read_text() for path in ['site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/annotations.js','site/sidebar.js','site/app.js'])
+    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css'])
+    annotation_data=json.dumps(atlas,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     (ROOT/'index.html').write_text(html)
