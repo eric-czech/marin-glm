@@ -1,5 +1,6 @@
 """Build both Architecture code views from one Python module without importing torch."""
 import ast
+from fractions import Fraction
 from html import escape
 from io import StringIO
 import keyword
@@ -63,8 +64,38 @@ def code_panel(label, source):
             + highlight_python(source) + '</code></pre></div>')
 
 
+def coverage_edges(source):
+    """Fraction boundaries for the default K in bin_limits, without importing torch."""
+    config = next(n for n in ast.parse(source).body
+                  if isinstance(n, ast.ClassDef) and n.name == 'HeadConfig')
+    bins = next(n for n in config.body
+                if isinstance(n, ast.AnnAssign) and n.target.id == 'coverage_bins')
+    return [Fraction(0)] + [Fraction(1, 2**r) for r in reversed(range(ast.literal_eval(bins.value)))]
+
+
+def coverage_table(source):
+    edges = coverage_edges(source)
+    pct = [f'{100 * float(x):.4f}'.rstrip('0').rstrip('.') for x in edges]
+    rows = [
+        f'<tr><th scope="row">{i}</th><td>({edges[i-1]}, {edges[i]}]</td>'
+        f'<td>{pct[i-1]}–{pct[i]}%</td></tr>'
+        for i in range(1, len(edges))
+    ]
+    half = (len(rows) + 1) // 2
+    tables = []
+    for start in range(0, len(rows), half):
+        group = rows[start:start + half]
+        tables.append(
+            f'<table aria-label="Positive coverage bins {start+1} to {start+len(group)}">'
+            '<thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th>'
+            '<th scope="col">Approx. coverage</th></tr></thead><tbody>'
+            + ''.join(group) + '</tbody></table>')
+    return '<div class="coverage-bins">' + ''.join(tables) + '</div>'
+
+
 def render_architecture(markup):
     source = SOURCE.read_text(encoding='utf-8')
+    markup = markup.replace('__COVERAGE_BINS__', coverage_table(source))
     for marker, label, code in [
         ('__HEAD_SKETCH__', 'PyTorch pseudocode', head_sketch(source)),
         ('__HEAD_SOURCE__', 'PyTorch implementation', source),
