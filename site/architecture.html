@@ -16,55 +16,58 @@
   <h3>Model implementation</h3>
   <p>The window classifier scores 32 states jointly. State 0 is exclusively <code>neutral</code>. The other 31 states represent all nonempty combinations of the five features. Their total probability, 1 − P₀, measures confidence that at least one feature is present.</p>
 
-<figure class="query-net" aria-label="Shared nucleotide features and species scales feed parallel window and nucleotide classifiers. Both losses train the shared layers.">
+<figure class="query-net" aria-label="A phylogenetic embedding controls how both classifiers weight shared DNA features. Window and nucleotide losses train the shared layers.">
   <figcaption><strong>Shared features</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span></figcaption>
   <div class="dna-encoder">
     <div><b>Sequence</b> &nbsp; Frozen gLM states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code> → Linear(D,d) → <b>V</b> <code>[L,d]</code></div>
-    <div><b>Species</b> &nbsp; External embedding e <code>[E]</code> → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
-    <small>L scored bases · D backbone width · E embedding width · ⊙ scales each row by g · α = 0 disables species conditioning.</small>
+    <div><b>Phylogeny</b> &nbsp; External phylogenetic embedding e <code>[E]</code> for the species → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
+    <div class="dna-phylo">Both heads can give the same DNA pattern different weight across lineages. <b>Lower α</b> to rely less on phylogeny, or set it to 0 for DNA alone.</div>
+    <small>L scored bases · D backbone width · E embedding width · ⊙ applies the species-specific scales g to each row.</small>
   </div>
   <svg class="dna-fork" viewBox="0 0 800 18" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v6H240v9 M400 6h240v9 M236 11l4 5 4-5 M636 11l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
   <div class="dna-paths">
     <section class="dna-win">
       <h4>Window head <small>Always on</small></h4>
       <div class="dna-op"><b>Cross-attention over bases</b>
+        <div>Each query learns which bases to emphasize. Screening skips per-base classification.</div>
         <div>X → Linear(D,d) → K <code>[L,d]</code> · learned queries Q <code>[M,d]</code></div>
         <div>A = softmax<sub>bases</sub>(QKᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
         <div>Flatten(S ⊙ g) → h <code>[Md]</code> → Linear(Md,32) → z <code>[32]</code></div></div>
       <div class="dna-op"><b>↓ One distribution over feature combinations</b>
-        <div><strong>P = softmax(z + b)</strong> <code>[32]</code> · optional offsets b <code>[32]</code>, zero during training.</div>
-        <div>Screen for <strong>any feature with 1 − P₀</strong>, even when its type is uncertain.</div>
+        <div><strong>P = softmax(z + b)</strong> <code>[32]</code> · fit optional offsets b <code>[32]</code> after training to adjust prevalence.</div>
+        <div>Use <strong>1 − P₀</strong> to detect any feature, even when its type is uncertain.</div>
         <div><code>neutral</code> = P₀ &nbsp;·&nbsp; most likely combination = argmax P</div></div>
-      <p class="dna-intent dna-marginal">For per-class thresholds or binary evaluations, sum P over the states containing each label. These optional window scores are the marginals m = Pᵀ C <code>[6]</code>, where C <code>[32,6]</code> marks which labels each state contains.</p>
+      <p class="dna-intent dna-marginal">For per-class thresholds or binary evaluations, use the optional marginals m = Pᵀ C <code>[6]</code>. Each sums P over the states marked for that label in C <code>[32,6]</code>.</p>
     </section>
     <section class="dna-base">
       <h4>Nucleotide head <small>Optional at inference</small></h4>
       <div class="dna-op"><b>Linear classifier at each base</b>
+        <div>Base labels teach the shared layers which local patterns distinguish the classes.</div>
         <div>V ⊙ g <code>[L,d]</code> → Linear(d,6) → U <code>[L,6]</code></div>
-        <div>All positions share the same weight matrix and bias.</div></div>
+      </div>
       <div class="dna-op"><b>↓ One distribution per base</b>
         <div><strong>p = softmax<sub>classes</sub>(U)</strong> <code>[L,6]</code></div>
-        <div>Row i scores <code>neutral</code> and the five features. The six probabilities sum to 1.</div></div>
-      <p class="dna-intent">A base can score highly for a feature even when the window assigns it low probability.</p>
+        <div>Row i gives six probabilities for base i, including <code>neutral</code>.</div></div>
+      <p class="dna-intent">Use these scores to locate features. A high score at one base cannot override the window call.</p>
     </section>
   </div>
   <div class="dna-train">
     <h4>Training objective</h4>
     <div class="dna-objective">
       <strong>ℒ = mean<sub>w</sub> [ ℒ<sub>win</sub>(w) <span>+ λ ℒ<sub>base</sub>(w) ]</span></strong>
-      <small>Equal weight per window w. λ base loss weight (1).</small>
+      <small>Each window counts equally. λ controls the weight of nucleotide supervision (default 1).</small>
     </div>
     <dl class="dna-loss">
       <dt>ℒ<sub>win</sub> · Window CE</dt>
       <dd>−log P<sub>j</sub> for the observed joint state j. Set bit k − 1 if any base has label k ≥ 1. No bits set means j = 0 (<code>neutral</code>).</dd>
       <dt>ℒ<sub>base</sub> · Base CE</dt>
       <dd><b>First, average within each label.</b> For label k, let I<sub>k</sub> be its labeled positions in this window. Compute e<sub>k</sub> = mean<sub>i ∈ I<sub>k</sub></sub> (−log p<sub>ik</sub>).<br>
-      <b>Then, average the e<sub>k</sub> equally.</b> Include <code>neutral</code> if present. Skip labels with no bases.
+      <b>Then, average e<sub>k</sub> over the labels present.</b> A frequent label such as <code>neutral</code> gets the same total weight as a rare one.
       <div class="dna-example">Example with 1 <code>cds</code>, 9 <code>utr</code> and 90 <code>neutral</code> bases. Each label gets ⅓ of the base loss weight. Each individual base gets ⅓, 1/27 or 1/270, respectively.</div></dd>
     </dl>
     <h4>Which parameters does each loss train?</h4>
     <dl class="dna-grad">
-      <dt>Both losses</dt><dd><b>LayerNorm, value projection V and species projection for g.</b> A base error can change the features that attention reads on the next forward pass.</dd>
+      <dt>Both losses</dt><dd><b>LayerNorm, value projection V and phylogenetic projection for g.</b> Updates from base errors carry over to window-only screening.</dd>
       <dt>Window CE only</dt><dd>Queries Q, key projection K and joint readout.</dd>
       <dt>Base CE only</dt><dd>Per-base linear readout.</dd>
     </dl>
@@ -85,7 +88,7 @@
   <div class="dna-key"><b>Base IDs and marginal columns</b> &nbsp;0 <code>neutral</code> · 1 <code>cds</code> · 2 <code>utr</code> · 3 <code>promoter</code> · 4 <code>enhancer</code> · 5 <code>ncrna</code>. &nbsp;<b>Joint states</b> &nbsp;0 <code>neutral</code> alone · 1–31 functional bitmasks.</div>
 </figure>
 
-  <p><b>Species conditioning.</b> The species embedding sets a scale for each shared feature. α controls how far that scale can move from 1. At α = 0.25, scales range from 0.75 to 1.25. Lower α to reduce phylogenetic influence or set it to 0 to disable conditioning. The bound applies to feature scales only. The gate leaves attention weights unchanged, so screening can scale the eight summaries without scaling every nucleotide vector.</p>
+  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening therefore needs to scale only M summaries, even for a long window.</p>
   <p><b>Interpreting the outputs.</b> Fitting offsets to window prevalence leaves nucleotide scores unchanged. The two heads can disagree, so their outputs need not describe a single joint distribution over positions and window labels. Equal weighting by label also means that nucleotide scores may need calibration against natural base frequencies.</p>
 
   <h3>PyTorch example</h3>
