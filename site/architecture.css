@@ -88,6 +88,9 @@
 
 /* Full-height Python example. Only long lines scroll inside the panel. */
 .head-code {background:#14232c;color:#e5edf1;border-radius:7px;overflow:hidden}
+.head-full {margin-top:10px}
+.head-full > summary {padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.head-full > p {max-width:84ch}
 .head-code .code-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 15px;background:#20343f;color:#cbdde5;font-size:13px;font-weight:600}
 .head-code .copy-code {color:#e5edf1;border:1px solid #738c99;border-radius:4px;background:transparent;min-height:30px;padding:3px 10px;font-size:13px}
 .head-code .copy-code:hover {background:#365361}

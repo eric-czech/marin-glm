@@ -238,6 +238,9 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 
 /* Full-height Python example. Only long lines scroll inside the panel. */
 .head-code {background:#14232c;color:#e5edf1;border-radius:7px;overflow:hidden}
+.head-full {margin-top:10px}
+.head-full > summary {padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.head-full > p {max-width:84ch}
 .head-code .code-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 15px;background:#20343f;color:#cbdde5;font-size:13px;font-weight:600}
 .head-code .copy-code {color:#e5edf1;border:1px solid #738c99;border-radius:4px;background:transparent;min-height:30px;padding:3px 10px;font-size:13px}
 .head-code .copy-code:hover {background:#365361}
@@ -443,11 +446,47 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening therefore needs to scale only M summaries, even for a long window.</p>
   <p><b>Interpreting the outputs.</b> Fitting offsets to window prevalence leaves nucleotide scores unchanged. The two heads can disagree, so their outputs need not describe a single joint distribution over positions and window labels. Equal weighting by label also means that nucleotide scores may need calibration against natural base frequencies.</p>
 
-  <h3>PyTorch example</h3>
-  <p>Batch unpadded windows of equal length per call. Set <code>dense_weight=0</code> to use only the window loss. Index 0 stays reserved for <code>neutral</code>. Appending a functional class preserves existing IDs and doubles the number of joint states.</p>
-  <div class="head-code">
-    <div class="code-bar"><span>Python · PyTorch</span><button type="button" class="copy-code" aria-live="polite">Copy code</button></div>
-    <pre tabindex="0" role="region" aria-label="PyTorch source"><code><span class="py-keyword">from</span> dataclasses <span class="py-keyword">import</span> dataclass
+  <h3>Model code</h3>
+  <p>In <code>forward</code>, both predictions use <code>V</code> and <code>g</code>. In <code>balanced_base_ce</code>, <code>scatter_add_</code> groups base errors by their true label within each window. These functions are excerpted directly from the full implementation.</p>
+  <div class="head-code"><div class="code-bar"><span>PyTorch pseudocode</span><button type="button" class="copy-code" aria-label="Copy PyTorch pseudocode" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch pseudocode"><code><span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>):
+    self.<span class="py-call">check_inputs</span>(<span class="py-literal">H</span>, e)
+    <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
+    <span class="py-literal">K</span>, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)          <span class="py-comment"># [B,L,d]</span>
+    g = self.<span class="py-call">gate</span>(e, alpha)                    <span class="py-comment"># 1 + α tanh(phylo(e)), or 1</span>
+
+    attn = self.query @ <span class="py-literal">K</span>.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / math.<span class="py-call">sqrt</span>(<span class="py-literal">K</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>))
+    <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)               <span class="py-comment"># [B,M,L], over bases</span>
+    <span class="py-literal">S</span> = <span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>                      <span class="py-comment"># [B,M,d]</span>
+    z = self.<span class="py-call">readout</span>((<span class="py-literal">S</span> * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>))       <span class="py-comment"># one logit per joint state</span>
+    scores = self.<span class="py-call">adjust_scores</span>(z.<span class="py-type">float</span>(), <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>), offsets)
+    joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                 <span class="py-comment"># any feature: 1 - joint[:, 0]</span>
+
+    <span class="py-comment"># Base CE also trains V and g. Skip this branch for window-only inference.</span>
+    base_logits = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>
+    <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, base_logits=base_logits,
+                marginal=joint @ self.states.<span class="py-type">float</span>(),
+                calls=self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>())
+
+<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, dense_weight=<span class="py-literal">1.0</span>):
+    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=(dense_weight != <span class="py-literal">0</span>))
+    state, counts = <span class="py-call">window_targets</span>(y)              <span class="py-comment"># [B], [B,6]</span>
+    loss = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;scores&quot;</span>], state)
+    <span class="py-keyword">if</span> dense_weight != <span class="py-literal">0</span>:
+        base_ce = <span class="py-call">balanced_base_ce</span>(out[<span class="py-string">&quot;base_logits&quot;</span>], y, counts)
+        loss = loss + dense_weight * base_ce
+    <span class="py-keyword">return</span> loss, torch.<span class="py-call">bincount</span>(state, minlength=<span class="py-literal">N_STATES</span>)
+
+<span class="py-keyword">def</span> <span class="py-call">balanced_base_ce</span>(logits, y, counts):
+    ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(logits.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), y, reduction=<span class="py-string">&quot;none&quot;</span>)  <span class="py-comment"># [B,L]</span>
+    sums = torch.<span class="py-call">zeros_like</span>(counts).<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, ce)            <span class="py-comment"># [B,6]</span>
+    by_label = sums / counts.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)          <span class="py-comment"># absent labels contribute 0</span>
+    by_window = by_label.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / (counts &gt; <span class="py-literal">0</span>).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> by_window.<span class="py-call">mean</span>()
+</code></pre></div>
+  <details class="head-full">
+    <summary>Full PyTorch implementation</summary>
+    <p>Includes the configuration, species gate, state encoding, prevalence adjustment and an example call. Batch unpadded windows of equal length. Set <code>dense_weight=0</code> to use only the window loss. Index 0 is reserved for <code>neutral</code>. Each new feature doubles the number of joint states.</p>
+    <div class="head-code"><div class="code-bar"><span>PyTorch implementation</span><button type="button" class="copy-code" aria-label="Copy PyTorch implementation" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch implementation"><code><span class="py-keyword">from</span> dataclasses <span class="py-keyword">import</span> dataclass
 <span class="py-keyword">import</span> math
 <span class="py-keyword">import</span> torch
 <span class="py-keyword">from</span> torch <span class="py-keyword">import</span> nn
@@ -497,21 +536,13 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
             delta = delta * keep
         <span class="py-keyword">return</span> <span class="py-literal">1</span> + delta[:, <span class="py-literal">None</span>, :]                        <span class="py-comment"># [B,1,d]</span>
 
-    <span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>):
-        <span class="py-comment"># H [B,L,D] contains scored bases. e [B,E] gives one embedding per window.</span>
+    <span class="py-keyword">def</span> <span class="py-call">check_inputs</span>(self, <span class="py-literal">H</span>, e):
+        <span class="py-keyword">if</span> <span class="py-literal">H</span>.ndim != <span class="py-literal">3</span> <span class="py-keyword">or</span> <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>) == <span class="py-literal">0</span>:
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected nonempty windows [B,L,D].&quot;</span>)
         <span class="py-keyword">if</span> e.shape != (<span class="py-call">len</span>(<span class="py-literal">H</span>), self.phylo.in_features):
             <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected one species embedding per window.&quot;</span>)
-        length = <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>)
-        <span class="py-keyword">if</span> length == <span class="py-literal">0</span>:
-            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Empty target window.&quot;</span>)
-        <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
-        <span class="py-literal">K</span>, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)
-        attn = self.query @ <span class="py-literal">K</span>.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / <span class="py-literal">K</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>)**<span class="py-literal">0.5</span>
-        <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                        <span class="py-comment"># [B,M,L]</span>
-        <span class="py-literal">S</span> = <span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>                               <span class="py-comment"># [B,M,d]</span>
-        g = self.<span class="py-call">gate</span>(e, alpha)
-        h = (<span class="py-literal">S</span> * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>)                              <span class="py-comment"># [B,M*d]</span>
-        scores = self.<span class="py-call">readout</span>(h).<span class="py-type">float</span>()                    <span class="py-comment"># [B,32]</span>
+
+    <span class="py-keyword">def</span> <span class="py-call">adjust_scores</span>(self, scores, length, offsets):
         <span class="py-keyword">if</span> length &lt; <span class="py-literal">N_TYPES</span>:  <span class="py-comment"># One label per base limits how many types fit.</span>
             impossible = self.states[:, <span class="py-literal">1</span>:].<span class="py-call">sum</span>(<span class="py-literal">1</span>) &gt; length
             scores = scores.<span class="py-call">masked_fill</span>(impossible, -torch.inf)
@@ -521,33 +552,54 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
             scores = scores + offsets.<span class="py-call">to</span>(scores)
             <span class="py-keyword">if</span> <span class="py-keyword">not</span> torch.<span class="py-call">isfinite</span>(scores.<span class="py-call">amax</span>(dim=<span class="py-literal">1</span>)).<span class="py-call">all</span>():
                 <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Invalid offsets or no allowed state for a window.&quot;</span>)
-        joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                          <span class="py-comment"># [B,32]</span>
-        marginal = joint @ self.states.<span class="py-type">float</span>()              <span class="py-comment"># [B,6]</span>
-        calls = self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>()        <span class="py-comment"># joint MAP</span>
-        base_logits = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>  <span class="py-comment"># [B,L,6]</span>
-        <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, marginal=marginal, calls=calls,
-                    base_logits=base_logits)
+        <span class="py-keyword">return</span> scores
 
-<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, dense_weight=<span class="py-literal">1.</span>):
-    <span class="py-comment"># y [B,L] is int64. ID 0 is neutral. Functional ID k sets bit k-1.</span>
-    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=(dense_weight != <span class="py-literal">0</span>))
-    counts = out[<span class="py-string">&quot;scores&quot;</span>].<span class="py-call">new_zeros</span>(y.<span class="py-call">size</span>(<span class="py-literal">0</span>), <span class="py-call">len</span>(<span class="py-literal">CLASSES</span>))
+    <span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>):
+        self.<span class="py-call">check_inputs</span>(<span class="py-literal">H</span>, e)
+        <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
+        <span class="py-literal">K</span>, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)          <span class="py-comment"># [B,L,d]</span>
+        g = self.<span class="py-call">gate</span>(e, alpha)                    <span class="py-comment"># 1 + α tanh(phylo(e)), or 1</span>
+
+        attn = self.query @ <span class="py-literal">K</span>.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / math.<span class="py-call">sqrt</span>(<span class="py-literal">K</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>))
+        <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)               <span class="py-comment"># [B,M,L], over bases</span>
+        <span class="py-literal">S</span> = <span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>                      <span class="py-comment"># [B,M,d]</span>
+        z = self.<span class="py-call">readout</span>((<span class="py-literal">S</span> * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>))       <span class="py-comment"># one logit per joint state</span>
+        scores = self.<span class="py-call">adjust_scores</span>(z.<span class="py-type">float</span>(), <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>), offsets)
+        joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                 <span class="py-comment"># any feature: 1 - joint[:, 0]</span>
+
+        <span class="py-comment"># Base CE also trains V and g. Skip this branch for window-only inference.</span>
+        base_logits = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>() <span class="py-keyword">if</span> dense <span class="py-keyword">else</span> <span class="py-literal">None</span>
+        <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, base_logits=base_logits,
+                    marginal=joint @ self.states.<span class="py-type">float</span>(),
+                    calls=self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>())
+
+
+<span class="py-keyword">def</span> <span class="py-call">window_targets</span>(y):
+    <span class="py-comment"># y [B,L] is int64. Each observed functional label k sets bit k-1.</span>
+    counts = torch.<span class="py-call">zeros</span>(<span class="py-call">len</span>(y), <span class="py-call">len</span>(<span class="py-literal">CLASSES</span>), dtype=torch.float32, device=y.device)
     counts.<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, torch.<span class="py-call">ones_like</span>(y, dtype=counts.dtype))
-    observed = counts &gt; <span class="py-literal">0</span>
-    present = observed[:, <span class="py-literal">1</span>:]
+    present = counts[:, <span class="py-literal">1</span>:] &gt; <span class="py-literal">0</span>
     state = (present.<span class="py-call">long</span>() &lt;&lt; torch.<span class="py-call">arange</span>(<span class="py-literal">N_TYPES</span>, device=y.device)).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
-    window_ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;scores&quot;</span>], state)
+    <span class="py-keyword">return</span> state, counts
 
-    base_ce = <span class="py-literal">0.</span>
+
+<span class="py-keyword">def</span> <span class="py-call">balanced_base_ce</span>(logits, y, counts):
+    ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(logits.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), y, reduction=<span class="py-string">&quot;none&quot;</span>)  <span class="py-comment"># [B,L]</span>
+    sums = torch.<span class="py-call">zeros_like</span>(counts).<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, ce)            <span class="py-comment"># [B,6]</span>
+    by_label = sums / counts.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)          <span class="py-comment"># absent labels contribute 0</span>
+    by_window = by_label.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / (counts &gt; <span class="py-literal">0</span>).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
+    <span class="py-keyword">return</span> by_window.<span class="py-call">mean</span>()
+
+
+<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, dense_weight=<span class="py-literal">1.0</span>):
+    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=(dense_weight != <span class="py-literal">0</span>))
+    state, counts = <span class="py-call">window_targets</span>(y)              <span class="py-comment"># [B], [B,6]</span>
+    loss = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;scores&quot;</span>], state)
     <span class="py-keyword">if</span> dense_weight != <span class="py-literal">0</span>:
-        nll = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;base_logits&quot;</span>].<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>), y, reduction=<span class="py-string">&quot;none&quot;</span>)
-        sums = torch.<span class="py-call">zeros_like</span>(counts).<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, nll)
-        class_means = sums / counts.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)             <span class="py-comment"># [B,6], absent = 0</span>
-        per_window = class_means.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / observed.<span class="py-call">sum</span>(<span class="py-literal">1</span>)    <span class="py-comment"># only count present labels</span>
-        base_ce = per_window.<span class="py-call">mean</span>()
-
-    loss = window_ce + dense_weight * base_ce
+        base_ce = <span class="py-call">balanced_base_ce</span>(out[<span class="py-string">&quot;base_logits&quot;</span>], y, counts)
+        loss = loss + dense_weight * base_ce
     <span class="py-keyword">return</span> loss, torch.<span class="py-call">bincount</span>(state, minlength=<span class="py-literal">N_STATES</span>)
+
 
 @torch.<span class="py-call">no_grad</span>()
 <span class="py-keyword">def</span> <span class="py-call">fit_offsets</span>(scores, target, tol=<span class="py-literal">1e-6</span>, max_steps=<span class="py-literal">500</span>):
@@ -575,30 +627,28 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
         b -= b.<span class="py-call">mean</span>()
     <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Frequency fit did not converge. Check support and step limit.&quot;</span>)
 
-<span class="py-comment"># Slice a target window from the frozen encoder output. y labels this slice.</span>
-<span class="py-literal">H</span> = encoder_states[:, start:stop].<span class="py-call">detach</span>()
-e = species_embeddings[species_ids].<span class="py-call">to</span>(<span class="py-literal">H</span>.device).<span class="py-type">float</span>()    <span class="py-comment"># [B,E]</span>
-config = <span class="py-type">HeadConfig</span>()
-head = <span class="py-type">GenomicHead</span>(<span class="py-literal">H</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>), e.<span class="py-call">size</span>(-<span class="py-literal">1</span>), config).<span class="py-call">to</span>(<span class="py-literal">H</span>.device)
-parameter_count = <span class="py-call">sum</span>(p.<span class="py-call">numel</span>() <span class="py-keyword">for</span> p <span class="py-keyword">in</span> head.<span class="py-call">parameters</span>() <span class="py-keyword">if</span> p.requires_grad)
-loss, batch_counts = <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y)
-loss.<span class="py-call">backward</span>()
-<span class="py-comment"># Save config, state ordering and accumulated training counts with the model.</span>
-<span class="py-comment"># Check support for rare and unseen states before choosing targets.</span>
 
-head.<span class="py-call">eval</span>()
-<span class="py-keyword">with</span> torch.<span class="py-call">no_grad</span>():
-    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e)                         <span class="py-comment"># pass alpha=0.0 to bypass the gate</span>
-    cds_and_utr = out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">3</span>::<span class="py-literal">4</span>].<span class="py-call">sum</span>(-<span class="py-literal">1</span>)               <span class="py-comment"># both low bits on</span>
-    <span class="py-comment"># Optional: cache head(batch, embeddings)[&quot;scores&quot;] across representative windows.</span>
-    <span class="py-comment"># b = fit_offsets(torch.cat(cached_batches), target_freq)</span>
-    <span class="py-comment"># out = head(H, e, offsets=b)</span>
+<span class="py-keyword">def</span> <span class="py-call">example</span>(encoder_states, species_embeddings, species_ids, start, stop, y):
+    <span class="py-comment"># H [B,L,D] covers only the scored bases. y [B,L] labels that slice.</span>
+    <span class="py-literal">H</span> = encoder_states[:, start:stop].<span class="py-call">detach</span>().<span class="py-type">float</span>()
+    e = species_embeddings[species_ids].<span class="py-call">to</span>(<span class="py-literal">H</span>.device).<span class="py-type">float</span>()
+    head = <span class="py-type">GenomicHead</span>(<span class="py-literal">H</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>), e.<span class="py-call">size</span>(-<span class="py-literal">1</span>)).<span class="py-call">to</span>(<span class="py-literal">H</span>.device)
+    loss, batch_counts = <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y)
+    loss.<span class="py-call">backward</span>()
 
-    <span class="py-comment"># For localization, request dense=True and normalize over the six base labels.</span>
-    <span class="py-comment"># out = head(H, e, dense=True)</span>
-    <span class="py-comment"># p = out[&quot;base_logits&quot;].softmax(-1)                    # [B,L,6]</span>
-</code></pre>
-  </div>
+    <span class="py-comment"># Illustrate the readouts. In practice, use a trained checkpoint here.</span>
+    head.<span class="py-call">eval</span>()
+    <span class="py-keyword">with</span> torch.<span class="py-call">no_grad</span>():
+        out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e)                          <span class="py-comment"># window-only screening</span>
+        any_feature = <span class="py-literal">1</span> - out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">0</span>]
+        cds_and_utr = out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">3</span>::<span class="py-literal">4</span>].<span class="py-call">sum</span>(-<span class="py-literal">1</span>)  <span class="py-comment"># both low bits on</span>
+        bases = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=<span class="py-literal">True</span>)[<span class="py-string">&quot;base_logits&quot;</span>].<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)
+        <span class="py-comment"># Optional: fit b on a cache of unadjusted scores from representative windows.</span>
+        <span class="py-comment"># b = fit_offsets(torch.cat(cached_batches), target_freq)</span>
+        <span class="py-comment"># out = head(H, e, offsets=b)</span>
+    <span class="py-keyword">return</span> any_feature, cds_and_utr, bases
+</code></pre></div>
+  </details>
 </article>
 
 <article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
@@ -1870,8 +1920,7 @@ function createSectionSidebar() {
       const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
-      const copy=$("other-view").querySelector('.copy-code');
-      if(copy)copy.addEventListener('click',async()=>{
+      for(const copy of $("other-view").querySelectorAll('.copy-code'))copy.addEventListener('click',async()=>{
         const code=copy.closest('.head-code').querySelector('pre code');
         try {
           await navigator.clipboard.writeText(code.textContent);
