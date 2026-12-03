@@ -142,7 +142,9 @@ def build_index(coverage, atlas):
         r["ids"].sort(key=lambda t: details[t]["order"])
     for v in details.values():
         v.pop("order")
-    return dict(rows=[*rows.values(),*misc.values()],units=[*broad.values(),*misc.values()],
+    # Row spans require contiguous groups. Preserve source order within each.
+    tail = sorted(misc.values(), key=lambda r: r["kind"] != "scope")
+    return dict(rows=[*rows.values(),*tail],units=[*broad.values(),*tail],
                 species=details,branches={b:v["path"] for b,v in branches.items()})
 
 

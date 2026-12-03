@@ -36,6 +36,15 @@ class AtlasTests(unittest.TestCase):
         self.assertTrue(any(e.get('n',0)>20000 and e['s']=='native' for e in self.rec[10090]['features']['CDS']))
         self.assertFalse(any(e['s']=='native' for e in self.rec[60711]['features']['Enhancer'] if e['k']=='Villar'))
 
+    def test_unresolved_records_form_two_contiguous_blocks(self):
+        for key in ('rows', 'units'):
+            rows = self.index[key]
+            scopes = [r for r in rows if r['lane'] == 'Species unspecified']
+            others = [r for r in rows if r['lane'] == 'Other records']
+            self.assertIn('viruses-unresolved', [r['id'] for r in scopes])
+            self.assertIn('ribozyviria-sp-12475', [r['id'] for r in others])
+            self.assertEqual(rows[-len(scopes)-len(others):], scopes + others)
+
     def test_whole_species_reservations(self):
         held = {}
         self.assertEqual(len(self.atlas['decisions']),85)

@@ -607162,6 +607162,20 @@
           "ids": []
         },
         {
+          "id": "viruses-unresolved",
+          "label": "Viruses",
+          "branch": "unplaced",
+          "trail": [
+            "Species unspecified",
+            "Viruses"
+          ],
+          "lane": "Species unspecified",
+          "sub": "",
+          "hint": "",
+          "kind": "scope",
+          "ids": []
+        },
+        {
           "id": "ribozyviria-sp-12475",
           "label": "Hepatitis delta virus",
           "branch": "unplaced",
@@ -607187,20 +607201,6 @@
           "sub": "",
           "hint": "",
           "kind": "target",
-          "ids": []
-        },
-        {
-          "id": "viruses-unresolved",
-          "label": "Viruses",
-          "branch": "unplaced",
-          "trail": [
-            "Species unspecified",
-            "Viruses"
-          ],
-          "lane": "Species unspecified",
-          "sub": "",
-          "hint": "",
-          "kind": "scope",
           "ids": []
         },
         {
@@ -610264,6 +610264,20 @@
           "ids": []
         },
         {
+          "id": "viruses-unresolved",
+          "label": "Viruses",
+          "branch": "unplaced",
+          "trail": [
+            "Species unspecified",
+            "Viruses"
+          ],
+          "lane": "Species unspecified",
+          "sub": "",
+          "hint": "",
+          "kind": "scope",
+          "ids": []
+        },
+        {
           "id": "ribozyviria-sp-12475",
           "label": "Hepatitis delta virus",
           "branch": "unplaced",
@@ -610289,20 +610303,6 @@
           "sub": "",
           "hint": "",
           "kind": "target",
-          "ids": []
-        },
-        {
-          "id": "viruses-unresolved",
-          "label": "Viruses",
-          "branch": "unplaced",
-          "trail": [
-            "Species unspecified",
-            "Viruses"
-          ],
-          "lane": "Species unspecified",
-          "sub": "",
-          "hint": "",
-          "kind": "scope",
           "ids": []
         },
         {
