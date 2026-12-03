@@ -9,12 +9,29 @@ button.project-toggle[aria-expanded=true]::before{transform:rotate(135deg)}
 button.project-toggle:hover{color:#12655a;text-decoration:underline}
 button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px}
 .matrix-index-sticky,.project-name{font-style:normal}
+/* A row-spanning cell keeps the domain color unbroken across branch boundaries. */
+:is(.matrix-domain,.domain-name){--rail:#95a29e;--rail-bg:#eef2f0;--rail-ink:#4d605b}
+[data-domain="Eukaryotes"]{--rail:#47847e;--rail-bg:#dcece8;--rail-ink:#225e59}
+[data-domain="Bacteria"]{--rail:#b28143;--rail-bg:#f4ead8;--rail-ink:#765120}
+[data-domain="Archaea"]{--rail:#9072a8;--rail-bg:#eee5f4;--rail-ink:#654981}
+[data-domain="Viruses"]{--rail:#6585b9;--rail-bg:#e5ebf5;--rail-ink:#395985}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) tbody th.matrix-domain{
+  position:sticky;left:0;z-index:5;padding:0;vertical-align:top;border:none;
+  background:var(--rail-bg);box-shadow:inset 3px 0 var(--rail);color:var(--rail-ink)
+}
+.matrix-domain>span{
+  display:block;position:sticky;top:calc(var(--matrix-header-height,0px) + 7px);
+  writing-mode:vertical-rl;white-space:nowrap;margin:7px 0 7px 3px;
+  font:600 10px/15px system-ui,sans-serif;letter-spacing:.035em
+}
+.matrix-index-sticky .domain-name{color:var(--rail-ink);font-weight:600}
+tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
 @media(max-width:780px){
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody :is(.matrix-division,.matrix-group){position:static}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:0}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:var(--rail-width)}
 }
 @media(max-width:490px){
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(-1 * var(--group-width))}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
 }

@@ -9,7 +9,7 @@
 .at-main{min-width:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .at-scroll{overflow:auto;height:min(500px,65dvh);position:relative;scrollbar-gutter:stable}
 .at-caption{padding:6px 9px;background:#f4f7f4}
-.at-matrix{--division-width:96px;--group-width:88px;--matrix-header-height:32px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:708px;width:100%;font-size:12px}
+.at-matrix{--division-width:calc(96px + var(--rail-width));--group-width:88px;--matrix-header-height:32px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(708px + var(--rail-width));width:100%;font-size:12px}
 .at-matrix thead th{position:sticky;top:0;height:32px;background:#e6efe9;z-index:6;text-align:center;font-size:11px;border-bottom:1px solid #aabeb4;padding:3px}
 .at-matrix thead :is(.matrix-division,.matrix-organism){z-index:8;text-align:left;padding-left:7px}
 .at-matrix tbody :is(.matrix-division,.matrix-group){vertical-align:top;padding:6px;font-size:11px}
