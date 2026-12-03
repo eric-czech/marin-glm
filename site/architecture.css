@@ -2,33 +2,31 @@
 .head-architecture > p, .head-architecture > ul {max-width: 94ch}
 .head-architecture > ul {padding-left: 1.4em}
 .head-architecture li + li {margin-top: .55em}
-.head-architecture figure {margin: 0; padding: clamp(12px, 2vw, 24px); background: white; border: 1px solid var(--line); border-radius: 5px}
-.head-architecture .center {text-align: center}
-.head-architecture figure h3, .head-architecture figure p {margin: 0 0 .4em}
-.head-architecture .node, .head-architecture .window-module, .head-architecture .dense-module, .head-architecture .lossbox {padding: 14px; border: 1px solid var(--line); border-radius: 5px}
-.head-architecture .node {background: var(--soft)}
-.head-architecture .tensor {font: 14px/1.5 ui-monospace, monospace}
-.head-architecture .arr {line-height: 1.3; text-align: center; color: var(--accent)}
-.head-architecture .fork, .head-architecture .linklines {display: block; width: 100%; height: 28px}
-.head-architecture .branches, .head-architecture .join {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px}
-.head-architecture .branch, .head-architecture .wire {border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: #eff7f2}
-.head-architecture .types {background: #f4f5eb}
-.head-architecture .eqrow {color: var(--accent)}
-.head-architecture .math {font: 18px/1.5 Georgia,serif}
-.head-architecture .small {color: var(--muted); font-size: 13px}
-.head-architecture .dense-module {background: #f7f5fb}
-.head-architecture .join {grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); text-align:center; align-items:center; margin:12px 0}
-.head-architecture .dense-module .wire {background:white}
-.head-architecture .reduction {display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0}
-.head-architecture .reduction b, .head-architecture .reduction span {display:block}
-.head-architecture .balance {padding-top:7px; border-top:1px solid var(--line)}
-.head-architecture figcaption {margin-top:12px}
+.head-architecture .query-net {max-width: 960px; margin: 0; border: 1px solid var(--line); border-radius: 5px; background: white; overflow: hidden; font-size: 14px; line-height: 1.4}
+.query-net figcaption, .query-net .qn-row, .qn-inputs, .qn-split, .qn-loss, .qn-key, .qn-note {padding: 6px 12px}
+.query-net figcaption {display:flex; align-items:baseline; flex-wrap:wrap; gap: 4px 16px; background: var(--soft); border-bottom: 1px solid var(--line)}
+.query-net figcaption strong {font-size: 17px}
+.query-net figcaption span, .qn-key {color: var(--muted); font-size: 13px}
+.query-net .qn-row {display:grid; grid-template-columns: 148px 1fr; gap: 8px; align-items:baseline}
+.query-net code {font: 13px ui-monospace, monospace; color: #354951}
+.qn-attn {background:#f0f6f8; border-block:1px solid var(--line)}
+.qn-inputs,.qn-split {display:grid; grid-template-columns: 1fr 1fr; gap: 5px 12px}
+.qn-inputs > div + div,.qn-split > div + div {border-left:1px solid var(--line); padding-left:12px}
+.qn-attn .qn-row {padding-block: 3px}
+.qn-note {font-size:13px}
+.qn-split {background:#f4f7f3}
+.qn-split em {font-style:normal}
+.qn-output {background:#e7f2e8; border-block:1px solid #c0d2c4}
+.qn-loss {border-top:1px solid var(--line)}
+.qn-loss dl {display:grid; grid-template-columns:148px 1fr; gap:3px 8px; margin:4px 0 0}
+.qn-loss dt {font-weight:550}
+.qn-loss dd {margin:0}
+.qn-key {border-top:1px solid var(--line)}
 .head-architecture .head-code {margin-top:20px}
 .head-architecture .head-code summary {cursor:pointer; color:var(--accent); font-weight:600}
 .head-architecture pre {padding:14px; overflow:auto; background:var(--soft); border:1px solid var(--line); font-size:13px}
-@media (max-width:650px) {
-  .head-architecture .branches, .head-architecture .join {grid-template-columns:1fr}
-  .head-architecture .reduction {flex-direction:column; align-items:flex-start; gap:3px}
-  .head-architecture .reduction i {transform:rotate(90deg)}
-  .head-architecture .math {font-size:16px}
+@media(max-width:650px){
+  .query-net .qn-row,.qn-inputs,.qn-split,.qn-loss dl {grid-template-columns:1fr; gap:2px}
+  .qn-inputs > div + div,.qn-split > div + div {border-left:0; border-top:1px solid var(--line); padding:4px 0 0; margin-top:2px}
+  .qn-loss dd + dt {margin-top:3px}
 }

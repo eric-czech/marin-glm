@@ -116,35 +116,33 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .head-architecture > p, .head-architecture > ul {max-width: 94ch}
 .head-architecture > ul {padding-left: 1.4em}
 .head-architecture li + li {margin-top: .55em}
-.head-architecture figure {margin: 0; padding: clamp(12px, 2vw, 24px); background: white; border: 1px solid var(--line); border-radius: 5px}
-.head-architecture .center {text-align: center}
-.head-architecture figure h3, .head-architecture figure p {margin: 0 0 .4em}
-.head-architecture .node, .head-architecture .window-module, .head-architecture .dense-module, .head-architecture .lossbox {padding: 14px; border: 1px solid var(--line); border-radius: 5px}
-.head-architecture .node {background: var(--soft)}
-.head-architecture .tensor {font: 14px/1.5 ui-monospace, monospace}
-.head-architecture .arr {line-height: 1.3; text-align: center; color: var(--accent)}
-.head-architecture .fork, .head-architecture .linklines {display: block; width: 100%; height: 28px}
-.head-architecture .branches, .head-architecture .join {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px}
-.head-architecture .branch, .head-architecture .wire {border: 1px solid var(--line); border-radius: 4px; padding: 14px; background: #eff7f2}
-.head-architecture .types {background: #f4f5eb}
-.head-architecture .eqrow {color: var(--accent)}
-.head-architecture .math {font: 18px/1.5 Georgia,serif}
-.head-architecture .small {color: var(--muted); font-size: 13px}
-.head-architecture .dense-module {background: #f7f5fb}
-.head-architecture .join {grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); text-align:center; align-items:center; margin:12px 0}
-.head-architecture .dense-module .wire {background:white}
-.head-architecture .reduction {display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0}
-.head-architecture .reduction b, .head-architecture .reduction span {display:block}
-.head-architecture .balance {padding-top:7px; border-top:1px solid var(--line)}
-.head-architecture figcaption {margin-top:12px}
+.head-architecture .query-net {max-width: 960px; margin: 0; border: 1px solid var(--line); border-radius: 5px; background: white; overflow: hidden; font-size: 14px; line-height: 1.4}
+.query-net figcaption, .query-net .qn-row, .qn-inputs, .qn-split, .qn-loss, .qn-key, .qn-note {padding: 6px 12px}
+.query-net figcaption {display:flex; align-items:baseline; flex-wrap:wrap; gap: 4px 16px; background: var(--soft); border-bottom: 1px solid var(--line)}
+.query-net figcaption strong {font-size: 17px}
+.query-net figcaption span, .qn-key {color: var(--muted); font-size: 13px}
+.query-net .qn-row {display:grid; grid-template-columns: 148px 1fr; gap: 8px; align-items:baseline}
+.query-net code {font: 13px ui-monospace, monospace; color: #354951}
+.qn-attn {background:#f0f6f8; border-block:1px solid var(--line)}
+.qn-inputs,.qn-split {display:grid; grid-template-columns: 1fr 1fr; gap: 5px 12px}
+.qn-inputs > div + div,.qn-split > div + div {border-left:1px solid var(--line); padding-left:12px}
+.qn-attn .qn-row {padding-block: 3px}
+.qn-note {font-size:13px}
+.qn-split {background:#f4f7f3}
+.qn-split em {font-style:normal}
+.qn-output {background:#e7f2e8; border-block:1px solid #c0d2c4}
+.qn-loss {border-top:1px solid var(--line)}
+.qn-loss dl {display:grid; grid-template-columns:148px 1fr; gap:3px 8px; margin:4px 0 0}
+.qn-loss dt {font-weight:550}
+.qn-loss dd {margin:0}
+.qn-key {border-top:1px solid var(--line)}
 .head-architecture .head-code {margin-top:20px}
 .head-architecture .head-code summary {cursor:pointer; color:var(--accent); font-weight:600}
 .head-architecture pre {padding:14px; overflow:auto; background:var(--soft); border:1px solid var(--line); font-size:13px}
-@media (max-width:650px) {
-  .head-architecture .branches, .head-architecture .join {grid-template-columns:1fr}
-  .head-architecture .reduction {flex-direction:column; align-items:flex-start; gap:3px}
-  .head-architecture .reduction i {transform:rotate(90deg)}
-  .head-architecture .math {font-size:16px}
+@media(max-width:650px){
+  .query-net .qn-row,.qn-inputs,.qn-split,.qn-loss dl {grid-template-columns:1fr; gap:2px}
+  .qn-inputs > div + div,.qn-split > div + div {border-left:0; border-top:1px solid var(--line); padding:4px 0 0; margin-top:2px}
+  .qn-loss dd + dt {margin-top:3px}
 }
 </style>
 </head>
@@ -206,39 +204,37 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <h2>Feature recognition head</h2>
   <p>Screen long DNA windows across species for functional sequence, then estimate which element types are present. Use the six window probabilities to tune the training mixture by species and element type. Nucleotide predictions provide training signal and optional localization.</p>
 
+  <h2>Architecture diagram</h2>
+<figure class="query-net" aria-label="Five-query cross-attention classifier, tensor shapes and training losses">
+  <figcaption><strong>Class-query readout</strong><span>Per window · L bases · D backbone width · d = 128</span></figcaption>
+  <div class="qn-row"><b>Frozen gLM</b><div>DNA <code>[L]</code> → bidirectional or causal encoder → contextual states <code>H [L,D]</code></div></div>
+  <div class="qn-attn">
+    <div class="qn-inputs"><div><b>Query bank</b><br>5 trainable vectors <code>Q [5,d]</code></div><div><b>Keys and values</b><br>LN(H) → two Linear(D,d) → <code>K, V [L,d]</code></div></div>
+    <div class="qn-row"><b>Cross-attention</b><div>A = softmax<sub>positions</sub>(QKᵀ / √d) <code>[5,L]</code> &nbsp;→&nbsp; S = AV <code>[5,d]</code></div></div>
+    <div class="qn-note"><b>s<sub>k</sub> [d]</b> = Σ<sub>i</sub> A<sub>ki</sub> V<sub>i</sub>. Row k of S is this window’s attention-weighted feature vector for type k.</div>
+  </div>
+  <div class="qn-split">
+    <div><b>Functional gate ← all five summaries</b><br>Flatten S <code>[5d]</code> → Linear(5d,1) → sigmoid<br><em>g = P(window functional)</em> <code>[1]</code></div>
+    <div><b>Type logits ← each type’s own summary</b><br>s<sub>k</sub> <code>[d]</code> → Linear<sub>k</sub>(d,1) → sigmoid → a<sub>k</sub><br><em>q<sub>k</sub> = a<sub>k</sub> / Z = P(k present | functional)</em> <code>q [5]</code></div>
+  </div>
+  <div class="qn-note"><b>Z = 1 − ∏<sub>j</sub>(1 − a<sub>j</sub>)</b> conditions the raw Bernoulli type flags on at least one being active. Attention A is normalized over bases.</div>
+  <div class="qn-row qn-output"><b>Window output</b><div><strong>[1 − g, π₁, …, π₅]</strong> <code>[6]</code> &nbsp; π<sub>k</sub> = g q<sub>k</sub> &nbsp; · &nbsp; screening ends here</div></div>
+  <div class="qn-row"><b>Optional base map</b><div>LN(H) → Linear(D,6) → softmax → r <code>[L,6]</code><br>p<sub>ik</sub> = π<sub>k</sub> r<sub>ik</sub> ≤ π<sub>k</sub> for k &gt; 0; &nbsp; p<sub>i0</sub> = 1 − Σ<sub>k&gt;0</sub> p<sub>ik</sub> <code>p [L,6]</code></div></div>
+  <div class="qn-loss"><b>Supervised training</b><dl>
+    <dt>Window NLL</dt><dd>Neutral: −log(1 − g). Functional: −log g + Σ<sub>k</sub> BCE(a<sub>k</sub>, y<sub>k</sub>) + log Z, with y<sub>k</sub> indicating presence.</dd>
+    <dt>Base CE × λ</dt><dd>Mean −log p<sub>i,label</sub> within each observed class, then across observed classes. Include neutral when present.</dd>
+    <dt>Attention loss × β</dt><dd>Mean −log Σ<sub>i : labelᵢ=k</sub> A<sub>ki</sub> over present types. Zero for a neutral window.</dd>
+  </dl></div>
+  <div class="qn-key">Sum the three terms and average over windows. &nbsp; k = promoter, enhancer, CDS, UTR, ncRNA; 0 = neutral.</div>
+</figure>
+
   <h2>Design constraints</h2>
   <ul>
     <li><strong>Labels and resolution.</strong> One token and one training label per nucleotide: neutral, promoter, enhancer, coding sequence (CDS), untranslated region (UTR), or non-coding RNA (ncRNA). A single overlapping base makes a window positive for its type; several types can occur in a window. An entirely neutral window contains only neutral labels. This six-class design assumes complete, mutually exclusive base annotations. Missing annotation alone cannot establish neutrality.</li>
-    <li><strong>Context and directionality.</strong> Use roughly 131 kb of DNA plus a terminal window token. Mix causal (CLM) and masked (MLM) language modeling during pretraining. Each Bi-Mamba or native sparse attention (NSA) layer runs once for CLM. For MLM, run the same layer weights in both directions, align states by genomic position, and average before the next layer. Default to bidirectional states and compare the same terminal readout on causal states.</li>
-    <li><strong>Inference budget.</strong> Screen with a single projection of the window state. Compute per-base scores only during dense training or when localization is requested. The outputs require neither promoter counts nor transcript-isoform reconstruction.</li>
-    <li><strong>Dense supervision.</strong> The window gate caps each base’s functional-class probability. Nucleotide cross-entropy backpropagates through the gate into the window head. Average the nucleotide loss within each observed class, then across classes within the window, then across windows. Neutral participates when present. This gives a one-base overlap its own class contribution without letting a single high nucleotide score drive the window call.</li>
+    <li><strong>Context and directionality.</strong> Use roughly 131 kb of DNA at single-nucleotide resolution. Mix causal (CLM) and masked (MLM) language modeling during pretraining. Each Bi-Mamba or native sparse attention (NSA) layer runs once for CLM. For MLM, run the same layer weights in both directions, align states by genomic position, and average before the next layer. Default to bidirectional states and compare the same query readout on causal states.</li>
+    <li><strong>Inference budget.</strong> Freeze the pretrained backbone initially. Add five learned queries during supervised training, one per functional type. Screening reads all base states with five queries; only training and optional localization need the six-way nucleotide classifier. The outputs require neither promoter counts nor transcript-isoform reconstruction.</li>
+    <li><strong>Dense supervision.</strong> The window gate caps each base’s functional-class probability. Nucleotide cross-entropy backpropagates through the gate into the window head. A second training signal rewards each present type’s query for attention mass on its annotated positions. Average the nucleotide loss within each observed class, then across classes within the window, then across windows. Neutral participates when present. This gives a one-base overlap its own class contribution without letting a single high nucleotide score drive the window call.</li>
   </ul>
-
-  <h2>Architecture diagram</h2>
-<figure class="diagram compact" aria-label="Genomic classifier with window-gated base probabilities and class-balanced nucleotide cross entropy">
-<div class="node center"><h3>gLM encoder</h3><p class="tensor">[x₁ … x<sub>L</sub>, WIN] → H ∈ ℝ<sup>(L+1)×D</sup></p></div>
-<div class="arr" aria-hidden="true">↓</div>
-<section class="window-module">
-<div class="center"><h3>Window head</h3><p class="tensor">h = H[WIN] &nbsp;→&nbsp; LayerNorm &nbsp;→&nbsp; Linear(D, 6) &nbsp;→&nbsp; (z₀, z₁, …, z₅)</p></div>
-<svg class="fork" viewBox="0 0 800 29" preserveAspectRatio="none" aria-hidden="true"><path d="M400 0v11H200v15 M400 11h200v15" stroke="#52676b" stroke-width="1.5" fill="none"/><path d="m196 21 4 6 4-6m392 0 4 6 4-6" fill="none" stroke="#52676b" stroke-width="1.5"/></svg>
-<div class="branches"><div class="branch win"><h3>Logit 0 · neutral / functional gate</h3><div class="eqrow"><b>z₀ → sigmoid → n</b></div>
-<p class="math"><b>n</b> = P(entire window neutral)<br><b>1 − n</b> = P(window functional)</p></div>
-<div class="branch types"><h3>Logits 1–5 · types given functional</h3><div class="eqrow"><b>zₖ → sigmoid → aₖ</b></div><p class="math">qₖ = aₖ / Z = P(type k present | functional)</p><p class="small">Z = 1 − ∏<sub>j=1…5</sub>(1 − aⱼ). Z is the probability that at least one raw flag is on. Divide by Z to exclude the all-off outcome in a functional window.</p></div></div>
-<svg class="linklines" viewBox="0 0 800 37" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0v15h200v17 M600 0v15H400" fill="none" stroke="#23664d" stroke-width="2"/><path d="m394 26 6 8 6-8" fill="none" stroke="#23664d" stroke-width="2"/></svg>
-<div class="wire center"><h3>Window outputs · fast path ends here</h3><p class="math">Neutral: <b>n</b> &emsp; Type k: <b>πₖ = (1 − n) qₖ</b></p></div></section>
-<div class="arr" aria-hidden="true">↓</div>
-<section class="dense-module"><h2 class="center">Optional nucleotide head</h3>
-<div class="join"><div><b>Window input</b><p>π₁…π₅ from window head</p></div><span aria-hidden="true">×</span><div><b>Base input</b><p>rᵢ = softmax(Linear(LN(H[i]))) ∈ ℝ⁶</p></div></div>
-<div class="wire center"><h3>Window → nucleotide gate</h3><p class="math">pᵢₖ = <b>πₖ</b> rᵢₖ ≤ πₖ &nbsp; (k &gt; 0) &emsp; pᵢ₀ = 1 − ∑<sub>k&gt;0</sub> pᵢₖ</p>
-<p class="small">Base CE backpropagates through πₖ to both window branches.</p></div></section>
-<div class="arr" aria-hidden="true">↓</div>
-<section class="lossbox"><h3>Class-balanced nucleotide CE</h3>
-<div class="reduction"><div><b>Base</b><span>ℓᵢ = −log p<sub>i,yᵢ</sub></span></div><i>→</i><div><b>Class within window</b><span>ℓ̄<sub>w,c</sub> = mean<sub>i : yᵢ = c</sub> ℓᵢ</span></div><i>→</i><div><b>Window</b><span>ℓ̄<sub>w</sub> = mean<sub>c ∈ C<sub>w</sub></sub> ℓ̄<sub>w,c</sub></span></div></div>
-<p class="small"><i>C<sub>w</sub></i> = observed classes in window <i>w</i>, including neutral when present.</p>
-<p class="balance">80 promoter + 2,000 CDS + 100,000 neutral &nbsp;→&nbsp; <b>⅓ weight per class</b></p></section>
-<div class="arr" aria-hidden="true">↓</div>
-<div class="node center"><strong>ℒ = mean<sub>w</sub> [window NLL<sub>w</sub> + λ ℓ̄<sub>w</sub>]</strong><p class="small">Neutral window: NLL = −log n. Functional window: NLL = −log(1 − n) + ∑ₖ BCE(aₖ, yₖ) + log Z.<br>yₖ = 1 if any nucleotide has type k.</p></div>
-<figcaption class="small">0 = neutral. &nbsp;1–5 = promoter, enhancer, CDS, UTR, ncRNA.</figcaption></figure>
 
   <h2>Evaluation and mixture design</h2>
   <ul>
@@ -253,73 +249,75 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 from torch import nn
 from torch.nn import functional as F
 
-# Each base is neutral (0), promoter (1), enhancer (2), CDS (3),
-# UTR (4), or ncRNA (5). H is [B, L+1, D]; the last token is [WIN].
-def gate_bases(local, window_type):
-    # local: [B, L, 6] softmax; window_type: [B, 5] probabilities.
-    weights = window_type[:, None, :]
-    positive = local[..., 1:] * weights
-    rejected = (local[..., 1:] * (1 - weights)).sum(-1, keepdim=True)
-    neutral = local[..., :1] + rejected
-    return torch.cat((neutral, positive), dim=-1)
-
 class GenomicHead(nn.Module):
-    def __init__(self, width):
+    def __init__(self, width, d=128):
         super().__init__()
         self.norm = nn.LayerNorm(width)
-        self.window = nn.Linear(width, 6)
+        self.key = nn.Linear(width, d, bias=False)
+        self.value = nn.Linear(width, d, bias=False)
+        self.query = nn.Parameter(torch.randn(5, d) * 0.02)
+        self.functional = nn.Linear(5 * d, 1)
+        self.type_weight = nn.Parameter(torch.randn(5, d) / d**0.5)
+        self.type_bias = nn.Parameter(torch.zeros(5))
         self.base = nn.Linear(width, 6)
 
     def forward(self, H, dense=False, absent=None):
-        w = self.window(self.norm(H[:, -1])).float()
-        neutral_logit, type_logits = w[:, :1], w[:, 1:]  # neutral logit and five type logits
-        # Normalize the type flags given that a functional window has &gt;=1 type.
-        log_off = F.logsigmoid(-type_logits)
+        # Fixed-length, unpadded H [B,L,D] from the frozen backbone.
+        h = self.norm(H)
+        K, V = self.key(h), self.value(h)                # each [B,L,d]
+        scores = self.query @ K.transpose(1, 2) / K.size(-1)**0.5
+        log_A = scores.float().log_softmax(-1)            # [B,5,L]
+        S = log_A.exp().to(V.dtype) @ V                   # [B,5,d]
+        f = self.functional(S.flatten(1)).float()         # [B,1]
+        t = ((S * self.type_weight).sum(-1) + self.type_bias).float()
+        # Stable log Z: add the five disjoint first-active-type cases.
+        log_off = F.logsigmoid(-t)
         prefix = F.pad(log_off.cumsum(-1)[:, :-1], (1, 0))
-        log_Z = torch.logsumexp(prefix + F.logsigmoid(type_logits), -1, keepdim=True)
-        log_q = F.logsigmoid(type_logits) - log_Z
-        log_functional = F.logsigmoid(-neutral_logit)
-        pi = (log_functional + log_q).exp().clamp(max=1)
-        window = torch.cat((neutral_logit.sigmoid(), pi), dim=-1)
+        log_Z = torch.logsumexp(prefix + F.logsigmoid(t), -1, keepdim=True)
+        pi = (F.logsigmoid(f) + F.logsigmoid(t) - log_Z).exp().clamp(max=1)
+        window = torch.cat(((-f).sigmoid(), pi), dim=1)
         base = None
         if dense:
-            local = self.base(self.norm(H[:, :-1])).float().softmax(-1)
-            # Optional Boolean [B, 5] from deployment thresholds; inference only.
-            weights = pi if absent is None else pi.masked_fill(absent, 0.)
-            base = gate_bases(local, weights)
-        return window, base, w, log_Z
+            r = self.base(h).float().softmax(-1)         # [B,L,6]
+            gate = pi if absent is None else pi.masked_fill(absent, 0.)
+            positive = r[..., 1:] * gate[:, None, :]
+            neutral = r[..., :1] + (r[..., 1:] * (1 - gate[:, None, :])).sum(-1, keepdim=True)
+            base = torch.cat((neutral, positive), dim=-1)
+        return window, base, (f, t, log_Z, log_A)
 
-def training_loss(head, H, y, dense_weight=1.0):
-    _, base, w, log_Z = head(H, dense=True)
-    # One class histogram per window; 0 is neutral.
+def training_loss(head, H, y, dense_weight=1., attention_weight=0.1):
+    # y [B,L] contains exactly one of the six class IDs per base.
+    _, base, (f, t, log_Z, log_A) = head(H, dense=True)
     counts = base.new_zeros(y.size(0), 6)
     counts.scatter_add_(1, y, torch.ones_like(y, dtype=counts.dtype))
     observed = counts &gt; 0
     present = observed[:, 1:]
-    neutral = ~present.any(dim=1, keepdim=True)
+    functional = present.any(-1)
+    gate_loss = F.binary_cross_entropy_with_logits(f[:, 0], functional.float())
+    type_nll = F.binary_cross_entropy_with_logits(t, present.float(), reduction=&quot;none&quot;).sum(1)
+    window_loss = gate_loss + (type_nll + log_Z[:, 0]).masked_fill(~functional, 0.).mean()
 
-    neutral_ce = F.binary_cross_entropy_with_logits(w[:, :1], neutral.float())
-    type_nll = F.binary_cross_entropy_with_logits(
-        w[:, 1:], present.float(), reduction=&quot;none&quot;).sum(-1)
-    type_nll = (type_nll + log_Z[:, 0]).masked_fill(neutral[:, 0], 0.)
-    window_loss = neutral_ce + type_nll.mean()
+    nll = -base.gather(-1, y[..., None]).squeeze(-1).clamp_min(1e-30).log()
+    sums = torch.zeros_like(counts).scatter_add_(1, y, nll)
+    dense_loss = ((sums / counts.clamp_min(1)).sum(1) / observed.sum(1)).mean()
 
-    base_prob = base.gather(-1, y[..., None]).squeeze(-1)
-    base_nll = -base_prob.clamp_min(1e-30).log()
-    sums = torch.zeros_like(counts).scatter_add_(1, y, base_nll)
-    class_means = sums / counts.clamp_min(1)
-    per_window = class_means.sum(1) / observed.sum(1)
-    return window_loss + dense_weight * per_window.mean()
+    # Only present (window, type) pairs have coordinate supervision.
+    batch, kind = present.nonzero(as_tuple=True)
+    correct = y[batch] == (kind[:, None] + 1)
+    selected = log_A[batch, kind].masked_fill(~correct, -torch.inf)
+    align_nll = -selected.logsumexp(-1) / present.sum(1)[batch]
+    alignment = align_nll.sum() / y.size(0)
+    return window_loss + dense_weight * dense_loss + attention_weight * alignment
 
-loss = training_loss(head, H, y)
+# H contains one frozen state per nucleotide, with no special token.
+head = GenomicHead(H.size(-1)).to(H.device)
+loss = training_loss(head, H.detach(), y)
 loss.backward()
 
 with torch.no_grad():
-    window, _, _, _ = head(H)                 # fast path
-    _, base, _, _ = head(H, dense=True)       # continuous probabilities
-    # Optional: enforce deployment decisions on a reported nucleotide map.
-    absent = (window[:, 1:] &lt; type_cut) | (window[:, :1] &gt;= neutral_cut)
-    _, hard_base, _, _ = head(H, dense=True, absent=absent)</code></pre>
+    window, _, _ = head(H)                    # [B,6]
+    _, base, _ = head(H, dense=True)           # [B,L,6]
+</code></pre>
   </details>
 </article>
 </template>
