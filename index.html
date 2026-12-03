@@ -149,9 +149,9 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .at-line,.at-dist-head small{margin-right:39px}
 
 .head-architecture {max-width: 1040px}
-.head-architecture > ul {max-width:84ch}
-.head-architecture > ul, .head-architecture > ol {padding-left: 1.4em}
-.head-architecture li + li {margin-top: .55em}
+.arch-model > ul {max-width:84ch}
+.arch-model > ul, .arch-model > ol {padding-left: 1.4em}
+.arch-model li + li {margin-top: .55em}
 .head-architecture .query-net {max-width:1000px;margin:0;border:1px solid var(--line);border-radius:5px;background:white;overflow:hidden;font-size:14px;line-height:1.42}
 .query-net figcaption,.query-net .dna-encoder {padding:6px 12px;border-bottom:1px solid var(--line)}
 .query-net figcaption {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 15px;background:var(--soft)}
@@ -184,7 +184,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
  .dna-train dl {grid-template-columns:1fr}
  .dna-train dt:not(:first-child) {margin-top:4px}
 }
-.head-architecture :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
+.arch-model :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
 .dna-train .dna-loss {row-gap:5px}
@@ -196,15 +196,12 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 @container(max-width:980px){.dna-params dl {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:690px){.dna-params dl {grid-template-columns:1fr}}
 
-/* Design briefs and prose */
+/* Shared headings and prose */
 .arch-model {max-width:1000px;container-type:inline-size}
-.arch-model > p,.arch-model > details > ul {max-width:84ch;margin:10px 0 14px}
+.arch-model > p {max-width:84ch;margin:10px 0 14px}
 .arch-model > h3 {margin:23px 0 7px;font-size:17px}
+.arch-model > h4 {margin:18px 0 7px;font-size:15px}
 .arch-model details > summary {cursor:pointer;font-weight:600;color:var(--accent)}
-.arch-model .arch-brief {border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:white}
-.arch-model .arch-brief {border-left:3px solid var(--accent)}
-.arch-model details > ul {padding-left:1.35em}
-.arch-model details li + li {margin-top:6px}
 /* Each outlined block passes one representation to the next block. */
 .lm-figure {border:1px solid var(--line);border-radius:5px;background:white;overflow:hidden;margin:16px 0;font-size:14px}
 .lm-figure figcaption {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
@@ -653,25 +650,25 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 
 <article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
   <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
-  <p>Optimize inference for screening whole genomes across species. The backbone should process long stretches of DNA quickly while preserving enough information at each nucleotide to recognize short features.</p>
-  <details class="arch-brief">
-    <summary>Design brief</summary>
-    <ul>
-      <li><b>Throughput.</b> Compare bases processed per second and peak memory at comparable annotation accuracy. Use the same hardware and context lengths.</li>
-      <li><b>Resolution.</b> Support roughly 131 kb of context. Return one contextual state per nucleotide so the classifier can score variable-length windows within it.</li>
-      <li><b>Model choice.</b> Start with bidirectional masked prediction. Test whether a hybrid with causal training improves generative performance enough to justify its inference cost on unseen species.</li>
-    </ul>
-  </details>
-
   <h3>Model design</h3>
+  <p>The <b>primary goal</b> is to give the annotation classifier enough context to recognize functional sequence at single-nucleotide resolution and enough throughput to screen whole genomes across species. The <b>secondary goal</b> is sequence completion. A hybrid model lets us ask how well the same backbone can both recognize a feature and predict its sequence.</p>
+  <ul>
+    <li><b>Fast inference.</b> Choose sequence layers and expert routing for high throughput and low memory use at long context lengths. Compare bases per second and peak memory on the same hardware at comparable annotation accuracy.</li>
+    <li><b>Bidirectional context.</b> Pretrain on diverse DNA by predicting masked bases from both flanks. Use one token per nucleotide and roughly 131 kb of context. For screening, return one representation per base so the classifier can score windows of different lengths within that context.</li>
+    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use the classifier’s predictions to sample underrepresented features more often. Accept a modest drop in accuracy on abundant, well-annotated <code>cds</code> if larger gains on rarer features, such as distal <code>enhancer</code> regions, improve performance across the five types on average.</li>
+    <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, ask whether a window contains a given feature. For completion, give the hybrid a prefix and score how well it predicts the observed continuation at bases labeled with that feature.</li>
+  </ul>
+
+  <h3>Model implementation</h3>
+  <p>The core model uses bidirectional Mamba and a mixture of experts (MoE) for masked language modeling (MLM). The hybrid adds native sparse attention (NSA) layers and a causal language modeling (CLM) path for completion. Both models use the bidirectional path on unmasked DNA for annotation.</p>
   <figure class="lm-figure">
-    <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>Masked language modeling (MLM) only</span></figcaption>
+    <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>MLM only</span></figcaption>
     <div class="lm-lane">
       <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
       <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
       <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
     </div>
-    <div class="lm-legend"><b>Inside every block</b> &nbsp; → forward and ← reverse share weights. Realign by base, then compute <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. One mixture of experts (MoE) processes the mean before the next block.</div>
+    <div class="lm-legend"><b>Two passes, one MoE call.</b> The forward and reverse passes share weights. Align their outputs by nucleotide and take <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. The MoE processes the mean before the next block.</div>
   </figure>
 
   <figure class="lm-figure">
@@ -686,13 +683,15 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
       <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
       <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
     </div>
-    <div class="lm-legend"><b>One stack, two training paths.</b> Native sparse attention (NSA) follows the same two-pass rule as Mamba. For causal language modeling (CLM), each block runs forward. At position i it can use only bases 1 through i. There is no reverse pass or mean.</div>
+    <div class="lm-legend"><b>One stack, two training paths.</b> For MLM, each Mamba or NSA layer uses the same weights in both directions and averages the aligned outputs before the MoE. For CLM, the same layers run forward only. Each next-base prediction sees only the preceding sequence.</div>
   </figure>
 
-  <h3>Training and evaluation</h3>
-  <p>The hybrid has two independent settings. The <b>layer ratio</b> determines how often the stack uses Mamba or NSA. The <b>training mix</b> determines how often it predicts the next base (fraction r) or reconstructs masked bases (1 − r). A 1:1 layer ratio leaves r open.</p>
-  <p>For each annotation task, explore two generative evaluations. One asks whether sequence likelihood distinguishes windows with and without the feature. The other asks whether independent assessment finds the requested feature in generated DNA. The scoring and conditioning methods remain open.</p>
-  <p>Use held-out development species to choose r. Compare both backbones by feature and species to see whether the hybrid improves generative performance while preserving annotation accuracy. Reserve the test clades for the final comparison.</p>
+  <h4>Experimental directions</h4>
+  <ul>
+    <li><b>Objective mix.</b> Vary the fraction r of training examples used for CLM and use the rest for MLM. Compare at equal training compute, since bidirectional examples require two passes through each sequence layer.</li>
+    <li><b>Layer mix.</b> Vary the proportion of NSA layers independently of r. Use the all-Mamba core as the screening baseline. Test whether gains from sparse attention justify its inference cost.</li>
+    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code> and <code>ncrna</code>. Within each task, give each feature equal weight in the summary and report <code>neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve held-out test clades for the final comparison.</li>
+  </ul>
 </article>
 </template>
 </main>
