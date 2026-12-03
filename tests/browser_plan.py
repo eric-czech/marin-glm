@@ -25,13 +25,13 @@ with sync_playwright() as p:
     page.locator('#navigation [data-view="architecture"]').click()
     page.get_by_role('heading',name='Architecture',exact=True).wait_for()
     tabs=page.locator('#section-navigation')
-    assert tabs.locator('a').all_text_contents()==['Base language model','Genomic annotation classifier']
-    assert page.locator('.base-architecture figure').count()==2
-    tabs.get_by_text('Genomic annotation classifier').click()
-    assert 'archView=classifier' in page.url
+    assert tabs.locator('a').all_text_contents()==['Genomic annotation classifier','Base language model']
     assert page.locator('.head-architecture figure').is_visible()
+    tabs.get_by_text('Base language model').click()
+    assert 'archView=base' in page.url
+    assert page.locator('.base-architecture figure').count()==2
     page.go_back()
-    page.wait_for_selector('.base-architecture')
+    page.wait_for_selector('.head-architecture')
     assert page.locator('#coverage').is_hidden()
 
     page.locator('#navigation [data-view="annotations"]').click()

@@ -183,9 +183,6 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
  .dna-link {display:none}.dna-train dl {grid-template-columns:1fr}
  .dna-train dt:not(:first-child) {margin-top:4px}
 }
-.head-architecture .head-code {margin-top:20px}
-.head-architecture .head-code summary {cursor:pointer; color:var(--accent); font-weight:600}
-.head-architecture pre {padding:14px; overflow:auto; background:var(--soft); border:1px solid var(--line); font-size:13px}
 .head-architecture :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
@@ -203,7 +200,7 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .arch-model > p,.arch-model > details > ul {max-width:84ch;margin:10px 0 14px}
 .arch-model > h3 {margin:23px 0 7px;font-size:17px}
 .arch-model details > summary {cursor:pointer;font-weight:600;color:var(--accent)}
-.arch-model .arch-brief,.arch-model .arch-note,.arch-model .head-code {border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:white}
+.arch-model .arch-brief {border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:white}
 .arch-model .arch-brief {border-left:3px solid var(--accent)}
 .arch-model details > ul {padding-left:1.35em}
 .arch-model details li + li {margin-top:6px}
@@ -237,6 +234,21 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
  .lm-block {justify-content:space-evenly;gap:2px}
  .lm-block b {padding:3px 5px}
 }
+
+/* Full-height Python example. Only long lines scroll inside the panel. */
+.head-code {background:#14232c;color:#e5edf1;border-radius:7px;overflow:hidden}
+.head-code .code-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 15px;background:#20343f;color:#cbdde5;font-size:13px;font-weight:600}
+.head-code .copy-code {color:#e5edf1;border:1px solid #738c99;border-radius:4px;background:transparent;min-height:30px;padding:3px 10px;font-size:13px}
+.head-code .copy-code:hover {background:#365361}
+.head-code :focus-visible {outline:2px solid #88e3de;outline-offset:-2px}
+.head-code pre {padding:15px 18px 20px;margin:0;overflow:auto;tab-size:4;color-scheme:dark}
+.head-code pre code {font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:inherit;white-space:pre}
+.head-code .py-keyword {color:#dfacff}
+.head-code .py-type {color:#75e0c5}
+.head-code .py-call {color:#8ecfff}
+.head-code .py-string {color:#c8e799}
+.head-code .py-literal {color:#ffc18a}
+.head-code .py-comment {color:#a1b8c5;font-style:italic}
 
 #content {display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
 #section-body {min-width:0}
@@ -337,71 +349,26 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   </section>
   <section id="other-view" hidden></section>
   </div>
-  <template id="architecture-page"><article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
-  <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
-  <p>Pretrain on DNA from diverse species. Use the core model for bidirectional annotation and compare a hybrid that also learns to predict the next nucleotide.</p>
-  <details class="arch-brief">
-    <summary>Design brief</summary>
-    <ul>
-      <li><b>Interface.</b> One token per nucleotide, up to roughly 131 kb of context, one contextual vector per base. Provide the annotation head with aligned states from unmasked DNA. It selects its own variable-length interval. No classification token is required.</li>
-      <li><b>Core.</b> Repeat bidirectional Mamba (Bi-Mamba) blocks with a mixture of experts (MoE). Train by masked language modeling (MLM), predicting original bases at selected positions.</li>
-      <li><b>Two-pass rule.</b> Within each bidirectional block, apply the same mixer weights to the sequence in both orders. Reverse the backward output to restore nucleotide alignment, take the elementwise arithmetic mean and run the MoE once. Pass the resulting states to the next block.</li>
-      <li><b>Hybrid.</b> Interleave Mamba and native sparse attention (NSA) Transformer blocks. Start with an alternating 1:1 schedule and make the layer ratio configurable. Both mixer types follow the two-pass rule for MLM. On causal language modeling (CLM) examples, use the same parameters in a single forward pass with no future context at any layer. Predict the next base.</li>
-      <li><b>Model selection.</b> Vary the CLM fraction independently of the layer ratio. Compare annotation and candidate generative evaluations for the same feature classes. Hold in-distribution (ID) development species and out-of-distribution (OD) test clades out of pretraining and supervised tuning. Reserve OD results for final reporting.</li>
-      <li><b>Open choices.</b> Depth, width, expert routing, the layer schedule, the CLM fraction and the generative evaluation protocol remain experimental.</li>
-    </ul>
-  </details>
-
-  <h3>Model design</h3>
-  <figure class="lm-figure">
-    <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>Masked language modeling (MLM) only</span></figcaption>
-    <div class="lm-lane">
-      <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
-      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
-    </div>
-    <div class="lm-legend"><b>Inside every block</b> &nbsp; → forward and ← reverse share weights. Realign by base, then compute <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. One mixture of experts (MoE) processes the mean before the next block.</div>
-  </figure>
-
-  <figure class="lm-figure">
-    <figcaption><strong>Hybrid · Mamba + NSA Transformer + MoE</strong><span>1:1 layer ratio shown · configurable</span></figcaption>
-    <div class="lm-lane">
-      <div class="lm-label"><b>MLM · 1 − r</b><small>Masked input</small></div>
-      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-nsa">NSA →</b><b class="mix-nsa">NSA ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat the pair<small>Predict masked bases</small></div>
-    </div>
-    <div class="lm-lane">
-      <div class="lm-label"><b>CLM · r</b><small>Causal input</small></div>
-      <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
-    </div>
-    <div class="lm-legend"><b>One stack, two training paths.</b> Native sparse attention (NSA) follows the same two-pass rule as Mamba. For causal language modeling (CLM), each block runs forward. At position i it can use only bases 1 through i. There is no reverse pass or mean.</div>
-  </figure>
-
-  <h3>Training and evaluation</h3>
-  <p>The hybrid has two independent settings. The <b>layer ratio</b> determines how often the stack uses Mamba or NSA. The <b>training mix</b> determines how often it predicts the next base (fraction r) or reconstructs masked bases (1 − r). A 1:1 layer ratio leaves r open.</p>
-  <p>For each annotation task, explore two generative evaluations. One asks whether sequence likelihood distinguishes windows with and without the feature. The other asks whether independent assessment finds the requested feature in generated DNA. The scoring and conditioning methods remain open.</p>
-  <p>Use held-out development species to choose r. Compare both backbones by feature and species to see whether the hybrid improves generative performance while preserving annotation accuracy. Reserve the test clades for the final comparison.</p>
-</article>
-
-<article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
+  <template id="architecture-page"><article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
-  <p>Screen windows across species. One joint prediction estimates whether the whole window is <code>neutral</code> and which functional classes are present. Nucleotide labels help train the window classifier. Locating those features at inference is optional.</p>
+  <p>Screen DNA windows across diverse species, including clades with little or no annotation data. The <strong>primary goal</strong> is to distinguish entirely <code>neutral</code> windows from those containing functional sequence. The <strong>secondary goal</strong> is to identify which features are present. The model should be able to say “there’s likely something functional here” even when it’s uncertain about the type.</p>
+  <p>Use these predictions to build a language-model training mixture that improves recognition across feature types and species, including those poorly represented in the original data.</p>
   <details class="arch-brief">
     <summary>Design brief</summary>
     <ul>
-      <li><b>Inputs.</b> Freeze the base model initially. Use bidirectional states from unmasked DNA by default and compare causal states with the same head. Score only the requested L positions. Flanks can inform those states but contribute no labels, attention positions or losses to the head.</li>
-      <li><b>Targets.</b> Assign one label per nucleotide in the order <code>neutral</code>, <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code>, <code>ncrna</code>. One base establishes presence. Encode functional class k ≥ 1 as bit k − 1. State 0 is exclusively <code>neutral</code>. Its meaning depends on annotation coverage.</li>
-      <li><b>Window predictor.</b> Normalize the nucleotide states and project keys and values to width 128. Eight free queries attend to the entire scored interval. Scale each summary by the same species gate, flatten and project to 32 logits. One softmax scores the exact combinations. Derive class probabilities by summation.</li>
-      <li><b>Species conditioning.</b> Project a fixed external species embedding to 128 scales using g = 1 + α tanh(W e). Start W at zero, set α = 0.25 and bypass the gate on 10% of training windows. Set α = 0 to disable conditioning.</li>
-      <li><b>Dense supervision.</b> Apply a six-way linear softmax to the same scaled value vectors. Multiply each functional score by its window marginal and assign the remainder to <code>neutral</code>. Backpropagate through both factors. Add window cross-entropy to weighted nucleotide cross-entropy, averaging first within each observed label, then across labels, then across windows.</li>
-      <li><b>Deployment.</b> Skip the nucleotide readout for screening. Keep any fitted state offsets separate. Use reliable binary evaluations on unseen species to guide sampling across classes and species. Keep final test clades out of all training and tuning.</li>
+      <li><b>Window labels.</b> Predict any combination of <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code>, and <code>ncrna</code>. Each nucleotide has one label. Even a one-base overlap makes the window positive for that feature. A window is <code>neutral</code> only when every base is <code>neutral</code>. This designation is limited by the five classes and their annotation coverage.</li>
+      <li><b>Fast screening.</b> Compute window probabilities directly, without running a nucleotide classifier. Support variable-length windows. Flanking sequence can inform the prediction, but only features inside the requested interval count.</li>
+      <li><b>Dense supervision.</b> Use nucleotide labels to help the window classifier learn more from each training example. Balance their contribution so long features and stretches of <code>neutral</code> DNA don’t overwhelm short features. An isolated high nucleotide score should never determine the window call.</li>
+      <li><b>Optional localization.</b> When positions matter, return nucleotide probabilities consistent with the window prediction. A feature can be confidently present even when its location is uncertain.</li>
+      <li><b>Cross-species transfer.</b> Use externally supplied phylogenetic information to help interpret sequence evidence. Allow its influence to be reduced or disabled for poorly represented lineages. Sparse annotation alone is weak evidence that a feature is rare.</li>
+      <li><b>Probabilities and sampling.</b> Model which features occur together without assuming independence. Allow post-training adjustment for differences in prevalence, especially a higher fraction of <code>neutral</code> windows at deployment. Keep estimated biological prevalence separate from the sampling proportions chosen for training.</li>
+      <li><b>Evaluation.</b> Exclude held-out species from both pretraining and classifier training. Use unseen species from represented lineages for development and reserve entire target clades for final testing. Evaluate <code>neutral</code> and each feature separately, using reliable labels and comparable evolutionary distances where possible.</li>
     </ul>
   </details>
 
   <h3>Model design</h3>
   <p>Each base has one label. The five functional labels are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (transcription initiation), <code>enhancer</code> (increased transcription) and <code>ncrna</code> (noncoding RNA). A base with none of these annotations is <code>neutral</code>.</p>
-  <p>One base establishes a functional label for the window. Only an entirely <code>neutral</code> window gets state 0. The other 31 states encode combinations of functional labels. Sparse annotation can make a functional window appear <code>neutral</code>.</p>
+  <p>The window classifier scores 32 states jointly. State 0 is exclusively <code>neutral</code>. The other 31 states represent all nonempty combinations of the five features. Their total probability, 1 − P₀, measures confidence that at least one feature is present.</p>
 
 <figure class="query-net" aria-label="Phylogenetic feature gate, shared value projection and learned attention queries with 32 joint window states and an optional nucleotide classifier">
   <figcaption><strong>Joint window classifier</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span></figcaption>
@@ -478,184 +445,212 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
   <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. This bound applies only to the scales. Set α = 0 to disable conditioning. The gate leaves attention weights unchanged, so screening can scale the eight summaries without scaling every nucleotide vector.</p>
   <p><b>Dense supervision.</b> For a functional base i labeled k, −log p<sub>ik</sub> = −log r<sub>ik</sub> − log m<sub>k</sub>. The local term updates shared features even where attention is weak. The marginal term trains the readout and attention once per observed class after averaging. At a <code>neutral</code> base, a high local score can push a class’s window probability down even if it occurs elsewhere.</p>
 
-  <h3>Inference and evaluation</h3>
-  <p><b>Window calls.</b> Use P₀ for <code>neutral</code> and 1 − P₀ for any functional class. The most probable state gives one compatible set of labels. To ask whether two labels occur together, sum over every state containing both.</p>
-  <p>For example, suppose a window has 50% probability of exactly <code>cds</code> + <code>utr</code>, 30% of those two plus <code>promoter</code>, and 20% of <code>neutral</code>. The probability that both <code>cds</code> and <code>utr</code> are present is 80%.</p>
-  <p><b>Localization.</b> Run the nucleotide readout only when positions matter. A functional class’s window probability caps its score at every base. For a hard assignment, optionally suppress classes absent from the chosen state. A positive window can still have uncertain locations.</p>
-  <p><b>Frequency matching.</b> Fix α and cache logits on representative deployment windows. Fit one offset per joint state to match its average predicted probability to a target frequency. Save the offsets separately and refit if α changes. Matching frequencies cannot establish calibration in a new clade. Use sampling quotas for exact counts.</p>
-  <details class="arch-note">
-    <summary>Offset fitting details</summary>
+  <h3>PyTorch example</h3>
+  <p>Batch unpadded windows of equal length per call. Set <code>dense_weight=0</code> to use only the window loss. Index 0 stays reserved for <code>neutral</code>. Appending a functional class preserves existing IDs and doubles the number of joint states.</p>
+  <div class="head-code">
+    <div class="code-bar"><span>Python · PyTorch</span><button type="button" class="copy-code" aria-live="polite">Copy code</button></div>
+    <pre tabindex="0" role="region" aria-label="PyTorch source"><code><span class="py-keyword">from</span> dataclasses <span class="py-keyword">import</span> dataclass
+<span class="py-keyword">import</span> math
+<span class="py-keyword">import</span> torch
+<span class="py-keyword">from</span> torch <span class="py-keyword">import</span> nn
+<span class="py-keyword">from</span> torch.nn <span class="py-keyword">import</span> functional <span class="py-keyword">as</span> <span class="py-literal">F</span>
+
+<span class="py-literal">TYPES</span> = (<span class="py-string">&quot;cds&quot;</span>, <span class="py-string">&quot;utr&quot;</span>, <span class="py-string">&quot;promoter&quot;</span>, <span class="py-string">&quot;enhancer&quot;</span>, <span class="py-string">&quot;ncrna&quot;</span>)
+<span class="py-literal">CLASSES</span> = (<span class="py-string">&quot;neutral&quot;</span>,) + <span class="py-literal">TYPES</span>  <span class="py-comment"># base IDs and marginal columns</span>
+<span class="py-literal">N_TYPES</span> = <span class="py-call">len</span>(<span class="py-literal">TYPES</span>)
+<span class="py-literal">N_STATES</span> = <span class="py-literal">1</span> &lt;&lt; <span class="py-literal">N_TYPES</span>
+
+@<span class="py-call">dataclass</span>(frozen=<span class="py-literal">True</span>)
+<span class="py-keyword">class</span> <span class="py-type">HeadConfig</span>:
+    num_queries: <span class="py-type">int</span> = <span class="py-literal">8</span>          <span class="py-comment"># M, query count</span>
+    projection_width: <span class="py-type">int</span> = <span class="py-literal">128</span>   <span class="py-comment"># d, projection width</span>
+    alpha: <span class="py-type">float</span> = <span class="py-literal">0.25</span>           <span class="py-comment"># maximum deviation of each scale from 1</span>
+    bypass_prob: <span class="py-type">float</span> = <span class="py-literal">0.10</span>     <span class="py-comment"># per window, during training only</span>
+
+<span class="py-keyword">class</span> <span class="py-type">GenomicHead</span>(nn.<span class="py-type">Module</span>):
+    <span class="py-keyword">def</span> <span class="py-call">__init__</span>(self, width, phylo_width, config=<span class="py-type">HeadConfig</span>()):
+        <span class="py-call">super</span>().<span class="py-call">__init__</span>()
+        self.config = config
+        <span class="py-literal">M</span>, d = config.num_queries, config.projection_width
+        <span class="py-keyword">if</span> <span class="py-call">min</span>(<span class="py-literal">M</span>, d, phylo_width) &lt; <span class="py-literal">1</span> <span class="py-keyword">or</span> <span class="py-keyword">not</span> <span class="py-literal">0</span> &lt;= config.bypass_prob &lt;= <span class="py-literal">1</span>:
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Invalid dimensions or gate bypass probability.&quot;</span>)
+        self.phylo = nn.<span class="py-type">Linear</span>(phylo_width, d, bias=<span class="py-literal">False</span>)
+        nn.init.<span class="py-call">zeros_</span>(self.phylo.weight)                   <span class="py-comment"># start with g = 1</span>
+        self.norm = nn.<span class="py-type">LayerNorm</span>(width)
+        self.key = nn.<span class="py-type">Linear</span>(width, d, bias=<span class="py-literal">False</span>)
+        self.value = nn.<span class="py-type">Linear</span>(width, d, bias=<span class="py-literal">False</span>)
+        self.query = nn.<span class="py-type">Parameter</span>(torch.<span class="py-call">randn</span>(<span class="py-literal">M</span>, d) * <span class="py-literal">0.02</span>)
+        self.readout = nn.<span class="py-type">Linear</span>(<span class="py-literal">M</span> * d, <span class="py-literal">N_STATES</span>)  <span class="py-comment"># one row per complete joint state</span>
+        self.base = nn.<span class="py-type">Linear</span>(d, <span class="py-call">len</span>(<span class="py-literal">CLASSES</span>))
+
+        ids = torch.<span class="py-call">arange</span>(<span class="py-literal">N_STATES</span>)[:, <span class="py-literal">None</span>]
+        bits = ((ids &gt;&gt; torch.<span class="py-call">arange</span>(<span class="py-literal">N_TYPES</span>)) &amp; <span class="py-literal">1</span>).<span class="py-type">float</span>()
+        self.<span class="py-call">register_buffer</span>(<span class="py-string">&quot;states&quot;</span>, torch.<span class="py-call">cat</span>((ids == <span class="py-literal">0</span>, bits), dim=<span class="py-literal">1</span>))
+
+    <span class="py-keyword">def</span> <span class="py-call">gate</span>(self, e, alpha):
+        alpha = self.config.alpha <span class="py-keyword">if</span> alpha <span class="py-keyword">is</span> <span class="py-literal">None</span> <span class="py-keyword">else</span> alpha
+        <span class="py-keyword">if</span> <span class="py-keyword">not</span> <span class="py-literal">0</span> &lt;= alpha &lt;= <span class="py-literal">1</span>:
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected alpha between 0 and 1.&quot;</span>)
+        <span class="py-keyword">if</span> alpha == <span class="py-literal">0</span>:
+            <span class="py-keyword">return</span> <span class="py-literal">1.0</span>
+        delta = alpha * self.<span class="py-call">phylo</span>(e.<span class="py-call">detach</span>()).<span class="py-call">tanh</span>()       <span class="py-comment"># [B,d]</span>
+        <span class="py-keyword">if</span> self.training:
+            keep = torch.<span class="py-call">rand</span>(<span class="py-call">len</span>(e), <span class="py-literal">1</span>, device=e.device) &gt;= self.config.bypass_prob
+            delta = delta * keep
+        <span class="py-keyword">return</span> <span class="py-literal">1</span> + delta[:, <span class="py-literal">None</span>, :]                        <span class="py-comment"># [B,1,d]</span>
+
+    <span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, mask_to_map=<span class="py-literal">False</span>, alpha=<span class="py-literal">None</span>):
+        <span class="py-comment"># H [B,L,D] contains scored bases. e [B,E] gives one embedding per window.</span>
+        <span class="py-keyword">if</span> e.shape != (<span class="py-call">len</span>(<span class="py-literal">H</span>), self.phylo.in_features):
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected one species embedding per window.&quot;</span>)
+        length = <span class="py-literal">H</span>.<span class="py-call">size</span>(<span class="py-literal">1</span>)
+        <span class="py-keyword">if</span> length == <span class="py-literal">0</span>:
+            <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Empty target window.&quot;</span>)
+        <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
+        <span class="py-literal">K</span>, <span class="py-literal">V</span> = self.<span class="py-call">key</span>(<span class="py-literal">X</span>), self.<span class="py-call">value</span>(<span class="py-literal">X</span>)
+        attn = self.query @ <span class="py-literal">K</span>.<span class="py-call">transpose</span>(<span class="py-literal">1</span>, <span class="py-literal">2</span>) / <span class="py-literal">K</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>)**<span class="py-literal">0.5</span>
+        <span class="py-literal">A</span> = attn.<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                        <span class="py-comment"># [B,M,L]</span>
+        <span class="py-literal">S</span> = <span class="py-literal">A</span>.<span class="py-call">to</span>(<span class="py-literal">V</span>.dtype) @ <span class="py-literal">V</span>                               <span class="py-comment"># [B,M,d]</span>
+        g = self.<span class="py-call">gate</span>(e, alpha)
+        h = (<span class="py-literal">S</span> * g).<span class="py-call">flatten</span>(<span class="py-literal">1</span>)                              <span class="py-comment"># [B,M*d]</span>
+        scores = self.<span class="py-call">readout</span>(h).<span class="py-type">float</span>()                    <span class="py-comment"># [B,32]</span>
+        <span class="py-keyword">if</span> length &lt; <span class="py-literal">N_TYPES</span>:  <span class="py-comment"># One label per base limits how many types fit.</span>
+            impossible = self.states[:, <span class="py-literal">1</span>:].<span class="py-call">sum</span>(<span class="py-literal">1</span>) &gt; length
+            scores = scores.<span class="py-call">masked_fill</span>(impossible, -torch.inf)
+        <span class="py-keyword">if</span> offsets <span class="py-keyword">is</span> <span class="py-keyword">not</span> <span class="py-literal">None</span>:
+            <span class="py-keyword">if</span> self.training <span class="py-keyword">or</span> offsets.shape != (<span class="py-literal">N_STATES</span>,):
+                <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Offsets require eval mode and one entry per state.&quot;</span>)
+            scores = scores + offsets.<span class="py-call">to</span>(scores)
+            <span class="py-keyword">if</span> <span class="py-keyword">not</span> torch.<span class="py-call">isfinite</span>(scores.<span class="py-call">amax</span>(dim=<span class="py-literal">1</span>)).<span class="py-call">all</span>():
+                <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Invalid offsets or no allowed state for a window.&quot;</span>)
+        joint = scores.<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)                          <span class="py-comment"># [B,32]</span>
+        marginal = joint @ self.states.<span class="py-type">float</span>()              <span class="py-comment"># [B,6]</span>
+        calls = self.states[scores.<span class="py-call">argmax</span>(-<span class="py-literal">1</span>)].<span class="py-type">bool</span>()        <span class="py-comment"># joint MAP</span>
+        base = <span class="py-literal">None</span>
+        <span class="py-keyword">if</span> dense:
+            r = self.<span class="py-call">base</span>(<span class="py-literal">V</span> * g).<span class="py-type">float</span>().<span class="py-call">softmax</span>(-<span class="py-literal">1</span>)         <span class="py-comment"># [B,L,6]</span>
+            <span class="py-comment"># Keep the gradient path from base CE to the joint window logits.</span>
+            ceiling = marginal[:, <span class="py-literal">1</span>:].<span class="py-call">clamp</span>(max=<span class="py-literal">1.</span>)
+            <span class="py-keyword">if</span> mask_to_map:
+                ceiling = ceiling * calls[:, <span class="py-literal">1</span>:]
+            positive = r[..., <span class="py-literal">1</span>:] * ceiling[:, <span class="py-literal">None</span>, :]
+            neutral = r[..., :<span class="py-literal">1</span>] + (r[..., <span class="py-literal">1</span>:] - positive).<span class="py-call">sum</span>(-<span class="py-literal">1</span>, keepdim=<span class="py-literal">True</span>)
+            base = torch.<span class="py-call">cat</span>((neutral, positive), dim=-<span class="py-literal">1</span>)
+        <span class="py-keyword">return</span> <span class="py-call">dict</span>(scores=scores, joint=joint, marginal=marginal, calls=calls,
+                    base=base)
+
+<span class="py-keyword">def</span> <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y, dense_weight=<span class="py-literal">1.</span>):
+    <span class="py-comment"># y [B,L] is int64. ID 0 is neutral. Functional ID k sets bit k-1.</span>
+    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e, dense=(dense_weight != <span class="py-literal">0</span>))
+    counts = out[<span class="py-string">&quot;scores&quot;</span>].<span class="py-call">new_zeros</span>(y.<span class="py-call">size</span>(<span class="py-literal">0</span>), <span class="py-call">len</span>(<span class="py-literal">CLASSES</span>))
+    counts.<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, torch.<span class="py-call">ones_like</span>(y, dtype=counts.dtype))
+    observed = counts &gt; <span class="py-literal">0</span>
+    present = observed[:, <span class="py-literal">1</span>:]
+    state = (present.<span class="py-call">long</span>() &lt;&lt; torch.<span class="py-call">arange</span>(<span class="py-literal">N_TYPES</span>, device=y.device)).<span class="py-call">sum</span>(<span class="py-literal">1</span>)
+    window_ce = <span class="py-literal">F</span>.<span class="py-call">cross_entropy</span>(out[<span class="py-string">&quot;scores&quot;</span>], state)
+
+    base_ce = <span class="py-literal">0.</span>
+    <span class="py-keyword">if</span> dense_weight != <span class="py-literal">0</span>:
+        prob = out[<span class="py-string">&quot;base&quot;</span>].<span class="py-call">gather</span>(-<span class="py-literal">1</span>, y[..., <span class="py-literal">None</span>]).<span class="py-call">squeeze</span>(-<span class="py-literal">1</span>)
+        nll = -prob.<span class="py-call">clamp_min</span>(<span class="py-literal">1e-30</span>).<span class="py-call">log</span>()
+        sums = torch.<span class="py-call">zeros_like</span>(counts).<span class="py-call">scatter_add_</span>(<span class="py-literal">1</span>, y, nll)
+        class_means = sums / counts.<span class="py-call">clamp_min</span>(<span class="py-literal">1</span>)             <span class="py-comment"># [B,6], absent = 0</span>
+        per_window = class_means.<span class="py-call">sum</span>(<span class="py-literal">1</span>) / observed.<span class="py-call">sum</span>(<span class="py-literal">1</span>)    <span class="py-comment"># only count present labels</span>
+        base_ce = per_window.<span class="py-call">mean</span>()
+
+    loss = window_ce + dense_weight * base_ce
+    <span class="py-keyword">return</span> loss, torch.<span class="py-call">bincount</span>(state, minlength=<span class="py-literal">N_STATES</span>)
+
+@torch.<span class="py-call">no_grad</span>()
+<span class="py-keyword">def</span> <span class="py-call">fit_offsets</span>(scores, target, tol=<span class="py-literal">1e-6</span>, max_steps=<span class="py-literal">500</span>):
+    <span class="py-comment"># Cached unadjusted logits [N,32]. Length masks are already -inf.</span>
+    <span class="py-keyword">if</span> scores.ndim != <span class="py-literal">2</span> <span class="py-keyword">or</span> scores.<span class="py-call">size</span>(<span class="py-literal">1</span>) != <span class="py-literal">N_STATES</span> <span class="py-keyword">or</span> scores.<span class="py-call">size</span>(<span class="py-literal">0</span>) == <span class="py-literal">0</span>:
+        <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected a nonempty [windows,states] cache.&quot;</span>)
+    t = target.<span class="py-call">to</span>(device=scores.device, dtype=torch.float64)
+    <span class="py-keyword">if</span> t.shape != (<span class="py-literal">N_STATES</span>,) <span class="py-keyword">or</span> (t &lt; <span class="py-literal">0</span>).<span class="py-call">any</span>() <span class="py-keyword">or</span> <span class="py-keyword">not</span> torch.<span class="py-call">isclose</span>(t.<span class="py-call">sum</span>(), t.<span class="py-call">new_tensor</span>(<span class="py-literal">1.</span>)):
+        <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Expected nonnegative state frequencies summing to one.&quot;</span>)
+    t = t / t.<span class="py-call">sum</span>()
+    keep = t &gt; <span class="py-literal">0</span>
+    z = scores[:, keep].<span class="py-call">double</span>()
+    <span class="py-keyword">if</span> <span class="py-keyword">not</span> torch.<span class="py-call">isfinite</span>(z.<span class="py-call">amax</span>(<span class="py-literal">1</span>)).<span class="py-call">all</span>() <span class="py-keyword">or</span> <span class="py-keyword">not</span> torch.<span class="py-call">isfinite</span>(z.<span class="py-call">amax</span>(<span class="py-literal">0</span>)).<span class="py-call">all</span>():
+        <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Invalid logits or no support for a window or target state.&quot;</span>)
+
+    b = torch.<span class="py-call">zeros_like</span>(t[keep])
+    <span class="py-keyword">for</span> _ <span class="py-keyword">in</span> <span class="py-call">range</span>(max_steps):
+        log_p = (z + b).<span class="py-call">log_softmax</span>(dim=<span class="py-literal">1</span>)
+        log_mean = log_p.<span class="py-call">logsumexp</span>(dim=<span class="py-literal">0</span>) - math.<span class="py-call">log</span>(<span class="py-call">len</span>(z))
+        <span class="py-keyword">if</span> (log_mean.<span class="py-call">exp</span>() - t[keep]).<span class="py-call">abs</span>().<span class="py-call">max</span>() &lt;= tol:
+            offsets = torch.<span class="py-call">full_like</span>(t, -torch.inf)       <span class="py-comment"># mask zero targets</span>
+            offsets[keep] = b
+            <span class="py-keyword">return</span> offsets
+        b += t[keep].<span class="py-call">log</span>() - log_mean
+        b -= b.<span class="py-call">mean</span>()
+    <span class="py-keyword">raise</span> <span class="py-type">ValueError</span>(<span class="py-string">&quot;Frequency fit did not converge. Check support and step limit.&quot;</span>)
+
+<span class="py-comment"># Slice a target window from the frozen encoder output. y labels this slice.</span>
+<span class="py-literal">H</span> = encoder_states[:, start:stop].<span class="py-call">detach</span>()
+e = species_embeddings[species_ids].<span class="py-call">to</span>(<span class="py-literal">H</span>.device).<span class="py-type">float</span>()    <span class="py-comment"># [B,E]</span>
+config = <span class="py-type">HeadConfig</span>()
+head = <span class="py-type">GenomicHead</span>(<span class="py-literal">H</span>.<span class="py-call">size</span>(-<span class="py-literal">1</span>), e.<span class="py-call">size</span>(-<span class="py-literal">1</span>), config).<span class="py-call">to</span>(<span class="py-literal">H</span>.device)
+parameter_count = <span class="py-call">sum</span>(p.<span class="py-call">numel</span>() <span class="py-keyword">for</span> p <span class="py-keyword">in</span> head.<span class="py-call">parameters</span>() <span class="py-keyword">if</span> p.requires_grad)
+loss, batch_counts = <span class="py-call">training_loss</span>(head, <span class="py-literal">H</span>, e, y)
+loss.<span class="py-call">backward</span>()
+<span class="py-comment"># Save config, state ordering and accumulated training counts with the model.</span>
+<span class="py-comment"># Check support for rare and unseen states before choosing targets.</span>
+
+head.<span class="py-call">eval</span>()
+<span class="py-keyword">with</span> torch.<span class="py-call">no_grad</span>():
+    out = <span class="py-call">head</span>(<span class="py-literal">H</span>, e)                         <span class="py-comment"># pass alpha=0.0 to bypass the gate</span>
+    cds_and_utr = out[<span class="py-string">&quot;joint&quot;</span>][:, <span class="py-literal">3</span>::<span class="py-literal">4</span>].<span class="py-call">sum</span>(-<span class="py-literal">1</span>)               <span class="py-comment"># both low bits on</span>
+    <span class="py-comment"># Optional: cache head(batch, embeddings)[&quot;scores&quot;] across representative windows.</span>
+    <span class="py-comment"># b = fit_offsets(torch.cat(cached_batches), target_freq)</span>
+    <span class="py-comment"># out = head(H, e, offsets=b, dense=True, mask_to_map=True)</span>
+</code></pre>
+  </div>
+</article>
+
+<article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
+  <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
+  <p>Optimize inference for screening whole genomes across species. The backbone should process long stretches of DNA quickly while preserving enough information at each nucleotide to recognize short features.</p>
+  <details class="arch-brief">
+    <summary>Design brief</summary>
     <ul>
-      <li><b>Update.</b> Start b at zero. Repeatedly add log(target frequency / current mean probability) and center the finite offsets. Stop at the error tolerance. Set zero-target logits to −∞ and flag states with little training support.</li>
-      <li><b>Very short windows.</b> A single base can have only one label, so a one-base window cannot contain both <code>cds</code> and <code>utr</code>. The code gives impossible combinations zero probability. With five or more bases, all 32 combinations are allowed.</li>
-      <li><b>Feasibility.</b> Any strictly positive target is attainable when every state is allowed on every window. Otherwise check the residual and report an infeasible or unconverged fit.</li>
-      <li><b>Known priors.</b> If only state frequencies change, use b<sub>j</sub> = log(π<sub>target,j</sub> / π<sub>train,j</sub>). This assumes calibrated predictions and positive effective training frequencies. Finite-sample frequencies may differ from the targets.</li>
+      <li><b>Throughput.</b> Compare bases processed per second and peak memory at comparable annotation accuracy. Use the same hardware and context lengths.</li>
+      <li><b>Resolution.</b> Support roughly 131 kb of context. Return one contextual state per nucleotide so the classifier can score variable-length windows within it.</li>
+      <li><b>Model choice.</b> Start with bidirectional masked prediction. Test whether a hybrid with causal training improves generative performance enough to justify its inference cost on unseen species.</li>
     </ul>
   </details>
 
-  <p><b>Species holdouts.</b> For in-distribution (ID) development, hold out species in represented lineages and tune thresholds and sampling weights. For out-of-distribution (OD) testing, hold out whole target clades, including close relatives. Exclude both groups from all training and freeze choices before OD testing.</p>
-  <p>Evaluate each class as a separate binary question. Where possible, match ID and OD examples by distance to the nearest training species labeled for that class. Report unmatched distances, annotation coverage and window lengths by class and clade.</p>
+  <h3>Model design</h3>
+  <figure class="lm-figure">
+    <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>Masked language modeling (MLM) only</span></figcaption>
+    <div class="lm-lane">
+      <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
+      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
+      <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
+    </div>
+    <div class="lm-legend"><b>Inside every block</b> &nbsp; → forward and ← reverse share weights. Realign by base, then compute <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. One mixture of experts (MoE) processes the mean before the next block.</div>
+  </figure>
 
-  <details class="head-code"><summary>PyTorch example</summary>
-    <p>The example batches unpadded windows of the same length per call. L can change between calls. Setting <code>dense_weight=0</code> trains only the window classifier. Reserve index 0 for <code>neutral</code>. Append new functional labels to preserve all existing class IDs and bitmasks. Each added class doubles the number of joint states.</p>
-    <pre><code>from dataclasses import dataclass
-import math
-import torch
-from torch import nn
-from torch.nn import functional as F
+  <figure class="lm-figure">
+    <figcaption><strong>Hybrid · Mamba + NSA Transformer + MoE</strong><span>1:1 layer ratio shown · configurable</span></figcaption>
+    <div class="lm-lane">
+      <div class="lm-label"><b>MLM · 1 − r</b><small>Masked input</small></div>
+      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-nsa">NSA →</b><b class="mix-nsa">NSA ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
+      <div class="lm-end">Repeat the pair<small>Predict masked bases</small></div>
+    </div>
+    <div class="lm-lane">
+      <div class="lm-label"><b>CLM · r</b><small>Causal input</small></div>
+      <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
+      <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
+    </div>
+    <div class="lm-legend"><b>One stack, two training paths.</b> Native sparse attention (NSA) follows the same two-pass rule as Mamba. For causal language modeling (CLM), each block runs forward. At position i it can use only bases 1 through i. There is no reverse pass or mean.</div>
+  </figure>
 
-TYPES = (&quot;cds&quot;, &quot;utr&quot;, &quot;promoter&quot;, &quot;enhancer&quot;, &quot;ncrna&quot;)
-CLASSES = (&quot;neutral&quot;,) + TYPES  # base IDs and marginal columns
-N_TYPES = len(TYPES)
-N_STATES = 1 &lt;&lt; N_TYPES
-
-@dataclass(frozen=True)
-class HeadConfig:
-    num_queries: int = 8          # M, query count
-    projection_width: int = 128   # d, projection width
-    alpha: float = 0.25           # maximum deviation of each scale from 1
-    bypass_prob: float = 0.10     # per window, during training only
-
-class GenomicHead(nn.Module):
-    def __init__(self, width, phylo_width, config=HeadConfig()):
-        super().__init__()
-        self.config = config
-        M, d = config.num_queries, config.projection_width
-        if min(M, d, phylo_width) &lt; 1 or not 0 &lt;= config.bypass_prob &lt;= 1:
-            raise ValueError(&quot;Invalid dimensions or gate bypass probability.&quot;)
-        self.phylo = nn.Linear(phylo_width, d, bias=False)
-        nn.init.zeros_(self.phylo.weight)                   # start with g = 1
-        self.norm = nn.LayerNorm(width)
-        self.key = nn.Linear(width, d, bias=False)
-        self.value = nn.Linear(width, d, bias=False)
-        self.query = nn.Parameter(torch.randn(M, d) * 0.02)
-        self.readout = nn.Linear(M * d, N_STATES)  # one row per complete joint state
-        self.base = nn.Linear(d, len(CLASSES))
-
-        ids = torch.arange(N_STATES)[:, None]
-        bits = ((ids &gt;&gt; torch.arange(N_TYPES)) &amp; 1).float()
-        self.register_buffer(&quot;states&quot;, torch.cat((ids == 0, bits), dim=1))
-
-    def gate(self, e, alpha):
-        alpha = self.config.alpha if alpha is None else alpha
-        if not 0 &lt;= alpha &lt;= 1:
-            raise ValueError(&quot;Expected alpha between 0 and 1.&quot;)
-        if alpha == 0:
-            return 1.0
-        delta = alpha * self.phylo(e.detach()).tanh()       # [B,d]
-        if self.training:
-            keep = torch.rand(len(e), 1, device=e.device) &gt;= self.config.bypass_prob
-            delta = delta * keep
-        return 1 + delta[:, None, :]                        # [B,1,d]
-
-    def forward(self, H, e, dense=False, offsets=None, mask_to_map=False, alpha=None):
-        # H [B,L,D] contains scored bases. e [B,E] gives one embedding per window.
-        if e.shape != (len(H), self.phylo.in_features):
-            raise ValueError(&quot;Expected one species embedding per window.&quot;)
-        length = H.size(1)
-        if length == 0:
-            raise ValueError(&quot;Empty target window.&quot;)
-        X = self.norm(H)
-        K, V = self.key(X), self.value(X)
-        attn = self.query @ K.transpose(1, 2) / K.size(-1)**0.5
-        A = attn.float().softmax(-1)                        # [B,M,L]
-        S = A.to(V.dtype) @ V                               # [B,M,d]
-        g = self.gate(e, alpha)
-        h = (S * g).flatten(1)                              # [B,M*d]
-        scores = self.readout(h).float()                    # [B,32]
-        if length &lt; N_TYPES:  # One label per base limits how many types fit.
-            impossible = self.states[:, 1:].sum(1) &gt; length
-            scores = scores.masked_fill(impossible, -torch.inf)
-        if offsets is not None:
-            if self.training or offsets.shape != (N_STATES,):
-                raise ValueError(&quot;Offsets require eval mode and one entry per state.&quot;)
-            scores = scores + offsets.to(scores)
-            if not torch.isfinite(scores.amax(dim=1)).all():
-                raise ValueError(&quot;Invalid offsets or no allowed state for a window.&quot;)
-        joint = scores.softmax(-1)                          # [B,32]
-        marginal = joint @ self.states.float()              # [B,6]
-        calls = self.states[scores.argmax(-1)].bool()        # joint MAP
-        base = None
-        if dense:
-            r = self.base(V * g).float().softmax(-1)         # [B,L,6]
-            # Keep the gradient path from base CE to the joint window logits.
-            ceiling = marginal[:, 1:].clamp(max=1.)
-            if mask_to_map:
-                ceiling = ceiling * calls[:, 1:]
-            positive = r[..., 1:] * ceiling[:, None, :]
-            neutral = r[..., :1] + (r[..., 1:] - positive).sum(-1, keepdim=True)
-            base = torch.cat((neutral, positive), dim=-1)
-        return dict(scores=scores, joint=joint, marginal=marginal, calls=calls,
-                    base=base)
-
-def training_loss(head, H, e, y, dense_weight=1.):
-    # y [B,L] is int64. ID 0 is neutral. Functional ID k sets bit k-1.
-    out = head(H, e, dense=(dense_weight != 0))
-    counts = out[&quot;scores&quot;].new_zeros(y.size(0), len(CLASSES))
-    counts.scatter_add_(1, y, torch.ones_like(y, dtype=counts.dtype))
-    observed = counts &gt; 0
-    present = observed[:, 1:]
-    state = (present.long() &lt;&lt; torch.arange(N_TYPES, device=y.device)).sum(1)
-    window_ce = F.cross_entropy(out[&quot;scores&quot;], state)
-
-    base_ce = 0.
-    if dense_weight != 0:
-        prob = out[&quot;base&quot;].gather(-1, y[..., None]).squeeze(-1)
-        nll = -prob.clamp_min(1e-30).log()
-        sums = torch.zeros_like(counts).scatter_add_(1, y, nll)
-        class_means = sums / counts.clamp_min(1)             # [B,6], absent = 0
-        per_window = class_means.sum(1) / observed.sum(1)    # only count present labels
-        base_ce = per_window.mean()
-
-    loss = window_ce + dense_weight * base_ce
-    return loss, torch.bincount(state, minlength=N_STATES)
-
-@torch.no_grad()
-def fit_offsets(scores, target, tol=1e-6, max_steps=500):
-    # Cached unadjusted logits [N,32]. Length masks are already -inf.
-    if scores.ndim != 2 or scores.size(1) != N_STATES or scores.size(0) == 0:
-        raise ValueError(&quot;Expected a nonempty [windows,states] cache.&quot;)
-    t = target.to(device=scores.device, dtype=torch.float64)
-    if t.shape != (N_STATES,) or (t &lt; 0).any() or not torch.isclose(t.sum(), t.new_tensor(1.)):
-        raise ValueError(&quot;Expected nonnegative state frequencies summing to one.&quot;)
-    t = t / t.sum()
-    keep = t &gt; 0
-    z = scores[:, keep].double()
-    if not torch.isfinite(z.amax(1)).all() or not torch.isfinite(z.amax(0)).all():
-        raise ValueError(&quot;Invalid logits or no support for a window or target state.&quot;)
-
-    b = torch.zeros_like(t[keep])
-    for _ in range(max_steps):
-        log_p = (z + b).log_softmax(dim=1)
-        log_mean = log_p.logsumexp(dim=0) - math.log(len(z))
-        if (log_mean.exp() - t[keep]).abs().max() &lt;= tol:
-            offsets = torch.full_like(t, -torch.inf)       # mask zero targets
-            offsets[keep] = b
-            return offsets
-        b += t[keep].log() - log_mean
-        b -= b.mean()
-    raise ValueError(&quot;Frequency fit did not converge. Check support and step limit.&quot;)
-
-# Slice a target window from the frozen encoder output. y labels this slice.
-H = encoder_states[:, start:stop].detach()
-e = species_embeddings[species_ids].to(H.device).float()    # [B,E]
-config = HeadConfig()
-head = GenomicHead(H.size(-1), e.size(-1), config).to(H.device)
-parameter_count = sum(p.numel() for p in head.parameters() if p.requires_grad)
-loss, batch_counts = training_loss(head, H, e, y)
-loss.backward()
-# Save config, state ordering and accumulated training counts with the model.
-# Check support for rare and unseen states before choosing targets.
-
-head.eval()
-with torch.no_grad():
-    out = head(H, e)                         # pass alpha=0.0 to bypass the gate
-    cds_and_utr = out[&quot;joint&quot;][:, 3::4].sum(-1)               # both low bits on
-    # Optional: cache head(batch, embeddings)[&quot;scores&quot;] across representative windows.
-    # b = fit_offsets(torch.cat(cached_batches), target_freq)
-    # out = head(H, e, offsets=b, dense=True, mask_to_map=True)
-</code></pre>
-  </details>
+  <h3>Training and evaluation</h3>
+  <p>The hybrid has two independent settings. The <b>layer ratio</b> determines how often the stack uses Mamba or NSA. The <b>training mix</b> determines how often it predicts the next base (fraction r) or reconstructs masked bases (1 − r). A 1:1 layer ratio leaves r open.</p>
+  <p>For each annotation task, explore two generative evaluations. One asks whether sequence likelihood distinguishes windows with and without the feature. The other asks whether independent assessment finds the requested feature in generated DNA. The scoring and conditioning methods remain open.</p>
+  <p>Use held-out development species to choose r. Compare both backbones by feature and species to see whether the hybrid improves generative performance while preserving annotation accuracy. Reserve the test clades for the final comparison.</p>
 </article>
 </template>
 </main>
@@ -1350,7 +1345,7 @@ function createSectionSidebar() {
     const bottom = window.scrollY > 0 && window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2;
     let current;
     for (const entry of entries) {
-      if (!entry.target.getClientRects().length || entry.target.matches('.head-code:not([open]) > summary')) continue;
+      if (!entry.target.getClientRects().length) continue;
       const y = entry.target.getBoundingClientRect().top;
       if (y <= line || (bottom && y < window.innerHeight)) current = entry;
     }
@@ -1399,7 +1394,7 @@ function createSectionSidebar() {
     let group, catalogue;
     // Keep the Architecture outline at section level, including the full code example.
     const model = root.querySelector('.arch-model');
-    const headings = model ? model.querySelectorAll(':scope > h3, :scope > .head-code > summary') : root.querySelectorAll(selector);
+    const headings = model ? model.querySelectorAll(':scope > h3') : root.querySelectorAll(selector);
     for (const target of headings) {
       if (target.closest('[hidden]') || !target.getClientRects().length ||
           target.matches('.at-title h2')) continue;
@@ -1631,7 +1626,7 @@ function createSectionSidebar() {
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Backbone pretraining and supervised annotation of genomic windows across species.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
+    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Evaluation policy: ID for development monitoring; OD for held-out task and assay reporting."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations"].includes(state.view);
     let subpages=[],current='',label='Section pages';
@@ -1649,8 +1644,8 @@ function createSectionSidebar() {
         return {id,name,href:'#'+params};
       });
     }else if(state.view==='architecture'){
-      current=state.archView==='classifier'?'classifier':'base';label='Architecture pages';
-      subpages=[['base','Base language model'],['classifier','Genomic annotation classifier']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
+      current=state.archView==='base'?'base':'classifier';label='Architecture pages';
+      subpages=[['classifier','Genomic annotation classifier'],['base','Base language model']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
     }else if(state.view==='splits'){
       current=state.splitAudit?'checks':state.splitDesign?'strategies':['contamination','checks'].includes(state.splitSection)?state.splitSection:state.splitSection?'strategies':'contamination';label='Splits pages';
       subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
@@ -1880,9 +1875,21 @@ function createSectionSidebar() {
   function renderOther(){
     if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc});return;}
     if(state.view==="architecture"){
-      const id=state.archView==='classifier'?'classifier':'base';
+      const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
+      const copy=$("other-view").querySelector('.copy-code');
+      if(copy)copy.addEventListener('click',async()=>{
+        const code=copy.closest('.head-code').querySelector('pre code');
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent='Copied';
+        } catch {
+          window.getSelection().selectAllChildren(code);
+          copy.textContent='Selected · copy manually';
+        }
+        setTimeout(()=>{copy.textContent='Copy code';},2200);
+      });
       return;
     }
     if(state.view==='plan'){planExplorer.render();return;}

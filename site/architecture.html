@@ -1,68 +1,23 @@
-<article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
-  <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
-  <p>Pretrain on DNA from diverse species. Use the core model for bidirectional annotation and compare a hybrid that also learns to predict the next nucleotide.</p>
-  <details class="arch-brief">
-    <summary>Design brief</summary>
-    <ul>
-      <li><b>Interface.</b> One token per nucleotide, up to roughly 131 kb of context, one contextual vector per base. Provide the annotation head with aligned states from unmasked DNA. It selects its own variable-length interval. No classification token is required.</li>
-      <li><b>Core.</b> Repeat bidirectional Mamba (Bi-Mamba) blocks with a mixture of experts (MoE). Train by masked language modeling (MLM), predicting original bases at selected positions.</li>
-      <li><b>Two-pass rule.</b> Within each bidirectional block, apply the same mixer weights to the sequence in both orders. Reverse the backward output to restore nucleotide alignment, take the elementwise arithmetic mean and run the MoE once. Pass the resulting states to the next block.</li>
-      <li><b>Hybrid.</b> Interleave Mamba and native sparse attention (NSA) Transformer blocks. Start with an alternating 1:1 schedule and make the layer ratio configurable. Both mixer types follow the two-pass rule for MLM. On causal language modeling (CLM) examples, use the same parameters in a single forward pass with no future context at any layer. Predict the next base.</li>
-      <li><b>Model selection.</b> Vary the CLM fraction independently of the layer ratio. Compare annotation and candidate generative evaluations for the same feature classes. Hold in-distribution (ID) development species and out-of-distribution (OD) test clades out of pretraining and supervised tuning. Reserve OD results for final reporting.</li>
-      <li><b>Open choices.</b> Depth, width, expert routing, the layer schedule, the CLM fraction and the generative evaluation protocol remain experimental.</li>
-    </ul>
-  </details>
-
-  <h3>Model design</h3>
-  <figure class="lm-figure">
-    <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>Masked language modeling (MLM) only</span></figcaption>
-    <div class="lm-lane">
-      <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
-      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
-    </div>
-    <div class="lm-legend"><b>Inside every block</b> &nbsp; → forward and ← reverse share weights. Realign by base, then compute <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. One mixture of experts (MoE) processes the mean before the next block.</div>
-  </figure>
-
-  <figure class="lm-figure">
-    <figcaption><strong>Hybrid · Mamba + NSA Transformer + MoE</strong><span>1:1 layer ratio shown · configurable</span></figcaption>
-    <div class="lm-lane">
-      <div class="lm-label"><b>MLM · 1 − r</b><small>Masked input</small></div>
-      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-nsa">NSA →</b><b class="mix-nsa">NSA ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat the pair<small>Predict masked bases</small></div>
-    </div>
-    <div class="lm-lane">
-      <div class="lm-label"><b>CLM · r</b><small>Causal input</small></div>
-      <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
-    </div>
-    <div class="lm-legend"><b>One stack, two training paths.</b> Native sparse attention (NSA) follows the same two-pass rule as Mamba. For causal language modeling (CLM), each block runs forward. At position i it can use only bases 1 through i. There is no reverse pass or mean.</div>
-  </figure>
-
-  <h3>Training and evaluation</h3>
-  <p>The hybrid has two independent settings. The <b>layer ratio</b> determines how often the stack uses Mamba or NSA. The <b>training mix</b> determines how often it predicts the next base (fraction r) or reconstructs masked bases (1 − r). A 1:1 layer ratio leaves r open.</p>
-  <p>For each annotation task, explore two generative evaluations. One asks whether sequence likelihood distinguishes windows with and without the feature. The other asks whether independent assessment finds the requested feature in generated DNA. The scoring and conditioning methods remain open.</p>
-  <p>Use held-out development species to choose r. Compare both backbones by feature and species to see whether the hybrid improves generative performance while preserving annotation accuracy. Reserve the test clades for the final comparison.</p>
-</article>
-
 <article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
-  <p>Screen windows across species. One joint prediction estimates whether the whole window is <code>neutral</code> and which functional classes are present. Nucleotide labels help train the window classifier. Locating those features at inference is optional.</p>
+  <p>Screen DNA windows across diverse species, including clades with little or no annotation data. The <strong>primary goal</strong> is to distinguish entirely <code>neutral</code> windows from those containing functional sequence. The <strong>secondary goal</strong> is to identify which features are present. The model should be able to say “there’s likely something functional here” even when it’s uncertain about the type.</p>
+  <p>Use these predictions to build a language-model training mixture that improves recognition across feature types and species, including those poorly represented in the original data.</p>
   <details class="arch-brief">
     <summary>Design brief</summary>
     <ul>
-      <li><b>Inputs.</b> Freeze the base model initially. Use bidirectional states from unmasked DNA by default and compare causal states with the same head. Score only the requested L positions. Flanks can inform those states but contribute no labels, attention positions or losses to the head.</li>
-      <li><b>Targets.</b> Assign one label per nucleotide in the order <code>neutral</code>, <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code>, <code>ncrna</code>. One base establishes presence. Encode functional class k ≥ 1 as bit k − 1. State 0 is exclusively <code>neutral</code>. Its meaning depends on annotation coverage.</li>
-      <li><b>Window predictor.</b> Normalize the nucleotide states and project keys and values to width 128. Eight free queries attend to the entire scored interval. Scale each summary by the same species gate, flatten and project to 32 logits. One softmax scores the exact combinations. Derive class probabilities by summation.</li>
-      <li><b>Species conditioning.</b> Project a fixed external species embedding to 128 scales using g = 1 + α tanh(W e). Start W at zero, set α = 0.25 and bypass the gate on 10% of training windows. Set α = 0 to disable conditioning.</li>
-      <li><b>Dense supervision.</b> Apply a six-way linear softmax to the same scaled value vectors. Multiply each functional score by its window marginal and assign the remainder to <code>neutral</code>. Backpropagate through both factors. Add window cross-entropy to weighted nucleotide cross-entropy, averaging first within each observed label, then across labels, then across windows.</li>
-      <li><b>Deployment.</b> Skip the nucleotide readout for screening. Keep any fitted state offsets separate. Use reliable binary evaluations on unseen species to guide sampling across classes and species. Keep final test clades out of all training and tuning.</li>
+      <li><b>Window labels.</b> Predict any combination of <code>cds</code>, <code>utr</code>, <code>promoter</code>, <code>enhancer</code>, and <code>ncrna</code>. Each nucleotide has one label. Even a one-base overlap makes the window positive for that feature. A window is <code>neutral</code> only when every base is <code>neutral</code>. This designation is limited by the five classes and their annotation coverage.</li>
+      <li><b>Fast screening.</b> Compute window probabilities directly, without running a nucleotide classifier. Support variable-length windows. Flanking sequence can inform the prediction, but only features inside the requested interval count.</li>
+      <li><b>Dense supervision.</b> Use nucleotide labels to help the window classifier learn more from each training example. Balance their contribution so long features and stretches of <code>neutral</code> DNA don’t overwhelm short features. An isolated high nucleotide score should never determine the window call.</li>
+      <li><b>Optional localization.</b> When positions matter, return nucleotide probabilities consistent with the window prediction. A feature can be confidently present even when its location is uncertain.</li>
+      <li><b>Cross-species transfer.</b> Use externally supplied phylogenetic information to help interpret sequence evidence. Allow its influence to be reduced or disabled for poorly represented lineages. Sparse annotation alone is weak evidence that a feature is rare.</li>
+      <li><b>Probabilities and sampling.</b> Model which features occur together without assuming independence. Allow post-training adjustment for differences in prevalence, especially a higher fraction of <code>neutral</code> windows at deployment. Keep estimated biological prevalence separate from the sampling proportions chosen for training.</li>
+      <li><b>Evaluation.</b> Exclude held-out species from both pretraining and classifier training. Use unseen species from represented lineages for development and reserve entire target clades for final testing. Evaluate <code>neutral</code> and each feature separately, using reliable labels and comparable evolutionary distances where possible.</li>
     </ul>
   </details>
 
   <h3>Model design</h3>
   <p>Each base has one label. The five functional labels are <code>cds</code> (protein-coding sequence), <code>utr</code> (5′ or 3′ untranslated region), <code>promoter</code> (transcription initiation), <code>enhancer</code> (increased transcription) and <code>ncrna</code> (noncoding RNA). A base with none of these annotations is <code>neutral</code>.</p>
-  <p>One base establishes a functional label for the window. Only an entirely <code>neutral</code> window gets state 0. The other 31 states encode combinations of functional labels. Sparse annotation can make a functional window appear <code>neutral</code>.</p>
+  <p>The window classifier scores 32 states jointly. State 0 is exclusively <code>neutral</code>. The other 31 states represent all nonempty combinations of the five features. Their total probability, 1 − P₀, measures confidence that at least one feature is present.</p>
 
 <figure class="query-net" aria-label="Phylogenetic feature gate, shared value projection and learned attention queries with 32 joint window states and an optional nucleotide classifier">
   <figcaption><strong>Joint window classifier</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span></figcaption>
@@ -139,26 +94,10 @@
   <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. This bound applies only to the scales. Set α = 0 to disable conditioning. The gate leaves attention weights unchanged, so screening can scale the eight summaries without scaling every nucleotide vector.</p>
   <p><b>Dense supervision.</b> For a functional base i labeled k, −log p<sub>ik</sub> = −log r<sub>ik</sub> − log m<sub>k</sub>. The local term updates shared features even where attention is weak. The marginal term trains the readout and attention once per observed class after averaging. At a <code>neutral</code> base, a high local score can push a class’s window probability down even if it occurs elsewhere.</p>
 
-  <h3>Inference and evaluation</h3>
-  <p><b>Window calls.</b> Use P₀ for <code>neutral</code> and 1 − P₀ for any functional class. The most probable state gives one compatible set of labels. To ask whether two labels occur together, sum over every state containing both.</p>
-  <p>For example, suppose a window has 50% probability of exactly <code>cds</code> + <code>utr</code>, 30% of those two plus <code>promoter</code>, and 20% of <code>neutral</code>. The probability that both <code>cds</code> and <code>utr</code> are present is 80%.</p>
-  <p><b>Localization.</b> Run the nucleotide readout only when positions matter. A functional class’s window probability caps its score at every base. For a hard assignment, optionally suppress classes absent from the chosen state. A positive window can still have uncertain locations.</p>
-  <p><b>Frequency matching.</b> Fix α and cache logits on representative deployment windows. Fit one offset per joint state to match its average predicted probability to a target frequency. Save the offsets separately and refit if α changes. Matching frequencies cannot establish calibration in a new clade. Use sampling quotas for exact counts.</p>
-  <details class="arch-note">
-    <summary>Offset fitting details</summary>
-    <ul>
-      <li><b>Update.</b> Start b at zero. Repeatedly add log(target frequency / current mean probability) and center the finite offsets. Stop at the error tolerance. Set zero-target logits to −∞ and flag states with little training support.</li>
-      <li><b>Very short windows.</b> A single base can have only one label, so a one-base window cannot contain both <code>cds</code> and <code>utr</code>. The code gives impossible combinations zero probability. With five or more bases, all 32 combinations are allowed.</li>
-      <li><b>Feasibility.</b> Any strictly positive target is attainable when every state is allowed on every window. Otherwise check the residual and report an infeasible or unconverged fit.</li>
-      <li><b>Known priors.</b> If only state frequencies change, use b<sub>j</sub> = log(π<sub>target,j</sub> / π<sub>train,j</sub>). This assumes calibrated predictions and positive effective training frequencies. Finite-sample frequencies may differ from the targets.</li>
-    </ul>
-  </details>
-
-  <p><b>Species holdouts.</b> For in-distribution (ID) development, hold out species in represented lineages and tune thresholds and sampling weights. For out-of-distribution (OD) testing, hold out whole target clades, including close relatives. Exclude both groups from all training and freeze choices before OD testing.</p>
-  <p>Evaluate each class as a separate binary question. Where possible, match ID and OD examples by distance to the nearest training species labeled for that class. Report unmatched distances, annotation coverage and window lengths by class and clade.</p>
-
-  <details class="head-code"><summary>PyTorch example</summary>
-    <p>The example batches unpadded windows of the same length per call. L can change between calls. Setting <code>dense_weight=0</code> trains only the window classifier. Reserve index 0 for <code>neutral</code>. Append new functional labels to preserve all existing class IDs and bitmasks. Each added class doubles the number of joint states.</p>
+  <h3>PyTorch example</h3>
+  <p>Batch unpadded windows of equal length per call. Set <code>dense_weight=0</code> to use only the window loss. Index 0 stays reserved for <code>neutral</code>. Appending a functional class preserves existing IDs and doubles the number of joint states.</p>
+  <div class="head-code">
+    <div class="code-bar"><span>Python · PyTorch</span><button type="button" class="copy-code" aria-live="polite">Copy code</button></div>
     <pre><code>from dataclasses import dataclass
 import math
 import torch
@@ -316,5 +255,49 @@ with torch.no_grad():
     # b = fit_offsets(torch.cat(cached_batches), target_freq)
     # out = head(H, e, offsets=b, dense=True, mask_to_map=True)
 </code></pre>
+  </div>
+</article>
+
+<article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
+  <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
+  <p>Optimize inference for screening whole genomes across species. The backbone should process long stretches of DNA quickly while preserving enough information at each nucleotide to recognize short features.</p>
+  <details class="arch-brief">
+    <summary>Design brief</summary>
+    <ul>
+      <li><b>Throughput.</b> Compare bases processed per second and peak memory at comparable annotation accuracy. Use the same hardware and context lengths.</li>
+      <li><b>Resolution.</b> Support roughly 131 kb of context. Return one contextual state per nucleotide so the classifier can score variable-length windows within it.</li>
+      <li><b>Model choice.</b> Start with bidirectional masked prediction. Test whether a hybrid with causal training improves generative performance enough to justify its inference cost on unseen species.</li>
+    </ul>
   </details>
+
+  <h3>Model design</h3>
+  <figure class="lm-figure">
+    <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>Masked language modeling (MLM) only</span></figcaption>
+    <div class="lm-lane">
+      <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
+      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
+      <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
+    </div>
+    <div class="lm-legend"><b>Inside every block</b> &nbsp; → forward and ← reverse share weights. Realign by base, then compute <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. One mixture of experts (MoE) processes the mean before the next block.</div>
+  </figure>
+
+  <figure class="lm-figure">
+    <figcaption><strong>Hybrid · Mamba + NSA Transformer + MoE</strong><span>1:1 layer ratio shown · configurable</span></figcaption>
+    <div class="lm-lane">
+      <div class="lm-label"><b>MLM · 1 − r</b><small>Masked input</small></div>
+      <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-nsa">NSA →</b><b class="mix-nsa">NSA ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
+      <div class="lm-end">Repeat the pair<small>Predict masked bases</small></div>
+    </div>
+    <div class="lm-lane">
+      <div class="lm-label"><b>CLM · r</b><small>Causal input</small></div>
+      <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
+      <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
+    </div>
+    <div class="lm-legend"><b>One stack, two training paths.</b> Native sparse attention (NSA) follows the same two-pass rule as Mamba. For causal language modeling (CLM), each block runs forward. At position i it can use only bases 1 through i. There is no reverse pass or mean.</div>
+  </figure>
+
+  <h3>Training and evaluation</h3>
+  <p>The hybrid has two independent settings. The <b>layer ratio</b> determines how often the stack uses Mamba or NSA. The <b>training mix</b> determines how often it predicts the next base (fraction r) or reconstructs masked bases (1 − r). A 1:1 layer ratio leaves r open.</p>
+  <p>For each annotation task, explore two generative evaluations. One asks whether sequence likelihood distinguishes windows with and without the feature. The other asks whether independent assessment finds the requested feature in generated DNA. The scoring and conditioning methods remain open.</p>
+  <p>Use held-out development species to choose r. Compare both backbones by feature and species to see whether the hybrid improves generative performance while preserving annotation accuracy. Reserve the test clades for the final comparison.</p>
 </article>

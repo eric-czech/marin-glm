@@ -64,7 +64,7 @@ function createSectionSidebar() {
     const bottom = window.scrollY > 0 && window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2;
     let current;
     for (const entry of entries) {
-      if (!entry.target.getClientRects().length || entry.target.matches('.head-code:not([open]) > summary')) continue;
+      if (!entry.target.getClientRects().length) continue;
       const y = entry.target.getBoundingClientRect().top;
       if (y <= line || (bottom && y < window.innerHeight)) current = entry;
     }
@@ -113,7 +113,7 @@ function createSectionSidebar() {
     let group, catalogue;
     // Keep the Architecture outline at section level, including the full code example.
     const model = root.querySelector('.arch-model');
-    const headings = model ? model.querySelectorAll(':scope > h3, :scope > .head-code > summary') : root.querySelectorAll(selector);
+    const headings = model ? model.querySelectorAll(':scope > h3') : root.querySelectorAll(selector);
     for (const target of headings) {
       if (target.closest('[hidden]') || !target.getClientRects().length ||
           target.matches('.at-title h2')) continue;

@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import sqlite3
 from coverage_data import export_coverage
+from architecture_code import render_architecture
 
 ROOT=Path(__file__).resolve().parents[1]
 INSERT_ORDER=['metadata','sources','papers','evidence','models','model_properties','model_summaries','populations','categories','metrics',
@@ -222,7 +223,7 @@ def build():
     temporary.replace(ROOT/'data/catalogue.sqlite')
     compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     template=(ROOT/'site/template.html').read_text()
-    template=template.replace('__ARCHITECTURE_HTML__',(ROOT/'site/architecture.html').read_text())
+    template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
     script='\n'.join((ROOT/path).read_text() for path in ['site/coverage.js','site/splits.js','site/plan.js','site/annotations.js','site/sidebar.js','site/app.js'])
     style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css'])
     annotation_data=json.dumps(json.loads((ROOT/'data/annotation-atlas.json').read_text()),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')

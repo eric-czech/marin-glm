@@ -22,14 +22,16 @@ with sync_playwright() as p:
 
     visit('architecture&archView=classifier')
     assert nav.locator('button').all_text_contents() == [
-        'Model design', 'Inference and evaluation', 'PyTorch example']
+        'Model design', 'PyTorch example']
+    expect(page.locator('.head-code pre')).to_be_visible()
+    expect(page.locator('.head-code .py-keyword').first).to_have_text('from')
     button('PyTorch example').click()
-    assert page.locator('.head-code').evaluate('e => e.open')
+    expect(current).to_have_text('PyTorch example')
     button('Model design').focus()
     page.keyboard.press('Enter')
     expect(current).to_have_text('Model design')
     assert page.evaluate('document.activeElement.textContent') == 'Model design'
-    for title in ('Inference and evaluation','Model design'):
+    for title in ('PyTorch example','Model design'):
         page.get_by_role('heading',name=title,exact=True).evaluate('e=>e.scrollIntoView()')
         expect(current).to_have_text(title)
     toggle.click()
@@ -69,9 +71,9 @@ with sync_playwright() as p:
     expect(toggle).to_be_focused()
     expect(nav).to_be_hidden()
     toggle.click()
-    button('Inference and evaluation').click()
+    button('PyTorch example').click()
     expect(nav).to_be_hidden()
-    expect(page.locator('#outline-location')).to_have_text('Inference and evaluation')
+    expect(page.locator('#outline-location')).to_have_text('PyTorch example')
     assert page.evaluate('document.activeElement.getBoundingClientRect().top') >= toggle.bounding_box()['height']
     toggle.click()
     nav.get_by_role('link',name='Base language model').click()
