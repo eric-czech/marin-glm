@@ -1,0 +1,6 @@
+exclude:
+  - data/support/local
+  - data/support/cache
+  - data/project.sqlite
+  - data/project.sqlite.base
+  - data/project.sqlite.gz

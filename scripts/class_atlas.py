@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-LOCAL = ROOT / "research/artifacts"
+LOCAL = ROOT / "data/support/local/archives"
 
 
 def load(p):
@@ -86,9 +86,9 @@ def rebuild(cache, old_ages):
     S = a["species"]
     rec = {s["tax"]: s for s in S.values()}
     held = {t for t, s in rec.items() if s.get("owner")}
-    reg = load(DATA / "genomic-classes.json")
+    reg = load(DATA / "support/site/genomic-classes.json")
     features = a["features"] = [c["id"] for c in reg["classes"][1:]]
-    taxonomy = load(DATA / "project-taxonomy.json")
+    taxonomy = load(DATA / "support/site/project-taxonomy.json")
 
     def branch(t):
         return taxonomy["units"][rec[t]["unit"]]["branch"]
@@ -284,6 +284,6 @@ if __name__ == "__main__":
     # Keep a reviewable per-species diff and a compact, self-contained site.
     lines = ",\n".join(compact(name) + ":" + compact(data) for name, data in a["species"].items())
     a["species"] = "__SPECIES__"
-    (DATA / "annotation-atlas.json").write_text(
+    (DATA / "support/cache/annotation-atlas.json").write_text(
         compact(a).replace('"__SPECIES__"', "{\n" + lines + "\n}") + "\n"
     )

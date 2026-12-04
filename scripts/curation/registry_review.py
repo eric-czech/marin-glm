@@ -18,7 +18,7 @@ def populate(d):
         if link['paper_id']=='dna-foundation' and link['relation']!='adoption-evidence':link['evidence_id']='dnafoundation-classification-method'
     alpha_source=c.source('alphagenome-journal','Advancing regulatory variant effect prediction with AlphaGenome',
         'https://www.nature.com/articles/s41586-025-10014-0','paper','Nature 649, 1206–1218 (2026)',
-        path='research/artifacts/final-audit/other-models/alphagenome-journal.xml',
+        path='data/support/local/archives/final-audit/other-models/alphagenome-journal.xml',
         notes='Full journal XML retrieved through Europe PMC. Earlier 103-page author preprint is retained as a separate source representation.')
     alpha=c.evidence('alphagenome-final-journal',alpha_source,'Article metadata; Unifying DNA sequence-to-function model; Methods',
         'Journal publication 28 January 2026, DOI 10.1038/s41586-025-10014-0. Supervised human/mouse sequence-to-function model: 1-Mb DNA input, multiple genomic signal and splicing outputs. '+

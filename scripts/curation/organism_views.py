@@ -15,15 +15,15 @@ def curate(d):
     nodes={n['id']:n for n in d['coverage_nodes']}
     populations={p['id']:p for p in d['populations']}
     oldrows={r['id']:json.loads(r['metadata_json'])|{'populations':json.loads(r['population_ids_json'])} for r in d['coverage_rows']}
-    taxonomy=json.loads((ROOT/'data/taxonomy-inspections.json').read_text())
-    inspection_file=ROOT/'data/organism-view-inspections.json'
+    taxonomy=json.loads((ROOT/'data/support/research/catalog/taxonomy-inspections.json').read_text())
+    inspection_file=ROOT/'data/support/research/catalog/organism-view-inspections.json'
     inspection=json.loads(inspection_file.read_text())
     taxonomy_evidence={}
     for record in inspection['records']:
         sid='organism-view-taxonomy-'+str(record['tax_id']);eid=sid+'-classification'
         source=dict(id=sid,title='NCBI taxonomy: '+record['name'],kind='taxonomy',url=record['source'],
             version='NCBI Datasets v2 taxonomy',retrieved=inspection['inspected'],sha256=hashlib.sha256(inspection_file.read_bytes()).hexdigest(),
-            local_path='data/organism-view-inspections.json',availability='available',notes='Taxonomic identity and parent IDs inspected; no sequence inventory inferred.')
+            local_path='data/support/research/catalog/organism-view-inspections.json',availability='available',notes='Taxonomic identity and parent IDs inspected; no sequence inventory inferred.')
         evidence=dict(id=eid,source_id=sid,locator='Taxonomy node: organism_name, rank and lineage; retained inspection manifest',url=record['source'],basis='documentation',
             statement=f"Taxon {record['tax_id']} is {record['name']} ({record['rank']}); parent taxon IDs: {', '.join(map(str,record['parents']))}. Used for organism placement and display ancestry, not as evidence of an evaluation's organism inventory.",inspected=inspection['inspected'])
         for table,value in [('sources',source),('evidence',evidence)]:
@@ -247,7 +247,7 @@ def curate(d):
 
 
 if __name__=='__main__':
-    file=ROOT/'data/catalogue.json'
+    file=ROOT/'data/support/cache/catalogue.json'
     data=curate(json.loads(file.read_text()))
     file.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('Authored organism views:',collections.Counter(r['view'] for r in data['coverage_rows']))

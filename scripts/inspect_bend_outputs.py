@@ -11,7 +11,7 @@ import hashlib
 import json
 
 ROOT=Path(__file__).resolve().parents[1]
-CACHE=ROOT/'research/artifacts/splice-audit'
+CACHE=ROOT/'data/support/local/archives/splice-audit'
 
 
 def inspect():
@@ -51,5 +51,5 @@ def inspect():
 
 
 if __name__=='__main__':
-    path=ROOT/'data/bend-output-artifact-inspections.json'
+    path=ROOT/'data/support/research/catalog/bend-output-artifact-inspections.json'
     path.write_text(json.dumps(inspect(),ensure_ascii=False,indent=2)+'\n')

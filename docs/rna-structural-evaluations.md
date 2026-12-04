@@ -26,7 +26,7 @@ positions missing. Complete target tracks do not establish that every position
 is scored. Table 1 agrees with the released partition sizes; the initial counts
 in Appendix A.2.4 do not fully reconcile with them.
 
-The [inspection receipts](../data/rna-structure-inspections.json) retain hashes,
+The [inspection receipts](../data/support/research/catalog/rna-structure-inspections.json) retain hashes,
 counts, score-track checks and example duplicate row numbers. All three official
 BEACON CSVs were scanned. Seven exact strings cross training/validation; none
 cross either fitting partition and test. The paper describes random fragment

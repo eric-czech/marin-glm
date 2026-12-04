@@ -7,7 +7,7 @@ requests and pyarrow. Run explicitly from the repository root.
 import requests,concurrent.futures,io,csv,json,hashlib,collections
 import pyarrow.parquet as pq
 from pathlib import Path
-facts=json.loads(Path('data/existing-benchmark-inspections.json').read_text())['facts']['NT_GUE_FILES']
+facts=json.loads(Path('data/support/research/catalog/existing-benchmark-inspections.json').read_text())['facts']['NT_GUE_FILES']
 selected=[r for r in facts if r['file'].split('/')[0]in ['H3','H4'] or any('/emp_'+m+'/'in r['file']for m in ['H3','H4'])]
 print([(r['repo'],r['file'])for r in selected],flush=True)
 def get(r):
@@ -34,4 +34,4 @@ for mark in ['H3','H4']:
   for rr,rv in gue.items():cross.append(dict(nt_partition=l,gue_partition=rr,shared_sequence_label_rows=sum((collections.Counter(lv)&collections.Counter(rv)).values())))
  out['comparisons'][mark]=dict(nt_rows=sum(a.values()),gue_rows=sum(b.values()),nt_unique_sequences=len({s for s,l in a}),gue_unique_sequences=len({s for s,l in b}),shared_rows=sum((a&b).values()),identical_multisets=a==b,nt_only=sum((a-b).values()),gue_only=sum((b-a).values()),partition_pairs=cross,examples_nt_only=[dict(sequence_sha256=hashlib.sha256(s.encode()).hexdigest(),length=len(s),label=l)for s,l in list((a-b).keys())[:4]],examples_gue_only=[dict(sequence_sha256=hashlib.sha256(s.encode()).hexdigest(),length=len(s),label=l)for s,l in list((b-a).keys())[:4]])
  print(mark,out['comparisons'][mark],flush=True)
-Path('data/nt-gue-identity-review.json').write_text(json.dumps(out,indent=2)+'\n')
+Path('data/support/research/catalog/nt-gue-identity-review.json').write_text(json.dumps(out,indent=2)+'\n')

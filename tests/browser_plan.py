@@ -7,9 +7,9 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 data = ROOT / "data"
-atlas = json.loads((data / "annotation-atlas.json").read_text())
-choices = json.loads((data / "site-data.json").read_text())["policy_selections"]
-mapping = json.loads((data / "planning-features.json").read_text())["tasks"]
+atlas = json.loads((data / "support/cache/annotation-atlas.json").read_text())
+choices = json.loads((data / "support/cache/site-data.json").read_text())["policy_selections"]
+mapping = json.loads((data / "support/site/planning-features.json").read_text())["tasks"]
 held = {s["tax"]: s for s in atlas["species"].values() if s.get("owner") == s["tax"]}
 
 

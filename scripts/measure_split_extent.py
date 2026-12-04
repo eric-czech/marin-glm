@@ -7,10 +7,10 @@ from pathlib import Path
 import hashlib,json,collections
 import pyarrow.parquet as pq
 ROOT=Path(__file__).resolve().parents[1]
-p=ROOT/'data/split-inspections.json';d=json.loads(p.read_text());r=d['cases']['plantcad-cell']
+p=ROOT/'data/support/research/splits/split-inspections.json';d=json.loads(p.read_text());r=d['cases']['plantcad-cell']
 r['distinct_sequences']={};r['duplicate_sequence_rows']={}
 for split in ['test','validation']:
-    f=ROOT/'research/artifacts/final-audit/plantcad-ft/cell_type_specific_acr'/f'{split}-00000-of-00001.parquet'
+    f=ROOT/'data/support/local/archives/final-audit/plantcad-ft/cell_type_specific_acr'/f'{split}-00000-of-00001.parquet'
     counts=collections.Counter()
     for b in pq.ParquetFile(f).iter_batches(columns=['sequence'],batch_size=8192):
         counts.update(hashlib.sha256(s.encode()).digest() for s in b.column(0).to_pylist())

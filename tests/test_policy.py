@@ -19,8 +19,8 @@ RETIRED={'policy_collections','policy_task_decisions','policy_tasks','policy_con
 class EvaluationPolicy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.authoring=json.loads((ROOT/'data/catalogue.json').read_text())
-        cls.d=json.loads((ROOT/'data/site-data.json').read_text())
+        cls.authoring=json.loads((ROOT/'data/support/cache/catalogue.json').read_text())
+        cls.d=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         cls.selections={s['id']:s for s in cls.d['policy_selections']}
 
     def test_exact_approved_set_and_uses(self):
@@ -34,7 +34,7 @@ class EvaluationPolicy(unittest.TestCase):
 
     def test_scoped_species_and_sources(self):
         from project_index import check_slices
-        atlas=json.loads((ROOT/'data/annotation-atlas.json').read_text())
+        atlas=json.loads((ROOT/'data/support/cache/annotation-atlas.json').read_text())
         check_slices(self.d,atlas)
         self.assertEqual({(s['species_taxid'],s['distribution']) for s in self.selections.values()},
                          {(4558,'ID'),(4932,'ID'),(4081,'ID'),(3702,'OD'),(3847,'OD')})

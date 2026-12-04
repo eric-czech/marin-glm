@@ -251,7 +251,7 @@ def sources(species):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
-    parser.add_argument("--atlas", type=Path, default=ROOT / "data/annotation-atlas.json")
+    parser.add_argument("--atlas", type=Path, default=ROOT / "data/support/cache/annotation-atlas.json")
     parser.add_argument("--workers", type=int, default=5)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)

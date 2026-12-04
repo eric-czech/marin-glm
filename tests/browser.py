@@ -7,7 +7,7 @@ import math
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-DATA=json.loads((ROOT/'data/site-data.json').read_text())
+DATA=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
 TASKS={t['id']:t for t in DATA['tasks']}
 TOTAL=len(TASKS)
 OUTPUTS={t['task_id']:t['category_id'] for t in DATA['task_outputs']}

@@ -2,7 +2,7 @@ from pathlib import Path
 import json,collections,concurrent.futures
 import pyarrow.parquet as pq
 import fsspec
-root=Path('research/artifacts/final-audit/root-residual');j=json.load(open(root/'genomic-niah.json'));tree=json.load(open(root/'genomic-niah-tree.json'))
+root=Path('data/support/local/archives/final-audit/root-residual');j=json.load(open(root/'genomic-niah.json'));tree=json.load(open(root/'genomic-niah-tree.json'))
 rows=[r for r in tree if r['path'].endswith('.parquet')]
 def scan(r):
  url=f'https://huggingface.co/datasets/{j["id"]}/resolve/{j["sha"]}/{r["path"]}'
@@ -16,4 +16,4 @@ def scan(r):
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
  out=[]
  for result in pool.map(scan,rows):out.append(result);print(result['path'],result.get('rows'),result.get('error'),flush=True)
-Path('data/carbon-niah-metadata-inspections.json').write_text(json.dumps({'revision':j['sha'],'files':out},indent=2)+'\n')
+Path('data/support/research/catalog/carbon-niah-metadata-inspections.json').write_text(json.dumps({'revision':j['sha'],'files':out},indent=2)+'\n')

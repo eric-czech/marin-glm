@@ -14,42 +14,16 @@ Sources groups Models, Papers and Projects as subpages with compact tables with 
 
 ```bash
 python scripts/build.py
-python -m unittest discover -s tests -p 'test_*.py'
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.10+ and its standard library; research dependencies are not required.
+Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.11+ and its standard library; research dependencies are not required.
 
-Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`, `tests/browser_plan.py`, `tests/browser_organisms.py`, `tests/browser_sidebar.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
-
-GitHub Pages serves the repository root. The repository includes the source, generated HTML and SQLite catalog.
+For full validation install PyArrow and NumPy, run `python scripts/build.py --test-data`, then `python -m unittest discover -s tests -p 'test_*.py'`. Test fixtures are disposable and live under `data/support/cache/`. The annotation parser tests use C++17 and zlib. Browser checks require Playwright and Chromium. CI verifies the snapshot, site and public registries.
 
 ## Record structure
 
-A task is **dataset × prediction target**. Species, cell types, assay tracks, conditions, revisions and scoring procedures are linked variants or protocols. Collection membership is many-to-many. Reused tasks share one identity while retaining different source cohorts, transformations and readouts. PlantCAD2 and BOTANIC-1 maize cell-type accessibility share a target, while their reported chromosome partitions and context protocols remain distinct. Retired duplicate IDs redirect to their replacements.
-
-| Tables | Purpose |
-| --- | --- |
-| `papers`, `sources`, `evidence`, `field_evidence` | Publication/release identity, exact locators and field-level support. |
-| `models`, `model_summaries`, `model_properties`, `model_evaluations`, `model_collection_evaluations` | Model details, task-level execution and separately scoped collection participation. |
-| `evaluations`, `tasks`, `evaluation_tasks`, `variants` | Collections, dataset–target identities and source-specific variants. |
-| `protocols`, `protocol_field_reviews`, `protocol_metrics`, `counts` | Adaptation, interfaces, explicit interpretations of source-null fields, split/selection rules, metrics and qualified counts. |
-| `assay_tracks`, `task_tracks` | Individual released track identities and biological contexts without creating one task per track. |
-| `categories`, `task_categories`, `protocol_categories`, `task_outputs`, `task_feature_scopes` | Application, capability, feature and evaluated-output decisions; cited protocol-specific features can be restricted to a population. |
-| `training_stages`, `training_groups`, `training_components`, `protocol_training_components`, `protocol_collections` | Shared curriculum/data hierarchy, cited protocol/population assignments and source-specific protocol participation. |
-| `source_reviews`, `source_limits` | Completed review scope and precise unreported, unreleased, inaccessible or conflicting fields. |
-| `data_resources`, `task_resources`, `evaluation_resources` | Explicit dataset, manifest, code and result links. |
-| `project_reviews`, `projects`, `project_summaries`, `project_adoptions` | Dedicated benchmark qualification, cited scope/method comparisons and independent use. |
-| `split_strategies`, `split_protocol_strategies`, `split_designs` | Cited split definitions and source-specific protocols. |
-| `split_synthesis_*` | Strategy summary table, explanations and primary-source citations. |
-| `split_audits`, `split_audit_tasks`, `split_partitions`, `split_comparisons` | Release/cohort scope, denominators and measured separation axes. |
-| `split_audit_files`, `split_examples` | File hashes, revisions and illustrative overlapping pairs. |
-| `plan_steps`, `evaluation_policies`, `policy_selections` | Planning steps and explicit protocol/variant selections, ID/OD policy use, scope and input preparation. |
-| `coverage_nodes`, `coverage_rows`, `coverage_mappings`, `coverage_settings` | Cited taxonomy assignments and simplified presentation. |
-
-[data/schema.sql](data/schema.sql) defines keys and constraints. [data/catalogue.json](data/catalogue.json) is the committed authoring document; the build inserts it into SQLite and queries SQLite to produce the page payload. Research helpers in `scripts/curation/` are authoring operations, not a chain of migrations run during a normal build.
-
-Inspection manifests in `data/*inspections.json` preserve measured counts, checked columns, revisions and hashes. A whole-file hash, a Parquet footer hash, a metadata-column scan and a full sequence scan are different inspections and are identified as such. Raw third-party datasets and full papers are not redistributed. Ignored research caches are unnecessary for building or using the site.
+The [compressed project database](data/project.sqlite.gz) is authoritative. See the [data dictionary](docs/data.md) and [schema](data/schema.sql). GitHub Pages uses the generated HTML and small public registries. One task corresponds to a dataset and prediction target. Variants and protocols retain sample, split and scoring details. Source-specific field names below also describe the expanded in-memory representation used by older research scripts.
 
 ## Evidence and source limits
 
@@ -92,7 +66,7 @@ A marker is a task association, not an independent cohort. Species-specific feat
 
 Splits surveys random, chromosome, genomic-block, gene/homology, sequence-similarity, mutation-position, taxonomic, donor, condition, temporal and BGC/chemistry separation. Fixed zero-shot cohorts are identified separately from downstream fitting splits. Each source protocol retains its cited rule and fitting layer.
 
-Interactive figures show exact shared strings as a fraction of distinct held-out strings, and held-out windows overlapping training as a fraction of all held-out windows. Counts, denominators, units and source details come from SQLite. These measurements do not by themselves estimate pretraining contamination or score inflation. Searchable release-level checks include observed overlap, negative results on specific axes, size exclusions and unavailable cohorts. Pinned examples, file hashes, HF/GH links and CSV exports support inspection.
+Interactive figures show exact shared strings as a fraction of distinct held-out strings, and held-out windows overlapping training as a fraction of all held-out windows. Counts, denominators, units and citations come from the [Splits research files](data/support/research/splits). These measurements do not by themselves estimate pretraining contamination or score inflation. Searchable release-level checks include observed overlap, negative results on specific axes, size exclusions and unavailable cohorts. Pinned examples, file hashes, HF/GH links and CSV exports support inspection.
 
 [Measurement methods, selected results and limits](docs/splits.md). The optional `python tests/browser_splits.py` checks figures, keyboard interactions, deep links, examples, filters, CSV and mobile layout.
 
@@ -150,6 +124,6 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 ## Planning and navigation
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) marks three [published tasks](docs/evaluation-policy.md) at species and protocol resolution. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning combines focal-species annotation counts with the selected tests. The [class registry](data/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) marks three [published tasks](docs/evaluation-policy.md) at species and protocol resolution. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning combines focal-species annotation counts with the selected tests. The [class registry](data/support/site/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
 
 Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. All six main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.

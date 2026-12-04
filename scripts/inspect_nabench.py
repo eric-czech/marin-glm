@@ -7,7 +7,7 @@ import json
 import math
 
 ROOT=Path(__file__).resolve().parents[1]
-RELEASE=ROOT/'research/artifacts/final-audit/registered-nabench'
+RELEASE=ROOT/'data/support/local/archives/final-audit/registered-nabench'
 REV='99c8681ec1eab706e10ff90a5c329dcf184cc1d1'
 
 
@@ -33,7 +33,7 @@ def inspect():
     result=dict(revision=REV,manifest_rows=len(metadata),manifest_unique_ids=len(names),
         data_files=len(scans),data_rows=sum(s['rows'] for s in scans),
         manifest_ids_without_files=sorted(names-files),files_without_manifest_entries=sorted(files-names),files=scans)
-    (ROOT/'data/nabench-artifact-inspections.json').write_text(json.dumps(result,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/nabench-artifact-inspections.json').write_text(json.dumps(result,indent=2)+'\n')
     print({k:v for k,v in result.items() if k not in ('files','manifest_ids_without_files')})
 
 

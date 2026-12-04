@@ -62,14 +62,14 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <button class="secondary at-reset">Reset</button>
       </div>
       <div class="matrix-notes" aria-live="polite"></div>
-      <div class="pl-keys"><span><b>Top</b> distinct regions</span><span><b>Bottom</b> positive 2-kb windows</span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
+      <div class="pl-keys"><span class="cur-key">Curated first</span><span class="pred-key">Predicted fallback</span><span><b>Top</b> distinct regions</span><span><b>Bottom</b> positive 2-kb windows</span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
         <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
         <div class="at-caption pl-summary" role="status"></div>
       </div>
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
-          <p>Select a cell for exact counts and sources. Rounded counts come from one reference per cell, with alternatives listed separately. Native evidence can include predictions or assay candidates. For example, pig silencer labels are inferred and mouse labels come from a reporter assay. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
+          <p>Select a cell for exact counts and sources. Rounded counts come from one reference per cell, with alternatives listed separately. Curated labels take priority, even for a smaller study. Predicted labels are a separate evaluation option. Other is excluded. For example, pig silencer labels are inferred and mouse labels come from a reporter assay. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
           <p>Gene completion and promoter strength measure different outcomes from CDS and promoter presence. The published lncRNA task recognizes spliced transcripts, so it shares a column with genomic lncRNA evidence. Counts never include published test examples. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Selection policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
         </details>
         <details class="policy-selection-details"><summary>Published species selections and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore published selections</button><p>Checkbox changes affect this view only.</p></details>
@@ -84,13 +84,13 @@ function createPlanExplorer(root,{db,esc,tasks}){
     let columns,selected;
     const slices=(t,c)=>selected.filter(s=>s.species_taxid===t&&mapping.tasks[s.task_id]===c);
     function button(t,c){
-      const src=record(t).features[c.id]?.[0],matches=slices(t,c.id);
+      const src=record(t).features[c.id]?.find(e=>e.cat!=='Other'),matches=slices(t,c.id);
       if(!src&&!matches.length)return '<span class="pl-empty" title="No coverage recorded">–</span>';
-      const detail=[index.species[t].label,c.display_name,src&&sourceCounts(src),src?.m,...matches.map(s=>s.title)].filter(Boolean).join(' · ');
+      const detail=[index.species[t].label,c.display_name,src?.cat,src&&sourceCounts(src),src?.m,...matches.map(s=>s.title)].filter(Boolean).join(' · ');
       const n=src?.unit==='regions'?src.n:null,w=src?.t;
       const annotation=src?`<span>${n!=null?short.format(n):'•'}</span><small>${w!=null?(src.bound?'≥'+floorShort.format(w):short.format(w)):'–'}</small>`:'';
       const test=matches.length?`<strong class="pl-diamond">${src?'◆':'◆ '+matches.length}</strong>`:'';
-      return `<button class="${src?'pl-anno':''} ${matches.length?'pl-test':''}" data-plan-feature="${c.id}" title="${esc(detail)}" aria-label="${esc(detail)}">${annotation}${test}</button>`;
+      return `<button class="${src?'pl-anno':''} ${matches.length?'pl-test':''}" data-cat="${src?.cat||''}" data-plan-feature="${c.id}" title="${esc(detail)}" aria-label="${esc(detail)}">${annotation}${test}</button>`;
     }
     function update(resetScroll=true){
       Object.assign(filters,{stage:stage.value,branch:branch.value,published:!!only.value,query:search.value});
@@ -138,11 +138,11 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const b=event.target.closest('button[data-plan-feature]');
       if(!b)return;
       const t=+b.closest('tr').dataset.taxid,s=record(t),c=columns.find(x=>x.id===b.dataset.planFeature);
-      const sources=s.features[c.id]||[],tests=slices(t,c.id);
+      const sources=(s.features[c.id]||[]).filter(e=>e.cat!=='Other'),tests=slices(t,c.id);
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)}</small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
         ${tests.map(v=>`<h4>◆ Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><small>${resourceLinks(v)}</small>`).join('')}
-        ${sources.map((e,i)=>`<h4>${i?'Alternative annotation':'Displayed annotation'} · ${esc(e.s)}</h4>${link(e.u,e.m)}<p>${esc(sourceCounts(e)||'Counts unavailable')}</p>`).join('')}
+        ${sources.map((e,i)=>`<h4>${i?'Alternative annotation':'Displayed annotation'}</h4>${evidenceCard(e,esc)}`).join('')}
         <a href="${annotationLink(t,c.after||c.id)}">Open species in Annotations ↗</a>`;
       dialog.showModal();dialog.scrollTop=0;
     };

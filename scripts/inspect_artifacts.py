@@ -106,6 +106,6 @@ if __name__ == '__main__':
     DEST.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         rows = list(pool.map(inspect, jobs()))
-    (ROOT / 'data' / 'artifact-inspections.json').write_text(json.dumps(rows, indent=2) + '\n')
+    (ROOT / 'data' / 'support/research/catalog/artifact-inspections.json').write_text(json.dumps(rows, indent=2) + '\n')
     for row in rows:
         print(json.dumps({k: row[k] for k in ('repo', 'path', 'rows', 'gene_count', 'error') if k in row}))

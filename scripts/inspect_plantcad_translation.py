@@ -1,8 +1,8 @@
 """Full translation split/target checks; research environment only."""
 import requests,json,pathlib,concurrent.futures,collections,hashlib,math
 import pyarrow.parquet as pq
-p=pathlib.Path(__file__).resolve().parents[1];cache=p/'research/artifacts/final-audit/plantcad-ft';cache.mkdir(exist_ok=True)
-rev='de8bd9b67bb413b1502c4bf9e369ddc46180cb10';tree=json.load(open(p/'research/artifacts/final-audit/plantcad-ft-tree.json'))
+p=pathlib.Path(__file__).resolve().parents[1];cache=p/'data/support/local/archives/final-audit/plantcad-ft';cache.mkdir(exist_ok=True)
+rev='de8bd9b67bb413b1502c4bf9e369ddc46180cb10';tree=json.load(open(p/'data/support/local/archives/final-audit/plantcad-ft-tree.json'))
 files=[f for f in tree if f['path'].startswith(('cross_species_leaf_absolute_translation/','cross_species_leaf_on_off_translation/')) and f['path'].endswith('.parquet')]
 def scan(f):
  file=cache/f['path'];file.parent.mkdir(exist_ok=True)
@@ -23,4 +23,4 @@ inter={}
 for task in ['cross_species_leaf_absolute_translation','cross_species_leaf_on_off_translation']:
  inter[task]={a+'-'+b:{'gene_ids':len(by[task+'|'+a][0]&by[task+'|'+b][0]),'exact_sequences':len(by[task+'|'+a][1]&by[task+'|'+b][1])} for a,b in [('train','validation'),('train','test'),('validation','test')]}
 out={'revision':rev,'files':[r for r,g,s in results],'intersections':inter}
-(p/'data/plantcad-translation-artifact-inspections.json').write_text(json.dumps(out,indent=2)+'\n')
+(p/'data/support/research/catalog/plantcad-translation-artifact-inspections.json').write_text(json.dumps(out,indent=2)+'\n')

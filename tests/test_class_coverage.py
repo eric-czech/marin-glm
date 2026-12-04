@@ -13,7 +13,7 @@ IDS = "neutral cds 5utr 3utr intron promoter enhancer silencer trna rrna lncrna 
 
 class LabelTests(unittest.TestCase):
     def test_registry(self):
-        reg = json.loads((DATA / "genomic-classes.json").read_text())
+        reg = json.loads((DATA / "support/site/genomic-classes.json").read_text())
         self.assertEqual([r["id"] for r in reg["classes"]], IDS)
         self.assertEqual([r["index"] for r in reg["classes"]], list(range(13)))
         self.assertTrue(
@@ -77,7 +77,7 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(mapped, {1, 2, 3})
 
     def test_source_units_and_coverage(self):
-        a = json.loads((DATA / "annotation-atlas.json").read_text())
+        a = json.loads((DATA / "support/cache/annotation-atlas.json").read_text())
         self.assertEqual(a["features"], IDS[1:])
         S = a["species"]
         for s in S.values():
@@ -96,7 +96,7 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(S["Sus scrofa"]["features"]["silencer"][0]["n"], 23301)
         for n, count in [("Solanum lycopersicum", 413), ("Arabidopsis thaliana", 916)]:
             self.assertEqual(
-                next(e for e in S[n]["features"]["enhancer"] if e["k"] == "Plant STARR")["n"], count
+                next(e for e in S[n]["features"]["enhancer"] if e["provider"] == "Plant STARR-seq")["n"], count
             )
         self.assertEqual(S["Sorghum bicolor"]["features"]["promoter"][0]["t"], 12102)
         self.assertEqual(S["Oryza sativa"]["features"]["enhancer"][0]["n"], 9642)

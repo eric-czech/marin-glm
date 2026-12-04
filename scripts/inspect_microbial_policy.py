@@ -93,7 +93,7 @@ def main():
     result=dict(inspected='2026-11-29',ipro_revision=IPRO,gener_revision=GENER,phenotype_labels_revision=LABELS)
     # These strain-to-species resolutions were reviewed against NCBI taxonomy;
     # refreshing source files must preserve the curated identity decisions.
-    output=ROOT/'data/microbial-public-eval-inspections.json'
+    output=ROOT/'data/support/research/catalog/microbial-public-eval-inspections.json'
     result['ipro_taxonomy']=json.loads(output.read_text())['ipro_taxonomy']
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         result['ipro_files']=list(pool.map(ipro_file,[(i,s) for i in range(1,24) for s in ['train','test']]))
@@ -120,7 +120,7 @@ def main():
 
 def verify_phenotype_dna():
     """Read only genome-name columns from large DNA files, with range bounds."""
-    output=ROOT/'data/microbial-public-eval-inspections.json';result=json.loads(output.read_text())
+    output=ROOT/'data/support/research/catalog/microbial-public-eval-inspections.json';result=json.loads(output.read_text())
     rev=result['phenotype_dna']['revision']
     tree,_=fetch(f'https://huggingface.co/api/datasets/macwiatrak/bacbench-phenotypic-traits-dna/tree/{rev}/data?limit=1000')
     files=[r for r in json.loads(tree) if r['path'].endswith('.parquet')]

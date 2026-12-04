@@ -4,7 +4,7 @@ from collections import defaultdict
 import csv,json,yaml
 from .new_models import property
 ROOT=Path(__file__).resolve().parents[2]
-BASE=ROOT/'research/sources/plantcad'
+BASE=ROOT/'data/support/cache/sources/plantcad'
 PC='plantcad/plantcad';GC='plantcad/genecad'
 ZERO='PlantCAD2_zero_shot_tasks';FT='PlantCAD2_fine_tuning_tasks'
 REV='plantcad/genecad_revision_models'
@@ -24,7 +24,7 @@ def populate(c):
     populations(c)
     url='https://pmc.ncbi.nlm.nih.gov/articles/PMC13576720/'
     c.source('plantcad2-paper','PlantCAD2 journal article',url,'paper','Cell Genomics 6(9),101329;2026-08-07',
-             'research/papers/plantcad2.txt',notes='Published version corresponding to DOI10.1016/j.xgen.2026.101329 and PII S2666-979X(26)00191-6. Full-text JATS retrieved from Europe PMC; publisher page unavailable through web retrieval.')
+             'data/support/cache/papers/plantcad2.txt',notes='Published version corresponding to DOI10.1016/j.xgen.2026.101329 and PII S2666-979X(26)00191-6. Full-text JATS retrieved from Europe PMC; publisher page unavailable through web retrieval.')
     c.paper('plantcad2','PlantCAD2: A DNA foundation model for interpreting genomes across flowering plants','plantcad2-paper',2026,
             status='journal',scope='primary-model',doi='10.1016/j.xgen.2026.101329',date='2026-08-07')
     def pe(slug,section,statement):return c.ev('plantcad2-'+slug,'plantcad2-paper',section,statement,url=url+'#'+section)
@@ -151,7 +151,7 @@ def leaderboard(c):
     c.source('plantcad2-leaderboard','PlantCAD2 zero-shot leaderboard',
              'https://huggingface.co/spaces/plantcad/plantcad2-zeroshot-leaderboard','leaderboard',
              json.loads((BASE/api).read_text())['sha'],
-             'research/sources/plantcad/plantcad2-zeroshot-leaderboard-README.md',
+             'data/support/cache/sources/plantcad/plantcad2-zeroshot-leaderboard-README.md',
              notes='Live Space; code and CSV evidence are pinned separately.')
     e=hf(c,'plantcad2-leaderboard-results',repo,'data/results.csv',api,'leaderboard-results.csv',
          'Pinned leaderboard stores 220 score rows across 20 species-specific entries and 11 model labels. Context length and selected Evo 2 orientation are per-result fields; this release includes comparators beyond the original journal tables.',basis='data',kind='spaces')
@@ -239,7 +239,7 @@ def supervised(c,pe,card):
 def genecad(c):
     paper_url='https://pmc.ncbi.nlm.nih.gov/articles/PMC12637538/'
     c.source('genecad-paper','GeneCAD preprint v2',paper_url,'paper','2025-11-12; bioRxiv v2',
-             'research/papers/genecad.txt',notes='Full text retrieved through NCBI BioC. This version describes five-species training and a frozen encoder; the 2026 release is independently documented.')
+             'data/support/cache/papers/genecad.txt',notes='Full text retrieved through NCBI BioC. This version describes five-species training and a frozen encoder; the 2026 release is independently documented.')
     c.paper('genecad','GeneCAD: Plant Genome Annotation with a DNA Foundation Model','genecad-paper',2025,
             status='preprint v2',scope='additional-evaluation-source',doi='10.1101/2025.10.31.685877',date='2025-11-12',notes='GeneCAD is treated as a downstream PlantCAD2 annotation adaptation, not a separate primary foundation model.')
     older=c.ev('genecad-paper-methods','genecad-paper','Materials and Methods: Independent Test Set; Model Architecture; Training; Performance Evaluation Metrics',
@@ -331,7 +331,7 @@ def artifacts(c):
             variant=t+'-'+split['name'].replace('test_','')
             if variant not in c.ids['variants']:variant=None
             c.count(t,split['num_examples'],'rows','plantcad2-zero-card-ev',split=split['name'],qualifier='Pinned card count; not a new independent cohort.',variant=variant)
-    p=ROOT/'data/plantcad-artifact-inspections.json'
+    p=ROOT/'data/support/research/catalog/plantcad-artifact-inspections.json'
     if not p.exists():return
     inspections=json.loads(p.read_text())
     for i,row in enumerate(inspections):

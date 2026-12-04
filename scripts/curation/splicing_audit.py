@@ -41,15 +41,15 @@ def populate(d):
         url = f'https://github.com/Illumina/{model}/blob/{rev}/{file}'
         sid = id + '-source'
         source(sid, model + ' / ' + file, url,
-               f'research/artifacts/splice-audit/{model}/{file}', rev, 'repository-file')
+               f'data/support/local/archives/splice-audit/{model}/{file}', rev, 'repository-file')
         return ev(id, sid, f'{file}, lines {first}' + (f'–{last}' if last else ''), statement,
                   url + f'#L{first}' + (f'-L{last}' if last else ''), 'code')
 
     source('spliceai-paper', 'SpliceAI: Cell 2019 full article and STAR Methods', PDF1,
-           'research/artifacts/splice-audit/spliceai.pdf', 'Cell 176:535–548.e24; 39-page author PDF',
+           'data/support/local/archives/splice-audit/spliceai.pdf', 'Cell 176:535–548.e24; 39-page author PDF',
            notes='Primary article mirrored by the SCN2A Foundation; publication DOI 10.1016/j.cell.2018.12.015. PDF includes methods and supplemental figures.')
     source('spliceai2-paper', 'SpliceAI2: complete author manuscript', PDF2,
-           'research/artifacts/splice-audit/spliceai2.pdf', 'bioRxiv v1, 2026-10-11; 57 pages',
+           'data/support/local/archives/splice-audit/spliceai2.pdf', 'bioRxiv v1, 2026-10-11; 57 pages',
            notes='Preprint v1; DOI 10.64898/2026.10.08.757673; full text also at PMC13692246.')
     for id, title, year, date, doi, status in [
         ('spliceai', 'Predicting Splicing from Primary Sequence with Deep Learning', 2019, '2019-01-24', '10.1016/j.cell.2018.12.015', 'journal'),
@@ -142,9 +142,9 @@ def populate(d):
     prop('spliceai2','target-transform','training','Usage target transformations','Short-read site/junction targets are normalized by the gene maximum donor/acceptor count and cube-root transformed. Long-read transcript counts are normalized within gene. These are different target definitions, not interchangeable PSI measurements.',split2)
     prop('spliceai2','transcript','evaluation','Transcript benchmark scope','352 human genes on chr21/22; human-only training arms. Dominant multi-exon transcript exact splice-pattern match across first-to-last junction ±10 bp. Neither all-isoform recall nor start/end accuracy is established.',top2)
     prop('spliceai2','tissue','context','Tissue-conditioned protocol','147 RBP expression inputs; 48 tissues; full fine-tuning with 1-kb flanks and capped 64-kb sequence inputs. Different chromosome partition and inference interface from the main model.',tissue2)
-    hf = json.loads((ROOT/'research/artifacts/splice-audit/hf-model.json').read_text())
+    hf = json.loads((ROOT/'data/support/local/archives/splice-audit/hf-model.json').read_text())
     source('spliceai2-hf-manifest','SpliceAI2 model release metadata', 'https://huggingface.co/illumina-ai/SpliceAI2/tree/'+hf['sha'],
-           'research/artifacts/splice-audit/hf-tree.json', hf['sha'], 'repository-manifest',
+           'data/support/local/archives/splice-audit/hf-tree.json', hf['sha'], 'repository-manifest',
            'Public tree metadata inspected; gated model weights were not downloaded. Two multispecies 13M directories. No benchmark label/coordinate files are in this root manifest.')
     release=ev('spliceai2-release-inspection','spliceai2-hf-manifest','Public model tree API; two model directories',
         'Two multispecies checkpoints listed; weights not inspected. Source code and manuscript audited; per-benchmark data manifests, eligibility recounts and exact released human-only/tissue checkpoints are not established by the inspected root tree.','https://huggingface.co/illumina-ai/SpliceAI2/tree/'+hf['sha'],'documentation')
@@ -327,7 +327,7 @@ def populate(d):
     file='benchmarking_predictors/scripts/processing/process_spliceai_genome_outputs.py'
     url=f'https://github.com/lehner-lab/OpenSplice/blob/{rev}/{file}'
     source('opensplice-canonical-processing','OpenSplice canonical-site output processing',url,
-        'research/artifacts/splice-audit/OpenSplice/'+file,rev,'repository-file',
+        'data/support/local/archives/splice-audit/OpenSplice/'+file,rev,'repository-file',
         'Source readout inspected; neither model inference nor all assay table rows re-run in this follow-up.')
     oe=ev('opensplice-canonical-readout','opensplice-canonical-processing','Module docstring and process_spliceai_genome_file',
         'Released processing selects canonical donor/acceptor positions per exon and compares each mutant with WT. This reduces dense native scores to exon/variant-level deltas, not an isoform-reconstruction output.',url+'#L1-L16','code')
@@ -357,5 +357,5 @@ def populate(d):
 
 
 if __name__ == '__main__':
-    path=ROOT/'data/catalogue.json'
+    path=ROOT/'data/support/cache/catalogue.json'
     path.write_text(json.dumps(populate(json.loads(path.read_text())),ensure_ascii=False,indent=2)+'\n')

@@ -5,7 +5,7 @@ Downloads only bounded API rows and file metadata, never dataset files.
 from pathlib import Path
 import json,requests,concurrent.futures
 ROOT=Path(__file__).resolve().parents[1]
-p=ROOT/'data/split-inspections.json';d=json.loads(p.read_text())
+p=ROOT/'data/support/research/splits/split-inspections.json';d=json.loads(p.read_text())
 case=d['cases']['plantcad-cell'];repo=case['repo'];rev=case['revision']
 s=requests.Session();r=s.get('https://huggingface.co/api/datasets/'+repo,timeout=45);r.raise_for_status();head=r.json()['sha'];assert head==rev
 rows={}

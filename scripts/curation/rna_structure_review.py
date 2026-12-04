@@ -32,7 +32,7 @@ def curate(d):
 
 def _populate(d):
     c = Catalogue(d)
-    receipt = json.loads((ROOT/'data/rna-structure-inspections.json').read_text())
+    receipt = json.loads((ROOT/'data/support/research/catalog/rna-structure-inspections.json').read_text())
     updated = next(row['value'] for row in d['metadata'] if row['key'] == 'updated')
     c.put('metadata', dict(key='updated', value=max(updated, DATE)), ('key',))
 
@@ -85,9 +85,9 @@ def _populate(d):
         'A learned scalar-to-hidden structural projection is concatenated with nucleotide-level sequence representations before regression. Thus observed experimental structure scores are inference inputs, not just training targets or a folding-based diagnostic.', 'code', code+'model/rnalm/modeling_rnalm.py#L2058-L2189')
 
     inspection_source = source('inspection', 'RNA structural release inspection receipts',
-        'https://github.com/eric-czech/marin-glm/blob/main/data/rna-structure-inspections.json', 'inspection', DATE)
-    c.get('sources', inspection_source).update(local_path='data/rna-structure-inspections.json',
-        sha256=common.hashlib.sha256((ROOT/'data/rna-structure-inspections.json').read_bytes()).hexdigest())
+        'https://github.com/eric-czech/marin-glm/blob/cdb4bb85f9e48ec1e8c1ac4ceb587b4759bb779f/data/rna-structure-inspections.json', 'inspection', DATE)
+    c.get('sources', inspection_source).update(local_path='data/support/research/catalog/rna-structure-inspections.json',
+        sha256=common.hashlib.sha256((ROOT/'data/support/research/catalog/rna-structure-inspections.json').read_bytes()).hexdigest())
     aido_data = ev('aido-data', inspection_source, 'aido; files aido-processed_df.csv and aido-das_split.pt',
         'Complete pinned sequence metadata and integer split manifest inspected: 4223 rows partition into 4025/100/98, with no shared indices or exact sequences. Train/test share 12 released 80%-identity cluster IDs; the manifest therefore is not a disjoint holdout of those clusters. Of raw training rows, 2660 have length at most 200. The 2.02GB coordinate archive was not downloaded; no coordinate validity or chain-level organism audit is claimed.', 'data')
     beacon_data = ev('beacon-data', inspection_source, 'beacon; complete train/val/test CSVs, hashes and comparison examples',
@@ -320,6 +320,6 @@ def _split_records(c,d,receipt,a,b,p_a,p_b,aido_data,beacon_data,beacon_task,aid
 
 
 if __name__ == '__main__':
-    path=ROOT/'data/catalogue.json'
+    path=ROOT/'data/support/cache/catalogue.json'
     path.write_text(json.dumps(curate(json.loads(path.read_text())),ensure_ascii=False,indent=2)+'\n')
     print('Added two structurally conditioned RNA evaluations; policy selections preserved.')
