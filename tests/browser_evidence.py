@@ -27,11 +27,16 @@ with sync_playwright() as p:
     expect(page.locator(".source-open")).to_contain_text("Carbon-A")
     expect(cell).to_have_text("1/1")
     page.locator(".source-clear").click()
-    row.locator('[data-excluded="cds"]').click()
+    expect(page.locator(".at-matrix .at-other, .at-matrix [data-excluded]")).to_have_count(0)
+    cell.click()
+    page.locator(".excluded-list > summary").click()
+    expect(page.locator(".excluded-list")).to_have_attribute("open", "")
+    page.locator('.group-sources tr[data-provider=""] [data-lens="T4"]').click()
     expect(page.locator(".source-problems")).to_contain_text(
         "Why these records are withheld"
     )
     expect(page.locator(".excluded-list")).to_have_attribute("open", "")
+    page.locator(".source-clear").click()
     page.locator(".at-search").fill("10090")
     page.locator(".source-open").click()
     expect(pick.locator('tr[data-provider=""] button[data-lens="T123"]')).to_have_text(
