@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "parents": {
+    "window_status": "Window status",
+    "transcript_structure": "Transcript structure",
+    "regulatory_elements": "Regulatory elements",
+    "noncoding_rna": "Non-coding RNA"
+  },
+  "classes": [
+    {
+      "id": "neutral",
+      "display_name": "Neutral",
+      "parent_id": "window_status",
+      "index": 0,
+      "definition": "Confidently nonfunctional window. Missing annotations alone cannot establish this status."
+    },
+    {
+      "id": "cds",
+      "display_name": "CDS",
+      "parent_id": "transcript_structure",
+      "index": 1,
+      "definition": "Protein-coding segments of a transcript."
+    },
+    {
+      "id": "5utr",
+      "display_name": "5′ UTR",
+      "parent_id": "transcript_structure",
+      "index": 2,
+      "definition": "Exonic sequence before the coding region in transcript orientation."
+    },
+    {
+      "id": "3utr",
+      "display_name": "3′ UTR",
+      "parent_id": "transcript_structure",
+      "index": 3,
+      "definition": "Exonic sequence after the coding region in transcript orientation."
+    },
+    {
+      "id": "intron",
+      "display_name": "Intron",
+      "parent_id": "transcript_structure",
+      "index": 4,
+      "definition": "Sequence spliced out between exons of a coding or non-coding transcript."
+    },
+    {
+      "id": "promoter",
+      "display_name": "Promoter",
+      "parent_id": "regulatory_elements",
+      "index": 5,
+      "definition": "Region where transcription starts. Some sources map only the start site."
+    },
+    {
+      "id": "enhancer",
+      "display_name": "Enhancer",
+      "parent_id": "regulatory_elements",
+      "index": 6,
+      "definition": "Region that increases transcription in a particular context."
+    },
+    {
+      "id": "silencer",
+      "display_name": "Silencer",
+      "parent_id": "regulatory_elements",
+      "index": 7,
+      "definition": "Region that represses transcription in a particular context."
+    },
+    {
+      "id": "trna",
+      "display_name": "tRNA",
+      "parent_id": "noncoding_rna",
+      "index": 8,
+      "definition": "Transfer RNA"
+    },
+    {
+      "id": "rrna",
+      "display_name": "rRNA",
+      "parent_id": "noncoding_rna",
+      "index": 9,
+      "definition": "Ribosomal RNA"
+    },
+    {
+      "id": "lncrna",
+      "display_name": "lncRNA",
+      "parent_id": "noncoding_rna",
+      "index": 10,
+      "definition": "Long non-coding RNA"
+    },
+    {
+      "id": "snrna",
+      "display_name": "snRNA",
+      "parent_id": "noncoding_rna",
+      "index": 11,
+      "definition": "Small nuclear RNA"
+    },
+    {
+      "id": "snorna",
+      "display_name": "snoRNA",
+      "parent_id": "noncoding_rna",
+      "index": 12,
+      "definition": "Small nucleolar RNA"
+    }
+  ]
+}

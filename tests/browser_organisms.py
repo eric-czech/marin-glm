@@ -45,7 +45,7 @@ with sync_playwright() as p:
     assert toggle.get_attribute('aria-expanded')=='true'
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
-    assert page.locator('[data-at-row="focus-10090"] [data-feature="CDS"]').inner_text()=='1'
+    assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
     page.select_option('.at-filter','focal')
     page.select_option('.at-view','units')
     assert page.locator('tr[data-at-row]').count()==85
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     assert page.locator('tr[data-at-row]').count()==1
     assert page.locator('.at-matrix .domain-name').inner_text()=='Eukaryotes'
     assert not page.locator('.at-matrix .matrix-domain span').count()
-    page.locator('button[data-feature="Enhancer"]').click()
+    page.locator('button[data-feature="enhancer"]').click()
     assert 'Villar' in page.locator('.at-info').inner_text()
     page.locator('.at-info button[data-pick]').last.evaluate('(b)=>b.click()')
     assert page.locator('.at-species').count()==1

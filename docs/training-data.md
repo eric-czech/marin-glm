@@ -1,6 +1,6 @@
 # Training-data columns
 
-Coverage and Planning share **training stage → data group → column**. The twenty-two
+The default Evaluations projection uses **training stage → data group → column**. The twenty-two
 columns describe candidate training-mixture components. Assignments identify
 relevant sequence content, context or additional information; they do not prove
 that increasing a component's weight improves performance.
@@ -115,17 +115,7 @@ inherited as CENO-P denominators.
 
 ## Planning and release eligibility
 
-Coverage and Planning use the same default organism/column/task projection and the
-same three header levels. A Planning border requires an explicitly selected source
-**and protocol in that column**. Selecting a shared sequence-only
-task does not select its CENO-P or AlphaGenome protocol. Public gated releases
-remain eligible. The hierarchy does not select entire collections.
-
-The current policy selects Carbon's decoded genomic NIAH under **Midtraining /
-Synthetic sequence context / Synthetic long-range dependencies**. The former
-human TAD selection and mouse TAD construction annotation are no longer selected;
-their scientific definitions remain in the catalogue. BRCA2 input preparation is a
-requirement on its OD selection, not a separate construction marker.
+Planning uses the [functional class registry](../data/genomic-classes.json) and the [published test selections](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
 
 Database tables: `training_stages`, `training_groups`, `training_components`,
 `protocol_training_components`, `protocol_collections`, and `policy_selections`.

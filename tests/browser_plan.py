@@ -1,156 +1,101 @@
-"""Planning preserves default coverage and scopes the approved ID/OD policy."""
+"""Check the focal-species union, both annotation measures and scoped published tasks."""
+
 import json
 from pathlib import Path
-from playwright.sync_api import sync_playwright
 
-ROOT=Path(__file__).resolve().parents[1]
-D=json.loads((ROOT/'data/site-data.json').read_text())
-S={s['task_id']:s for s in D['policy_selections']}
-def check_sticky_headers(page):
-    wrap=page.locator('.plan-matrix-wrap')
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+data = ROOT / "data"
+atlas = json.loads((data / "annotation-atlas.json").read_text())
+choices = json.loads((data / "site-data.json").read_text())["policy_selections"]
+mapping = json.loads((data / "planning-features.json").read_text())["tasks"]
+held = {s["tax"]: s for s in atlas["species"].values() if s.get("owner") == s["tax"]}
+
+
+def sticky(page, element):
+    wrap = page.locator(element)
     wrap.scroll_into_view_if_needed()
-    result=wrap.evaluate("""w=>{
-        const rows=[...w.querySelector('thead').rows];
-        const rect=e=>e.getBoundingClientRect();
-        const start=rows.map(r=>rect(r.cells[r.cells.length-1]).top);
-        w.scrollTop=320; w.scrollLeft=500;
-        const pinned=rows.every((r,i)=>Math.abs(rect(r.cells[r.cells.length-1]).top-start[i])<1);
-        const corner=rect(w.querySelector('thead .matrix-organism'));
-        const label=rect(w.querySelector('tbody .matrix-organism.wide'));
-        const aligned=Math.abs(corner.left-label.left)<1;
-        const rail=rect(w.querySelector('.matrix-domain span'));
-        const visible=rail.top>=corner.bottom && rail.top<corner.bottom+12 && rail.left>=rect(w).left;
-        const scrolled=w.scrollTop>0 && w.scrollLeft>0;
-        w.scrollTop=0; w.scrollLeft=0;
-        return {pinned,aligned,visible,scrolled,tiers:rows.length};
+    metrics = wrap.evaluate("""w=>{
+        const tiers=[...w.querySelector('thead').rows];
+        const top=r=>r.lastElementChild.getBoundingClientRect().top;
+        const initial=tiers.map(top);
+        w.scrollTop=280;w.scrollLeft=450;
+        const rail=w.querySelector('.matrix-domain span').getBoundingClientRect();
+        const out=[tiers.length,w.scrollTop>0,tiers.every((r,i)=>Math.abs(top(r)-initial[i])<1),
+            rail.top>=w.querySelector('thead').getBoundingClientRect().bottom-1];
+        w.scrollTop=w.scrollLeft=0;
+        return out;
     }""")
-    assert result==dict(pinned=True,aligned=True,visible=True,scrolled=True,tiers=3), result
+    assert metrics == [2, True, True, True], metrics
 
 
-with sync_playwright() as p:
-    b=p.chromium.launch();page=b.new_page(viewport={'width':1920,'height':1080});errors=[];network=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    page.on('request',lambda r:network.append(r.url) if r.url.startswith(('http:','https:')) else None)
-    url=(ROOT/'index.html').as_uri()
-    page.goto(url);page.wait_for_selector('.plan-mark')
-    assert page.locator('#navigation a').all_text_contents()==['Planning','Architecture','Evaluations','Annotations','Splits','Sources']
-    assert page.locator('#navigation a[aria-current="page"]').inner_text()=='Planning'
-    assert page.locator('#page-title').inner_text()=='Planning'
-    assert 'Audit notes' not in page.locator('body').inner_text()
-    assert page.locator('.policy-table tbody tr').count()==6
-    assert '3 ID' in page.locator('.plan-summary').inner_text()
-    assert '3 OD' in page.locator('.plan-summary').inner_text()
-    assert '2 slices require overlap removal' in page.locator('.plan-summary').inner_text()
-    assert page.locator('.plan-construction-mark').count()==0
-
-    page.locator('#navigation [data-view="architecture"]').click()
-    page.get_by_role('heading',name='Architecture',exact=True).wait_for()
-    tabs=page.locator('#section-navigation')
-    assert tabs.locator('a').all_text_contents()==['Genomic annotation classifier','Base language model']
-    assert page.locator('.head-architecture figure').is_visible()
-    tabs.get_by_text('Base language model').click()
-    assert 'archView=base' in page.url
-    assert page.locator('.base-architecture figure').count()==2
-    page.go_back()
-    page.wait_for_selector('.head-architecture')
-    assert page.locator('#coverage').is_hidden()
-
-    page.locator('#navigation [data-view="annotations"]').click()
-    page.get_by_role('heading',name='Annotations',exact=True).wait_for()
-    assert page.locator('[data-at-row="focus-10090"] button[data-feature="CDS"]').is_visible()
-    assert page.locator('#coverage').is_hidden()
-
-    page.locator('#navigation [data-view="evaluations"]').click();page.wait_for_selector('.coverage-dot')
-    expected=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask,b.querySelector("svg").innerHTML,[...b.classList].filter(c=>c.startsWith("mode-")||["protein","panel"].includes(c)).sort().join(" ")])')
-    expected_rows=page.locator('tr[data-taxon]').evaluate_all('(rs)=>rs.map(r=>r.dataset.taxon)')
-    features=page.locator('[data-coverage-feature]').evaluate_all('(fs)=>fs.map(f=>f.dataset.coverageFeature)')
-    headers=page.locator('.coverage-matrix [data-header-stage],.coverage-matrix [data-header-group]').evaluate_all('(hs)=>hs.map(h=>[h.textContent,h.colSpan])')
-    # Evaluation filters cannot change the policy's starting projection.
-    page.locator('#suite').select_option('spliceai2-evals')
-    assert page.locator('.coverage-dot').count()<len(expected)
-    page.locator('#navigation [data-view="plan"]').click();page.wait_for_selector('.plan-mark')
-    observed=page.locator('.plan-mark').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask,b.querySelector("svg").innerHTML,[...b.classList].filter(c=>c.startsWith("mode-")||["protein","panel"].includes(c)).sort().join(" ")])')
-    check_sticky_headers(page)
-    assert observed==expected
-    assert page.locator('tr[data-plan-row]').evaluate_all('(rs)=>rs.map(r=>r.dataset.planRow)')==expected_rows
-    assert page.locator('thead [data-plan-feature]').evaluate_all('(fs)=>fs.map(f=>f.dataset.planFeature)')==features
-    assert page.locator('.plan-matrix [data-header-stage],.plan-matrix [data-header-group]').evaluate_all('(hs)=>hs.map(h=>[h.textContent,h.colSpan])')==headers
-    assert page.locator('thead [data-plan-feature]').evaluate_all('(bs)=>bs.every(b=>b.scrollWidth<=b.clientWidth)')
-    assert page.locator('#section-navigation a').all_text_contents()==['1. Published evaluations']
-
-    metadata={t['id']:t for t in D['coverage']['tasks']}
-    def selected_organisms(row,feature,tid,role=None):
-        return {m['allSpeciesRow'] for s in D['policy_selections']
-                if s['task_id']==tid and (role is None or s['distribution']==role)
-                for m in metadata[tid]['mappings']
-                if m['projectRow']==row and m['speciesId']==s['species_taxid']
-                and any(a['component']==feature and a['protocol']==s['protocol_id']
-                        and s['evaluation_id'] in a['collections'] for a in m['trainingAssignments'])}
-    triples={(r,f,t) for r,f,t,*_ in expected}
-    selected={(r,f,t) for r,f,t in triples if selected_organisms(r,f,t)}
-    observed_chosen=set(map(tuple,page.locator('.plan-mark.chosen').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))
-    assert observed_chosen==selected
-    assert {t for r,f,t in selected}==set(S)
-    for distribution in ['ID','OD']:
-        seen=set(map(tuple,page.locator(f'.plan-mark[data-selection="{distribution}"]').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))
-        assert seen=={(r,f,t) for r,f,t in selected if selected_organisms(r,f,t,distribution)}
-    occupied={(r,f) for r,f,t in triples};covered={(r,f) for r,f,t in selected}
-    partial={(r,f,t) for r,f,t in selected if selected_organisms(r,f,t)<{m['allSpeciesRow'] for m in metadata[t]['mappings'] if m['projectRow']==r and f in m['trainingComponents']}}
-    assert set(map(tuple,page.locator('.plan-mark.partial').evaluate_all('(bs)=>bs.map(b=>[b.dataset.planRow,b.dataset.planFeature,b.dataset.planTask])')))==partial
-    assert f'{len(covered)} of {len(occupied)}' in page.locator('.plan-summary').inner_text()
-    assert not page.locator('.plan-mark[data-plan-feature="post-msa"].chosen').count()
-    assert not page.locator('.plan-mark[data-plan-feature="post-text"].chosen').count()
-    assert not page.locator('.plan-mark[data-plan-task="dnafoundation-tad"].chosen').count()
-    assert page.locator('.plan-mark.policy-id').first.evaluate('(e)=>getComputedStyle(e).borderTopStyle')=='dashed'
-    assert page.locator('.plan-mark.policy-od').first.evaluate('(e)=>getComputedStyle(e).borderTopStyle')=='solid'
-    assert page.locator('.plan-phase').all_text_contents()==['Pretraining','Midtraining','Posttraining']
-    clipped=page.locator('.plan-mark').evaluate_all('(bs)=>bs.filter(b=>{const r=b.getBoundingClientRect(),p=b.closest("td").getBoundingClientRect();return r.left<p.left||r.right>p.right||r.top<p.top||r.bottom>p.bottom}).length')
-    assert clipped==0
-
-    page.locator('.plan-mark[data-plan-task="pgb-lncrna"].policy-od').first.focus()
-    assert 'OD' in page.locator('.plan-tooltip').inner_text()
-    page.locator('.policy-selection-details>summary').click()
-    box=page.locator('input[value="pgb-lncrna-3847"]')
-    box.uncheck()
-    assert not page.locator('.plan-mark[data-plan-task="pgb-lncrna"].policy-od').count()
-    assert page.locator('.plan-mark[data-plan-task="pgb-lncrna"].policy-id').count()==2
-    box.check()
-    assert page.locator('.plan-mark.chosen').count()==len(selected)
-    page.locator('.policy-table a[href*="species=3847"]').click()
-    assert page.locator('.at-species').input_value()=='3847'
-    assert page.locator('.at-feature').input_value()=='ncRNA'
-
-    page.goto(url+'#view=sources');page.wait_for_selector('.model-table')
-    assert page.locator('#section-navigation a').all_text_contents()==['Models','Papers','Projects']
-    page.locator('#section-navigation a').nth(1).click();page.wait_for_selector('.paper-table')
-    page.locator('#section-navigation a').nth(2).click();page.wait_for_selector('.project-table')
-    for alias in ['models','papers','projects']:
-        page.goto(url+'#view='+alias)
-        assert page.locator('#navigation [aria-current="page"]').inner_text()=='Sources'
-    page.goto(url+'#view=splits');page.wait_for_selector('[data-split-page="contamination"]')
-    page.locator('#section-navigation a').nth(1).click()
-    assert page.locator('[data-split-page="strategies"]').is_visible()
-    page.locator('#section-navigation a').nth(2).click()
-    assert page.locator('[data-split-page="checks"]').is_visible()
-    page.reload();assert page.locator('[data-split-page="checks"]').is_visible()
-    # Existing Plan URLs continue to work; removed Audit routes fall back to Planning.
-    page.goto(url+'#view=audit');page.wait_for_selector('.plan-mark')
-    assert page.locator('#page-title').inner_text()=='Planning'
-    page.goto(url+'#task=carbon-clinvar-coding');page.wait_for_selector('.task-detail-cell')
-    assert page.locator('#page-title').inner_text()=='Evaluations'
-    page.goto(url+'#view=plan');page.wait_for_selector('.plan-mark')
-    page.evaluate('window.scrollTo(0,0)')
-    page.screenshot(path='/tmp/marin-glm-planning-desktop.png')
-    page.set_viewport_size({'width':390,'height':844});page.goto(url);page.wait_for_selector('.plan-mark')
-    check_sticky_headers(page)
-    assert page.locator('.plan-matrix-wrap').evaluate('(e)=>e.scrollWidth>e.clientWidth')
-    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    page.locator('.policy-selection-details>summary').click()
-    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    assert page.locator('.policy-table-wrap').evaluate('(e)=>e.scrollWidth>e.clientWidth')
-    assert page.locator('.policy-label').evaluate_all('(es)=>es.every(e=>e.getBoundingClientRect().height<24)')
-    page.screenshot(path='/tmp/marin-glm-planning-mobile.png')
-    assert not errors,errors
-    assert not network,network
+with sync_playwright() as driver:
+    b = driver.chromium.launch()
+    page = b.new_page(viewport={"width": 1280, "height": 920})
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto((ROOT / "index.html").as_uri() + "#view=plan")
+    rows = page.locator("tr[data-taxid]")
+    assert sorted(rows.evaluate_all("rr=>rr.map(r=>+r.dataset.taxid)")) == sorted(held)
+    assert page.locator(".pl-test").count() == len(choices) == 6
+    headers = page.locator("[data-col]").evaluate_all("rr=>rr.map(r=>r.dataset.col)")
+    assert headers == [
+        "cds",
+        "gene-completion",
+        "5utr",
+        "3utr",
+        "intron",
+        "promoter",
+        "promoter-strength",
+        "enhancer",
+        "silencer",
+        "trna",
+        "rrna",
+        "lncrna",
+        "snrna",
+        "snorna",
+    ]
+    sticky(page, ".plan-matrix-wrap")
+    page.select_option(".pl-stage", "ID")
+    assert rows.count() == 85
+    page.select_option(".pl-stage", "OD*")
+    assert rows.count() == 7
+    page.select_option(".pl-stage", "")
+    page.select_option(".pl-published", "yes")
+    assert rows.count() == 5
+    for s in choices:
+        cell = page.locator(
+            f'[data-taxid="{s["species_taxid"]}"] [data-plan-feature="{mapping[s["task_id"]]}"]'
+        )
+        assert cell.locator(".pl-diamond").count() == 1
+        cell.click()
+        expect(page.locator("dialog")).to_contain_text(s["scope"])
+        page.keyboard.press("Escape")
+    page.locator(".at-reset").click()
+    page.locator(".policy-selection-details>summary").click()
+    for box in page.locator(".plan-selection-input").all():
+        box.uncheck()
+    assert page.locator(".pl-test").count() == 0 and rows.count() == 170
+    assert page.locator("[data-col]").count() == 12
+    page.locator(".plan-reset").click()
+    assert page.locator(".pl-test").count() == 6
+    page.set_viewport_size({"width": 390, "height": 844})
+    sticky(page, ".plan-matrix-wrap")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator(".pl-search").fill("10090")
+    assert rows.count() == 1
+    page.locator('[data-plan-feature="silencer"]').click()
+    source = held[10090]["features"]["silencer"][0]
+    expect(page.locator("dialog")).to_contain_text(f"{source['n']:,} regions")
+    expect(page.locator("dialog")).to_contain_text(f"{source['t']:,} positive 2-kb windows")
+    page.locator('dialog a[href^="#view=annotations"]').click()
+    expect(page.locator(".at-feature")).to_have_value("silencer")
+    expect(page.locator(".at-species")).to_have_value("10090")
+    assert page.locator("th[data-col]").count() == 12
+    page.locator(".at-reset").click()
+    sticky(page, ".at-scroll")
+    assert not errors, errors
     b.close()
-print(f'Planning: exact default coverage preserved; 6 ID/OD species slices scoped to source protocols; {len(covered)} / {len(occupied)} combinations selected; navigation, variants, links and mobile layout verified.')
+print("Verified selected species, task scope, source counts, filters, navigation and sticky headers.")

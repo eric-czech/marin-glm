@@ -218,6 +218,16 @@ def build():
     atlas=json.loads((ROOT/'data/annotation-atlas.json').read_text())
     payload['coverage']['projectIndex']=build_index(payload['coverage'],atlas)
     check_slices(payload,atlas)
+    atlas["registry"]=json.loads((ROOT/"data/genomic-classes.json").read_text())
+    atlas["planning"]=json.loads((ROOT/"data/planning-features.json").read_text())
+    if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
+        raise ValueError("Annotation columns must be in classifier order.")
+    mapping=atlas["planning"]["tasks"]
+    extra=atlas["planning"]["columns"]
+    if (set(mapping) != {s["task_id"] for s in payload["policy_selections"]}
+        or any(c["after"] not in atlas["features"] for c in extra)
+        or set(mapping.values())-set(atlas["features"])-{c["id"]for c in extra}):
+        raise ValueError("Planning columns and published selections disagree.")
     # Layout and mapping tables are normalized in SQLite/catalogue.json. The
     # page receives only their compiled form, without embedding both copies.
     for table in INSERT_ORDER:

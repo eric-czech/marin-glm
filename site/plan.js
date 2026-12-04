@@ -1,22 +1,21 @@
 "use strict";
-function createPlanExplorer(root,{db,esc,tasks,taskList,coverageMatrix}){
+function createPlanExplorer(root,{db,esc,tasks}){
   const policy=db.evaluation_policies[0];
   const evals=Object.fromEntries(db.evaluations.map(e=>[e.id,e]));
-  const meta=Object.fromEntries(db.coverage.tasks.map(t=>[t.id,t]));
   const choices=db.policy_selections.filter(s=>s.policy_id===policy.id).sort((a,b)=>a.sort_order-b.sort_order);
   const active=new Set(choices.map(s=>s.id));
-  const shape=coverageSymbolSVG;
-  const labels={ID:'Development monitoring',OD:'Final species test'};
-  const link=(url,label,html=false)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${html?label:esc(label)}</a>`;
-  const assignmentsFor=(tid,row,feature)=>coverageCellAssignments(meta[tid],row,feature,snapshot.field);
-  const matches=(s,a)=>s.species_taxid===a.taxid&&s.protocol_id===a.protocol&&a.collections.includes(s.evaluation_id);
-  const selectionsFor=(tid,row,feature)=>choices.filter(s=>active.has(s.id)&&s.task_id===tid&&assignmentsFor(tid,row,feature).some(a=>matches(s,a)));
-  const selectedAssignments=(tid,row,feature)=>assignmentsFor(tid,row,feature).filter(a=>choices.some(s=>active.has(s.id)&&s.task_id===tid&&matches(s,a)));
-  const hideTooltip=()=>{const tip=root.querySelector('.plan-tooltip');if(tip)tip.hidden=true;};
-  window.addEventListener('scroll',hideTooltip,{passive:true});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTooltip();});
-  const expanded=new Set();
-  let snapshot,widthObserver,organismView=db.coverage.organismViews.default;
+  const index=db.coverage.projectIndex, mapping=annotationAtlas.planning;
+  const focal=Object.values(annotationRecords).filter(s=>s.owner===s.tax);
+  const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  const anchor=s=>mapping.columns.find(c=>c.id===mapping.tasks[s.task_id])?.after||mapping.tasks[s.task_id];
+  const annotationLink=(t,id)=>'#view=annotations&species='+t+'&element='+id;
+  const taskLink=s=>'#view=evaluations&mode=tasks&task='+encodeURIComponent(s.task_id);
+  const short=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1});
+  const floorShort=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1,roundingMode:'floor'});
+  const record=t=>annotationRecords[t];
+  const role=s=>s.role+(s.role==="OD"&&!s.active?"*":"");
+  const tag=s=>`<span class="pl-role ${s.role}">${role(s)}</span>`;
+  const filters={stage:"",branch:"",published:false,query:""};
 
   function resourceLinks(s){
     return JSON.parse(s.evidence_urls_json).map(url=>{
@@ -34,96 +33,105 @@ function createPlanExplorer(root,{db,esc,tasks,taskList,coverageMatrix}){
   function selectionTable(){
     return `<div class="policy-table-wrap"><table class="policy-table"><thead><tr><th>Selection</th><th>Task</th><th>Selected protocol / variant</th><th>Purpose and inputs</th><th>Data / methods</th></tr></thead><tbody>${choices.map(s=>{
       const t=tasks[s.task_id],p=t._protocols.find(p=>p.id===s.protocol_id),v=db.variants.find(v=>v.id===s.variant_id);
-      return `<tr data-policy-selection="${esc(s.id)}"><td><label class="policy-choice"><input class="plan-selection-input" type="checkbox" value="${esc(s.id)}" ${active.has(s.id)?'checked':''} aria-label="Include ${esc(s.title)}"><span class="policy-label policy-${s.distribution.toLowerCase()}">${s.distribution}</span></label></td><td><a href="#view=evaluations&mode=tasks&task=${encodeURIComponent(t.id)}">${esc(s.title)}</a></td><td>${esc(p.name)}<small>${esc(evals[s.evaluation_id].name)}${v?' · '+esc(v.name):''}</small><details><summary>Scope</summary><p>${esc(s.scope)}</p></details></td><td>${esc(s.purpose)}<small>${esc(s.preparation)}</small></td><td>${resourceLinks(s)} · <a href="#view=annotations&species=${s.species_taxid}&element=${s.task_id.includes('promoter')?'Promoter':s.task_id.includes('lncrna')?'ncRNA':'CDS'}">Species evidence</a></td></tr>`;
+      return `<tr data-policy-selection="${esc(s.id)}"><td><label class="policy-choice"><input class="plan-selection-input" type="checkbox" value="${esc(s.id)}" ${active.has(s.id)?'checked':''} aria-label="Include ${esc(s.title)}"><span class="policy-label policy-${s.distribution.toLowerCase()}">${s.distribution}</span></label></td><td><a href="#view=evaluations&mode=tasks&task=${encodeURIComponent(t.id)}">${esc(s.title)}</a></td><td>${esc(p.name)}<small>${esc(evals[s.evaluation_id].name)}${v?' · '+esc(v.name):''}</small><details><summary>Scope</summary><p>${esc(s.scope)}</p></details></td><td>${esc(s.purpose)}<small>${esc(s.preparation)}</small></td><td>${resourceLinks(s)} · <a href="#view=annotations&species=${s.species_taxid}&element=${anchor(s)}">Species evidence</a></td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
 
   function render(){
-    // Use the actual unfiltered Evaluations projection. Policy marks cannot
-    // change its tasks, scientific classifications, taxonomy or source shapes.
-    snapshot=coverageMatrix.snapshot(taskList,{taxonDetail:organismView,expandedRows:[...expanded].join(',')});
-    const {rows,features}=snapshot,entries=coverageIndexLayout(rows);
     const step=db.plan_steps.find(s=>s.id===policy.step_id);
-    root.innerHTML=`<section class="plan" id="plan-${esc(step.id)}">
-      <div class="plan-step-heading"><h2>${step.sort_order}. ${esc(step.title)}</h2><a href="#view=evaluations">Task definitions and full coverage in Evaluations</a></div>
-      <p>Published species slices share the <a href="#view=annotations">annotation holdouts</a>. ID guides development. OD results and any OD head fitting stay sealed until the model and protocol are fixed. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Panel rationale and release checks</a></p><div class="plan-summary" role="status" aria-live="polite"></div>
-      <div class="plan-legend-line"><strong>Selection</strong><span class="plan-legend"><span class="plan-keybox policy-id">${shape('circle')}</span>ID: development monitoring</span><span class="plan-legend"><span class="plan-keybox policy-od">${shape('circle')}</span>OD: final species test</span><span class="plan-legend partial-legend" hidden><span class="plan-keybox partial-key">${shape('circle')}</span>Corner border: selected for some organisms in this row</span></div>
-      <div class="plan-legend-line"><strong>Task type (color)</strong>${db.coverage.modes.map((m,i)=>`<span class="plan-legend mode-${i}">${shape('circle')}${esc(m)}</span>`).join('')}</div>
-      <div class="plan-legend-line"><strong>Evaluation source (shape)</strong>${db.coverage.sources.map(s=>`<span class="plan-legend">${shape(s.shape)}${esc(s.label)}</span>`).join('')}</div>
-      <div class="plan-options"><details class="policy-selection-details"><summary>Selected tasks and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore policy selection</button><p>Checkbox changes affect this browser view only. The published policy is stored in the <a href="data/catalogue.sqlite">database</a>.</p></details>
-      <label class="plan-organisms-control">Organisms<select class="plan-organism-view">${matrixViews.map(v=>`<option value="${v.id}" ${v.id===organismView?'selected':''}>${esc(v.label)}</option>`).join('')}</select></label></div>
-      <div class="project-trail"></div><div class="plan-matrix-wrap" tabindex="0" role="region" aria-label="Condensed evaluation policy coverage"><table class="plan-matrix" aria-label="Default evaluation coverage with ID and OD selections"><colgroup><col><col class="plan-domain-col"><col class="plan-clade-col"><col class="plan-organism-col">${features.map(()=>'<col>').join('')}</colgroup>${coverageHeaderHTML(features,indexCorner(),'plan')}<tbody>${entries.map(entry=>{
-        const r=entry.row;
-        return `<tr data-plan-row="${esc(r.id)}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc})}${r.cells.map((c,i)=>{
-          const n=c.tasks.length,shade=n?Math.min(.17,.025+Math.log2(n+1)*.022):0;
-          return `<td class="plan-cell ${i===0||features[i].group!==features[i-1].group?'group-start':''}" data-plan-row="${esc(r.id)}" data-plan-feature="${esc(c.feature)}" style="background:rgba(45,72,58,${shade.toFixed(3)})"><div class="plan-marks">${c.tasks.map(tid=>{
-            const m=meta[tid];
-            return `<button type="button" class="plan-mark mode-${m.mode}${m.protein?' protein':''}${tasks[tid].status==='source-limited'?' panel':''}" data-plan-task="${esc(tid)}" data-plan-row="${esc(r.id)}" data-plan-feature="${esc(c.feature)}" aria-label="${esc(tasks[tid].name+'; '+r.name+'; '+features[i].label)}">${shape(db.coverage.sources[m.source].shape)}</button>`;
-          }).join('')}</div></td>`;
-        }).join('')}</tr>`;
-      }).join('')}</tbody></table></div><div class="plan-tooltip" id="plan-task-tooltip" role="tooltip" hidden></div></section>`;
-    const matrix=root.querySelector('.plan-matrix'),matrixWrap=root.querySelector('.plan-matrix-wrap');
-    const size=()=>{coverageSizeColumns(matrix,matrixWrap.clientWidth,indexWidths(matrixWrap.clientWidth),66);matrixWrap.style.setProperty('--matrix-header-height',matrix.tHead.offsetHeight+'px');};
-    widthObserver?.disconnect();if(window.ResizeObserver){widthObserver=new ResizeObserver(size);widthObserver.observe(matrixWrap);}size();
-    bindMatrixPaths(matrix,root.querySelector('.project-trail'));
-    matrix.addEventListener('click',e=>{
-      const button=e.target.closest('[data-expand-organisms]');
-      if(!button)return;
-      const id=button.dataset.expandOrganisms,top=matrixWrap.scrollTop,left=matrixWrap.scrollLeft;
-      toggleRow(expanded,id);
-      const wasOpen=root.querySelector('.policy-selection-details').open;
-      render();
-      root.querySelector('.policy-selection-details').open=wasOpen;
-      root.querySelector('.plan-matrix-wrap').scrollTo(left,top);
-      root.querySelector('[data-expand-organisms="'+id+'"]')?.focus({preventScroll:true});
-    });
-    update();
-    const q=sel=>root.querySelector(sel),tip=q('.plan-tooltip');
-    q('.plan-organism-view').addEventListener('change',e=>{organismView=e.target.value;render();});
-    q('.policy-selection-details').addEventListener('change',e=>{
-      if(!e.target.matches('.plan-selection-input'))return;
-      e.target.checked?active.add(e.target.value):active.delete(e.target.value);update();
-    });
-    q('.plan-reset').addEventListener('click',()=>{choices.forEach(s=>active.add(s.id));for(const input of root.querySelectorAll('.plan-selection-input'))input.checked=true;update();});
-    const targetOf=e=>e.target.closest('[data-plan-task],thead [data-plan-feature]');
-    const show=(target,x,y)=>{
-      if(target.dataset.planTask){
-        const id=target.dataset.planTask,t=tasks[id],row=target.dataset.planRow,f=target.dataset.planFeature;
-        const chosen=selectionsFor(id,row,f),context=assignmentsFor(id,row,f),picked=selectedAssignments(id,row,f);
-        const scopedSources=coverageProtocolSources(t,picked.length?picked:context);
-        tip.innerHTML=`<strong>${esc(t.name)}</strong><p>${esc(db.coverage.modes[meta[id].mode])} · ${esc(t._outputLabel)}</p><dl><dt>Evaluation</dt><dd>${esc((scopedSources.collections.length?scopedSources.collections:t._collectionNames).join('; '))}</dd><dt>Paper</dt><dd>${esc((scopedSources.papers.length?scopedSources.papers:t._paperNames).join('; '))}</dd><dt>Models</dt><dd>${esc((scopedSources.models.length?scopedSources.models:t._modelNames).join('; ')||'No task-specific model run cited')}</dd><dt>Selection</dt><dd>${chosen.length?chosen.map(s=>s.distribution+' · '+labels[s.distribution]).join('; '):'Not selected'}</dd></dl>${chosen.map(s=>`<p><strong>Selected protocol:</strong> ${esc(t._protocols.find(p=>p.id===s.protocol_id).name)}</p><p><strong>Selected scope:</strong> ${esc(s.scope)}</p><p><strong>Inputs:</strong> ${esc(s.preparation)}</p>`).join('')}${context.length?`<p><strong>Organisms:</strong> ${esc([...new Set(context.map(a=>a.organism))].slice(0,4).join('; '))}${new Set(context.map(a=>a.organism)).size>4?' …':''}</p>`:''}${target.classList.contains('partial')?`<p><strong>Selected organisms:</strong> ${esc([...new Set(picked.map(a=>a.organism))].join('; '))}</p>`:''}`;
-      }else{
-        const f=features.find(f=>f.id===target.dataset.planFeature);tip.innerHTML=`<strong>${esc(f.label)}</strong><p>${esc(f.definition)}</p><p>${esc(f.sampling)}</p>`;
-      }
-      target.setAttribute('aria-describedby','plan-task-tooltip');tip.hidden=false;
-      const r=tip.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(x+12,innerWidth-r.width-6))+'px';tip.style.top=Math.max(6,Math.min(y+14,innerHeight-r.height-6))+'px';
-    };
-    q('table.plan-matrix').addEventListener('pointermove',e=>{const t=targetOf(e);if(t)show(t,e.clientX,e.clientY);else tip.hidden=true;});
-    q('table.plan-matrix').addEventListener('focusin',e=>{const t=targetOf(e);if(t){const r=t.getBoundingClientRect();show(t,r.right,r.bottom);}});
-    q('table.plan-matrix').addEventListener('pointerleave',()=>tip.hidden=true);
-    q('table.plan-matrix').addEventListener('focusout',()=>tip.hidden=true);
-    matrixWrap.addEventListener('scroll',()=>tip.hidden=true,{passive:true});
-    q('table.plan-matrix').addEventListener('click',e=>{const t=targetOf(e);if(t?.dataset.planTask){tip.hidden=true;location.hash='view=evaluations&mode=tasks&task='+encodeURIComponent(t.dataset.planTask);}});
-  }
-
-  function update(){
-    const chosenTasks=new Set();let total=0,covered=0;
-    for(const b of root.querySelectorAll('.plan-mark')){
-      const id=b.dataset.planTask,selected=selectionsFor(id,b.dataset.planRow,b.dataset.planFeature),yes=selected.length>0;
-      b.classList.toggle('chosen',yes);
-      b.classList.toggle('policy-id',selected.some(s=>s.distribution==='ID'));
-      b.classList.toggle('policy-od',selected.some(s=>s.distribution==='OD'));
-      const allOrganisms=new Set(assignmentsFor(id,b.dataset.planRow,b.dataset.planFeature).map(a=>a.organismRow));
-      const selectedOrganisms=new Set(selectedAssignments(id,b.dataset.planRow,b.dataset.planFeature).map(a=>a.organismRow));
-      const partial=yes&&selectedOrganisms.size<allOrganisms.size;b.classList.toggle('partial',partial);
-      if(yes){chosenTasks.add(id);b.dataset.selection=selected[0].distribution;}else delete b.dataset.selection;
-      b.setAttribute('aria-label',tasks[id].name+'; '+(selected[0]?selected[0].distribution+' · '+labels[selected[0].distribution]:'Not selected')+'; '+b.dataset.planRow+'; '+b.dataset.planFeature);
+    const branches=new Set(focal.map(s=>index.units.find(u=>u.id==='unit-'+s.unit).branch));
+    root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
+      <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
+      <p>Each row is a focal species. Counts show the positive labels available to create a window test. Diamonds mark published tests selected for that species. ID guides development. OD stays sealed until the final model and protocol are fixed.</p>
+      <div class="at-controls pl-filters">
+        <label>Selection<select class="pl-stage"><option value="">ID &amp; OD</option><option>ID</option><option>OD</option><option value="OD*">Distance-only OD</option></select></label>
+        <label>Rows<select class="pl-published"><option value="">All selected species</option><option value="yes">With a published test</option></select></label>
+        <label>Branch<select class="pl-branch"><option value="">All branches</option>${Object.entries(index.branches).filter(([k])=>branches.has(k)).map(([k,v])=>`<option value="${k}">${esc(v.join(' › '))}</option>`).join('')}</select></label>
+        <label>Find<input type="search" class="pl-search" placeholder="Species, group or ID"></label>
+        <button class="secondary at-reset">Reset</button>
+      </div>
+      <div class="pl-keys"><span><b>Top</b> distinct regions</span><span><b>Bottom</b> positive 2-kb windows</span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
+      <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
+        <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
+        <div class="at-caption pl-summary" role="status"></div>
+      </div>
+      <div class="plan-options">
+        <details><summary>How to read coverage</summary>
+          <p>Select a cell for exact counts and sources. Rounded counts come from one reference per cell, with alternatives listed separately. Native evidence can include predictions or assay candidates. For example, pig silencer labels are inferred and mouse labels come from a reporter assay. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
+          <p>Gene completion and promoter strength measure different outcomes from CDS and promoter presence. The published lncRNA task recognizes spliced transcripts, so it shares a column with genomic lncRNA evidence. Counts never include published test examples. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Selection policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+        </details>
+        <details class="policy-selection-details"><summary>Published species selections and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore published selections</button><p>Checkbox changes affect this view only.</p></details>
+      </div>
+      <dialog class="pl-detail" aria-labelledby="pl-detail-title"><form method="dialog"><button aria-label="Close details">×</button></form><div></div></dialog>
+    </section>`;
+    const q=x=>root.querySelector(x),table=q('.plan-matrix'),wrap=q('.at-scroll'),dialog=q('dialog');
+    const stage=q('.pl-stage'),only=q('.pl-published'),branch=q('.pl-branch'),search=q('.pl-search');
+    stage.value=filters.stage;branch.value=filters.branch;search.value=filters.query;only.value=filters.published?'yes':'';
+    table.style.setProperty('--rail-width',indexRailWidth+'px');
+    const all=projectRows(index,'allSpecies',new Set(),new Set(focal.map(s=>s.tax))).filter(r=>r.ids.length);
+    let columns,selected;
+    const slices=(t,c)=>selected.filter(s=>s.species_taxid===t&&mapping.tasks[s.task_id]===c);
+    function button(t,c){
+      const src=record(t).features[c.id]?.[0],matches=slices(t,c.id);
+      if(!src&&!matches.length)return '<span class="pl-empty" title="No coverage recorded">–</span>';
+      const detail=[index.species[t].label,c.display_name,src&&sourceCounts(src),src?.m,...matches.map(s=>s.title)].filter(Boolean).join(' · ');
+      const n=src?.unit==='regions'?src.n:null,w=src?.t;
+      const annotation=src?`<span>${n!=null?short.format(n):'•'}</span><small>${w!=null?(src.bound?'≥'+floorShort.format(w):short.format(w)):'–'}</small>`:'';
+      const test=matches.length?`<strong class="pl-diamond">${src?'◆':'◆ '+matches.length}</strong>`:'';
+      return `<button class="${src?'pl-anno':''} ${matches.length?'pl-test':''}" data-plan-feature="${c.id}" title="${esc(detail)}" aria-label="${esc(detail)}">${annotation}${test}</button>`;
     }
-    for(const c of root.querySelectorAll('.plan-cell')){if(!c.querySelector('.plan-mark')||c.parentElement.querySelector('.matrix-organism.child'))continue;total++;covered+=Boolean(c.querySelector('.plan-mark.chosen'));}
-    root.querySelector('.partial-legend').hidden=!root.querySelector('.plan-mark.partial');
-    const selected=choices.filter(s=>active.has(s.id)),id=selected.filter(s=>s.distribution==='ID').length,od=selected.length-id;
-    const preparation=selected.filter(s=>s.requires_preparation).length;
-    root.querySelector('.plan-summary').innerHTML=`<span><strong>${covered} of ${total}</strong> organism-group / training-data combinations have selected tasks</span><span><strong>${chosenTasks.size}</strong> published tasks · species slices <strong>${id} ID</strong> · <strong>${od} OD</strong></span><span><strong>${preparation}</strong> ${preparation===1?'slice requires':'slices require'} overlap removal</span>`;
+    function update(resetScroll=true){
+      Object.assign(filters,{stage:stage.value,branch:branch.value,published:!!only.value,query:search.value});
+      selected=choices.filter(s=>active.has(s.id));
+      const query=search.value.trim().toLowerCase();
+      const rows=all.filter(r=>{
+        const t=r.ids[0],s=record(t);
+        return (!stage.value||stage.value===s.role||stage.value===role(s))&&
+          (!only.value||selected.some(c=>c.species_taxid===t))&&(!branch.value||r.branch===branch.value)&&
+          (!query||[t,r.label,r.common,r.displayLabel,index.species[t].key,index.species[t].alias].join(' ').toLowerCase().includes(query));
+      });
+      const visible=new Set(rows.map(r=>r.ids[0])),shown=selected.filter(s=>visible.has(s.species_taxid));
+      const used=new Set(shown.map(s=>mapping.tasks[s.task_id]));
+      columns=annotationAtlas.features.flatMap(id=>{
+        const c=classById[id];
+        return [c,...mapping.columns.filter(x=>x.after===id&&used.has(x.id)).map(x=>({...x,parent_id:c.parent_id}))];
+      });
+      table.style.setProperty('--columns',columns.length);
+      table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${columns.map(()=>'<col>').join('')}</colgroup>${featureHeaders(columns,esc)}
+        <tbody>${coverageIndexLayout(rows).map(entry=>{
+          const t=entry.row.ids[0];
+          return `<tr data-taxid="${t}">${matrixIndex(entry,{esc,count:tag(record(t))})}${columns.map(c=>`<td data-group="${c.parent_id}">${button(t,c)}</td>`).join('')}</tr>`;
+        }).join('')}</tbody>`;
+      const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
+      q('.pl-summary').textContent=rows.length?`${ids} ID · ${rows.length-ids} OD · ${shown.length} published species selections · Select a cell for exact counts, reference and protocol.`:'No selected species match these filters.';
+      if(resetScroll)wrap.scrollTo(0,0);
+      bindMatrixPaths(table,q('.project-trail'),'Point to a row for its lineage. Select a cell to inspect the evidence.');
+    }
+    table.onclick=event=>{
+      const b=event.target.closest('button[data-plan-feature]');
+      if(!b)return;
+      const t=+b.closest('tr').dataset.taxid,s=record(t),c=columns.find(x=>x.id===b.dataset.planFeature);
+      const sources=s.features[c.id]||[],tests=slices(t,c.id);
+      dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)}</small>
+        <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
+        ${tests.map(v=>`<h4>◆ Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><small>${resourceLinks(v)}</small>`).join('')}
+        ${sources.map((e,i)=>`<h4>${i?'Alternative annotation':'Displayed annotation'} · ${esc(e.s)}</h4>${link(e.u,e.m)}<p>${esc(sourceCounts(e)||'Counts unavailable')}</p>`).join('')}
+        <a href="${annotationLink(t,c.after||c.id)}">Open species in Annotations ↗</a>`;
+      dialog.showModal();dialog.scrollTop=0;
+    };
+    dialog.onclick=e=>{if(e.target===dialog||e.target.closest('a[href^="#"]'))dialog.close();};
+    [stage,only,branch].forEach(el=>el.onchange=()=>update());
+    search.oninput=()=>update();
+    q('.at-reset').onclick=()=>{stage.value=only.value=branch.value=search.value='';update();};
+    q('.policy-selection-details').onchange=e=>{
+      if(!e.target.matches('.plan-selection-input'))return;
+      e.target.checked?active.add(e.target.value):active.delete(e.target.value);update(false);
+    };
+    q('.plan-reset').onclick=()=>{
+      choices.forEach(s=>active.add(s.id));
+      root.querySelectorAll('.plan-selection-input').forEach(el=>el.checked=true);update(false);
+    };
+    update();
   }
   return {render};
 }

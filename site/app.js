@@ -56,7 +56,7 @@
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
-  const planExplorer=createPlanExplorer($("other-view"),{db,esc,tasks,taskList,coverageMatrix});
+  const planExplorer=createPlanExplorer($("other-view"),{db,esc,tasks});
   const filterKeys=["q","application","population","capability","region","output","suite","project"];
   const additionalFilterKeys=["application","capability","output","project"];
   const filterNames={q:"Search",suite:"Collection",population:"Organism",region:"Genomic feature",application:"Application",capability:"Model capability",output:"Output type",project:"Benchmark project",task:"Task",cellRow:"Selected cell"};
@@ -169,7 +169,7 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={annotations:"Feature evidence and proposed species holdouts across the groups in the Evaluations matrix.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Published tests on reserved species. Use ID during development and OD only for the final model."};
+    const descriptions={annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and selected published tests on held-out species."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations"].includes(state.view);
     let subpages=[],current='',label='Section pages';
@@ -194,7 +194,7 @@
       subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
     }else if(state.view==='plan'){
       current=db.plan_steps.find(s=>s.id===state.step)?.id||db.plan_steps[0].id;label='Planning steps';
-      subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.sort_order+'. '+s.title,href:'#view=plan&step='+s.id}));
+      subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.id==='define-evaluation-policy'?'Evaluation policy':s.title,href:'#view=plan&step='+s.id}));
     }
     $("coverage").textContent=`${db.models.filter(m=>m.scope==="primary").length} primary models · ${db.projects.length} benchmark projects · ${db.papers.length} paper/report sources · ${db.evaluations.length} collections · ${taskList.length} task/panel records · ${db.evidence.length} evidence records. Updated ${$("updated").textContent}.`;
     $("eval-view").hidden=state.view!=="evaluations";$("other-view").hidden=state.view==="evaluations";

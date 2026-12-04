@@ -1,5 +1,6 @@
 """Build both Architecture code views from one Python module without importing torch."""
 import ast
+import json
 from fractions import Fraction
 from html import escape
 from io import StringIO
@@ -93,8 +94,29 @@ def coverage_table(source):
     return '<div class="coverage-bins">' + ''.join(tables) + '</div>'
 
 
+def class_key(source):
+    registry = json.loads((SOURCE.parents[1] / "data/genomic-classes.json").read_text())
+    rows = registry["classes"]
+    types = next(ast.literal_eval(n.value) for n in ast.parse(source).body
+                 if isinstance(n, ast.Assign) and n.targets[0].id == "TYPES")
+    if (tuple(r["id"] for r in rows) != ("neutral", *types)
+            or [r["index"] for r in rows] != list(range(len(rows)))):
+        raise ValueError("The standalone head and class registry disagree.")
+    groups = []
+    for group, label in registry["parents"].items():
+        entries = " · ".join(
+            f'<span title="{escape(r["definition"])}">{r["index"]} '
+            f'<code class="feature-label">{escape(r["id"])}</code></span>'
+            for r in rows if r["parent_id"] == group)
+        groups.append(f'<div><b>{escape(label)}</b> {entries}</div>')
+    return ('<b>Marginal columns</b> · Rows of q and columns of p omit neutral. '
+            'Subtract one from the index for each feature’s column and joint-state bit.'
+            '<div class="class-key">' + "".join(groups) + '</div>')
+
+
 def render_architecture(markup):
     source = SOURCE.read_text(encoding='utf-8')
+    markup = markup.replace('__CLASS_KEY__', class_key(source))
     markup = markup.replace('__COVERAGE_BINS__', coverage_table(source))
     for marker, label, code in [
         ('__HEAD_SKETCH__', 'PyTorch pseudocode', head_sketch(source)),

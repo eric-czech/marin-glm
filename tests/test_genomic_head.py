@@ -21,7 +21,7 @@ class HeadTest(unittest.TestCase):
         self.head = Head(16, 4, Config(bypass_prob=0))
         self.H = torch.randn(3, 8, 16)
         self.e = torch.randn(3, 4)
-        self.y = torch.zeros(3, 8, 5, dtype=torch.bool)
+        self.y = torch.zeros(3, 8, 12, dtype=torch.bool)
         self.y[0, :2, 0] = True
         self.y[0, 0, 3] = True   # overlap, two features
         self.y[1, :, 1] = True   # one feature, complete coverage
@@ -40,7 +40,14 @@ class HeadTest(unittest.TestCase):
             out = self.head(self.H, self.e, **{branch: True})
             self.assertEqual(calls, [layer])
             close(out['joint'], screen['joint'])
-        self.assertEqual(sum(p.numel() for p in Head(1024, 64).parameters()), 368413)
+        self.assertEqual(sum(p.numel() for p in Head(1024, 64).parameters()), 4621100)
+
+    def test_registry_bits(self):
+        self.assertEqual(self.head.states.shape, (4096, 13))
+        for idx in range(12):
+            flags = self.head.states[1 << idx]
+            self.assertEqual(flags.nonzero().flatten().tolist(), [idx + 1])
+        self.assertEqual(self.head.states[0].nonzero().flatten().tolist(), [0])
 
     def test_loss_reductions(self):
         out = self.head(self.H, self.e, coverage=True, dense=True)
@@ -63,9 +70,9 @@ class HeadTest(unittest.TestCase):
 
     def test_one_base_and_neutral_batches(self):
         H = self.H[:, :1]
-        y = torch.ones(3, 1, 5, dtype=torch.bool)
+        y = torch.ones(3, 1, 12, dtype=torch.bool)
         loss, counts = train(self.head, H, self.e, y, coverage_weight=1)
-        self.assertEqual(counts[31], 3)
+        self.assertEqual(counts[4095], 3)
         self.assertTrue(loss.isfinite())
         q = self.head(H, self.e, coverage=True)['bin_logits'].softmax(-1)
         self.assertTrue((q[..., -1] == 1).all())
@@ -91,14 +98,14 @@ class HeadTest(unittest.TestCase):
     def test_prevalence_and_zero_coverage(self):
         self.head.eval()
         out = self.head(self.H, self.e, coverage=True, dense=True)
-        target = torch.zeros(32)
+        target = torch.zeros(4096)
         target[0], target[3] = 0.7, 0.3
         offsets = model['fit_offsets'](out['scores'], target)
         adj = self.head(self.H, self.e, coverage=True, dense=True, offsets=offsets)
         close(adj['joint'].mean(0), target, atol=2e-6, rtol=0)
         for result in (out, adj):
             probs = model['coverage_probabilities'](result)
-            close(probs.sum(-1), torch.ones(3, 5))
+            close(probs.sum(-1), torch.ones(3, 12))
             close(probs[..., 1:].sum(-1), result['marginal'][:, 1:])
         close(adj['bin_logits'], out['bin_logits'])
         close(adj['base_logits'], out['base_logits'])

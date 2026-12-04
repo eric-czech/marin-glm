@@ -8,9 +8,10 @@ LOCAL = ROOT / 'research/artifacts'
 
 
 def render():
-    raw = (LOCAL / 'annotation-age-v2.js').read_text()
+    raw = (LOCAL / 'annotation-age-v3.js').read_text()
     ages = json.loads(raw.removeprefix('window.annotationAges=').rstrip(';\n'))
     a = json.loads((ROOT / 'data/annotation-atlas.json').read_text())
+    labels={c['id']:c['display_name'] for c in json.loads((ROOT/'data/genomic-classes.json').read_text())['classes']}
     taxonomy = json.loads((ROOT / 'data/project-taxonomy.json').read_text())
     rec = {s['tax']:s for s in a['species'].values()}
     names = {s['tax']:n for n,s in a['species'].items()}
@@ -27,7 +28,7 @@ def render():
         return any(e['s']=='native' and e['k']==k and e.get('t',0)>=100 and e.get('full',0)>=10
                    for e in rec[q]['features'].get(f,[]))
 
-    def ref(q,f='CDS'):
+    def ref(q,f='cds'):
         return f'<a href="../../index.html#view=annotations&amp;species={q}&amp;element={f}">{escape(names[q])}</a>'
 
     parts=['''<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -42,7 +43,7 @@ small{color:#52695d;display:block}td.d{background:#f4faf6}tr:hover{background:#f
 <p>Use ID to guide development. Seal OD and its relatives until the model is fixed. Both sets stay out of model training.
 OD* denotes a naturally distant case with no extra genome removed. Distances are common-ancestor ages in millions of years (Myr).
 The retained pool is a planning assumption. Recompute both gaps against actual genomes and feature sources before attributing performance changes to distance.</p>
-<h2>How far do labels reach?</h2><p>Each cell counts species with a comparable donor and at least 100 occupied 2,048 bp tiles and 10 full 131,072 bp blocks in one source.
+<h2>How far do labels reach?</h2><p>Each cell counts species with a comparable donor and at least 100 complete positive 2,048 bp windows and 10 full 131,072 bp blocks in one source.
 Ranges span those source families. Extremes can be single cases. Separate assay families and clades when interpreting degradation.</p>''']
     pools=['ID','OD','OD*','ID relatives','OD relatives']
 
@@ -52,7 +53,7 @@ Ranges span those source families. Extremes can be single cases. Separate assay 
 
     summary=[]
     for f in a['features']:
-        row=f'<tr><th>{f}</th>'
+        row=f'<tr><th>{labels[f]}</th>'
         for pool in pools:
             hits=[(ages[str(q)][f][x['k']][0],q,x['k']) for q in held if case(q)==pool
                   for x in rec[q]['near'].get(f,[]) if x.get('donor') and spread(q,f,x['k'])]
@@ -93,7 +94,7 @@ Point to a value for the donor and ID control or open the species in the matrix.
                     row+=f'<div title="{escape(donor)}">{label} <small>{escape(k)}</small></div>'
                 row+='</td>'
             rows.append(row+'</tr>')
-    table(['Unit','Focal species','Genome',*a['features']],rows)
+    table(['Unit','Focal species','Genome',*(labels[f] for f in a['features'])],rows)
     parts.append('<h2>Unplaced evaluation species</h2><p>Keep these cellular references visible but outside distance estimates. Missing placement does not clear a species for training.</p>')
     parts.append(' · '.join(ref(q) for q,s in rec.items() if s.get('ref') and not s['placed'] and not s['unit'].startswith('viral-')))
     parts.append('<p><a href="https://timetree.org/faqs">TimeTree terms</a> · Local use only.</p></html>')

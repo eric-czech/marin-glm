@@ -35,3 +35,31 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .at-reach td,.at-reach th{border-bottom:1px solid var(--line);padding:4px 7px}.at-reach tbody th{text-align:left}
 .at-chart svg{max-width:1000px;min-width:660px;width:100%;font-size:11px}.at-chart circle{cursor:pointer;opacity:.67}.at-chart circle:hover{opacity:1;stroke:#222}
 @container(min-width:1030px){.at-layout{grid-template-columns:minmax(735px,2.2fr) minmax(275px,1fr)}.at-info{overflow:auto;max-height:calc(min(500px,65dvh) + 56px)}}
+/* Shared class bands and frozen index. A single sticky thead keeps both tiers aligned. */
+.feature-grid{--matrix-header-height:60px;min-width:1150px}
+.feature-grid thead{position:sticky;top:0;z-index:9}
+.feature-grid thead th[data-group]{position:static;color:#304b46;background:#eff5f2;height:34px}
+.feature-grid thead th[scope=colgroup]{height:26px;font-weight:650;letter-spacing:.015em}
+.feature-grid th[scope=colgroup][data-group=transcript_structure]{background:#d7e9e4}
+.feature-grid th[scope=colgroup][data-group=regulatory_elements]{background:#dbe7f1;color:#315776}
+.feature-grid th[scope=colgroup][data-group=noncoding_rna]{background:#e6e0ef;color:#5d4774}
+.feature-grid thead th[data-group=regulatory_elements][scope=col]{background:#eff4f9}
+.feature-grid thead th[data-group=noncoding_rna][scope=col]{background:#f5f2f9}
+.feature-grid [data-group=transcript_structure]+[data-group=regulatory_elements],
+.feature-grid [data-group=regulatory_elements]+[data-group=noncoding_rna]{border-left:2px solid #c2cfca}
+.atlas .at-layout{grid-template-columns:1fr;min-width:0}.at-main,.at-info{min-width:0}
+.atlas .at-info{max-height:none}
+@container(min-width:1440px){.atlas .at-layout{grid-template-columns:minmax(1150px,1fr) minmax(270px,320px)}.atlas .at-info{max-height:calc(min(500px,65dvh) + 56px)}}
+.at-matrix.feature-grid{--lane:79px;--group-width:74px;--leaf:166px;--division-width:calc(var(--lane) + var(--rail-width));min-width:calc(var(--division-width) + var(--group-width) + var(--leaf) + var(--columns,12) * 59px)}
+.feature-grid col:nth-child(2){width:var(--lane)!important}
+.feature-grid col:nth-child(3){width:var(--group-width)!important}
+.feature-grid col:nth-child(4){width:var(--leaf)!important}
+.feature-grid thead th[data-col="gene-completion"]{font-size:10px;line-height:1.12;padding-inline:1px}
+.feature-grid thead th[data-col="promoter-strength"]{line-height:1.12}
+@media(max-width:640px){
+  .at-matrix.feature-grid{--lane:0px;--group-width:0px;--leaf:148px}
+  .feature-grid :is(thead,tbody) :is(th.matrix-division,th.matrix-group){padding:0;max-width:0;overflow:hidden;font-size:0;border:0}
+  .feature-grid .matrix-index-sticky{visibility:hidden;padding:0;height:0}
+  .feature-grid tbody th.matrix-organism{overflow-wrap:anywhere}
+}
+.atlas table.feature-grid{margin:0}

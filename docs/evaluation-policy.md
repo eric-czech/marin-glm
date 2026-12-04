@@ -1,6 +1,6 @@
 # Published tests on reserved species
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) highlights six species slices of three tasks. Each inherits its focal ID or buffered OD role from [Annotations](annotation-policy.md). The outlines apply only to that species, protocol and collection. Other species in the same release or row stay unselected. Checkboxes change the visible plan without changing the holdouts.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) highlights six species slices of three tasks. Each inherits its focal ID or buffered OD role from [Annotations](annotation-policy.md). A diamond applies only to the selected species, protocol and collection. The [column mapping](../data/planning-features.json) keeps promoter strength beside promoter presence and gene completion beside CDS. Transcript classification shares the lncRNA column. Select a cell to see the protocol and annotation sources separately. Checkboxes change the visible plan without changing the holdouts.
 
 | Task | ID for development | OD for final reporting | Readout |
 |---|---|---|---|

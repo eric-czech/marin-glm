@@ -1,6 +1,6 @@
 # Annotation holdouts · 3 December 2026
 
-[Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) compares species for five independent window labels. A positive window overlaps at least one annotated base of the requested type. Missing coverage is unknown. The inventory does not certify neutral DNA.
+[Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) compares species for [twelve window labels](../data/genomic-classes.json). A positive window overlaps at least one annotated base of the requested type. Missing coverage is unknown. The inventory does not certify neutral DNA.
 
 ## Decision
 
@@ -31,25 +31,42 @@ For each OD source family, seek an ID focal species in the same broad lineage. P
 
 ## Evidence and reach
 
-The detailed inventory targets published species, representative examples, focal species, relatives, candidate donors and specialist releases. It is smaller than the genome screen. A matrix cell counts each species once regardless of the number of sources. Native means the coordinates or tested DNA belong to the species. Limited evidence includes fragments, foreign-reference mappings and prediction-only records without a qualified native gene set.
+The 1,455 reviewed species include the focal selections, relatives, published references and candidate donors. Label gaps use the 963 retained genome candidates placed in the detailed TimeTree subtree. The broader genome gaps and all 418 exclusions are unchanged. Eight previously placed, non-focal species lacked an exact match in this subtree. Their IDs are in `labelUnplaced`. Their evidence stays visible. No ages are published.
 
-- [NCBI assemblies](https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/), [Ensembl](https://www.ensembl.org/info/data/ftp/index.html) and [Phytozome](https://phytozome-next.jgi.doe.gov/) inform the gene-set screen. Feature tables and GFF3 distinguish coding models, untranslated ends and noncoding transcripts. UTR evidence can be explicit or inferred from a matched coding transcript extending beyond its CDS. Aggregate gene counts alone do not establish UTRs or spatial spread. [Carbon-A](https://huggingface.co/spaces/HuggingFaceBio/carbon-a-database-explorer/blob/main/data/coverage.json) is an exact assembly-accession cross-check for potentially partial predictions.
-- [Mammal liver study](https://doi.org/10.1016/j.cell.2015.01.006) and [replicated peaks](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-2633). Seventeen species used their own reference. Three used another species’ assembly. For spatial estimates, count H3K4me3 peaks overlapping H3K27ac as promoter candidates and H3K27ac peaks without H3K4me3 overlap as enhancer candidates. This project rule gives different counts from the paper. Neither establishes activity in all tissues.
-- [Plant reporter data](https://github.com/tobjores/plantGREP/tree/main/data/supplementary_data) identify native intervals active in both orientations in maize protoplasts. Insert species and assay host differ. [EPD](https://epd.expasy.org/epd/), [YeasTSS](https://doi.org/10.1093/database/baz048), [SCREEN](https://screen.encodeproject.org/), [FANTOM](https://fantom.gsc.riken.jp/5/), [Rfam](https://rfam.org/) and [MirGeneDB](https://mirgenedb.org/) supply distinct feature families. Structural RNAs and curated microRNAs are narrower than all ncRNA. Species records link to their actual sources.
+**Two units.** A region is a distinct sequence, start, end and strand where supplied. Repeated isoforms and identical intervals count once. Different boundaries can overlap. A positive window is a complete 2,048 bp tile touched by at least one base, on either strand. Start at zero on each sequence and omit partial tails. Count 131,072 bp contexts the same way. A later coordinate certifies a full tile when the reference length is unavailable. Such counts carry ≥. Short sequences can have regions and zero complete windows. Positive windows can overlap across classes. Neither count measures independent examples.
 
-Spread is the number of occupied coordinate bins. Feature starts or transcript-end anchors are counted in 2,048 bp tiles and complete 131,072 bp blocks. Where reference lengths are unavailable, a later coordinate on the same sequence certifies a complete block, giving a lower bound. Require at least 100 tiles and 10 full blocks in a single native source plus a compatible donor for the reach summary. Unknown spread stays unknown. These cutoffs screen for plausible coverage. They do not establish independent sample sizes. Estimate degradation within comparable source families and lineages, with separate genome and label distances.
+**One source per cell.** Annotations counts species. Planning displays a primary source with alternatives in the cell details. Prefer native coordinates and measured counts. Use the selected NCBI model first for transcript features, EPD or plant reporter maps where available, then SCREEN and the liver study for regulatory candidates. Keep releases separate, including earlier assemblies. Use the source assembly for sequence extraction. Native means the DNA belongs to the species. It says nothing about how well a particular biological function was established.
 
-### Which comparisons are strongest?
+**Transcript models.** [NCBI GFF3](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/file-formats/annotation-files/about-ncbi-gff3/), [Ensembl](https://www.ensembl.org/info/data/ftp/index.html), [Phytozome](https://phytozome-next.jgi.doe.gov/) and [GENCODE](https://www.gencodegenes.org/) contribute separate gene-set counts. Use CDS pieces, introns between exons of a single transcript, and strand-aware exonic portions before and after the coding region for 5′ and 3′ UTR. Phytozome may describe exons as adjacent CDS and UTR pieces. Typed RNA labels use exons or explicitly annotated RNA segments. Skip pseudogenes, patches, alternative scaffolds and organelles when identifiable. Specialist [yeast transcript boundaries](https://zenodo.org/records/20828039) and bacterial start maps supplement these gene models. Aggregate UTR, unspecified RNA and microRNA counts cannot supply the new classes. [Carbon-A](https://huggingface.co/spaces/HuggingFaceBio/carbon-a-database-explorer/blob/main/data/coverage.json) remains an assembly-specific prediction cross-check.
 
-| Feature | Buffered OD with a donor | Matched ID on both gaps | Matched with spread on both sides |
-|---|---:|---:|---:|
-| CDS | 78 | 75 | 68 |
-| UTR | 40 | 35 | 34 |
-| ncRNA | 76 | 71 | 37 |
-| Promoter | 7 | 3 | 3 |
-| Enhancer | 5 | 3 | 3 |
+**Regulatory sources.** The inspector links each release.
 
-Cattle–pig and dog–cat match within their units for liver candidates. Marmoset–cat crosses units and reuses the cat control. Arabidopsis and tomato share an enhancer donor and assay, but their genome gaps fall just outside the match rule. The additional relatives support 141 coding, 63 UTR and 74 ncRNA comparisons under the spread rule. None have native promoter or enhancer evidence in this inventory. Regulatory estimates therefore depend on a few focal species.
+- [Liver peaks](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-2633) use 17 native references. Count H3K4me3 peaks overlapping H3K27ac for promoters and H3K27ac peaks without H3K4me3 overlap for enhancers. The paper's original counts are separate. [SCREEN](https://screen.encodeproject.org/downloads) uses promoter-like and enhancer-like signatures.
+- [Plant reporter data](https://github.com/tobjores/plantGREP/tree/main/data/supplementary_data) use native numbered inserts with ≥2× activity in both orientations in maize protoplasts. [Rice](https://pmc.ncbi.nlm.nih.gov/articles/PMC6624190/) has a separate replicate-supported map. [Smar2C2](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE197144) uses exact stranded starts passing the authors’ isreal flag in both shoot or both root replicates. Rice and sorghum require ≥10 tags per replicate within 100 bp of a same-strand, non-partial RefSeq mRNA start. Maize and wheat have a broader ≥5-tag proxy. Soybean has no processed starts in the series archive.
+- [Human](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE283488) and [mouse](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE274317) use reporter repression across the released cell lines. [Pig](https://pmc.ncbi.nlm.nih.gov/articles/PMC11668954/) uses Table S8 chromatin/expression candidates. Only 20 were directly tested. Mouse and pig support separate silencer readouts with different evidence. [Fly silencers](https://doi.org/10.1016/j.molcel.2024.10.041) form another assay family.
+
+### How many focal species have positive windows?
+
+The first three columns require a native source with at least one counted full 2-kb window. The last counts buffered OD cases with similar genome and same-family donor gaps to an ID control and ≥100 windows across ≥10 full contexts on each side. It describes potential distance comparisons in Annotations. It does not filter Planning or predict accuracy.
+
+| Class | ID / 85 | Buffered OD / 78 | Distance only / 7 | Both gaps similar with coverage |
+|---|---:|---:|---:|---:|
+| CDS | 85 | 78 | 7 | 69 |
+| 5′ UTR | 53 | 42 | 4 | 37 |
+| 3′ UTR | 53 | 41 | 4 | 37 |
+| Intron | 60 | 53 | 7 | 45 |
+| Promoter | 10 | 7 | 1 | 3 |
+| Enhancer | 7 | 6 | 0 | 3 |
+| Silencer | 1 | 1 | 0 | 0 |
+| tRNA | 79 | 75 | 6 | 35 |
+| rRNA | 72 | 68 | 5 | 14 |
+| lncRNA | 41 | 35 | 4 | 33 |
+| snRNA | 42 | 36 | 3 | 17 |
+| snoRNA | 42 | 36 | 3 | 22 |
+
+### Reproducing the inventory
+
+The site builds offline from the checked-in atlas. For a new count pass, `scripts/annotation_counts.py` streams the native NCBI references. `scripts/regulatory_counts.py` and `scripts/transcript_ends.py` summarize specialist releases. These collectors retain only counts. The [class atlas builder](../scripts/class_atlas.py) joins the count caches to the original selection inventory at commit `bf2e6db` and a local TimeTree subtree of the placed names. It reads the prior private genome ages, writes new label ages only under ignored `research/artifacts/`, and keeps the public matrix at species and source resolution.
 
 ## Useful species without dates
 
