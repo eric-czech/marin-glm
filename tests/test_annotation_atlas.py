@@ -33,8 +33,8 @@ class AtlasTests(unittest.TestCase):
         for t in (9606,10090,4577,4530,3702,3847,4081,562):
             self.assertEqual(where[t],'focus-'+str(t))
         self.assertEqual(sum(bool(s.get('ref')) for s in self.rec.values()),231)
-        self.assertTrue(any(e.get('n',0)>20000 and e['s']=='native' for e in self.rec[10090]['features']['CDS']))
-        self.assertFalse(any(e['s']=='native' for e in self.rec[60711]['features']['Enhancer'] if e['k']=='Villar'))
+        self.assertTrue(any(e.get('n',0)>20000 and e['s']=='native' for e in self.rec[10090]['features']['cds']))
+        self.assertFalse(any(e['s']=='native' for e in self.rec[60711]['features']['enhancer'] if e['k']=='Villar'))
 
     def test_unresolved_records_form_two_contiguous_blocks(self):
         for key in ('rows', 'units'):
@@ -55,7 +55,7 @@ class AtlasTests(unittest.TestCase):
                 self.assertEqual((rec['role'],rec['unit'],rec['owner']),(role,u,t))
                 self.assertIn(rec['radius'],(5,10) if role=='OD' else (0,5,10))
                 self.assertEqual(rec['active'],rec['near']['Genome'][0]['widened'])
-                self.assertTrue(rec['near']['CDS'][0]['donor'])
+                self.assertTrue(rec['near']['cds'][0]['donor'])
                 for q in [t,*rec['buffer']]:
                     self.assertNotIn(q,held)
                     self.assertEqual((self.rec[q]['owner'],self.rec[q]['role']),(t,role))

@@ -75,8 +75,7 @@ function toggleRow(expanded,id){
   if(expanded.has(id))expanded.delete(id);
   else expanded.add(id);
 }
-function bindMatrixPaths(table,holder){
-  const hint="Point to a row for its lineage. Expand a group for individual species.";
+function bindMatrixPaths(table,holder,hint="Point to a row for its lineage. Expand a group for individual species."){
   const update=target=>{
     const row=target?.closest?.("tr");
     const text=row?.querySelector("th.matrix-organism")?.title||hint;

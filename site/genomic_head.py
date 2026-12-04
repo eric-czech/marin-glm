@@ -4,7 +4,9 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-TYPES = ("cds", "utr", "promoter", "enhancer", "ncrna")
+# Stable order from data/genomic-classes.json, checked at build time.
+TYPES = ("cds", "5utr", "3utr", "intron", "promoter", "enhancer", "silencer",
+         "trna", "rrna", "lncrna", "snrna", "snorna")
 CLASSES = ("neutral",) + TYPES  # label IDs and marginal columns
 N_TYPES = len(TYPES)
 N_STATES = 1 << N_TYPES
@@ -89,7 +91,7 @@ class GenomicHead(nn.Module):
         h = ((A.to(V.dtype) @ V) * g).flatten(1)       # [B,M*d]
 
         scores = self.adjust_scores(self.readout(h).float(), offsets)
-        joint = scores.softmax(-1)                     # [B,32]
+        joint = scores.softmax(-1)                     # [B,4096]
         bins = self.positive_bins(h, H.size(1)) if coverage else None
         bases = self.base(V * g).float() if dense else None
         return dict(scores=scores, joint=joint, marginal=joint @ self.states.float(),
@@ -104,7 +106,7 @@ def bin_limits(L, K, device):
 
 
 def coverage_probabilities(out):
-    # [B,5,K+1]. Column 0 means zero coverage of this particular feature.
+    # [B,12,K+1]. Column 0 means zero coverage of this particular feature.
     q = out["bin_logits"].softmax(-1)
     m = out["marginal"][:, 1:, None].clamp(0, 1)
     return torch.cat((1 - m, m * q), dim=-1)
@@ -118,7 +120,7 @@ def window_targets(counts):
 
 def coverage_ce(logits, counts, L):
     upper = bin_limits(L, logits.size(-1), counts.device)
-    present = counts > 0                               # [B,5], from annotations
+    present = counts > 0                               # [B,12], from annotations
     bins = (counts[..., None] > upper).sum(-1)
     targets = bins.masked_fill(~present, -100)          # CE ignores absent features
     ce = F.cross_entropy(logits.transpose(1, 2), targets, reduction="none")
@@ -130,7 +132,7 @@ def balanced_base_ce(logits, y):
     errors = F.binary_cross_entropy_with_logits(logits, y.float(), reduction="none")
     per_base = errors.mean(-1, keepdim=True)            # [B,L,1]
     groups = torch.cat((~y.any(-1, keepdim=True), y), dim=-1)  # neutral first
-    sizes = groups.sum(1)                              # [B,6], groups can overlap
+    sizes = groups.sum(1)                              # [B,13], groups can overlap
     per_group = (groups * per_base).sum(1) / sizes.clamp_min(1)
     return (per_group.sum(1) / (sizes > 0).sum(1)).mean()
 
@@ -150,13 +152,13 @@ def training_loss(head, H, e, y=None, *, counts=None, dense_weight=1., coverage_
     B, L, _ = H.shape
     if y is not None:
         if y.shape != (B, L, N_TYPES) or y.dtype != torch.bool or counts is not None:
-            raise ValueError("Supply boolean labels [B,L,5] without separate counts.")
+            raise ValueError("Supply boolean labels [B,L,12] without separate counts.")
         counts = y.sum(1)
     elif dense_weight or counts is None:
         raise ValueError("Counts-only training requires counts and dense_weight=0.")
     elif (counts.shape != (B, N_TYPES) or counts.dtype != torch.long
           or ((counts < 0) | (counts > L)).any()):
-        raise ValueError("Expected int64 counts [B,5] between 0 and L.")
+        raise ValueError("Expected int64 counts [B,12] between 0 and L.")
     if dense_weight < 0 or coverage_weight < 0:
         raise ValueError("Auxiliary weights must be nonnegative.")
     out = head(H, e, dense=bool(dense_weight), coverage=bool(coverage_weight))
@@ -165,7 +167,7 @@ def training_loss(head, H, e, y=None, *, counts=None, dense_weight=1., coverage_
 
 @torch.no_grad()
 def fit_offsets(scores, target, tol=1e-6, max_steps=500):
-    # Fit the mean joint probabilities on a cache of unadjusted logits [N,32].
+    # Fit the mean joint probabilities on a cache of unadjusted logits [N,4096].
     if scores.ndim != 2 or scores.size(1) != N_STATES or scores.size(0) == 0:
         raise ValueError("Expected a nonempty [windows,states] cache.")
     t = target.to(device=scores.device, dtype=torch.float64)
@@ -191,7 +193,7 @@ def fit_offsets(scores, target, tol=1e-6, max_steps=500):
 
 
 def example(encoder_states, species_embeddings, species_ids, start, stop, y, mu):
-    # y [B,L,5] contains overlapping boolean labels for this slice.
+    # y [B,L,12] contains overlapping boolean labels for this slice.
     H = encoder_states[:, start:stop].detach().float()
     e = species_embeddings[species_ids].to(H.device).float()
     head = GenomicHead(H.size(-1), e.size(-1)).to(H.device)
@@ -204,9 +206,10 @@ def example(encoder_states, species_embeddings, species_ids, start, stop, y, mu)
     with torch.no_grad():
         out = head(H, e)                          # no coverage or nucleotide readout
         any_feature = 1 - out["joint"][:, 0]
-        cds_and_utr = out["joint"][:, 3::4].sum(-1)
+        # Bits 0 and 1 correspond to cds and 5utr. Other bits are free.
+        cds_and_5utr = out["joint"][:, 3::4].sum(-1)
         # Optional prevalence adjustment: pass offsets=fit_offsets(cache, target).
         detailed = head(H, e, coverage=True, dense=True)
-        coverage = coverage_probabilities(detailed)       # [B,5,K+1]
-        bases = detailed["base_logits"].sigmoid()         # [B,L,5]
-    return any_feature, cds_and_utr, coverage, bases
+        coverage = coverage_probabilities(detailed)       # [B,12,K+1]
+        bases = detailed["base_logits"].sigmoid()         # [B,L,12]
+    return any_feature, cds_and_5utr, coverage, bases

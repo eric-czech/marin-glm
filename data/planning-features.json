@@ -1,0 +1,21 @@
+{
+  "columns": [
+    {
+      "id": "gene-completion",
+      "display_name": "Gene completion",
+      "after": "cds",
+      "definition": "Generate a coding gene continuation from a prefix. Evo uses two prompts per selected species."
+    },
+    {
+      "id": "promoter-strength",
+      "display_name": "Promoter strength",
+      "after": "promoter",
+      "definition": "Predict reporter activity of plant promoter inserts. Activity is measured in a separate assay host."
+    }
+  ],
+  "tasks": {
+    "evo-gen-completion": "gene-completion",
+    "pgb-promoter-strength": "promoter-strength",
+    "pgb-lncrna": "lncrna"
+  }
+}
