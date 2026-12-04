@@ -26,13 +26,27 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def normalize(table):
+    """Exclude gaps too short to trust as introns. Preserve other exclusion reasons."""
+    size = pc.subtract(table["end"], table["start"])
+    short = pc.and_(pc.greater(size, 0), pc.less_equal(size, 5))
+    candidate = pc.and_(pc.equal(table["feature"], "intron"), short)
+    basis = table["basis"]
+    mask = pc.and_(candidate, pc.invert(pc.starts_with(basis, "O.")))
+    if not pc.any(mask).as_py():
+        return table
+    basis = pc.if_else(mask, "O.microgap", basis)
+    return table.set_column(table.schema.get_field_index("basis"), "basis", basis)
+
+
 def load_tsv(path):
-    return csv.read_csv(
+    table = csv.read_csv(
         path,
         read_options=csv.ReadOptions(column_names=FIELDS, use_threads=False),
         parse_options=csv.ParseOptions(delimiter="\t", quote_char=False),
         convert_options=csv.ConvertOptions(column_types=TYPES, strings_can_be_null=False),
     )
+    return normalize(table)
 
 
 def counts(table):
@@ -110,6 +124,7 @@ def save(table, filename):
 
 
 def rows_table(rows):
-    return pa.Table.from_arrays(
+    table = pa.Table.from_arrays(
         [pa.array(c, type=t) for c, t in zip(zip(*rows), TYPES.values())], names=FIELDS
     )
+    return normalize(table)

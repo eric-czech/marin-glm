@@ -102,3 +102,27 @@ class Evidence(unittest.TestCase):
                 ),
                 (t, f, p),
             )
+
+    def test_intron_artifacts_are_excluded_per_feature(self):
+        data = rows_table([
+            ("a", 8192, 0, "cds", 10, 11, "+", "C.review"),
+            ("a", 8192, 0, "intron", 11, 12, "+", "C.junction"),
+            ("a", 8192, 0, "intron", 13, 18, "+", "P.model"),
+            ("a", 8192, 0, "intron", 20, 22, "+", "O.mapping"),
+            ("a", 8192, 0, "intron", 4096, 4146, "+", "C.review"),
+        ])
+        stats = counts(data)
+        self.assertEqual(stats["cds"]["C"]["n"], 1)
+        self.assertEqual(stats["intron"]["O"]["why"], {"O.microgap": 2, "O.mapping": 1})
+        self.assertEqual(stats["intron"]["C"]["t"], 1)
+        self.assertNotIn("P", stats["intron"])
+        self.assertTrue(all(e["cat"] == "Other" for e in self.by[5661]["features"]["intron"]))
+
+    def test_sparse_enhancers_use_verified_reference_lengths(self):
+        for tax in (9685, 8364, 176946):
+            (e,) = [e for e in self.by[tax]["features"]["enhancer"] if e["provider"] == "VISTA"]
+            self.assertEqual((e["n"], e["t"], e["full"]), (1, 1, 1))
+            self.assertFalse(e.get("bound", False))
+            self.assertTrue(e["inputs"])
+        (tomato,) = [e for e in self.by[4081]["features"]["enhancer"] if e["provider"] == "Plant STARR-seq"]
+        self.assertIn("M82", tomato["assembly"])

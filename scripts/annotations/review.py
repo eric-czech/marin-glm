@@ -68,7 +68,7 @@ def metadata(t, k, m, u):
             4577: "B73 RefGen v4",
             4558: "NCBIv3",
             3702: "TAIR10",
-            4081: "PlantGREP tomato (Lippman lab)",
+            4081: "M82 (preliminary Wang–Lippman assembly)",
         }[t]
     if k == "YeasTSS":
         return m.split(" on ")[-1] if " on " in m else None

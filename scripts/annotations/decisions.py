@@ -98,6 +98,10 @@ RULES = {
     "O.provenance": ("Submitted annotation without an identifiable model method or review basis.", ""),
     "O.pseudo": ("Annotated pseudogene.", ""),
     "O.dubious": ("The provider flags the locus as dubious.", ""),
+    "O.microgap": (
+        "The gap is 1–5 bp. Such gaps can correct alignment or reading-frame errors. We exclude them from intron labels.",
+        GFF,
+    ),
     "O.short": ("The entire coding model contains fewer than three distinct bases.", ""),
     "O.projection": ("TOGA did not classify the projected transcript as intact.", ""),
     "O.trna": ("The tRNA isotype or anticodon could not be resolved.", ""),

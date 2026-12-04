@@ -64,6 +64,11 @@ class AtlasTests(unittest.TestCase):
         with (DATA/'support/site/species-reservations.tsv').open() as stream:
             manifest=list(csv.DictReader(stream,delimiter='\t'))
         self.assertEqual(len(manifest),len(held))
+        for row in manifest:
+            t=int(row['taxid'])
+            case=('relative' if held[t][0]!=t else
+                  'distance-only' if held[t][1]=='OD' and not self.rec[t]['active'] else 'focal')
+            self.assertEqual(row['case'],case)
         self.assertEqual(held,{int(r['taxid']):(int(r['focal_taxid']),r['role']) for r in manifest})
         self.assertEqual(set(held),{t for t,r in self.rec.items() if r.get('role')})
 

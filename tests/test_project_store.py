@@ -40,3 +40,11 @@ class ProjectStore(unittest.TestCase):
             group by taxid,feature_id having count(*)>1""").fetchall()
         )
         self.assertEqual(self.db.execute("select count(*) from training_mixtures").fetchone()[0], 0)
+
+    def test_duplicate_child_does_not_silently_disappear(self):
+        data = {"tasks": [
+            {"id": "x", "counts": [{"ordinal": 0}]},
+            {"id": "y", "counts": [{"ordinal": 0}]},
+        ]}
+        with self.assertRaisesRegex(ValueError, "Duplicate ordinal in counts"):
+            project.unnest(data, "counts", "tasks", "task_id")
