@@ -5,7 +5,7 @@ from common import Catalogue, ROOT
 
 def populate(d):
     c = Catalogue(d)
-    inspected = json.loads((ROOT/'data/public-task-release-inspections.json').read_text())
+    inspected = json.loads((ROOT/'data/support/research/catalog/public-task-release-inspections.json').read_text())
     repos = {r['repo']: r for r in inspected['repositories']}
 
     def release(key, repo, statement, paths=None, model=False):
@@ -112,7 +112,7 @@ def populate(d):
         'This is a released source-table variant, not NTv3’s 10,356-pair retained panel or 3,826-pair common-coverage subset. '
         'Apply the supplied labels to new-model scores; no raw-screen processing or cohort reconstruction is needed.')
     c.source(sid,'ENCODE-rE2G processed K562 element–gene inputs and labels',url,kind='dataset',version='b6acebfb8a32d9be93430766196ace8d94e39efe')
-    ev=c.evidence(sid+'-table',sid,'Complete TSV read; every row, columns, counts and SHA-256 in data/public-task-release-inspections.json',note,basis='data')
+    ev=c.evidence(sid+'-table',sid,'Complete TSV read; every row, columns, counts and SHA-256 in data/support/research/catalog/public-task-release-inspections.json',note,basis='data')
     task='ntv3-re2g';vid=variant(task,'Released processed K562 source table',ev,note,'b6acebfb8a32d9be93430766196ace8d94e39efe')
     rr=c.resource(sid+'-resource',sid,'K562 element–gene coordinates, effects and regulatory labels','dataset','github',url,ev,revision='b6acebfb8a32d9be93430766196ace8d94e39efe',notes=note)
     c.task_resource(task,rr,ev,variant=vid,note=note)

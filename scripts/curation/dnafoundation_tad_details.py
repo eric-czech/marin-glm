@@ -12,7 +12,7 @@ def populate(d):
     inspection='https://github.com/eric-czech/marin-glm/blob/810f03091d7c45dfe8caa11fbe4398e0649ee29f/data/dnafoundation-artifact-inspections.json#L3691'
     c.source('dnafoundation-tad-inspection','DNA Foundation TAD archive member inspection',
         inspection,kind='inspection',version='810f03091d7c45dfe8caa11fbe4398e0649ee29f',
-        path='data/dnafoundation-artifact-inspections.json',
+        path='data/support/research/catalog/dnafoundation-artifact-inspections.json',
         notes='Retained complete archive scan: member paths, byte sizes, sequence/coordinate counts and hashes. Raw archive is not redistributed.')
     data=c.evidence('dnafoundation-tad-release-files','dnafoundation-tad-inspection',
         'files[] entries under data/TAD/; archive revision 1a3a47ef2de823de858a2e26bad510fab513648d',

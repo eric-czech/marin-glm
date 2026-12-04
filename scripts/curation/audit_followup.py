@@ -26,10 +26,10 @@ def populate(c):
     c.rows['field_evidence']=[x for x in c.rows['field_evidence'] if not(x['entity_table']=='tasks' and x['field'].startswith('classification:') and (x['entity_id'],x['field'].split(':',1)[1]) not in assignments)]
 
 def geneb(c):
-    stats=json.loads((ROOT/'data/geneb-artifact-inspections.json').read_text())
-    spec=json.loads((ROOT/'research/sources/darlednik--GENEB/benchmark/benchmark_spec.json').read_text())
+    stats=json.loads((ROOT/'data/support/research/catalog/geneb-artifact-inspections.json').read_text())
+    spec=json.loads((ROOT/'data/support/cache/sources/darlednik--GENEB/benchmark/benchmark_spec.json').read_text())
     rev=spec['dataset']['revision'];repo=spec['dataset']['repo_id']
-    c.source('geneb-release-card','GENEB pinned dataset card',f'https://huggingface.co/datasets/{repo}/blob/{rev}/README.md','dataset-card',rev,'research/artifacts/audit-followup/geneb/README.md')
+    c.source('geneb-release-card','GENEB pinned dataset card',f'https://huggingface.co/datasets/{repo}/blob/{rev}/README.md','dataset-card',rev,'data/support/local/archives/audit-followup/geneb/README.md')
     card=c.ev('geneb-release-protocol','geneb-release-card','Record schema; evaluation protocol; task index','Release supplies only text/label train/test CSVs. Upstream dev/validation splits are excluded. MCC is primary; frozen logistic regression uses five seeds and full/10-shot/1-shot regimes.','documentation')
     source=c.ev('geneb-gue-lineage','project-paper-dnabert2','Appendix, Dataset Details: TF-H, TF-M, EMP and species classification','GUE human and mouse datasets are TF binding, not mouse enhancers. Human negatives match GC; mouse negatives are dinucleotide shuffles. Yeast histone labels, human promoters/splice, and virus/fungi origin classifiers are separate tasks.')
     biology=c.ev('geneb-biological-targets','geneb-paper','Appendix, Task Composition and Table 3; Epigenomic and Regulatory Element Tasks','GENEB identifies human, Arabidopsis and bacterial iPro promoter datasets, six named-species 4mC targets, 5mC/6mA targets, six plant lncRNA datasets and cassava transcriptional activity. These descriptions do not supply per-row coordinates or a biochemical label-validation audit.')
@@ -43,7 +43,7 @@ def geneb(c):
         evs=[]
         for s in observed:
             sid=slug+'-'+s['split']+'-file';url=f'https://huggingface.co/datasets/{repo}/blob/{rev}/{s["path"]}'
-            c.source(sid,'GENEB '+item['label']+' '+s['split'],url,'dataset-file',rev,notes='Whole-file SHA-256 and derived measurements: data/geneb-artifact-inspections.json. CSV has text/label, without source coordinates or species metadata.')
+            c.source(sid,'GENEB '+item['label']+' '+s['split'],url,'dataset-file',rev,notes='Whole-file SHA-256 and derived measurements: data/support/research/catalog/geneb-artifact-inspections.json. CSV has text/label, without source coordinates or species metadata.')
             row(c,'sources',sid)['sha256']=s['sha256']
             e=c.ev(sid+'-audit',sid,'Complete CSV scan',f'{s["rows"]:,} rows; labels {s["label_counts"]}; lengths {s["length_min"]}–{s["length_max"]} nt; {s["distinct_sequences"]:,} distinct exact sequences. {s["train_test_exact_sequence_overlap"]:,} distinct exact sequences occur in both released train and test.','data');evs.append(e)
             c.count(t,s['rows'],'sequence rows',e,split=s['split'],variant=v['id'],protocol=p['id'],method='measured',qualifier='GENEB repackaged release, not the upstream dataset total.')
@@ -119,10 +119,10 @@ def geneb(c):
     suite=row(c,'evaluations','geneb');suite['status']='artifact-audited';suite['notes']='All 200 pinned train/test CSVs scanned (3,393,004 rows in 100 configurations). Counts, labels, length ranges and exact train/test sequence overlap are measured. Twenty-five configurations share exact sequence strings across train/test. Coordinates and detailed biological source metadata are absent; these checks do not establish chromosome or homology separation.'
 
 def rnagym(c):
-    inspections=json.loads((ROOT/'data/rnagym-artifact-inspections.json').read_text())
-    predictions=json.loads((ROOT/'data/rnagym-evo2-prediction-inspections.json').read_text())
-    c.source('rnagym-predictions-archive','RNAGym model-prediction archive',predictions[0]['archive_url'],'dataset-archive','Selected Evo 2 members inspected 2026-11-26',notes='All 70 Evo 2 members were decompressed and checked against ZIP CRCs; member SHA-256 and finite scored-row counts recorded in data/rnagym-evo2-prediction-inspections.json. The full archive was not downloaded or hashed. The public host has an incomplete TLS issuer chain.')
-    manifest=list(csv.DictReader((ROOT/'research/sources/MarksLab-DasLab--RNAGym/fitness/reference_sheet_final.csv').open(encoding='utf-8-sig')))
+    inspections=json.loads((ROOT/'data/support/research/catalog/rnagym-artifact-inspections.json').read_text())
+    predictions=json.loads((ROOT/'data/support/research/catalog/rnagym-evo2-prediction-inspections.json').read_text())
+    c.source('rnagym-predictions-archive','RNAGym model-prediction archive',predictions[0]['archive_url'],'dataset-archive','Selected Evo 2 members inspected 2026-11-26',notes='All 70 Evo 2 members were decompressed and checked against ZIP CRCs; member SHA-256 and finite scored-row counts recorded in data/support/research/catalog/rnagym-evo2-prediction-inspections.json. The full archive was not downloaded or hashed. The public host has an incomplete TLS issuer chain.')
+    manifest=list(csv.DictReader((ROOT/'data/support/cache/sources/MarksLab-DasLab--RNAGym/fitness/reference_sheet_final.csv').open(encoding='utf-8-sig')))
     score=c.code('rnagym-scorer-audit','MarksLab-DasLab/RNAGym','fitness/performance_fitness.py','def calculate_metrics(',
                  'Scorer removes WT rows lacking mutant, drops missing assay/model scores pairwise, and reports absolute Spearman, max(AUROC,1−AUROC) after assay-median binarization, and absolute MCC after both assay/model median thresholds.',end_needle='return {"Spearman"')
     splits=c.code('rnagym-split-audit','MarksLab-DasLab/RNAGym','fitness/utils/cv_split.py','def random_split_assay(',
@@ -131,7 +131,7 @@ def rnagym(c):
                'RNAGym includes an Evo/Evo 2 likelihood-scoring baseline. These are evaluations by the RNAGym authors, not original Evo 2 paper experiments.')
     for archive in sorted(set(x['archive'] for x in inspections)):
         r=next(x for x in inspections if x['archive']==archive)
-        c.source('rnagym-'+archive,archive+' public archive',r['archive_url'],'dataset-archive','Bytes retrieved 2026-11-26; SHA-256 recorded',notes='Archive and member hashes recorded in data/rnagym-artifact-inspections.json. Publisher URL is mutable. Public host has an incomplete TLS issuer chain; retrieval did not authenticate that chain. No credentials were sent.')
+        c.source('rnagym-'+archive,archive+' public archive',r['archive_url'],'dataset-archive','Bytes retrieved 2026-11-26; SHA-256 recorded',notes='Archive and member hashes recorded in data/support/research/catalog/rnagym-artifact-inspections.json. Publisher URL is mutable. Public host has an incomplete TLS issuer chain; retrieval did not authenticate that chain. No credentials were sent.')
         row(c,'sources','rnagym-'+archive)['sha256']=r['archive_sha256']
     for m in manifest:
         rid=m['DMS_ID'];slug=rid.lower().replace('_','-');t='rnagym-'+slug;task=row(c,'tasks',t)
@@ -204,7 +204,7 @@ def carbonx(c):
 
 def deepd(c):
     repo='biomap-research/DeepD';path='notebook/interpretability/data/best_layers.csv'
-    data=list(csv.DictReader((ROOT/'research/sources/biomap-research--DeepD'/path).open()))
+    data=list(csv.DictReader((ROOT/'data/support/cache/sources/biomap-research--DeepD'/path).open()))
     e=c.code('deepd-human-routing-release',repo,path,'species,','Human release contains six one-versus-rest targets and two checkpoints, with 72,000/9,000/9,000 train/validation/test rows per target/checkpoint; best-layer and full-test metrics are released.',basis='data')
     models=c.code('deepd-routing-model-release',repo,'notebook/interpretability/models/manifest.csv','species,','Twelve human routing classifiers are XGBoost 3.2.0 models, 576 input features and 5,000 trees each; the released demonstration differs from the linear-classifier description in the paper.',basis='data')
     demo=c.code('deepd-routing-interval',repo,'notebook/interpretability/data/manifest.json','"region"','Released interval is chr11:5,220,000–5,240,000 (0-based, end-exclusive), 20,000 bases. It is a local HBB diagnostic, not the full test set.',basis='data')
@@ -234,7 +234,7 @@ def deepd(c):
 def unresolved_panels(c):
     # Complete source review can reveal an external information gap; do not fill it by
     # borrowing similarly named assays from another paper or by changing the badge.
-    c.source('deepd-supplement-followup','DeepD supplementary figures and captions','https://www.biorxiv.org/content/biorxiv/early/2026/10/18/2026.10.13.758170/DC1/embed/media-1.docx?download=1','supplement','2026-10-18 v1','research/papers/deepd-supp.txt',notes='DOCX inspected, including figure captions. These do not enumerate the primary fitness assay IDs or TF accessions.')
+    c.source('deepd-supplement-followup','DeepD supplementary figures and captions','https://www.biorxiv.org/content/biorxiv/early/2026/10/18/2026.10.13.758170/DC1/embed/media-1.docx?download=1','supplement','2026-10-18 v1','data/support/cache/papers/deepd-supp.txt',notes='DOCX inspected, including figure captions. These do not enumerate the primary fitness assay IDs or TF accessions.')
     e=c.ev('deepd-panel-gap-review','deepd-supplement-followup','Figures S3–S5; public repository tree and released demonstration','Supplement confirms five human TF-binding datasets but does not identify the accessions. Public release contains H3 and human HBB examples, not the complete bacterial/eukaryotic/ncRNA/TF assay manifests. Composite task identities cannot be completed by assuming another model’s panel.','documentation')
     for t in c.rows['tasks']:
         if t['status']=='panel-pending' and t['id'].startswith('deepd-'):
@@ -247,7 +247,7 @@ def unresolved_panels(c):
                 population(c,t['id'],'ecoli',t['evidence_id'])
             c.finding(t['id'],reason,e,suite='deepd-evals')
             c.field('tasks',t['id'],'limitations',e)
-    c.source('gpn-panel-release-check','GPN-Star published Hugging Face collection','https://huggingface.co/collections/songlab/gpn-star-68c0c055acc2ee51d5c4f129','dataset-registry','Collection inspected 2026-11-26','research/artifacts/audit-followup/gpn-collection.json',notes='Public collection enumerates trained alignments, scores and named benchmark datasets but no ProteinGym assay manifest. Archived GPN-MSA workflow lists 31 candidate assays; equivalence to the GPN-Star scored panel is not established.')
+    c.source('gpn-panel-release-check','GPN-Star published Hugging Face collection','https://huggingface.co/collections/songlab/gpn-star-68c0c055acc2ee51d5c4f129','dataset-registry','Collection inspected 2026-11-26','data/support/local/archives/audit-followup/gpn-collection.json',notes='Public collection enumerates trained alignments, scores and named benchmark datasets but no ProteinGym assay manifest. Archived GPN-MSA workflow lists 31 candidate assays; equivalence to the GPN-Star scored panel is not established.')
     e=c.ev('gpn-panel-gap-review','gpn-panel-release-check','Published collection; supplement Evaluation Benchmarks; archived upstream analysis','GPN-Star reports 31 human ProteinGym v0.1 assays and CADD-based nucleotide conversion, but an exact assay-ID/retained-score manifest was not established from the released collection. Earlier GPN-MSA CADD-derived files are candidate upstream sources, not proof of the final GPN-Star common-score intersection.','documentation')
     t=row(c,'tasks','gpn-proteingym');t['limitations']='Source review complete for the stated panel protocol, but exact GPN-Star assay-ID and retained-variant manifest is not established. Do not replace this with the 31 similarly named upstream GPN-MSA assays without a verifiable mapping.'
     c.finding(t['id'],t['limitations'],e,suite='gpn-evals');c.field('tasks',t['id'],'limitations',e)

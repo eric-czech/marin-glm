@@ -28,7 +28,7 @@ function loadAnnotationDistances(){
     const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
     annotationDistancesReady=local?new Promise(resolve=>{
       const script=document.createElement('script');
-      script.src='research/artifacts/annotation-age-v3.js';
+      script.src='data/support/local/timetree/annotation-age-v3.js';
       script.onload=()=>resolve(window.annotationAges);
       script.onerror=()=>resolve(null);
       document.head.append(script);
@@ -82,7 +82,7 @@ function renderAnnotations(root,{db,esc}){
     <details class="at-policy"><summary>Selection rules &amp; sources</summary>
     <p>Each of ${cases.length/2} exclusive units has a development species (ID) and a final-only species (OD). Exclude both and their reserved relatives from gLM and annotation-head training. Keep OD relatives sealed too. OD normally excludes splits younger than 10 million years. Three units use 5. Distance-only cases have no extra genome inside the radius. ID buffers improve the match where affordable.</p>
     <p>Reserve ${num(count(all,q=>records[q].owner))} species in total. Distances are <a href="https://timetree.org/">TimeTree 5</a> common-ancestor ages. The pool contains ${num(a.dated)} dated genome candidates before exclusions. The genome comparison approximates pretraining exposure. Feature gaps use the ${num(a.labelPool)} retained, dated genomes in the detailed inventory and require the same class and evidence family. Unplaced genomes require separate clearance. A region is a distinct interval, including strand where supplied. Each complete window counts once per class if any base overlaps. ≥ marks a lower bound when sequence lengths are unavailable. Native evidence can include predicted gene models and assay candidates. Missing labels give no evidence of neutrality.</p>
-    <p><a href="data/species-reservations.tsv" download>Reserved species (TSV)</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection and evidence notes</a> · <a href="#view=plan">ID/OD planning</a> · <a href="taxonomy/">Taxonomy explorer</a></p></details>
+    <p><a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection and evidence notes</a> · <a href="#view=plan">ID/OD planning</a> · <a href="taxonomy/">Taxonomy explorer</a></p></details>
   </section>`;
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
   const updatePicker=speciesPicker($('.scope-control'));
@@ -191,7 +191,7 @@ function renderAnnotations(root,{db,esc}){
     });
     $('.at-reach>div').innerHTML=`<p>Whole panel, independent of filters. Each triplet counts species with native labels / a compatible retained donor / a donor and spatial support. Support requires ≥100 complete positive 2,048 bp windows and ≥10 complete 131,072 bp blocks in one source. Unknown spread does not qualify. These counts measure coverage. Accuracy and independent test size are unknown.</p>
       <div class="at-overflow"><table><thead><tr><th>Feature</th>${['ID','Buffered OD','Distance only','Relatives'].map((l,i)=>'<th>'+l+' ('+cells[i].length+')</th>').join('')}<th>Both gaps similar</th></tr></thead><tbody>${counts.join('')}</tbody></table></div>
-      <p>The last column counts buffered OD species with an ID control in the same evidence family and broad lineage. Both genome and donor gaps must differ by ≤5 Myr or a factor of ≤1.5. Same unit and spatial support on both sides are independent subsets. Controls can recur. ${ages?'Ranges span the supported subset. <a href="research/artifacts/annotation-holdouts.html">Local report by unit and role</a>.':'Numeric ranges and the distance plot are local only under the <a href="https://timetree.org/faqs">TimeTree reuse terms</a>.'}</p><div class="at-chart"></div>`;
+      <p>The last column counts buffered OD species with an ID control in the same evidence family and broad lineage. Both genome and donor gaps must differ by ≤5 Myr or a factor of ≤1.5. Same unit and spatial support on both sides are independent subsets. Controls can recur. ${ages?'Ranges span the supported subset. <a href="data/support/local/archives/annotation-holdouts.html">Local report by unit and role</a>.':'Numeric ranges and the distance plot are local only under the <a href="https://timetree.org/faqs">TimeTree reuse terms</a>.'}</p><div class="at-chart"></div>`;
     if(ages)chart();
   }
   function chart(){

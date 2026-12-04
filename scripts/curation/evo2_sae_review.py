@@ -13,7 +13,7 @@ from evo2_review import REV, REPO, CACHE, PAPER, SUPP, SD_BASE
 def populate(d, inspected=None):
     c = Catalogue(d)
     if inspected is None:
-        manifest = ROOT / 'data/evo2-artifact-inspections.json'
+        manifest = ROOT / 'data/support/research/catalog/evo2-artifact-inspections.json'
         if not manifest.exists():
             manifest = ROOT / CACHE / 'artifact-inspections.json'
         inspected = json.loads(manifest.read_text())

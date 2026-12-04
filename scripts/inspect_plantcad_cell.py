@@ -1,8 +1,8 @@
 """Full PlantCAD2 maize accessibility release scan; research environment only."""
 import requests,json,pathlib,concurrent.futures,collections,hashlib
 import pyarrow.parquet as pq
-p=pathlib.Path(__file__).resolve().parents[1];cache=p/'research/artifacts/final-audit/plantcad-ft';cache.mkdir(exist_ok=True)
-rev='de8bd9b67bb413b1502c4bf9e369ddc46180cb10';tree=json.load(open(p/'research/artifacts/final-audit/plantcad-ft-tree.json'))
+p=pathlib.Path(__file__).resolve().parents[1];cache=p/'data/support/local/archives/final-audit/plantcad-ft';cache.mkdir(exist_ok=True)
+rev='de8bd9b67bb413b1502c4bf9e369ddc46180cb10';tree=json.load(open(p/'data/support/local/archives/final-audit/plantcad-ft-tree.json'))
 files=[f for f in tree if f['path'].startswith('cell_type_specific_acr/') and f['path'].endswith('.parquet')]
 def scan(f):
  file=cache/f['path'];file.parent.mkdir(exist_ok=True)
@@ -21,4 +21,4 @@ part=collections.defaultdict(set);seqpart=collections.defaultdict(set)
 for (r,c,s) in results:
  split=r['path'].split('/')[1].split('-')[0];part[split]|=c;seqpart[split]|=s
 out={'repo':'plantcad/PlantCAD2_fine_tuning_tasks','revision':rev,'inspection':'Complete file download and full row/sequence/label/coordinate scan, all six cell-type ACR Parquets','files':[r for r,c,s in results],'distinct_coordinates':{k:len(v) for k,v in part.items()},'coordinate_intersections':{a+'-'+b:len(part[a]&part[b]) for a,b in [('train','validation'),('train','test'),('validation','test')]},'exact_sequence_intersections':{a+'-'+b:len(seqpart[a]&seqpart[b]) for a,b in [('train','validation'),('train','test'),('validation','test')]}}
-(p/'data/plantcad-cell-artifact-inspections.json').write_text(json.dumps(out,indent=2)+'\n')
+(p/'data/support/research/catalog/plantcad-cell-artifact-inspections.json').write_text(json.dumps(out,indent=2)+'\n')

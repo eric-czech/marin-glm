@@ -5,12 +5,13 @@ partitions are artifact-inspected; raw BigWig signals and gated weights are not.
 """
 import copy
 import json
+import gzip
 from collections import Counter, defaultdict
 from common import Catalogue, ROOT
 from taxonomy_layout import TaxonomyLayout
 
-ART = json.loads((ROOT / 'data/ntv3-artifact-inspections.json').read_text())
-SRC = json.loads((ROOT / 'data/ntv3-source-inspections.json').read_text())
+ART = json.loads(gzip.decompress((ROOT / 'data/support/research/catalog/ntv3-artifact-inspections.json.gz').read_bytes()))
+SRC = json.loads((ROOT / 'data/support/research/catalog/ntv3-source-inspections.json').read_text())
 PMC = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13733737/'
 XLS = 'https://pmc.ncbi.nlm.nih.gov/articles/instance/13733737/bin/media-1.xlsx'
 SUP = 'https://pmc.ncbi.nlm.nih.gov/articles/instance/13733737/bin/NIHPP2025.12.22.695963v2-supplement-2.pdf'
@@ -28,7 +29,7 @@ def populate(d):
         return c.evidence('ntv3-final-' + slug, 'ntv3-complete-workbook', f'Supplementary Table C.{n}; complete worksheet inspection', text, 'data')
     c.source('ntv3-complete-workbook', 'NTv3 v2 complete supplementary workbook', XLS,
         'supplementary-data', 'bioRxiv v2, 2026-10-29; media-1.xlsx',
-        notes='All ten worksheets read. Exact rows are committed in data/ntv3-artifact-inspections.json; track identities/results are not raw signal tensors.')
+        notes='All ten worksheets read. Exact rows are committed in data/support/research/catalog/ntv3-artifact-inspections.json.gz; track identities/results are not raw signal tensors.')
     c.get('sources', 'ntv3-complete-workbook')['sha256'] = ART['workbook_sha256']
     c.source('ntv3-complete-supplement', 'NTv3 v2 complete supplementary notes and figures', SUP,
         'supplementary-paper', 'bioRxiv v2, 2026-10-29; 38 pages',
@@ -900,7 +901,7 @@ def _resources_and_reviews(c, layout, pe, manifest, native, bmeta, bprotocol, tu
     space = f'https://huggingface.co/spaces/{SRC["space"]["id"]}'
     codebase = space + '/blob/' + rev + '/'
     c.source('ntv3-pinned-space', 'NTv3 release: tutorials and coding annotation evaluator', space + '/tree/' + rev,
-        'code', rev, notes='Fourteen code/notebook files inspected; hashes in data/ntv3-source-inspections.json. Public tutorials are distinct from gated model weights.')
+        'code', rev, notes='Fourteen code/notebook files inspected; hashes in data/support/research/catalog/ntv3-source-inspections.json. Public tutorials are distinct from gated model weights.')
     code = c.evidence('ntv3-final-space-code', 'ntv3-pinned-space',
         'src/genome_annotation/{data,decoding,evaluation,proteins,analysis}.py; notebooks_tutorials',
         'Released evaluator exact CDS key is contig/start/end/strand/phase; whole-gene equality compares the entire coding-exon set. '
@@ -938,7 +939,7 @@ def _resources_and_reviews(c, layout, pe, manifest, native, bmeta, bprotocol, tu
         c.collection_resource('ntv3-evals', r['id'], bmeta, 'split-manifest')
     # Exact immutable model release identities and restricted annotation predictions.
     checkpoint = c.evidence('ntv3-final-checkpoint-inventory', 'ntv3-pinned-space',
-        'HF model API file inventories / six pinned model revisions; data/ntv3-source-inspections.json',
+        'HF model API file inventories / six pinned model revisions; data/support/research/catalog/ntv3-source-inspections.json',
         'Six released checkpoint repositories have manual gating. The 1-Mb single-length and mixed-length track repositories are distinct revisions. '
         'Annotation repositories list 17 test-assembly GFF3.gz prediction files across mammals/plants/insects; one file request per clade returned 401. '
         'The inventory establishes released file identity, not inspection of gated GFF content or model tensors.', 'documentation', space + '/tree/' + rev)
@@ -948,7 +949,7 @@ def _resources_and_reviews(c, layout, pe, manifest, native, bmeta, bprotocol, tu
         c.source(sid, meta['id'] + ' checkpoint files', url, 'model-card', meta['revision'],
             notes='Model API inventory inspected; manually gated model/file content. No inference execution or tensor inspection is claimed.')
         eid = c.evidence(sid + '-inventory', sid, 'HF API siblings/revision/gated fields',
-            'Verified revision ' + meta['revision'] + ' and manual gating. Exact file inventory is committed in data/ntv3-source-inspections.json.', 'documentation')
+            'Verified revision ' + meta['revision'] + ' and manual gating. Exact file inventory is committed in data/support/research/catalog/ntv3-source-inspections.json.', 'documentation')
         c.field('models','ntv3','checkpoints',eid, key + ' is a distinct released checkpoint, not a new independently benchmarked model family.')
         for file in meta['files']:
             if not file.startswith('annot_results/') or not file.endswith('.gff3.gz'): continue

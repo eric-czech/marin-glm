@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class OrganismViews(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data=json.loads((ROOT/'data/site-data.json').read_text())
+        cls.data=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         cls.c=cls.data['coverage'];cls.views=cls.c['presentation']['views']
         cls.groups={g['id']:g for g in cls.c['organismViews']['groups']}
 

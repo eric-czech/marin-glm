@@ -12,14 +12,14 @@ def populate(d):
         sid=c.source('carbon-final-'+slug,'Carbon: '+path,BASE+path,'repository-file',REV)
         return c.evidence(sid,sid,path,statement,'code')
     inspection=c.source('carbon-final-inspections','Carbon release artifact inspection',
-        'https://github.com/eric-czech/marin-glm/blob/main/data/carbon-artifact-inspections.json',
-        'dataset',path='data/carbon-artifact-inspections.json')
+        'https://github.com/eric-czech/marin-glm/blob/main/data/support/research/catalog/carbon-artifact-inspections.json',
+        'dataset',path='data/support/research/catalog/carbon-artifact-inspections.json')
     measured=c.evidence('carbon-final-measured',inspection,'All files; columns, hashes, labels, lengths and sequence checks',
         'Full Parquet row scan: both ClinVar files, all six perturbation files, all seven DREAM files and the four 4k-token NIAH configurations. '+
         'The larger NIAH DNA columns were not downloaded; every metadata row in all 24 configurations was checked separately.', 'data')
     meta_sid=c.source('carbon-final-niah-metadata','Genomic-NIAH complete metadata-column inspection',
-        'https://github.com/eric-czech/marin-glm/blob/main/data/carbon-niah-metadata-inspections.json','dataset',
-        path='data/carbon-niah-metadata-inspections.json')
+        'https://github.com/eric-czech/marin-glm/blob/main/data/support/research/catalog/carbon-niah-metadata-inspections.json','dataset',
+        path='data/support/research/catalog/carbon-niah-metadata-inspections.json')
     meta=c.evidence('carbon-final-niah-metadata',meta_sid,'24 configurations × 500 metadata rows',
         'All 12,000 metadata rows checked. Each cell has 125 haystacks in each source bin animalia/fungi/plantae/protista and 100 needles at each depth 10/25/50/75/90. '+
         'Keys/values are 24 bp; near-needle configurations have eight distractors. The four shortest DNA payloads were fully scanned; larger payloads received metadata-column inspection.', 'data')
@@ -99,8 +99,8 @@ def populate(d):
         'https://huggingface.co/datasets/HuggingFaceBio/traitgym/blob/'+trait_rev+'/mendelian_traits_vep.parquet',
         'dataset-file',trait_rev)
     shared_inspection=c.source('carbon-final-shared-inspections','Carbon shared-target artifact inspection',
-        'https://github.com/eric-czech/marin-glm/blob/main/data/existing-benchmark-inspections.json','dataset',
-        path='data/existing-benchmark-inspections.json')
+        'https://github.com/eric-czech/marin-glm/blob/main/data/support/research/catalog/existing-benchmark-inspections.json','dataset',
+        path='data/support/research/catalog/existing-benchmark-inspections.json')
     trait=c.evidence('carbon-final-traitgym-window-inspection',shared_inspection,'residual.carbon_traitgym',
         'Complete Carbon Mendelian derivative: 3,380 unique SNVs, 338 positives and 3,042 matched controls across 19 chromosomes. All reference/alternate sequences are 8,192 bp and differ only at position 4,096 with the declared alleles. '+
         'All variant keys and eight shared label/matching fields match native songlab/TraitGym matched-9 revision 1fde19555fe8c0a55b1382bdf4c6f7082209f566 after key alignment; chromosome sorting changes row order. The derivative adds DNA windows and adapter class strings; LOF here means the causal label, not an experimentally measured loss-of-function assay.', 'data')

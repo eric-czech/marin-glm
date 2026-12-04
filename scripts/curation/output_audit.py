@@ -301,5 +301,5 @@ def populate(d):
 
 
 if __name__=='__main__':
-    p=ROOT/'data/catalogue.json'
+    p=ROOT/'data/support/cache/catalogue.json'
     p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')

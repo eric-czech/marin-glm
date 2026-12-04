@@ -156,7 +156,7 @@ class IdentityReview(Audit):
                 eid = self.data('identity-gb-'+name+'-'+fact['part'],spec,statement)
                 eids.append(eid)
                 source = self.row('sources',self.row('evidence',eid)['source_id'])
-                source['local_path'] = 'research/artifacts/final-audit/existing-identity/'+name+'/'+fact['file']
+                source['local_path'] = 'data/support/local/archives/final-audit/existing-identity/'+name+'/'+fact['file']
                 self.field('tasks',tid,'dataset_identity',eid,'Compared every native sequence/label row with the complete pinned GENEB file; column name changes seq→text do not change the target.')
             eid = self.ev('identity-gb-'+name,'geneb-release-card','Pinned task index and train/test distribution; complete native/repackaged comparisons',
                 'GENEB config katarinagresova_Genomic_Benchmarks_'+name+' reuses this native Genomic Benchmarks dataset and prediction target. Both released tests match rowwise; training is identical or a documented-size exact label-preserving subset. Independent readout fitting, evaluation membership and release counts are preserved as linked variants.','data')
@@ -191,7 +191,7 @@ class IdentityReview(Audit):
 
     def recovery(self):
         repo='GenerTeam/GENERator';rev='5132e2c35da5d5e9a7dcec7484901be4de864bf6'
-        local='research/artifacts/final-audit/existing-identity/sequence_recovery.py'
+        local='data/support/local/archives/final-audit/existing-identity/sequence_recovery.py'
         path=ROOT/local;sid='identity-generator-recovery-code-source'
         self.put('sources',dict(id=sid,title='Shared GENERator v1/v2 sequence recovery adapter',kind='repository-file',url=f'https://github.com/{repo}/blob/{rev}/src/tasks/downstream/sequence_recovery.py',version=rev,retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][local],local_path=local,availability='available',notes='One official adapter exposes the shared benchmark; historical publication cohorts are not identified by a per-example manifest.'))
         eid=self.ev('identity-generator-recovery',sid,'parse_args; calculate_accuracy; parquet load and output',
@@ -214,7 +214,7 @@ class IdentityReview(Audit):
         rid='identity-generator-recovery-code'
         self.put('data_resources',dict(id=rid,source_id=sid,title='Official GENERator sequence recovery adapter',kind='evaluation-code',host='github',url=self.row('sources',sid)['url'],revision=rev,availability='public',evidence_id=eid,notes='Shared v1/v2 source adapter; not a separate biological dataset.'))
         self.put('task_resources',dict(task_id='generator-recovery',resource_id=rid,relation='evaluation-code',variant_id=None,evidence_id=eid,note='6144 bp input default and 30 nt recovery scorer.'),('task_id','resource_id','relation'))
-        dataset_rev='3ac1de1be0e4c55dd180c719c1f3805a2cdb9be9';card_path='research/artifacts/final-audit/existing-identity/recovery-README.md'
+        dataset_rev='3ac1de1be0e4c55dd180c719c1f3805a2cdb9be9';card_path='data/support/local/archives/final-audit/existing-identity/recovery-README.md'
         card_sid='identity-generator-recovery-card-source';card_url=f'https://huggingface.co/datasets/GenerTeam/sequence-recovery/blob/{dataset_rev}/README.md'
         self.put('sources',dict(id=card_sid,title='Official GENERator recovery dataset card',kind='dataset-card',url=card_url,version=dataset_rev,retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][card_path],local_path=card_path,availability='available',notes='Pinned card and repository file inventory inspected; multi-gigabyte full Parquet data were not downloaded.'))
         card=self.ev('identity-generator-recovery-card',card_sid,'YAML configs; Sequence and Label definition',
@@ -238,13 +238,13 @@ class IdentityReview(Audit):
         for mid,(scope,eids,lim) in scopes.items():
             self.review('models',mid,scope,eids,lim)
         # LOAM's public card is readable while gated config/weights require terms.
-        local='research/artifacts/final-audit/existing-identity/loam-README.md'
+        local='data/support/local/archives/final-audit/existing-identity/loam-README.md'
         sid='final-loam-model-card-source';rev='5e45323881ec1cb4c28c6936bd33a81cd3f3fcf2'
         self.put('sources',dict(id=sid,title='LOAM-624M official model card',kind='model-card',url=f'https://huggingface.co/Soilytix/LOAM-624M/blob/{rev}/README.md',version=rev,retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][local],local_path=local,availability='available',notes='Complete public model card read. Configuration request returned 401; model weights are gated behind terms acceptance.'))
         loam=self.ev('final-loam-model-card',sid,'Model variants; Tokenizer and input preparation; Training and limitations; Benchmark results',
             'Official card reports decoder-only Peri-LN transformers 25.5M–624.2M; single-nucleotide 58-ID vocabulary with only uppercase A/C/G/T trained, 8192-nt context, no learned sequence-boundary special tokens. Training uses 67.5 Gbp from 15640 Microflora Danica species-representative long-read MAGs for approximately one epoch, reverse-complement augmentation and whole-genome partitions without established species-level separation. Probes report best tested layer; variant scoring is zero-shot.','documentation')
         abstract_sid='final-loam-primary-metadata-source'
-        abstract_path='research/artifacts/final-audit/existing-identity/loam-api.json'
+        abstract_path='data/support/local/archives/final-audit/existing-identity/loam-api.json'
         self.put('sources',dict(id=abstract_sid,title='LOAM primary bioRxiv metadata and abstract',kind='paper-metadata',url='https://api.biorxiv.org/details/biorxiv/10.64898/2026.09.28.755120',version='v1 / 2026-10-02',retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][abstract_path],local_path=abstract_path,availability='available',notes='Official bioRxiv API metadata and full abstract retrieved; linked full JATS XML returns429.'))
         abstract=self.ev('final-loam-primary-metadata',abstract_sid,'collection[0] title, authors, date, version, abstract and jatsxml', 'Primary bioRxiv metadata confirms title, authors, DOI, version1 and publication date2026-10-02. Abstract describes25–624M decoder-only models trained on long-read environmental metagenomes, context interventions, hidden-layer probes and homolog-associated variant performance. Full model-methods text is not part of this metadata response.','documentation')
         self.row('papers','loam').update(doi='10.64898/2026.09.28.755120',publication_date='2026-10-02')

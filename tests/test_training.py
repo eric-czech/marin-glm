@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class TrainingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.d=json.loads((ROOT/'data/site-data.json').read_text())
+        cls.d=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         cls.q={p['id']:p for p in cls.d['protocols']}
         cls.tasks={t['id']:t for t in cls.d['coverage']['tasks']}
         cls.a=collections.defaultdict(set)
@@ -79,7 +79,7 @@ class TrainingTests(unittest.TestCase):
         # Genomic-window TraitGym use is a distinct input protocol.
         self.assertIn('pre-utr',self.a['traitgym-complex-zero'])
         self.assertNotIn('pre-mrna',self.a['traitgym-complex-zero'])
-        inspection=json.loads((ROOT/'data/rna-column-inspections.json').read_text())
+        inspection=json.loads((ROOT/'data/support/research/catalog/rna-column-inspections.json').read_text())
         self.assertEqual(sum(f['rows'] for f in inspection['files']),4558)
         for f in inspection['files']:
             for k in ['cds_length_matches','splice_length_matches','has_cds_annotation',
@@ -91,7 +91,7 @@ class TrainingTests(unittest.TestCase):
         import sys
         sys.path.insert(0,str(ROOT/'scripts/curation'))
         from rna_column_review import curate, POLICY_TABLES
-        d=json.loads((ROOT/'data/catalogue.json').read_text())
+        d=json.loads((ROOT/'data/support/cache/catalogue.json').read_text())
         reviewed=curate(copy.deepcopy(d))
         self.assertEqual(reviewed,d)
         for table in [*POLICY_TABLES,'protocol_collections','coverage_mappings']:

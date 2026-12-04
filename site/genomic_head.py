@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-# Stable order from data/genomic-classes.json, checked at build time.
+# Stable order from data/support/site/genomic-classes.json, checked at build time.
 TYPES = ("cds", "5utr", "3utr", "intron", "promoter", "enhancer", "silencer",
          "trna", "rrna", "lncrna", "snrna", "snorna")
 CLASSES = ("neutral",) + TYPES  # label IDs and marginal columns

@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parents[1]
 class SplitTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.db=sqlite3.connect(ROOT/'data/catalogue.sqlite');cls.db.row_factory=sqlite3.Row
-        cls.report=json.loads((ROOT/'data/split-inspections.json').read_text())
+        cls.db=sqlite3.connect(ROOT/'data/support/cache/catalogue.sqlite');cls.db.row_factory=sqlite3.Row
+        cls.report=json.loads((ROOT/'data/support/research/splits/split-inspections.json').read_text())
     @classmethod
     def tearDownClass(cls):cls.db.close()
     def comparison(self,aid,left,right,kind):
@@ -44,7 +44,7 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(bad,[])
         self.assertGreater(self.db.execute("SELECT COUNT(*) FROM split_audits WHERE status='skipped-size'").fetchone()[0],2)
     def test_examples_fixed_lines_and_identity(self):
-        lines=[json.loads(s) for s in (ROOT/'data/split-examples.jsonl').read_text().splitlines()]
+        lines=[json.loads(s) for s in (ROOT/'data/support/research/splits/split-examples.jsonl').read_text().splitlines()]
         self.assertEqual(lines,self.report['examples'])
         self.assertEqual(len(lines),46)
         rc=lambda s:s.upper().translate(str.maketrans('ACGTN','TGCAN'))[::-1]
@@ -139,7 +139,7 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(self.strategies('gb-demo_human_or_worm-protocol'),{'random'})
         self.assertEqual(self.strategies('gb-human_ocr_ensembl-protocol'),{'random'})
         self.assertEqual(self.strategies('gb-human_enhancers_ensembl-protocol'),{'released'})
-        review=json.loads((ROOT/'data/split-construction-review.json').read_text())
+        review=json.loads((ROOT/'data/support/research/splits/split-construction-review.json').read_text())
         self.assertEqual(len(review['notebooks']),9)
         self.assertEqual(sum(bool(r['first_split_line']) for r in review['notebooks']),5)
     def test_design_protocols_belong_to_named_collections(self):

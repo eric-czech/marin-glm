@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def main():
-    facts=json.loads((ROOT/'data/existing-benchmark-inspections.json').read_text())['residual']['mrna']
+    facts=json.loads((ROOT/'data/support/research/catalog/existing-benchmark-inspections.json').read_text())['residual']['mrna']
     records=[]
     for f in facts:
         if f['repo'] not in {'morrislab/utr-variants-bohn','morrislab/vep-traitgym-mrna'}:continue
@@ -39,7 +39,7 @@ def main():
         print(f['file'],dict(stats),flush=True)
     assert len(records)==4
     output=dict(inspected='2026-11-29',method='Complete pinned Parquet reads; input track lengths and nonzero annotations counted; no sequence or per-row payload retained.',files=records)
-    (ROOT/'data/rna-column-inspections.json').write_text(json.dumps(output,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/rna-column-inspections.json').write_text(json.dumps(output,indent=2)+'\n')
 
 
 if __name__=='__main__':main()

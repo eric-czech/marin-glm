@@ -6,7 +6,7 @@ uses the compact committed inspection manifest, not the ignored research cache.
 import json
 from common import Catalogue, ROOT
 
-INSPECTIONS = json.loads((ROOT / 'data/evo1-artifact-inspections.json').read_text())
+INSPECTIONS = json.loads((ROOT / 'data/support/research/catalog/evo1-artifact-inspections.json').read_text())
 REV = INSPECTIONS['repository']['revision']
 PDF = 'https://arcinstitute.org/publications/science.ado9336.pdf'
 
@@ -25,7 +25,7 @@ def populate(d):
     zurl = 'https://zenodo.org/records/12693561/files/evo-main.zip'
     c.source('evo1-original-code-archive', 'Evo 1 original Zenodo code release', zurl,
         'repository-archive', '10.5281/zenodo.12693561; ' + z['checksum'],
-        notes='Complete original 4,837,008-byte ZIP inspected; member identities and hashes are in data/evo1-artifact-inspections.json.')
+        notes='Complete original 4,837,008-byte ZIP inspected; member identities and hashes are in data/support/research/catalog/evo1-artifact-inspections.json.')
     c.get('sources', 'evo1-original-code-archive')['sha256'] = z['sha256']
     zenodo = c.evidence('evo1-original-code-archive-review', 'evo1-original-code-archive',
         'Complete ZIP member inspection',
@@ -41,7 +41,7 @@ def populate(d):
     ghurl = f'https://github.com/evo-design/evo/tree/{REV}'
     c.source('evo1-repository-inventory', 'Evo shared repository at the inspected revision',
         ghurl, 'repository-tree', REV,
-        notes='Tracked file inventory is in data/evo1-artifact-inspections.json. Later semantic-design and phage-generation data are not the 2024 evaluation cohorts.')
+        notes='Tracked file inventory is in data/support/research/catalog/evo1-artifact-inspections.json. Later semantic-design and phage-generation data are not the 2024 evaluation cohorts.')
     gh = c.evidence('evo1-repository-scope-review', 'evo1-repository-inventory',
         'Pinned tracked-file inventory, README checkpoint table and dated news',
         'The pinned shared repository includes the original inference/scoring package alongside later semantic_design and phage_gen work. '

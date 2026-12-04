@@ -12,22 +12,22 @@ SUPP='https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-025-65823-8
 
 def populate(d):
     c=Catalogue(d)
-    inspection=json.loads((ROOT/'data/dnafoundation-artifact-inspections.json').read_text())
+    inspection=json.loads((ROOT/'data/support/research/catalog/dnafoundation-artifact-inspections.json').read_text())
     files={r['path']:r for r in inspection['files']}
     c.source('dnafoundation-fulltext','DNA Foundation Benchmark: complete primary paper',PAPER,
         version='Nature Communications 16, 10780 (2025); DOI 10.1038/s41467-025-65823-8',
-        path='research/artifacts/final-audit/dnafoundation-paper.xml')
+        path='data/support/local/archives/final-audit/dnafoundation-paper.xml')
     c.source('dnafoundation-supplement','DNA Foundation Benchmark supplementary methods and dataset mapping',SUPP,
-        version='Published Supplementary Information, 11 pages',path='research/artifacts/final-audit/41467_2025_65823_MOESM1_ESM.pdf')
+        version='Published Supplementary Information, 11 pages',path='data/support/local/archives/final-audit/41467_2025_65823_MOESM1_ESM.pdf')
     c.source('dnafoundation-release','DNA Foundation Benchmark processed data archive',HF+f'/blob/{HFREV}/data_processed.zip',
-        kind='dataset',version=HFREV,path='research/artifacts/final-audit/dnafoundation-data.zip')
+        kind='dataset',version=HFREV,path='data/support/local/archives/final-audit/dnafoundation-data.zip')
     c.source('dnafoundation-code','DNA Foundation Benchmark evaluation implementation',REPO+f'/tree/{REV}',
         kind='repository',version=REV)
     method=c.evidence('dnafoundation-classification-method','dnafoundation-fulltext','Methods: Sequence classification benchmark; Fig. 1',
         'The 57 datasets comprise 52 binary and five multiclass problems. Final-layer embeddings are frozen; mean, maximum or summary-token pooling is followed by a fitted classifier. This is supervised prediction from frozen representations, not a zero-shot prediction protocol. Original splits are kept where clearly defined; DNABERT-2/NT-derived datasets are reshuffled into a stratified random 70:30 partition. The paper specifies fivefold classifier tuning; the released scripts use fourfold tuning.',url=PAPER+'#Sec14')
     identity=c.evidence('dnafoundation-dataset-identity','dnafoundation-supplement','Supplementary Notes 1–2, pp. 1–4',
         'The supplement maps all 57 renamed datasets to their original sources: seven Genomic Benchmarks datasets, 33 DNABERT-2/NT datasets, eight iPro-WAEL promoter datasets, six Deep4mC datasets, two iDNA-ABF datasets and one iDHS-EL dataset. Labels and dataset variants are not equated across releases solely because their display names resemble one another.',url=SUPP+'#page=1')
-    artifact=c.evidence('dnafoundation-complete-archive','dnafoundation-release','Complete ZIP member scan; data/dnafoundation-artifact-inspections.json',
+    artifact=c.evidence('dnafoundation-complete-archive','dnafoundation-release','Complete ZIP member scan; data/support/research/catalog/dnafoundation-artifact-inspections.json',
         'The deposited 1,110,455,538-byte archive contains 57 pairs of classification train/test CSVs, eight QTL VCFs, one pathogenic-variant table and TAD sequences/coordinates. All classification rows, labels, sequence lengths and exact train/test sequence intersections were counted. Whole-archive and per-file hashes are retained. Human individual genomes and expression targets are not included.','data')
     code=c.evidence('dnafoundation-classification-code','dnafoundation-code','job_scripts/classify_cadph.py: random_forest_classification and metric calculations',
         'GridSearchCV uses cv=4, optimizing AUROC for binary tasks and accuracy for multiclass tasks. This differs from the paper’s fivefold statement. Random forest is the main readout; naïve Bayes and elastic-net logistic regression are alternative fitted readouts. The supplied train/test embeddings are loaded without constructing chromosome partitions.','code',REPO+f'/blob/{REV}/job_scripts/classify_cadph.py#L49-L90')

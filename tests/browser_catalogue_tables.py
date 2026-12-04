@@ -4,7 +4,7 @@ import json
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT/'data/site-data.json').read_text())
+DATA = json.loads((ROOT/'data/support/cache/site-data.json').read_text())
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={'width':1600, 'height':1100})

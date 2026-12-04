@@ -4,15 +4,15 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCAL = ROOT / 'research/artifacts'
+LOCAL = ROOT / 'data/support/local/archives'
 
 
 def render():
     raw = (LOCAL / 'annotation-age-v3.js').read_text()
     ages = json.loads(raw.removeprefix('window.annotationAges=').rstrip(';\n'))
-    a = json.loads((ROOT / 'data/annotation-atlas.json').read_text())
-    labels={c['id']:c['display_name'] for c in json.loads((ROOT/'data/genomic-classes.json').read_text())['classes']}
-    taxonomy = json.loads((ROOT / 'data/project-taxonomy.json').read_text())
+    a = json.loads((ROOT / 'data/support/cache/annotation-atlas.json').read_text())
+    labels={c['id']:c['display_name'] for c in json.loads((ROOT/'data/support/site/genomic-classes.json').read_text())['classes']}
+    taxonomy = json.loads((ROOT / 'data/support/site/project-taxonomy.json').read_text())
     rec = {s['tax']:s for s in a['species'].values()}
     names = {s['tax']:n for n,s in a['species'].items()}
     held = [q for q,s in rec.items() if s.get('role')]
@@ -39,7 +39,7 @@ th,td{padding:5px 9px;vertical-align:top;text-align:left;border-bottom:1px solid
 small{color:#52695d;display:block}td.d{background:#f4faf6}tr:hover{background:#f4f7f4}strong{color:#146350}i{color:#994117}
 </style><h1>Species holdouts and distance reach</h1>
 <p>Local TimeTree edition · <a href="../../index.html#view=annotations">Interactive matrix</a> ·
-<a href="../../data/species-reservations.tsv">Species exclusions</a> · <a href="../../docs/annotation-policy.md">Selection rules &amp; sources</a></p>
+<a href="../../data/support/site/species-reservations.tsv">Species exclusions</a> · <a href="../../docs/annotation-policy.md">Selection rules &amp; sources</a></p>
 <p>Use ID to guide development. Seal OD and its relatives until the model is fixed. Both sets stay out of model training.
 OD* denotes a naturally distant case with no extra genome removed. Distances are common-ancestor ages in millions of years (Myr).
 The retained pool is a planning assumption. Recompute both gaps against actual genomes and feature sources before attributing performance changes to distance.</p>

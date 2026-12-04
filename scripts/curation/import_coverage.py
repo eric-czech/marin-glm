@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def import_coverage(directory):
     prototype=json.loads((directory/'coverage-data.json').read_text())
-    data=json.loads((ROOT/'data/catalogue.json').read_text())
+    data=json.loads((ROOT/'data/support/cache/catalogue.json').read_text())
     tree=prototype['presentation'];lookup={n['id']:n for n in tree['nodes']}
     pops={p['id']:p for p in data['populations']}
     evidences={e['id']:e for e in data['evidence']}
@@ -168,7 +168,7 @@ def import_coverage(directory):
     data['coverage_nodes']=ordered(data['coverage_nodes'])
     for row in data['metadata']:
         if row['key']=='updated':row['value']='2026-11-27'
-    (ROOT/'data/catalogue.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    (ROOT/'data/support/cache/catalogue.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print(f"Imported {len(imported)} cited mappings, {len(data['coverage_rows'])} display rows and {len(data['coverage_nodes'])} biological nodes.")
 
 

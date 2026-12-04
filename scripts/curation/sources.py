@@ -36,7 +36,7 @@ def populate(c):
     supplemental = {'alphagenome-paper','alphagenome2-paper','cerberus-paper','loam-paper'}
     for id, title, url, version, local in sources:
         c.source(id, title, url, 'documentation' if id=='carbonx-card' else 'paper', version,
-                 'research/papers/'+local if local else None)
+                 'data/support/cache/papers/'+local if local else None)
         if id.endswith('supp'):
             continue
         year = 2026
