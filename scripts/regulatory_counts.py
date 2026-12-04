@@ -138,7 +138,7 @@ def plant_reference(species):
     return url, chromosomes, lens
 
 
-def collect(n, fam, u, build):
+def collect(n, fam, u, build, *, summarize=summarize):
     out = []
 
     def emit(f, m, summary, url=u, name=n):

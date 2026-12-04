@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=1;
+PRAGMA user_version=2;
 -- Small vocabularies and editorial settings. Evidence and policy have dedicated tables.
 CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL CHECK(json_valid(value)));
 CREATE TABLE taxon_groups(level TEXT NOT NULL, id TEXT NOT NULL, label TEXT NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE annotation_decisions(id TEXT PRIMARY KEY, category TEXT NOT NULL CH
   scope TEXT NOT NULL, reason TEXT NOT NULL, citation TEXT NOT NULL);
 CREATE TABLE annotation_evidence(id INTEGER PRIMARY KEY, taxid INTEGER NOT NULL REFERENCES species,
   feature_id TEXT NOT NULL REFERENCES functional_classes, release_id TEXT NOT NULL REFERENCES releases,
-  category TEXT CHECK(category IN ('Curated','Predicted','Other')), decision_id TEXT REFERENCES annotation_decisions,
+  category TEXT NOT NULL CHECK(category IN ('Curated','Predicted','Other')), decision_id TEXT NOT NULL REFERENCES annotation_decisions,
   regions INTEGER, windows INTEGER, contexts INTEGER, context TEXT NOT NULL CHECK(json_valid(context)),
   UNIQUE(release_id,feature_id,category));
 CREATE INDEX evidence_by_species ON annotation_evidence(taxid,feature_id);

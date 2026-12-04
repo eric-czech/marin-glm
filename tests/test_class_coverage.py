@@ -96,7 +96,7 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(S["Sus scrofa"]["features"]["silencer"][0]["n"], 23301)
         for n, count in [("Solanum lycopersicum", 413), ("Arabidopsis thaliana", 916)]:
             self.assertEqual(
-                next(e for e in S[n]["features"]["enhancer"] if e["k"] == "Plant STARR")["n"], count
+                next(e for e in S[n]["features"]["enhancer"] if e["provider"] == "Plant STARR-seq")["n"], count
             )
         self.assertEqual(S["Sorghum bicolor"]["features"]["promoter"][0]["t"], 12102)
         self.assertEqual(S["Oryza sativa"]["features"]["enhancer"][0]["n"], 9642)

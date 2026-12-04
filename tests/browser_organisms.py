@@ -48,7 +48,7 @@ with sync_playwright() as p:
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
-    assert page.locator('.at-view option').all_text_contents()==['Species + taxonomy · 73 rows','Taxonomy · 87 rows','Species · 1,455 rows']
+    assert page.locator('.at-view option').all_text_contents()==['Species + taxonomy · 73 rows','Taxonomy · 87 rows',f"Species · {len(C['projectIndex']['species']):,} rows"]
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
     assert page.locator('[data-scope=ref] [data-part]').all_text_contents()==['22','–','19','2','158','30']

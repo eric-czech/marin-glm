@@ -33,8 +33,8 @@ class AtlasTests(unittest.TestCase):
         for t in (9606,10090,4577,4530,3702,3847,4081,562):
             self.assertEqual(where[t],'focus-'+str(t))
         self.assertEqual(sum(bool(s.get('ref')) for s in self.rec.values()),231)
-        self.assertTrue(any(e.get('n',0)>20000 and e['s']=='native' for e in self.rec[10090]['features']['cds']))
-        self.assertFalse(any(e['s']=='native' for e in self.rec[60711]['features']['enhancer'] if e['k']=='Villar'))
+        self.assertTrue(any(e.get('n',0)>20000 and e['cat']!='Other' for e in self.rec[10090]['features']['cds']))
+        self.assertFalse(any(e['cat']!='Other' for e in self.rec[60711]['features']['enhancer'] if e['provider']=='Villar liver atlas'))
 
     def test_unresolved_records_form_two_contiguous_blocks(self):
         for key in ('rows', 'units'):
@@ -69,10 +69,11 @@ class AtlasTests(unittest.TestCase):
 
     def test_feature_and_genome_comparisons(self):
         def native(s,f):
-            return {e['k'] for e in s['features'].get(f,[]) if e['s']=='native'}
+            cats={e['cat'] for e in s['features'].get(f,[])}
+            return ({'Usable'} if cats-{'Other'} else set()) | (cats&{'Curated'})
         for t,s in self.rec.items():
             for f,links in s.get('near',{}).items():
-                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else native(s,f))
+                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else {'Curated','Usable'})
                 for x in links:
                     self.assertLessEqual(set(x),{'k','before','donor','reference','id','matched','genomeMatched','widened'})
                     for key in ('donor','reference','before'):

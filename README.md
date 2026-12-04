@@ -19,7 +19,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.11+ and its standard library; research dependencies are not required.
 
-For full validation install PyArrow, run `python scripts/build.py --test-data`, then `python -m unittest discover -s tests -p 'test_*.py'`. Test fixtures are disposable and live under `data/support/cache/`. Browser checks also require Playwright and Chromium. CI verifies the snapshot, site and public registries.
+For full validation install PyArrow and NumPy, run `python scripts/build.py --test-data`, then `python -m unittest discover -s tests -p 'test_*.py'`. Test fixtures are disposable and live under `data/support/cache/`. The annotation parser tests use C++17 and zlib. Browser checks require Playwright and Chromium. CI verifies the snapshot, site and public registries.
 
 ## Record structure
 
