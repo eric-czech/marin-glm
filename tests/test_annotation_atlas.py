@@ -66,7 +66,7 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(len(manifest),len(held))
         for row in manifest:
             t=int(row['ncbi_taxid'])
-            case=('relative' if held[t][0]!=t else
+            case=('supplement' if self.rec[t].get('supplement') else 'relative' if held[t][0]!=t else
                   'distance-only' if held[t][1]=='OD' and not self.rec[t]['active'] else 'focal')
             self.assertEqual(row['case'],case)
         self.assertEqual(held,{int(r['ncbi_taxid']):(int(r['focal_ncbi_taxid']),r['role']) for r in manifest})
@@ -83,6 +83,11 @@ class AtlasTests(unittest.TestCase):
                     self.assertLessEqual(set(x),{'k','before','donor','reference','id','matched','genomeMatched','widened','closer','peers'})
                     for key in ('donor','reference','before'):
                         if key not in x:
+                            continue
+                        if x[key] not in self.rec:
+                            self.assertEqual(f,'Genome')
+                            self.assertNotEqual(key,'reference')
+                            self.assertIn(str(x[key]),self.atlas['genomeNames'])
                             continue
                         q=self.rec[x[key]]
                         self.assertNotEqual(t,q['ncbi_taxid'])

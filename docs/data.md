@@ -15,7 +15,7 @@ The 20 unprefixed tables hold authoritative identities, relationships, measureme
 | [Taxonomy](project-taxonomy.md) | `branches`, `clades`, `species` | Parent links, stable clade IDs and one assignment per NCBI species ID. |
 | Annotation targets and origins | `functional_classes`, `assemblies`, `providers`, `releases` | Tensor indices, coordinate references and versioned evidence sources. |
 | Annotation quality and coverage | `evidence_tiers`, `annotation_decisions`, `annotation_evidence` | Tier definitions, provider-specific decisions with their basis, and counts per release, feature and tier. |
-| Holdouts | `holdout_policies`, `holdouts` | Exclusion policy, reserved species, focal species, role and radius in millions of years. |
+| Holdouts | `holdout_policies`, `holdouts` | Exclusion policy, reserved species, focal species, role, inherited radius in millions of years and optional supplemental features. |
 | Training | `training_policies`, `training_decisions`, `training_mixtures` | Stage defaults, exceptions and planned or actual manifest links. An empty mixture table means no training set has been specified. |
 | Published tests | `evaluations`, `tasks`, `evaluation_tasks`, `task_targets`, `evaluation_selections` | Collections, prediction targets, membership, organism and feature scope, and selected species/protocol slices. |
 
@@ -45,9 +45,19 @@ Keep a record only if it changes a decision, identifies a source or supports a c
 
 1. Review the species assignment and all holdout radii first. Record the provider, producer, release, coordinate system, primary URL and any shared origin. Use existing decision IDs where possible. A new decision needs an explanation and a reference.
 2. Keep original IDs, coordinates, flags and decisions in Parquet. Use `scripts/annotations/ingest.py` (`append_release`) for a new reviewed asset. Decisions must exist with the correct provider and feature scope. Repeated release IDs fail. A new scientific criterion needs a new rule ID and version. Retain earlier evidence and review superseded releases explicitly.
-3. With the local assets present, refresh reference unions with `overlap.combine` and training distances with `distance.compare`. The latter returns private ages for `annotation-ages.js`. Keep them local. Validate, pack, rebuild the site and run the tests. Compare changes in coverage and holdout membership before committing to Git.
+3. With the local assets present, refresh reference unions with `overlap.combine` and training distances with `distance.compare`. Pass the private ages returned by the latter to `distance.write_local`. The local app ignores a file with a mismatched fingerprint. Validate, pack, rebuild the site and run the tests. Compare changes in coverage and holdout membership before committing to Git.
 
 The compressed snapshot includes editorial judgments. Scripts do not reconstruct missing research. `python scripts/annotations/verify.py` independently rereads the local assets, checks their hashes and recounts the current summaries. The prior snapshot and one-time migration are in Git history. Training policies describe eligibility. The separate planned and used manifest fields are empty until training inputs are actually chosen.
+
+## Holdout planning
+
+Schema 5 keeps the same 20 core tables. In `holdouts`, a species owns its reservation if `ncbi_taxid = focal_ncbi_taxid`. Other rows inherit that owner’s role, radius and widening flag. Only a relative with a nonempty `supplemental_features` object joins the test panel. Each entry maps a feature ID to the first evaluation tier with sufficient coverage. The owner’s radius alone defines its exclusion. The manifest exports this object as JSON.
+
+In `species.context`, `placed` records acceptance of a species tip and `genome` marks the dated DNA pool **before** reservations. Filter out every row in `holdouts` for either stage. The `reviewed` column identifies the detailed evidence inventory. An unreviewed relative can still be reserved. The optional `tipReview` flag explains exceptions. The atlas in `detail_settings` contains derived clade and donor comparisons. No numerical ages or trees enter the snapshot.
+
+Private TimeTree files live under `data/support/local/timetree/`. The `v6/` directory contains compressed native Newick exports for five groups, the pruned backbone with its request and actual tip names, a verified tip-to-TaxID map and file hashes. The [TimeTree species download](https://timetree.org/) group IDs were 2 for Bacteria, 22193 for Archaea, 211973 for Metazoa, 27019 for Viridiplantae and 402008 for Fungi. The large [NCBI taxdump](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz) is disposable. The backbone joins complete, disjoint sets of shared anchors from the same synthesis. NCBI contributes identity only.
+
+With local data, `PYTHONPATH=scripts python -m annotations.placements` checks the saved crosswalk against the matching dump in `data/support/cache/clock/taxdump.gz`. The date lookup itself needs only the private exports and verified crosswalk. `PYTHONPATH=scripts python -m annotations.selection` writes proposals to the private directory without changing the database. `distance.compare` refreshes the reviewed plan and rejects an unreviewed change to reservations or supplements. Run `python scripts/annotation_report.py` for the local distance report. A public site rebuild requires none of these private files.
 
 ## Supporting files
 

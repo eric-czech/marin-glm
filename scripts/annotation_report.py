@@ -1,6 +1,7 @@
 """Build the private distance report from the atlas and a local TimeTree snapshot."""
 
 from html import escape
+import hashlib
 import json
 from pathlib import Path
 import project
@@ -11,8 +12,12 @@ LOCAL = ROOT / "data/support/local/timetree"
 
 def render():
     raw = (LOCAL / "annotation-ages.js").read_text()
-    ages = json.loads(raw.removeprefix("window.annotationAges=").rstrip(";\n"))
+    payload = raw.splitlines()[0].removeprefix("window.annotationAges=").rstrip(";")
+    ages = json.loads(payload)
     a = project.atlas(project.connect())
+    assert a["ageKey"] == hashlib.sha256(payload.encode()).hexdigest(), (
+        "Private ages are stale"
+    )
     labels = {
         c["id"]: c["display_name"]
         for c in json.loads(
@@ -24,6 +29,7 @@ def render():
     )
     rec = {s["ncbi_taxid"]: s for s in a["species"].values()}
     names = {s["ncbi_taxid"]: n for n, s in a["species"].items()}
+    names.update(a["genomeNames"])
     held = [q for q, s in rec.items() if s.get("role")]
     assert {int(q) for q in ages} == set(held)
 
@@ -102,6 +108,60 @@ Each row specifies the evaluation and training thresholds independently. Extreme
             )
         summary.append(row + "</tr>")
     table(["Feature", *pools], summary)
+    parts.append("""<h2>Where are the matched comparisons?</h2><p>One focal ID/OD pair per clade. Both must have spatial support. Compare their genome and same-feature gaps independently.
+Each must differ by ≤5 Myr or a factor of ≤1.5. Bins count distinct clades by the OD gap to the nearest training species for that feature. Lower bounds are inclusive. The genome row uses only the genome match. A high maximum with few nearby observations gives little information about the shape of a performance curve.</p>""")
+    intervals = [0, 10, 25, 50, 100, 250, 500, 1000, float("inf")]
+    rows = []
+    for feature, v, k in [
+        ("Genome", None, "Genome"),
+        *((f, v, k) for f in a["features"] for v in modes for k in modes),
+    ]:
+        hits = []
+        for d in a["decisions"].values():
+            q = d["OD"]
+            if not d["genomeMatched"]:
+                continue
+            if v and (
+                feature not in d["featureMatch"][k]
+                or not all(spread(t, feature, v) for t in (d["ID"], q))
+            ):
+                continue
+            hits.append((ages[str(q)][feature][k][0], q))
+        if not hits:
+            continue
+        hi, q = max(hits)
+        counts = [
+            sum(lo <= age < up for age, _ in hits)
+            for lo, up in zip(intervals, intervals[1:])
+        ]
+        line = "".join(
+            f'<td style="background:rgba(22,116,101,{min(0.32, n / 50):.2f})">{n or "–"}</td>'
+            for n in counts
+        )
+        label = (
+            f"{labels[feature]}<small>Eval {modes[v]} · head {modes[k]}</small>"
+            if v
+            else "Genome"
+        )
+        rows.append(
+            f"<tr><th>{label}</th><td>{len(hits)}</td>{line}<td>{min(hits)[0]:.2f}–{hi:.2f}<small>Max {ref(q, feature if v else 'cds')}</small></td></tr>"
+        )
+    table(
+        [
+            "Feature",
+            "Clades",
+            "<10",
+            "10–25",
+            "25–50",
+            "50–100",
+            "100–250",
+            "250–500",
+            "500–1,000",
+            "≥1,000",
+            "OD range (Myr)",
+        ],
+        rows,
+    )
     parts.append("""<h2>Focal pairs by clade</h2><p>Genome shows the gap with just this buffer restored → the gap after all exclusions.
 Feature cells use T1+2 evaluation labels and give the gap by training threshold. Bold indicates spatial support. ✓ marks an OD case with a comparable ID control for both gaps. A blank indicates no usable evidence for this species. ∅ means no eligible training candidate.
 Point to a value for the training candidate and ID control or open the species in the matrix.</p>""")
@@ -143,13 +203,28 @@ Point to a value for the training candidate and ID control or open the species i
         ["Clade", "Focal species", "Genome", *(labels[f] for f in a["features"])], rows
     )
     parts.append(
+        "<h2>Selected relatives</h2><p>Only the listed feature is selected. These species are counted with relatives above. Ages use the relative’s own tip and the unchanged training exclusions.</p>"
+    )
+    rows = []
+    for q in held:
+        for f, level in rec[q].get("supplement", {}).items():
+            ds = ages[str(q)]
+            rows.append(
+                f"<tr><th>{ref(q, f)}</th><td>{rec[q]['role']}+ · {ref(rec[q]['owner'], f)}</td><td>{labels[f]} · T{level}</td><td>{ds['Genome']['Genome'][0]:.2f}</td><td>{ds[f]['T1'][0]:.2f}</td><td>{ds[f]['T12'][0]:.2f}</td></tr>"
+            )
+    table(
+        ["Relative", "Reserved with", "Feature", "Genome", "Head T1", "Head T1+2"], rows
+    )
+    parts.append(
         "<h2>Unplaced evaluation species</h2><p>Keep these cellular references visible but outside distance estimates. Missing placement does not clear a species for training.</p>"
     )
     parts.append(
         " · ".join(
             ref(q)
             for q, s in rec.items()
-            if s.get("ref") and not s["placed"] and not s["clade_id"].startswith("viral-")
+            if s.get("ref")
+            and not s["placed"]
+            and not s["clade_id"].startswith("viral-")
         )
     )
     parts.append(

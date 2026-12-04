@@ -6,7 +6,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
   let threshold='T12';
   const active=new Set(choices.map(s=>s.id));
   const index=db.coverage.projectIndex, mapping=annotationAtlas.planning;
-  const focal=Object.values(annotationRecords).filter(s=>s.owner===s.ncbi_taxid);
+  const selectedSpecies=Object.values(annotationRecords).filter(s=>s.owner===s.ncbi_taxid||s.supplement);
   const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   const anchor=s=>mapping.columns.find(c=>c.id===mapping.tasks[s.task_id]).related_feature;
   const annotationLink=(t,id)=>'#view=annotations&species='+t+'&element='+id;
@@ -14,10 +14,10 @@ function createPlanExplorer(root,{db,esc,tasks}){
   const short=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1});
   const floorShort=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1,roundingMode:'floor'});
   const record=t=>annotationRecords[t];
-  const role=s=>s.role+(s.role==="OD"&&!s.active?"*":"");
+  const role=s=>s.role+(s.supplement?"+":s.role==="OD"&&!s.active?"*":"");
   const tag=s=>`<span class="pl-role ${s.role}">${role(s)}</span>`;
   const expanded=new Set();
-  const filters={layout:"allSpecies",stage:"",branch:"",published:false,query:""};
+  const filters={layout:"allSpecies",stage:"",branch:"",published:'',query:""};
 
   function resourceLinks(s){
     return JSON.parse(s.evidence_urls_json).map(url=>{
@@ -48,7 +48,9 @@ function createPlanExplorer(root,{db,esc,tasks}){
       {id:'OD*',label:'Distance-only OD',note:'Final evaluation species with no additional genome excluded by the distance rule.'}
     ];
     const tests=[
-      {id:'',label:'All focal species',note:'Includes species with or without a selected published test.'},
+      {id:'',label:'All selections',note:'Focal species and selected relatives. A plus sign marks a relative used only for the indicated feature.'},
+      {id:'focal',label:'Focal species',note:'One ID and one OD species per cellular clade.'},
+      {id:'supplement',label:'Selected relatives',note:'Species already inside a focal radius. Only features that fill a gap appear here.'},
       {id:'yes',label:'With a published test',note:'Requires a published test checked in the protocol list below.'}
     ];
     const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
@@ -67,7 +69,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       </div>
       <div class="matrix-notes" aria-live="polite"></div>
       <div class="tier-policies"><label>Derived labels <select class="pl-tier"><option value="T1">T1 only</option><option value="T12">T1 + T2</option></select></label><span class="pl-gain" aria-live="polite"></span><a href="#view=sources&sourceView=providers">Tier definitions ↗</a></div>
-      <div class="pl-keys"><span class="cur-key">T1</span><span class="pred-key">Includes T2</span><span class="pl-count-key"></span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> no qualifying label (Derived) or no selected test (Published)</span><span><b>OD*</b> distance only</span></div>
+      <div class="pl-keys"><span class="cur-key">T1</span><span class="pred-key">Includes T2</span><span class="pl-count-key"></span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> no qualifying label (Derived) or no selected test (Published)</span><span><b>OD*</b> distance only</span><span><b>ID+ / OD+</b> selected relative · blank cells outside scope</span></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
         <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
         <div class="at-caption pl-summary" role="status"></div>
@@ -84,9 +86,9 @@ function createPlanExplorer(root,{db,esc,tasks}){
     const q=x=>root.querySelector(x),table=q('.plan-matrix'),wrap=q('.at-scroll'),dialog=q('dialog');
     const stage=q('.pl-stage'),only=q('.pl-published'),branch=q('.pl-branch'),search=q('.pl-search');
     const layout=q('.pl-view');layout.value=filters.layout;
-    stage.value=filters.stage;branch.value=filters.branch;search.value=filters.query;only.value=filters.published?'yes':'';
+    stage.value=filters.stage;branch.value=filters.branch;search.value=filters.query;only.value=filters.published;
     table.style.setProperty('--rail-width',indexRailWidth+'px');
-    const all=projectRows(index,'allSpecies',new Set(),new Set(focal.map(s=>s.ncbi_taxid))).filter(r=>r.ids.length);
+    const all=projectRows(index,'allSpecies',new Set(),new Set(selectedSpecies.map(s=>s.ncbi_taxid))).filter(r=>r.ids.length);
     let columns,selected;
     const slices=(t,c)=>selected.filter(s=>s.species_ncbi_taxid===t&&mapping.tasks[s.task_id]===c);
     function headers(derived,tests){
@@ -96,6 +98,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <tr>${featureGroupHeaders(derived,esc)}${selected}</tr>
         <tr>${featureLeafHeaders(columns,esc)}</tr></thead>`;
     }
+    const planned=(s,f)=>!s.supplement||Object.hasOwn(s.supplement,f);
     function button(t,c,paired){
       const context=[role(record(t)),index.species[t].label,c.display_name];
       const empty=why=>`<span class="pl-empty" title="${why}" aria-label="${why}">–</span>`;
@@ -108,6 +111,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         if(!matches.length)return empty('No published test selected');
         return cell('pl-test','',[matrixQuantity(matches.length,'selected tests'),...matches.map(s=>s.title)],matches.length);
       }
+      if(!planned(record(t),c.id))return '<span class="pl-empty" aria-label="Outside this relative’s selection" title="Outside this relative’s selection"></span>';
       const src=labelOptions(record(t).features[c.id],threshold)[0];
       if(!src)return empty('No qualifying annotation at this tier');
       const windows=src.t!=null?(src.bound?'≥'+floorShort.format(src.t):short.format(src.t)):null;
@@ -115,7 +119,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       return cell('pl-anno',src.cat,[tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m],value);
     }
     function update(resetScroll=true){
-      Object.assign(filters,{layout:layout.value,stage:stage.value,branch:branch.value,published:!!only.value,query:search.value});
+      Object.assign(filters,{layout:layout.value,stage:stage.value,branch:branch.value,published:only.value,query:search.value});
       selected=choices.filter(s=>active.has(s.id));
       const query=search.value.trim().toLowerCase();
       const inScope=all.filter(r=>{
@@ -126,7 +130,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const published=new Set(selected.map(s=>s.species_ncbi_taxid));
       const rowsFor=(stage,only)=>inScope.filter(r=>{
         const t=r.ids[0],s=record(t);
-        return (!stage||stage===s.role||stage===role(s))&&(!only||published.has(t));
+        return (!stage||stage===s.role||stage===role(s))&&(!only||(only==='yes'?published.has(t):only==='supplement'?!!s.supplement:!s.supplement));
       });
       const rows=rowsFor(stage.value,only.value);
       const stageCounts=Object.fromEntries(stages.map(o=>[o.id,rowsFor(o.id,only.value).length]));
@@ -151,7 +155,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       table.style.setProperty('--columns',columns.length);
       table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px"></colgroup><colgroup span="${derived.length}"></colgroup>${extra?`<colgroup class="pl-published-cols" span="${extra}"></colgroup>`:''}${headers(derived,outcomes)}
         <tbody>${coverageIndexLayout(displayed).map(entry=>{
-          const ids=[...entry.row.ids].sort((a,b)=>record(a).role.localeCompare(record(b).role));
+          const ids=[...entry.row.ids].sort((a,b)=>role(record(a)).localeCompare(role(record(b))));
           const paired=ids.length>1;
           if(paired)entry.row={...entry.row,common:''};
           const badge=paired?`<span class="pl-members">${ids.map(t=>
@@ -164,7 +168,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         }).join('')}</tbody>`;
       q('.pl-count-key').textContent='Derived · regions above positive 2-kb windows'+
         (displayed.some(r=>r.ids.length>1)?' · Paired rows show ID above OD, with window counts for Derived.':'');
-      const counted=k=>rows.reduce((n,r)=>n+annotationAtlas.features.filter(f=>record(r.ids[0]).features[f]?.some(e=>inTier(e,k)&&e.t>0)).length,0);
+      const counted=k=>rows.reduce((n,r)=>n+annotationAtlas.features.filter(f=>planned(record(r.ids[0]),f)&&record(r.ids[0]).features[f]?.some(e=>inTier(e,k)&&e.t>0)).length,0);
       const first=counted('T1'),second=counted('T12');
       q('.pl-gain').textContent=`${matrixNumber(first)} species × feature cells with T1 windows · T2 adds ${matrixNumber(second-first)} · ${matrixNumber(second)} combined`;
       const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
@@ -186,6 +190,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       };
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="taxonomy/#clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
+        ${s.supplement?`<p>Reserved with <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>. This relative adds spatial support for ${esc(c.display_name)} at ${s.supplement[c.id]===1?'T1':'T1 + T2'} without excluding another species.</p>`:''}
         ${tests.map(v=>`<h4>Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length?'<h4>Preferred release at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
         ${sources.map((v,i)=>{

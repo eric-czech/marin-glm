@@ -48,7 +48,12 @@ with sync_playwright() as p:
     page.locator("[data-feature=cds]").first.click()
     expect(page.locator(".species-sources")).to_contain_text("Transferred from")
     page.locator(".at-reach > summary").click()
-    page.select_option(".reach-mode", "T12")
+    for ev,head,total in [('T1','T1',67),('T1','T12',70),('T12','T1',363),('T12','T12',311)]:
+        page.select_option(".eval-mode", ev)
+        page.select_option(".reach-mode", head)
+        assert page.locator('[data-supported-pairs]').evaluate_all("els=>els.reduce((s,e)=>s+Number(e.dataset.supportedPairs),0)")==total
+    if (ROOT / "data/support/local/timetree/annotation-ages.js").exists():
+        assert page.locator(".at-chart circle").count()==1162
     assert page.locator(".at-reach tbody tr").count() == 12
     page.set_viewport_size({"width": 390, "height": 800})
     page.locator(".source-open").click()
@@ -62,7 +67,7 @@ with sync_playwright() as p:
     expect(item.locator("option")).to_have_count(92)
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.goto((ROOT / "index.html").as_uri() + "#view=plan")
-    for mode, total in [("T1", 169), ("T12", 1106)]:
+    for mode, total in [("T1", 215), ("T12", 1162)]:
         page.select_option(".pl-tier", mode)
         got = page.evaluate(
             """k=>Object.values(annotationRecords).filter(s=>s.ncbi_taxid===s.owner).flatMap(

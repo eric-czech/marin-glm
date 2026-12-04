@@ -40,7 +40,7 @@ class TestProjectTaxonomy(unittest.TestCase):
 
     def test_atlas_join(self):
         mapped = [(r['atlas_key'], int(r['ncbi_taxid'])) for r in self.rows if r['atlas_key']]
-        self.assertCountEqual([name for name, _ in mapped], self.atlas.keys())
+        self.assertCountEqual([name for name, _ in mapped], [n for n,s in self.atlas.items() if not s.get('screenOnly')])
         self.assertEqual(len(mapped), len({taxid for _, taxid in mapped}))
         for name, taxid in mapped:
             if self.atlas[name].get('ncbi_taxid'):
