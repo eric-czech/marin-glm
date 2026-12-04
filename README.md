@@ -2,7 +2,7 @@
 
 A technical catalogue of genomic language models, papers, benchmark projects, evaluation collections, tasks and protocols.
 
-[Public site](https://eric-czech.github.io/marin-glm/) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits) · [SQLite](data/catalogue.sqlite) · [Authoring JSON](data/catalogue.json)
+[Public site](https://eric-czech.github.io/marin-glm/) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits)
 
 The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
 
@@ -22,7 +22,7 @@ Open `http://localhost:8000`, or open [index.html](index.html) directly. The gen
 
 Optional browser checks (`tests/browser.py`, `tests/browser_context.py`, `tests/browser_splits.py`, `tests/browser_catalogue_tables.py`, `tests/browser_plan.py`, `tests/browser_organisms.py`, `tests/browser_sidebar.py`) require Playwright and Chromium. They exercise filters, tables, deep links, citations, marker tooltips, downloads, taxonomy and mobile layout. GitHub Actions rebuilds the catalogue, checks its integrity and verifies the committed page/export.
 
-GitHub Pages serves the repository root. Source, generated HTML and the downloadable database are committed together.
+GitHub Pages serves the repository root. The repository includes the source, generated HTML and SQLite catalog.
 
 ## Record structure
 
