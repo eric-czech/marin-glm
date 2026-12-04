@@ -210,7 +210,7 @@ def build():
     payload['evaluation_summary']=[dict(r) for r in db.execute('SELECT * FROM evaluation_summary')]
     payload['project_summary']=[dict(r) for r in db.execute('SELECT * FROM project_summary')]
     payload['task_track_counts']=[dict(r) for r in db.execute('SELECT task_id, COUNT(*) AS tracks FROM task_tracks GROUP BY task_id')]
-    # The downloadable SQLite/authoring JSON retain individual track contexts.
+    # SQLite and the authoring JSON retain individual track contexts.
     # Do not embed thousands of unused track rows in every browser session.
     payload.pop('assay_tracks')
     payload.pop('task_tracks')
