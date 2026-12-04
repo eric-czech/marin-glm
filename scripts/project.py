@@ -55,12 +55,32 @@ def validate(db):
         or db.execute("PRAGMA foreign_key_check").fetchone()
     ):
         raise ValueError("Invalid project database")
-    if db.execute("PRAGMA user_version").fetchone()[0] != 3:
+    if db.execute("PRAGMA user_version").fetchone()[0] != 4:
         raise ValueError("Unexpected project schema")
+    tree = taxonomy(db)
+    members = dict(db.execute("select ncbi_taxid,clade_id from species"))
+    for k, specs in tree["representatives"].items():
+        for item in specs:
+            if members.get(item["ncbi_taxid"]) != k:
+                raise ValueError("Misplaced representative in " + k)
+    for k, ids in tree["matrix"]["breakouts"].items():
+        if len(ids) != len(set(ids)) or any(members.get(t) != k for t in ids):
+            raise ValueError("Invalid breakout in " + k)
+    for key, group in tree["collections"].items():
+        if set(group["clades"]) - tree["clades"].keys():
+            raise ValueError("Unknown clade in collection " + key)
     checks = {
+        "task species mismatch": """select 1 from task_targets t
+           left join species s on s.ncbi_taxid=json_extract(t.metadata_json,'$.speciesId')
+           where t.species_ncbi_taxid is not s.ncbi_taxid""",
+        "duplicate focal role in clade": """select 1 from holdouts join species using(ncbi_taxid)
+           where ncbi_taxid=focal_ncbi_taxid group by clade_id,role having count(*)>1""",
+        "focal clade mismatch": """select 1 from detail_settings d,json_each(d.value,'$.decisions') j
+           join species s on s.ncbi_taxid in (json_extract(j.value,'$.ID'), json_extract(j.value,'$.OD'))
+           where d.key='atlas' and s.clade_id<>j.key""",
         "evidence mismatch": """select 1 from annotation_evidence e join releases r on r.id=e.release_id
-          join annotation_decisions a on a.id=e.decision_id join species s on s.taxid=e.taxid
-          where e.taxid<>r.taxid or a.tier_id IS NOT e.tier_id or s.reviewed=0 or regions<0 or windows<0
+          join annotation_decisions a on a.id=e.decision_id join species s on s.ncbi_taxid=e.ncbi_taxid
+          where e.ncbi_taxid<>r.ncbi_taxid or a.tier_id IS NOT e.tier_id or s.reviewed=0 or regions<0 or windows<0
           or contexts<0 or (windows is not null and r.assembly_id is null)
           or ((e.tier_id IS NULL or e.tier_id=4) and (windows is not null or contexts is not null))""",
         "unclassified evidence": """select 1 from annotation_evidence e, json_each(e.context,'$.why') j
@@ -86,20 +106,20 @@ def validate(db):
           where not exists(select 1 from json_each(e.context,'$.why') where key=e.decision_id)""",
         "invalid training scope": """select 1 from training_decisions d
           left join releases r on r.id=d.release_id
-          where (d.taxid is null and d.feature_id is null and d.release_id is null)
-             or (d.assembly_id is not null and d.taxid is null)
-             or d.taxid<>r.taxid or d.assembly_id<>r.assembly_id
-             or (d.decision='allow' and r.taxid in (select taxid from holdouts))""",
-        "holdout override": """select 1 from training_decisions t join holdouts h using(taxid) where t.decision='allow' """,
+          where (d.ncbi_taxid is null and d.feature_id is null and d.release_id is null)
+             or (d.assembly_id is not null and d.ncbi_taxid is null)
+             or d.ncbi_taxid<>r.ncbi_taxid or d.assembly_id<>r.assembly_id
+             or (d.decision='allow' and r.ncbi_taxid in (select ncbi_taxid from holdouts))""",
+        "holdout override": """select 1 from training_decisions t join holdouts h using(ncbi_taxid) where t.decision='allow' """,
         "head override outside eligible tiers": """select 1 from training_decisions d
           join training_policies p on p.id=d.policy_id
           where p.stage='head' and d.decision='allow' and not exists(
             select 1 from annotation_evidence e join releases r on r.id=e.release_id
             where e.tier_id<=p.max_tier and e.windows>0 and r.assembly_id is not null
-            and (d.taxid is null or d.taxid=e.taxid) and (d.feature_id is null or d.feature_id=e.feature_id)
+            and (d.ncbi_taxid is null or d.ncbi_taxid=e.ncbi_taxid) and (d.feature_id is null or d.feature_id=e.feature_id)
             and (d.release_id is null or d.release_id=e.release_id)
             and (d.assembly_id is null or d.assembly_id=r.assembly_id)
-            and e.taxid not in (select taxid from holdouts))""",
+            and e.ncbi_taxid not in (select ncbi_taxid from holdouts))""",
         "unlocated asset": """select 1 from detail_assets where access='local' and path not like 'data/support/local/%' """,
     }
     for name, sql in checks.items():
@@ -136,7 +156,7 @@ def publish(db, expected):
 
 def config(db, key):
     return json.loads(
-        db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()[0]
+        db.execute("SELECT value FROM detail_settings WHERE key=?", (key,)).fetchone()[0]
     )
 
 
@@ -173,16 +193,16 @@ FOLDS = {
 }
 TABLES = {
     "sources": "detail_documents",
-    "evidence": "citations",
-    "papers": "papers",
-    "models": "models",
-    "projects": "projects",
+    "evidence": "detail_citations",
+    "papers": "detail_papers",
+    "models": "detail_models",
+    "projects": "detail_projects",
     "project_reviews": "detail_project_reviews",
     "populations": "detail_populations",
     "tasks": "tasks",
     "evaluations": "evaluations",
     "evaluation_tasks": "evaluation_tasks",
-    "protocols": "protocols",
+    "protocols": "detail_protocols",
     "variants": "detail_variants",
     "model_evaluations": "detail_model_runs",
     "data_resources": "detail_resources",
@@ -192,7 +212,7 @@ TABLES = {
     "source_limits": "detail_limitations",
     "source_reviews": "detail_reviews",
     "findings": "detail_findings",
-    "categories": "evaluation_categories",
+    "categories": "detail_evaluation_categories",
 }
 LAYOUT = ("coverage_notes", "coverage_settings", "coverage_rows", "coverage_nodes")
 TRACKS = ("assay_tracks", "task_tracks")
@@ -239,7 +259,8 @@ def catalog(db, tracks=False):
         ]
         for row in d[old]:
             if old == "coverage_mappings":
-                row.pop("species_taxid")
+                row.pop("species_ncbi_taxid")
+                row["clade_row"] = row.pop("source_group_row")
                 row.pop("feature_ids")
             if old == "tasks":
                 row.pop("track_count")
@@ -271,15 +292,39 @@ def catalog(db, tracks=False):
 
 
 def taxonomy(db):
-    taxonomy = config(db, "taxonomy")
-    for key in ("branches", "groups", "units"):
-        taxonomy[key] = {
-            r["id"]: json.loads(r["definition"])
-            for r in db.execute(
-                "SELECT * FROM taxon_groups WHERE level=? ORDER BY rowid", (key,)
-            )
-        }
-    return taxonomy
+    """Export paths from authoritative parent links. Collections never determine ancestry."""
+    branches = {}
+    leads = config(db, "branch_leads")
+    for r in db.execute("SELECT * FROM branches ORDER BY sort_order,id"):
+        branches[r["id"]] = dict(parent_id=r["parent_id"], label=r["label"],
+                                 leads=leads.get(r["id"], []))
+    for k, b in branches.items():
+        chain = []
+        node = k
+        while node is not None:
+            if node in chain:
+                raise ValueError("Cycle in taxonomy: " + node)
+            chain.append(node)
+            node = branches[node]["parent_id"]
+        b["ancestors"] = chain[:0:-1]
+        b["path"] = [branches[i]["label"] for i in reversed(chain)]
+
+    clades = {
+        r["id"]: dict(branch=r["branch_id"], label=r["label"], description=r["description"],
+                      ncbi_include=[], ncbi_exclude=[])
+        for r in db.execute("SELECT * FROM clades ORDER BY sort_order,id")
+    }
+    for k, t, action in db.execute(
+        "SELECT clade_id,ncbi_taxid,action FROM detail_ncbi_clade_rules ORDER BY clade_id,ncbi_taxid"
+    ):
+        clades[k]["ncbi_" + action].append(t)
+    return dict(
+        schemaVersion=2, version=config(db, "taxonomy_version"), ncbi_snapshot=config(db, "ncbi_snapshot"),
+        branches=branches, clades=clades, collections=config(db, "clade_collections"),
+        ncbi_taxa=dict(db.execute("SELECT * FROM detail_ncbi_taxa ORDER BY ncbi_taxid")),
+        representatives=config(db, "representative_species"),
+        redirects=config(db, "taxonomy_redirects"), matrix=config(db, "matrix_layout"),
+    )
 
 
 def classes(db):
@@ -307,14 +352,13 @@ def atlas(db):
     species = {}
     for r in db.execute("SELECT * FROM species WHERE reviewed=1 ORDER BY atlas_order"):
         s = json.loads(r["context"])
-        s.update(tax=r["taxid"], features={})
-        if r["unit"]:
-            s["unit"] = r["unit"]
-        by[r["taxid"]] = species[r["atlas_key"] or r["scientific_name"]] = s
+        s.update(ncbi_taxid=r["ncbi_taxid"], features={})
+        s["clade_id"] = r["clade_id"]
+        by[r["ncbi_taxid"]] = species[r["atlas_key"] or r["scientific_name"]] = s
     for r in db.execute("SELECT * FROM holdouts"):
-        s = by[r["taxid"]]
-        s.update(owner=r["focal_taxid"], role=r["role"])
-        if r["focal_taxid"] == r["taxid"]:
+        s = by[r["ncbi_taxid"]]
+        s.update(owner=r["focal_ncbi_taxid"], role=r["role"])
+        if r["focal_ncbi_taxid"] == r["ncbi_taxid"]:
             s.update(radius=r["radius_myr"], active=bool(r["genome_gap_widened"]))
     a["rules"] = {
         r["id"]: [
@@ -329,10 +373,10 @@ def atlas(db):
     }
     transfers = {}
     for r in db.execute(
-        "select t.*,s.scientific_name from detail_transfers t left join species s on s.taxid=t.donor_taxid"
+        "select t.*,s.scientific_name from detail_transfers t left join species s on s.ncbi_taxid=t.donor_ncbi_taxid"
     ):
         transfers.setdefault((r["release_id"], r["feature_id"]), []).append(
-            [r["donor_taxid"], r["scientific_name"], r["scope"]]
+            [r["donor_ncbi_taxid"], r["scientific_name"], r["scope"]]
         )
     a["providers"] = {r["id"]: dict(r) for r in db.execute("select * from providers")}
     a["tiers"] = [
@@ -377,7 +421,7 @@ def atlas(db):
                 ]
             if r["origin_id"] != r["release_id"]:
                 item["origin"] = r["origin_id"]
-        by[r["taxid"]]["features"].setdefault(r["feature_id"], []).append(item)
+        by[r["ncbi_taxid"]]["features"].setdefault(r["feature_id"], []).append(item)
     for s in by.values():
         for items in s["features"].values():
             if all("cat" in item for item in items):
@@ -430,13 +474,13 @@ def export_registries(db, a):
     ]:
         write(SITE / (name + ".json"), value)
     output = io.StringIO()
-    fields = ["taxid", "scientific_name", "unit", "evidence", "atlas_key"]
+    fields = ["ncbi_taxid", "scientific_name", "display_name", "clade_id", "evidence", "atlas_key"]
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
     writer.writerow(fields)
     for r in db.execute(
         "SELECT "
         + ",".join(fields)
-        + " FROM species WHERE unit IS NOT NULL ORDER BY taxid"
+        + " FROM species ORDER BY ncbi_taxid"
     ):
         writer.writerow(r)
     # Stable gzip header across supported Python versions and OSes.
@@ -451,17 +495,17 @@ def export_registries(db, a):
     with (SITE / "species-reservations.tsv").open("w") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
         writer.writerow(
-            "taxid species unit role case focal_taxid radius_myr genome_gap_widened".split()
+            "ncbi_taxid species clade_id role case focal_ncbi_taxid radius_myr genome_gap_widened".split()
         )
         writer.writerows(
-            db.execute("""select h.taxid,s.scientific_name,s.unit,h.role,
-          case when h.taxid<>h.focal_taxid then 'relative'
+            db.execute("""select h.ncbi_taxid,s.scientific_name,s.clade_id,h.role,
+          case when h.ncbi_taxid<>h.focal_ncbi_taxid then 'relative'
                when h.role='OD' and not h.genome_gap_widened then 'distance-only' else 'focal' end,
-          h.focal_taxid,case when h.radius_myr=cast(h.radius_myr as integer)
-                            then cast(h.radius_myr as integer) else h.radius_myr end,h.genome_gap_widened from holdouts h join species s using(taxid) order by h.taxid""")
+          h.focal_ncbi_taxid,case when h.radius_myr=cast(h.radius_myr as integer)
+                            then cast(h.radius_myr as integer) else h.radius_myr end,h.genome_gap_widened from holdouts h join species s using(ncbi_taxid) order by h.ncbi_taxid""")
         )
     slim = {
-        key: {k: v for k, v in s.items() if k in ("tax", "ref", "tasks")}
+        key: {k: v for k, v in s.items() if k in ("ncbi_taxid", "ref", "tasks")}
         for key, s in a["species"].items()
     }
     (SITE / "reviewed-species.json").write_text(compact(dict(species=slim)) + "\n")

@@ -53,7 +53,7 @@ function assignedRows(maps,field,expanded){
 // One projection supplies both graphics. Policy choices are applied afterwards,
 // to the underlying organism/protocol assignments rather than the rolled-up row.
 window.coverageProjection=function(db,taskList,populations,state={}){
-  const view=state.taxonDetail||'clade',field=matrixField(view);
+  const view=state.taxonDetail||'mixed',field=matrixField(view);
   const visible=new Set(), expanded=new Set((state.expandedRows||'').split(','));
   const usedMaps=new Map();
   const grouped=state.featureDetail!=='individual',rowTasks={},cells={},ids=new Set(taskList.map(t=>t.id));
@@ -172,7 +172,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const concise=values=>esc(values.slice(0,2).join('; ')+(values.length>2?' +'+(values.length-2):''));
     const note=meta.protein?'Outlined: this evaluation uses protein inputs rather than DNA.':'';
     const limits=t.status==='source-limited'?'Faded: the source omits target, cohort or protocol details; see the task record.':'';
-    const viewField=matrixField(state.taxonDetail||'clade');
+    const viewField=matrixField(state.taxonDetail||'mixed');
     const scope=contributing(meta,dot.dataset.row,dot.dataset.feature);
     const pops=new Set(scope.map(m=>m.population));
     const context=dot.dataset.feature==='context-retrieval'?(meta.contextProtocols??[]).filter(c=>!c.population||pops.has(c.population)):[];
@@ -191,7 +191,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   table.addEventListener('pointerleave',()=>tooltip.hidden=true);
   wrap.addEventListener('scroll',()=>{tooltip.hidden=true;},{passive:true});
   function contributing(meta,row,feature){
-    return usedMaps.get(meta.id).filter(m=>matrixMatch(m,row,matrixField(state.taxonDetail||'clade')) &&
+    return usedMaps.get(meta.id).filter(m=>matrixMatch(m,row,matrixField(state.taxonDetail||'mixed')) &&
       (feature==='*'||(state.featureDetail==='individual'?m.features:m.trainingComponents).includes(feature)));
   }
   function render(next,matched,unfiltered){
@@ -208,11 +208,11 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     function marks(indices,row,f){return indices.map(i=>{const m=db.tasks[i],t=taskLookup[m.id];return `<button type="button" class="coverage-dot mode-${m.mode}${m.protein?' protein':''}${t.status==='source-limited'?' panel':''}${state.open===t.id?' selected':''}" data-coverage-task="${esc(t.id)}" data-row="${esc(row)}" data-feature="${esc(f)}" data-output="${esc(m.output)}" aria-label="${esc(t.name+'; '+db.modes[m.mode]+'; '+t._outputLabel+'; '+db.sources[m.source].label+'; '+rows.find(r=>r.id===row).label+'; '+features.find(x=>x.id===f).label)}">${shape(db.sources[m.source].shape)}</button>`;}).join('');}
     table.classList.toggle('training-columns',grouped);
     table.setAttribute('aria-label',grouped?'Tasks by biological division, training stage and training data':'Tasks by biological division and genomic feature');
-    const corner=indexCorner('Unique tasks per row');
+    const corner=indexCorner(view,'Unique tasks per row');
     table.innerHTML='<colgroup><col><col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map((entry,index)=>{
       const r=entry.row,groups=r.displayPath.join(' ');
       const count=`<button type="button" class="coverage-row-count" data-select-row="${esc(r.id)}" title="Show matching tasks" aria-label="${esc('Show '+rowTasks[r.id].length+' matching tasks: '+r.displayLineage+'; '+r.label)}">${rowTasks[r.id].length}</button>`;
-      return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.clade)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;
+      return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.clade_id||r.id)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;
     }).join('')+'</tbody>';
     resizeColumns();bindMatrixPaths(table,$('.project-trail'));
     wrap.hidden=!rows.length;

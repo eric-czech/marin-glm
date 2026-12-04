@@ -22,8 +22,8 @@ def render():
     taxonomy = json.loads(
         (ROOT / "data/support/site/project-taxonomy.json").read_text()
     )
-    rec = {s["tax"]: s for s in a["species"].values()}
-    names = {s["tax"]: n for n, s in a["species"].items()}
+    rec = {s["ncbi_taxid"]: s for s in a["species"].values()}
+    names = {s["ncbi_taxid"]: n for n, s in a["species"].items()}
     held = [q for q, s in rec.items() if s.get("role")]
     assert {int(q) for q in ages} == set(held)
 
@@ -102,12 +102,12 @@ Each row specifies the evaluation and training thresholds independently. Extreme
             )
         summary.append(row + "</tr>")
     table(["Feature", *pools], summary)
-    parts.append("""<h2>Focal pairs by unit</h2><p>Genome shows the gap with just this buffer restored → the gap after all exclusions.
+    parts.append("""<h2>Focal pairs by clade</h2><p>Genome shows the gap with just this buffer restored → the gap after all exclusions.
 Feature cells use T1+2 evaluation labels and give the gap by training threshold. Bold indicates spatial support. ✓ marks an OD case with a comparable ID control for both gaps. A blank indicates no usable evidence for this species. ∅ means no eligible training candidate.
 Point to a value for the training candidate and ID control or open the species in the matrix.</p>""")
     rows = []
     for u, d in a["decisions"].items():
-        group = taxonomy["units"][u]
+        group = taxonomy["clades"][u]
         path = taxonomy["branches"][group["branch"]]["path"]
         for stage in ["ID", "OD"]:
             t = d[stage]
@@ -140,7 +140,7 @@ Point to a value for the training candidate and ID control or open the species i
                 row += "</td>"
             rows.append(row + "</tr>")
     table(
-        ["Unit", "Focal species", "Genome", *(labels[f] for f in a["features"])], rows
+        ["Clade", "Focal species", "Genome", *(labels[f] for f in a["features"])], rows
     )
     parts.append(
         "<h2>Unplaced evaluation species</h2><p>Keep these cellular references visible but outside distance estimates. Missing placement does not clear a species for training.</p>"
@@ -149,7 +149,7 @@ Point to a value for the training candidate and ID control or open the species i
         " · ".join(
             ref(q)
             for q, s in rec.items()
-            if s.get("ref") and not s["placed"] and not s["unit"].startswith("viral-")
+            if s.get("ref") and not s["placed"] and not s["clade_id"].startswith("viral-")
         )
     )
     parts.append(

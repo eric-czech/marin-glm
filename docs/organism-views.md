@@ -1,18 +1,18 @@
 # Organism views
 
-Evaluations and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning uses the same species index, with one row per focal ID or OD species. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
+Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and selected tests separately for ID above OD. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
 
 | Row layout | Resolution |
 |---|---|
-| Species + taxonomy | Eight species breakouts, exclusive remainders and pooled branches. Expand a group for its members. |
-| Taxonomy | One row per represented unit. Expand for individual species. |
+| Species + Clade | Up to eight species breakouts and exclusive remainders within each clade. Expand a group for its members. |
+| Clade | One row per represented clade. Expand for individual species. |
 | Species | One row per resolved organism. |
 
 Layout counts reflect the current filters and any expanded rows. In Annotations, the Species included menu counts distinct species within the branch and search filters. Its six status columns are mutually exclusive, while the filter options overlap.
 
 Each task appears once per cell, even when several species contribute. An expanded child also appears in its parent total. Published evidence limited to a broad population, subviral target, synthetic sequence or unknown organism stays separate. Experimental hosts do not determine origin.
 
-The [project taxonomy](project-taxonomy.md) defines membership, branch labels and representative order. The source catalogue retains its original organism mappings. The offline builder adds a project row and unit row to each source assignment, validates the atlas join, and checks each [published selection](evaluation-policy.md) against the species, protocol and collection. Row changes do not alter the source inventory.
+The [project taxonomy](project-taxonomy.md) defines membership, branch labels and representative order. The source catalogue retains its original organism mappings. The offline builder adds a mixed row and clade row to each source assignment, validates the atlas join, and checks each [published selection](evaluation-policy.md) against the species, protocol and collection. Row changes do not alter the source inventory.
 
 ## PlantCAD2 species resolution
 

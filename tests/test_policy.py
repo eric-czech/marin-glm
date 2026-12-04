@@ -36,12 +36,12 @@ class EvaluationPolicy(unittest.TestCase):
         from project_index import check_slices
         atlas=json.loads((ROOT/'data/support/cache/annotation-atlas.json').read_text())
         check_slices(self.d,atlas)
-        self.assertEqual({(s['species_taxid'],s['distribution']) for s in self.selections.values()},
+        self.assertEqual({(s['species_ncbi_taxid'],s['distribution']) for s in self.selections.values()},
                          {(4558,'ID'),(4932,'ID'),(4081,'ID'),(3702,'OD'),(3847,'OD')})
         for s in self.selections.values():
             self.assertTrue(json.loads(s['evidence_urls_json']))
             self.assertTrue(s['scope'] and s['preparation'] and s['variant_id'])
-        bad=dict(self.d,policy_selections=[dict(next(iter(self.selections.values())),species_taxid=9606)])
+        bad=dict(self.d,policy_selections=[dict(next(iter(self.selections.values())),species_ncbi_taxid=9606)])
         with self.assertRaisesRegex(ValueError,'species role'):
             check_slices(bad,atlas)
 

@@ -11,7 +11,7 @@ class Evidence(unittest.TestCase):
     def setUpClass(cls):
         cls.db = project.connect()
         cls.atlas = project.atlas(cls.db)
-        cls.by = {s["tax"]: s for s in cls.atlas["species"].values()}
+        cls.by = {s["ncbi_taxid"]: s for s in cls.atlas["species"].values()}
 
     def test_tile_union_and_other(self):
         data = rows_table(
@@ -219,7 +219,7 @@ class Evidence(unittest.TestCase):
         )
 
     def test_focal_thresholds(self):
-        focal = [s for s in self.by.values() if s.get("owner") == s["tax"]]
+        focal = [s for s in self.by.values() if s.get("owner") == s["ncbi_taxid"]]
         for tiers, count, closer in [({"T1"}, 169, 84), ({"T1", "T2"}, 1106, 983)]:
             cells = [
                 (s, f)

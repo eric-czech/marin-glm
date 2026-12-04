@@ -487,7 +487,7 @@ CREATE TABLE policy_selections (
   preparation TEXT NOT NULL, requires_preparation INTEGER NOT NULL CHECK(requires_preparation IN (0,1)),
   sort_order INTEGER NOT NULL,
   evidence_urls_json TEXT NOT NULL CHECK(json_valid(evidence_urls_json)),
-  species_taxid INTEGER NOT NULL CHECK(species_taxid>0), UNIQUE(policy_id,task_id,species_taxid), UNIQUE(policy_id,sort_order),
+  species_ncbi_taxid INTEGER NOT NULL CHECK(species_ncbi_taxid>0), UNIQUE(policy_id,task_id,species_ncbi_taxid), UNIQUE(policy_id,sort_order),
   FOREIGN KEY(evaluation_id,task_id) REFERENCES evaluation_tasks(evaluation_id,task_id),
   FOREIGN KEY(protocol_id,evaluation_id) REFERENCES protocol_collections(protocol_id,evaluation_id)
 );

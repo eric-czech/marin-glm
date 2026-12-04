@@ -1,4 +1,4 @@
-taxid	species	unit	role	case	focal_taxid	radius_myr	genome_gap_widened
+ncbi_taxid	species	clade_id	role	case	focal_ncbi_taxid	radius_myr	genome_gap_widened
 45	Melittangium lichenicola	other-bacteria	OD	relative	83453	10	0
 158	Treponema denticola	spirochetes	OD	focal	158	10	1
 210	Helicobacter pylori	campylobacterota	OD	focal	210	10	1

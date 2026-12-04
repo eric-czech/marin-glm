@@ -10,7 +10,7 @@ data = ROOT / "data"
 atlas = json.loads((data / "support/cache/annotation-atlas.json").read_text())
 choices = json.loads((data / "support/cache/site-data.json").read_text())["policy_selections"]
 mapping = json.loads((data / "support/site/planning-features.json").read_text())["tasks"]
-held = {s["tax"]: s for s in atlas["species"].values() if s.get("owner") == s["tax"]}
+held = {s["ncbi_taxid"]: s for s in atlas["species"].values() if s.get("owner") == s["ncbi_taxid"]}
 
 
 def sticky(page, element):
@@ -57,21 +57,41 @@ with sync_playwright() as driver:
         "snrna",
         "snorna",
     ]
+    assert page.locator(".pl-view option").all_text_contents() == [
+        "Species + Clade · 90 rows", "Clade · 85 rows", "Species · 170 rows"
+    ]
+    for view,title,n in [("mixed","Species + Clade",90),("clades","Clade",85)]:
+        page.select_option(".pl-view",view)
+        assert page.locator("tr[data-plan-row]").count() == n
+        assert page.locator("thead .matrix-organism").inner_text() == title
+        assert page.locator(".pl-test").count() == 6
+        assert page.locator(".pl-pair button").evaluate_all(
+            "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1)")
+    for s in choices:
+        cell = page.locator(f'.pl-pair.{s["distribution"]} [data-ncbi-taxid="{s["species_ncbi_taxid"]}"][data-plan-feature="{mapping[s["task_id"]]}"]')
+        cell.click()
+        expect(page.locator("dialog")).to_contain_text(s["scope"])
+        page.keyboard.press("Escape")
+    page.select_option(".pl-branch","land-plants")
+    assert page.locator("tr[data-plan-row]").count() == 14
+    page.locator('[data-expand-organisms="clade-grasses"]').click()
+    assert page.locator("tr[data-plan-row]").count() == 16
+    page.locator(".at-reset").click()
     sticky(page, ".plan-matrix-wrap")
     page.select_option(".pl-stage", "ID")
     assert rows.count() == 85
     page.select_option(".pl-stage", "OD*")
     assert rows.count() == 7
-    assert '7 rows' in page.locator('.pl-stage option:checked').text_content()
+    assert '7 species' in page.locator('.pl-stage option:checked').text_content()
     assert 'no additional genome' in page.locator('#pl-stage-note').inner_text()
     page.select_option(".pl-stage", "")
     page.select_option(".pl-published", "yes")
     assert rows.count() == 5
-    assert '5 rows' in page.locator('.pl-stage option:checked').text_content()
+    assert '5 species' in page.locator('.pl-stage option:checked').text_content()
     assert '14 in total' in page.locator('.plan .matrix-notes').inner_text()
     for s in choices:
         cell = page.locator(
-            f'[data-taxid="{s["species_taxid"]}"] [data-plan-feature="{mapping[s["task_id"]]}"]'
+            f'[data-taxid="{s["species_ncbi_taxid"]}"] [data-plan-feature="{mapping[s["task_id"]]}"]'
         )
         assert cell.locator(".pl-diamond").count() == 1
         cell.click()

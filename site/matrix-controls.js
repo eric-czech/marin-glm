@@ -1,8 +1,8 @@
 "use strict";
 
 const matrixViews=[
-  {id:"clade",label:"Species + taxonomy",note:"Human, mouse, maize, rice, Arabidopsis, soybean, tomato and E. coli get separate rows when present. The rest share broader groups."},
-  {id:"units",label:"Taxonomy",note:"One row per project group, such as Primates. ID and OD species are chosen within these groups."},
+  {id:"mixed",label:"Species + Clade",note:"Human, mouse, maize, rice, Arabidopsis, soybean, tomato and E. coli get separate rows when present. Other species stay within their clade, the taxonomy level directly above species."},
+  {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species. Each cellular clade has an ID and an OD selection."},
   {id:"allSpecies",label:"Species",note:"One row per identified species."}
 ];
 const matrixColumns=[
@@ -36,6 +36,11 @@ function matrixNotes(container,items){
     if(id)item.id=id;
     heading.textContent=name;
     item.append(heading,' ',description);
+    if(name==='Rows'){
+      const link=document.createElement('a');
+      link.href='taxonomy/';link.textContent='Taxonomy ↗';link.target='_blank';link.rel='noopener';
+      item.append(' ',link);
+    }
     return item;
   }));
 }
@@ -43,7 +48,7 @@ function matrixNotes(container,items){
 const speciesScopes=[
   {id:"all",label:"All reviewed",note:"All species reviewed for annotations, including those outside the genome pool.",match:s=>true},
   {id:"ref",label:"In published evaluations",note:"Species in the Evaluations catalog, regardless of training or holdout status.",match:s=>s.ref},
-  {id:"focal",label:"ID + OD focal",note:"Species chosen for development (ID) or final evaluation (OD).",match:s=>s.owner===s.tax},
+  {id:"focal",label:"ID + OD focal",note:"Species chosen for development (ID) or final evaluation (OD).",match:s=>s.owner===s.ncbi_taxid},
   {id:"held",label:"All reserved",note:"Focal species and close relatives excluded from training.",match:s=>s.owner},
   {id:"ID",label:"ID + relatives",note:"Development species and relatives excluded with them.",match:s=>s.role==='ID'},
   {id:"OD",label:"OD + relatives",note:"Final evaluation species and relatives excluded with them.",match:s=>s.role==='OD'},
@@ -55,7 +60,7 @@ const speciesScopes=[
 // Each reviewed species belongs to exactly one column. Filter rows can overlap.
 const scopeParts=["ID focal","ID relatives","OD focal","OD relatives","Training candidates","Outside genome pool"];
 function scopePart(s){
-  if(s.owner)return (s.role==="OD"?2:0)+(s.owner===s.tax?0:1);
+  if(s.owner)return (s.role==="OD"?2:0)+(s.owner===s.ncbi_taxid?0:1);
   return s.genome?4:5;
 }
 function speciesSummary(id,items,defaultNote){

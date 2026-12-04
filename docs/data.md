@@ -6,27 +6,36 @@ The reviewed core lives in `data/project.sqlite.gz`. SQL schema and constraints 
 
 Run `python scripts/project.py checkout` to unpack `data/project.sqlite`. Edit it with SQLite and foreign keys enabled. Review changed records before running `python scripts/project.py commit` to validate and pack. The companion base checksum prevents accidental commits against another snapshot. Git cannot merge the database. Fast-forward from main before editing and reapply data edits if the base has changed. Never overwrite a working copy containing unpublished edits. Run `python scripts/build.py` before publishing. Site-only edits require no database commit.
 
-## Starting points
+## Core tables
 
-| Table | Meaning of a row |
+The 20 unprefixed tables hold authoritative identities, relationships, measurements and decisions. Together they answer which species and features we can study, how strong the evidence is, which tests are selected and which data may enter training.
+
+| Area | Tables | What belongs here |
+|---|---|---|
+| [Taxonomy](project-taxonomy.md) | `branches`, `clades`, `species` | Parent links, stable clade IDs and one assignment per NCBI species ID. |
+| Annotation targets and origins | `functional_classes`, `assemblies`, `providers`, `releases` | Tensor indices, coordinate references and versioned evidence sources. |
+| Annotation quality and coverage | `evidence_tiers`, `annotation_decisions`, `annotation_evidence` | Tier definitions, provider-specific decisions with their basis, and counts per release, feature and tier. |
+| Holdouts | `holdout_policies`, `holdouts` | Exclusion policy, reserved species, focal species, role and radius in millions of years. |
+| Training | `training_policies`, `training_decisions`, `training_mixtures` | Stage defaults, exceptions and planned or actual manifest links. An empty mixture table means no training set has been specified. |
+| Published tests | `evaluations`, `tasks`, `evaluation_tasks`, `task_targets`, `evaluation_selections` | Collections, prediction targets, membership, organism and feature scope, and selected species/protocol slices. |
+
+Two views simplify recurring joins. `branch_clades` lists all descendant clades of each branch. `annotation_coverage` returns one species and feature with the best tier, best tier with counted windows, and separate flags for T4 and unresolved evidence.
+
+## Supporting tables
+
+The 21 `detail_` tables share the same SQLite file and foreign keys. The prefix indicates a supporting role, independent of importance, evidence quality and retention.
+
+| Area | Table names after `detail_` |
 |---|---|
-| species | One NCBI species ID. Cellular membership is the unit ID. The reviewed flag identifies the detailed inventory. |
-| taxon_groups | One branch, comparison group or exclusive unit. The level and ID form the key. |
-| functional_classes | One classifier output, with its tensor index. Neutral has no positive annotation track. |
-| providers, releases, assemblies | Distribution project, versioned evidence track, and species-specific coordinate namespace. |
-| evidence_tiers | Four ordinal IDs, definitions and provider examples shared with the site. |
-| annotation_evidence | One release, feature and exact tier, or null if unresolved. Native placements, distinct intervals, exact and cumulative tile counts. Context stores rule counts and examples. Reported quantities retain their original units. |
-| annotation_decisions | Rule ID, version, status, nullable tier, reviewed provider and feature scope, rationale and citation. The release records the originating method and input references. |
-| annotation_coverage | One species and feature. Best tier, best tier with a counted window, and separate flags for T4 and unresolved evidence. |
-| detail_assets | File within the project, access, byte length, SHA-256 and release link where applicable. |
-| detail_transfers | A documented transfer for a release and feature, with donor species, scope and citation. A missing record leaves transfer status unknown. |
-| holdouts | One excluded species with its focal ID and policy. The radius is in millions of years. |
-| training_policies, training_decisions, training_mixtures | Stage defaults, exceptions and optional planned/actual manifests. Empty selections mean no mixture has been specified. |
-| evaluations, evaluation_tasks, tasks, protocols | Published collections, their membership, prediction targets and test procedures. |
-| task_targets | Cited population and feature scope. A missing species ID can represent a broad population or synthetic material. |
-| evaluation_categories, evaluation_selections | Published task vocabulary and selected species/protocol slices, including their Planning columns. |
-| models, papers, projects, citations | Research entities and supporting evidence. |
-| settings | Small registries, dates, selection summaries and editorial choices. |
+| External mapping and site configuration | `ncbi_taxa`, `ncbi_clade_rules`, `settings` |
+| Evidence provenance and stored files | `transfers`, `assets`, `documents`, `citations`, `field_citations`, `resources` |
+| Published research | `papers`, `models`, `model_runs`, `projects`, `project_reviews` |
+| Published test specifics | `protocols`, `variants`, `populations`, `evaluation_categories` |
+| Catalog review | `reviews`, `limitations`, `findings` |
+
+The selected protocol ID is a core decision. The published procedure and its metrics live in `detail_protocols`. Provider grading rules remain in core because they determine which measurements qualify. Documented donor species live in `detail_transfers`. A missing donor record leaves transfer status unknown.
+
+Schema v4 replaces `species.unit` with `clade_id` and uses `ncbi_taxid` throughout. Other species references use `species_ncbi_taxid`, `focal_ncbi_taxid` or `donor_ncbi_taxid` where needed. Rebase older local SQL and working copies before publishing changes. Historical catalog row keys in `task_targets` preserve source scope. For clade analyses join `species_ncbi_taxid` to `species.ncbi_taxid`. Broad populations and synthetic material can have no species assignment.
 
 Missing means unknown. Bounded counts are marked. Supporting records use the `detail_` prefix. Short lists attached to one parent use JSON columns. The catalog adapter expands those lists into an in-memory validation database to keep historical foreign-key and scope checks. This database is disposable.
 

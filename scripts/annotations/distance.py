@@ -10,11 +10,11 @@ TT = ROOT / "data/support/local/timetree"
 
 def compare(db, added, *, date):
     species = {
-        s["taxid"]: dict(s) for s in db.execute("select * from species where reviewed")
+        s["ncbi_taxid"]: dict(s) for s in db.execute("select * from species where reviewed")
     }
     contexts = {t: json.loads(s["context"]) for t, s in species.items()}
-    held = {s["taxid"]: dict(s) for s in db.execute("select * from holdouts")}
-    focal = {t: h for t, h in held.items() if t == h["focal_taxid"]}
+    held = {s["ncbi_taxid"]: dict(s) for s in db.execute("select * from holdouts")}
+    focal = {t: h for t, h in held.items() if t == h["focal_ncbi_taxid"]}
     names = json.load(gzip.open(TT / "syns.gz"))
     names.update({s["scientific_name"]: t for t, s in species.items()})
     names.update({s["atlas_key"]: t for t, s in species.items() if s["atlas_key"]})
@@ -61,7 +61,7 @@ def compare(db, added, *, date):
     counted = defaultdict(set)
     for row in db.execute("select * from annotation_coverage"):
         tax, feature, best, observed = (
-            row["taxid"],
+            row["ncbi_taxid"],
             row["feature_id"],
             row["best_tier"],
             row["best_counted_tier"],
@@ -74,11 +74,12 @@ def compare(db, added, *, date):
     taxonomy_data = taxonomy(db)
 
     def branch(t):
-        return taxonomy_data["units"][species[t]["unit"]]["branch"]
+        return taxonomy_data["clades"][species[t]["clade_id"]]["branch"]
 
     def lineage(t):
-        path = taxonomy_data["branches"][branch(t)]["path"]
-        return path[:2] if path[0] == "Eukaryotes" else path[:1]
+        b = branch(t)
+        path = [*taxonomy_data["branches"][b]["ancestors"], b]
+        return path[:2] if path[0] == "eukaryotes" else path[:1]
 
     conf = config(db, "atlas")
     pool = {t for t in placed & species.keys() if contexts[t].get("genome")}
@@ -92,7 +93,7 @@ def compare(db, added, *, date):
     )
     for unit, d in conf["decisions"].items():
         d["coding"] = sum(
-            species[q]["unit"] == unit for q in kept & counted["cds", "T123"]
+            species[q]["clade_id"] == unit for q in kept & counted["cds", "T123"]
         )
     for t, h in held.items():
         s = contexts[t]
@@ -100,7 +101,7 @@ def compare(db, added, *, date):
         buffer = {
             q
             for q, x in held.items()
-            if x["focal_taxid"] == h["focal_taxid"] and q != x["focal_taxid"]
+            if x["focal_ncbi_taxid"] == h["focal_ncbi_taxid"] and q != x["focal_ncbi_taxid"]
         }
         for f in conf["features"]:
             if t not in grid[f, "T123"]:
@@ -171,7 +172,7 @@ def compare(db, added, *, date):
                             (
                                 not similar(x, y),
                                 not similar(g, gg),
-                                species[t]["unit"] != species[i]["unit"],
+                                species[t]["clade_id"] != species[i]["clade_id"],
                                 branch(t) != branch(i),
                                 gap(x, y) + gap(g, gg),
                                 i,
@@ -183,6 +184,6 @@ def compare(db, added, *, date):
                             id=pick, matched=not miss, genomeMatched=not gm
                         )
     for t, s in contexts.items():
-        db.execute("update species set context=? where taxid=?", (compact(s), t))
-    db.execute('update settings set value=? where key="atlas"', (compact(conf),))
+        db.execute("update species set context=? where ncbi_taxid=?", (compact(s), t))
+    db.execute('update detail_settings set value=? where key="atlas"', (compact(conf),))
     return ages

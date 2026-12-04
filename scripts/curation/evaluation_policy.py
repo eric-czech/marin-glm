@@ -21,7 +21,7 @@ def populate(d):
 
     def add(tid,eid,pid,vid,taxid,role,title,purpose,scope,preparation,url):
         rows.append(dict(id=f'{tid}-{taxid}',policy_id=POLICY,evaluation_id=eid,task_id=tid,
-                         protocol_id=pid,variant_id=vid,species_taxid=taxid,distribution=role,
+                         protocol_id=pid,variant_id=vid,species_ncbi_taxid=taxid,distribution=role,
                          title=title,purpose=purpose,scope=scope,preparation=preparation,
                          requires_preparation=int(tid=="pgb-promoter-strength"),sort_order=len(rows)+1,evidence_urls_json=json.dumps([url])))
 

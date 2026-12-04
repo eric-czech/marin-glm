@@ -65,7 +65,7 @@ with sync_playwright() as p:
     for mode, total in [("T1", 169), ("T12", 1106)]:
         page.select_option(".pl-tier", mode)
         got = page.evaluate(
-            """k=>Object.values(annotationRecords).filter(s=>s.tax===s.owner).flatMap(
+            """k=>Object.values(annotationRecords).filter(s=>s.ncbi_taxid===s.owner).flatMap(
             s=>Object.values(s.features).map(items=>labelOptions(items,k)[0])
           ).filter(e=>e&&e.t>0).map(e=>e.provider)""",
             mode,

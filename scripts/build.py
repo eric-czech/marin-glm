@@ -245,6 +245,14 @@ def build(test_data=False):
         if table.startswith('coverage_'):payload.pop(table)
     db.close()
     snapshot.close()
+    if test_data:project.write(project.CACHE/'site-data.json',payload)
+    # Historical source layouts remain in the validation fixture. The public
+    # matrices have one hierarchy. Keep only old row keys needed for links.
+    coverage=payload['coverage']
+    coverage['presentation']={'gaps':coverage['presentation']['gaps']}
+    for task in coverage['tasks']:
+        for m in task['mappings']:
+            m['sourceGroup']=m.pop('clade')
     compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
@@ -254,7 +262,6 @@ def build(test_data=False):
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     (ROOT/'index.html').write_text(html)
-    if test_data:project.write(project.CACHE/'site-data.json',payload)
     print(f'Built {len(payload["tasks"])} tasks and {len(atlas["species"])} reviewed species.')
 
 if __name__=='__main__':
