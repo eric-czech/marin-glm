@@ -2,11 +2,13 @@
 
 Evaluations and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning uses the same species index, with one row per focal ID or OD species. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
 
-| Organisms control | Resolution |
+| Row layout | Resolution |
 |---|---|
-| Species & groups | Eight species breakouts, exclusive remainders and pooled branches. Expand a group for its members. |
-| Taxonomy groups | One row per represented unit. Expand for individual species. |
-| Identified organisms | One row per resolved organism. |
+| Species + taxonomy | Eight species breakouts, exclusive remainders and pooled branches. Expand a group for its members. |
+| Taxonomy | One row per represented unit. Expand for individual species. |
+| Species | One row per resolved organism. |
+
+Layout counts reflect the current filters and any expanded rows. In Annotations, the Species included menu counts distinct species within the branch and search filters. Its six status columns are mutually exclusive, while the filter options overlap.
 
 Each task appears once per cell, even when several species contribute. An expanded child also appears in its parent total. Published evidence limited to a broad population, subviral target, synthetic sequence or unknown organism stays separate. Experimental hosts do not determine origin.
 

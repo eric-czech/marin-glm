@@ -1,7 +1,6 @@
 "use strict";
 // A view changes membership presentation only. Evidence stays attached to its
 // original organism, feature and protocol even when its row is expanded.
-const matrixViews=[{id:"clade",label:"Species & groups"},{id:"units",label:"Taxonomy groups"},{id:"allSpecies",label:"Identified organisms"}];
 const matrixField=view=>({clade:"projectRow",units:"unitRow",allSpecies:"allSpeciesRow"})[view];
 const matrixMatch=(m,row,field)=>m[field]===row||m.allSpeciesRow===row;
 function projectRows(index,view,expanded,visible){

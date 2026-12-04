@@ -84,7 +84,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 Original Evo attribution takes precedence over collection membership in the shape assignment. Hover or keyboard focus identifies the task, evaluated output, associated collections, papers and models. Protein-only references are hollow; source-limited definitions are faint.
 
-The shared index defaults to **Species & groups**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows. Other organisms appear in exclusive groups, expandable in place. **Taxonomy groups** shows the underlying units and **Identified organisms** shows each resolved taxon. Unresolved or synthetic material retains its published scope. The source classifications are preserved independently of the display.
+The shared index defaults to **Species + taxonomy**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows. Other organisms appear in exclusive groups, expandable in place. **Taxonomy** shows the underlying units and **Species** shows each resolved taxon. Unresolved or synthetic material retains its published scope. The source classifications are preserved independently of the display.
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 

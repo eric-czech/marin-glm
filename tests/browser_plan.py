@@ -62,9 +62,13 @@ with sync_playwright() as driver:
     assert rows.count() == 85
     page.select_option(".pl-stage", "OD*")
     assert rows.count() == 7
+    assert '7 rows' in page.locator('.pl-stage option:checked').text_content()
+    assert 'no additional genome' in page.locator('#pl-stage-note').inner_text()
     page.select_option(".pl-stage", "")
     page.select_option(".pl-published", "yes")
     assert rows.count() == 5
+    assert '5 rows' in page.locator('.pl-stage option:checked').text_content()
+    assert '14 in total' in page.locator('.plan .matrix-notes').inner_text()
     for s in choices:
         cell = page.locator(
             f'[data-taxid="{s["species_taxid"]}"] [data-plan-feature="{mapping[s["task_id"]]}"]'
@@ -78,6 +82,8 @@ with sync_playwright() as driver:
     for box in page.locator(".plan-selection-input").all():
         box.uncheck()
     assert page.locator(".pl-test").count() == 0 and rows.count() == 170
+    assert '0 species' in page.locator('.pl-published option[value=yes]').text_content()
+    assert '12 functional classes.' in page.locator('.plan .matrix-notes').inner_text()
     assert page.locator("[data-col]").count() == 12
     page.locator(".plan-reset").click()
     assert page.locator(".pl-test").count() == 6

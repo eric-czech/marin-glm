@@ -148,6 +148,11 @@ with sync_playwright() as p:
     assert page.locator('[data-taxon]').get_attribute('data-taxon').endswith('9606')
     page.locator('.coverage-feature-detail').select_option('individual');page.select_option('#region','cds')
     assert page.locator('.coverage-feature').count()==1 and page.locator('.coverage-feature').inner_text()=='CDS'
+    assert page.locator('.coverage-feature-detail option:checked').text_content().endswith('1 column')
+    grouped=page.locator('.coverage-feature-detail option[value=grouped]').text_content()
+    page.select_option('.coverage-feature-detail','grouped')
+    assert int(grouped.split(' · ')[1].split()[0])==page.locator('.coverage-feature').count()
+    page.select_option('.coverage-feature-detail','individual')
     reset();page.select_option('#population','phages')
     assert page.locator('.coverage-dot[data-coverage-task="evo-phage-essential"]').count()>0
     reset();page.locator('.coverage-feature-detail').select_option('individual');page.locator('.coverage-detail').select_option('clade')

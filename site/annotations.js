@@ -66,11 +66,12 @@ function renderAnnotations(root,{db,esc}){
   root.innerHTML=`<section class="atlas">
     <header class="at-title"><h2>Species &amp; annotation coverage</h2><span>${num(all.length)} reviewed · ${num(a.screen)} genome species screened</span></header>
     <div class="at-controls">
-      <label>Organisms<select class="at-view">${matrixViews.map(v=>option(v.id,v.label)).join('')}</select></label>
-      <label>Show<select class="at-filter">${[['all','Reviewed species'],['ref','Evaluation species'],['focal','ID & OD focal species'],['held','All reserved species'],['ID','ID incl. relatives'],['OD','OD incl. relatives'],['retained','Retained candidates'],['unplaced','Unplaced species']].map(v=>option(...v)).join('')}</select></label>
+      <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${matrixViews.map(v=>option(v.id,v.label)).join('')}</select></label>
+      <div class="scope-control"><label for="scope-native">Species included</label><select id="scope-native" class="at-filter counted" aria-describedby="species-note">${speciesScopes.map(v=>option(v.id,v.label)).join('')}</select></div>
       <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.slice(path[0]==='Eukaryotes'?1:0).join(' › '))).join('')+option('viruses','Viruses')}</select></label>
       <label>Find<input type="search" class="at-search" placeholder="Species, taxon or ID"></label><button class="secondary at-reset">Reset</button>
     </div>
+    <div class="matrix-notes" aria-live="polite"></div>
     <p class="at-scope"><b>Each number counts distinct species</b> with evidence on their own DNA or reference. <i>+n</i> counts additional species with limited evidence only. A dash means no evidence recorded. Select a cell for regions and positive window counts by source. Neutral has no positive annotation track.</p>
     <div class="at-layout"><div class="at-main"><div class="project-trail"></div>
       <div class="at-scroll" tabindex="0" role="region" aria-label="Annotation matrix"><table class="at-matrix feature-grid"></table></div>
@@ -84,6 +85,7 @@ function renderAnnotations(root,{db,esc}){
     <p><a href="data/species-reservations.tsv" download>Reserved species (TSV)</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection and evidence notes</a> · <a href="#view=plan">ID/OD planning</a> · <a href="taxonomy/">Taxonomy explorer</a></p></details>
   </section>`;
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
+  const updatePicker=speciesPicker($('.scope-control'));
   const table=$('.at-matrix'),wrap=$('.at-scroll'),info=$('.at-info');
   const age=(id,field,x,n=0)=>ages?.[id]?.[field]?.[x.k]?.[n];
   const date=n=>n==null?'':` · ${num(n)} Myr`;
@@ -100,12 +102,25 @@ function renderAnnotations(root,{db,esc}){
   }
   function render(){
     const filter=$('.at-filter').value,b=$('.at-branch').value,txt=$('.at-search').value.trim().toLowerCase();
-    const ids=all.filter(q=>{
-      const s=records[q],v=meta(q);
-      const good={all:true,ref:s.ref,focal:focal(q),held:s.owner,ID:s.role==='ID',OD:s.role==='OD',retained:s.genome&&!s.owner,unplaced:!s.placed};
-      return good[filter]&&(!b||unit(q).branch===b)&&(!txt||[q,v.key,v.label,v.name,v.alias,unit(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
-    });
-    rows=projectRows(index,$('.at-view').value,expanded,new Set(ids)).filter(r=>r.ids.length);
+    const scope=all.filter(q=>{
+      const v=meta(q);
+      return (!b||unit(q).branch===b)&&(!txt||[q,v.key,v.label,v.name,v.alias,unit(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
+    }).map(q=>records[q]);
+    const sets=Object.fromEntries(speciesScopes.map(o=>[o.id,scope.filter(o.match)]));
+    const speciesNote=updatePicker(sets);
+    const ids=sets[filter].map(s=>s.tax),visible=new Set(ids),view=$('.at-view').value;
+    const counts={};
+    for(const {id} of matrixViews){
+      if(id==='allSpecies'&&view!==id){counts[id]=ids.length;continue;}
+      const projected=projectRows(index,id,expanded,visible).filter(r=>r.ids.length);
+      counts[id]=projected.length;
+      if(id===view)rows=projected;
+    }
+    countOptions($('.at-view'),matrixViews,counts,'rows');
+    matrixNotes($('.matrix-notes'),[
+      ['Rows',rowNote(view,rows),'at-row-note'],['Species',speciesNote,'species-note'],
+      ['Columns',fields.length+' functional classes.']
+    ]);
     const entries=coverageIndexLayout(rows);
     table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
       ${featureHeaders(fields.map(x=>classById[x]),esc)}

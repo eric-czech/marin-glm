@@ -39,17 +39,29 @@ function createPlanExplorer(root,{db,esc,tasks}){
 
   function render(){
     const step=db.plan_steps.find(s=>s.id===policy.step_id);
+    const stages=[
+      {id:'',label:'ID + OD',note:'Development (ID) and final evaluation (OD) species.'},
+      {id:'ID',label:'ID',note:'Species used for development.'},
+      {id:'OD',label:'OD',note:'Species reserved for final evaluation, including distance-only OD.'},
+      {id:'OD*',label:'Distance-only OD',note:'Final evaluation species with no additional genome excluded by the distance rule.'}
+    ];
+    const tests=[
+      {id:'',label:'All focal species',note:'Includes species with or without a selected published test.'},
+      {id:'yes',label:'With a published test',note:'Requires a published test checked in the protocol list below.'}
+    ];
+    const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
     const branches=new Set(focal.map(s=>index.units.find(u=>u.id==='unit-'+s.unit).branch));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
       <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
-      <p>Each row is a focal species. Counts show the positive labels available to create a window test. Diamonds mark published tests selected for that species. ID guides development. OD stays sealed until the final model and protocol are fixed.</p>
+      <p>Counts show the positive labels available to create a window test. Diamonds mark published tests selected for that species. OD stays sealed until the final model and protocol are fixed.</p>
       <div class="at-controls pl-filters">
-        <label>Selection<select class="pl-stage"><option value="">ID &amp; OD</option><option>ID</option><option>OD</option><option value="OD*">Distance-only OD</option></select></label>
-        <label>Rows<select class="pl-published"><option value="">All selected species</option><option value="yes">With a published test</option></select></label>
+        <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
+        <label>Species included<select class="pl-published counted" aria-describedby="pl-species-note">${options(tests)}</select></label>
         <label>Branch<select class="pl-branch"><option value="">All branches</option>${Object.entries(index.branches).filter(([k])=>branches.has(k)).map(([k,v])=>`<option value="${k}">${esc(v.join(' › '))}</option>`).join('')}</select></label>
         <label>Find<input type="search" class="pl-search" placeholder="Species, group or ID"></label>
         <button class="secondary at-reset">Reset</button>
       </div>
+      <div class="matrix-notes" aria-live="polite"></div>
       <div class="pl-keys"><span><b>Top</b> distinct regions</span><span><b>Bottom</b> positive 2-kb windows</span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
         <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
@@ -84,18 +96,33 @@ function createPlanExplorer(root,{db,esc,tasks}){
       Object.assign(filters,{stage:stage.value,branch:branch.value,published:!!only.value,query:search.value});
       selected=choices.filter(s=>active.has(s.id));
       const query=search.value.trim().toLowerCase();
-      const rows=all.filter(r=>{
-        const t=r.ids[0],s=record(t);
-        return (!stage.value||stage.value===s.role||stage.value===role(s))&&
-          (!only.value||selected.some(c=>c.species_taxid===t))&&(!branch.value||r.branch===branch.value)&&
+      const inScope=all.filter(r=>{
+        const t=r.ids[0];
+        return (!branch.value||r.branch===branch.value)&&
           (!query||[t,r.label,r.common,r.displayLabel,index.species[t].key,index.species[t].alias].join(' ').toLowerCase().includes(query));
       });
+      const published=new Set(selected.map(s=>s.species_taxid));
+      const rowsFor=(stage,only)=>inScope.filter(r=>{
+        const t=r.ids[0],s=record(t);
+        return (!stage||stage===s.role||stage===role(s))&&(!only||published.has(t));
+      });
+      const rows=rowsFor(stage.value,only.value);
+      const stageCounts=Object.fromEntries(stages.map(o=>[o.id,rowsFor(o.id,only.value).length]));
+      const testCounts=Object.fromEntries(tests.map(o=>[o.id,rowsFor(stage.value,o.id).length]));
+      const stageNote=countOptions(stage,stages,stageCounts,'rows');
+      const speciesNote=countOptions(only,tests,testCounts,'species');
       const visible=new Set(rows.map(r=>r.ids[0])),shown=selected.filter(s=>visible.has(s.species_taxid));
       const used=new Set(shown.map(s=>mapping.tasks[s.task_id]));
       columns=annotationAtlas.features.flatMap(id=>{
         const c=classById[id];
         return [c,...mapping.columns.filter(x=>x.after===id&&used.has(x.id)).map(x=>({...x,parent_id:c.parent_id}))];
       });
+      const extra=columns.length-annotationAtlas.features.length;
+      matrixNotes(q('.matrix-notes'),[
+        ['Rows','One per focal species. '+stageNote,'pl-stage-note'],
+        ['Species',speciesNote,'pl-species-note'],
+        ['Columns',extra?`${columns.length} in total. ${annotationAtlas.features.length} functional classes plus ${extra} distinct published ${extra===1?'outcome':'outcomes'}.`:`${columns.length} functional classes.`]
+      ]);
       table.style.setProperty('--columns',columns.length);
       table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${columns.map(()=>'<col>').join('')}</colgroup>${featureHeaders(columns,esc)}
         <tbody>${coverageIndexLayout(rows).map(entry=>{

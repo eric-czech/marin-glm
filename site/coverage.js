@@ -41,6 +41,15 @@ window.coverageSizeColumns=function(table,available,fixedWidths,minimum){
   table.style.setProperty('--division-width',(fixedWidths[0]+fixedWidths[1])+'px');
   table.style.setProperty('--group-width',fixedWidths[2]+'px');
 };
+function assignedRows(maps,field,expanded){
+  const assigned=new Set();
+  for(const m of maps){
+    assigned.add(m[field]);
+    if(expanded.has(m[field]))assigned.add(m.allSpeciesRow);
+  }
+  if(assigned.has('synthetic')&&[...assigned].some(r=>!['synthetic','unknown'].includes(r)))assigned.delete('synthetic');
+  return assigned;
+}
 // One projection supplies both graphics. Policy choices are applied afterwards,
 // to the underlying organism/protocol assignments rather than the rolled-up row.
 window.coverageProjection=function(db,taskList,populations,state={}){
@@ -53,13 +62,8 @@ window.coverageProjection=function(db,taskList,populations,state={}){
     if(!ids.has(t.id))continue;
     const maps=t.mappings.filter(m=>(!state.population||state.population==='synthetic'||coveragePopulationIds(m.population,populations,db.populationGroups).includes(state.population))&&(!state.region||m.features.includes(state.region)));
     usedMaps.set(t.id,maps);
-    const assigned=new Set();
-    for(const m of maps){
-      if(m.speciesId)visible.add(m.speciesId);
-      assigned.add(m[field]);
-      if(expanded.has(m[field]))assigned.add(m.allSpeciesRow);
-    }
-    if(assigned.has('synthetic')&&[...assigned].some(r=>!['synthetic','unknown'].includes(r)))assigned.delete('synthetic');
+    for(const m of maps)if(m.speciesId)visible.add(m.speciesId);
+    const assigned=assignedRows(maps,field,expanded);
     for(const row of assigned){
       (rowTasks[row]??=[]).push(i);
       for(const f of new Set(maps.filter(m=>matrixMatch(m,row,field)).flatMap(m=>grouped?m.trainingComponents:m.features)))
@@ -68,8 +72,32 @@ window.coverageProjection=function(db,taskList,populations,state={}){
   }
   const rows=projectRows(db.projectIndex,view,expanded,visible).filter(r=>rowTasks[r.id]?.length);
   const features=state.region?specs.filter(f=>grouped?Object.keys(cells).some(k=>k.endsWith('|'+f.id)):f.id===state.region):specs;
-  return {view,field,grouped,rows,features,rowTasks,cells,usedMaps};
+  return {view,field,grouped,rows,features,rowTasks,cells,usedMaps,visible,expanded};
 };
+// Reuse the filtered mappings to count alternate layouts without rebuilding task cells.
+function evaluationLayoutCounts(db,p,state){
+  const rowCounts={};
+  for(const {id} of matrixViews){
+    if(id===p.view){rowCounts[id]=p.rows.length;continue;}
+    const ids=new Set();
+    for(const maps of p.usedMaps.values())for(const row of assignedRows(maps,matrixField(id),p.expanded))ids.add(row);
+    rowCounts[id]=projectRows(db.projectIndex,id,p.expanded,p.visible).filter(r=>ids.has(r.id)).length;
+  }
+  const columnCounts={grouped:db.trainingFeatures.length,individual:db.features.length};
+  if(state.region){
+    columnCounts.individual=db.features.filter(f=>f.id===state.region).length;
+    if(p.grouped)columnCounts.grouped=p.features.length;
+    else{
+      const components=new Set();
+      for(const maps of p.usedMaps.values()){
+        const ids=assignedRows(maps,p.field,p.expanded);
+        for(const m of maps)if(ids.has(m[p.field]))for(const c of m.trainingComponents)components.add(c);
+      }
+      columnCounts.grouped=db.trainingFeatures.filter(f=>components.has(f.id)).length;
+    }
+  }
+  return {rowCounts,columnCounts};
+}
 window.coverageIndexLayout=function(rows){
   const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,domainSpan:0,divisionSpan:0,groupSpan:0}));
   let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
@@ -93,7 +121,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   const shape=coverageSymbolSVG;
   let state={},matching=[],rowTasks={},cells={},rows=[],features=[],currentCell=null;
   let usedMaps;
-  element.innerHTML=`<div class="coverage-pane"><div class="coverage-tools"><div class="coverage-nav" aria-label="Jump to a biological division"></div><div class="coverage-controls"><label>Columns<select class="coverage-feature-detail"><option value="grouped">Training data</option><option value="individual">Genomic features</option></select></label><label>Organisms<select class="coverage-detail">${matrixViews.map(v=>`<option value="${v.id}">${esc(v.label)}</option>`).join('')}</select></label><button type="button" class="secondary coverage-expand" aria-pressed="false">Expand matrix</button></div></div><div class="coverage-legends"></div><p class="coverage-key">Rows group organisms; columns describe the genomic features tested. Each symbol is one task. A single task can appear in several cells. Hover or focus on a column heading for its definition or a symbol for task details. Select a cell to list its tasks.</p><div class="project-trail"></div><div class="coverage-scroll" role="region" aria-label="Scrollable organism by genomic feature matrix"><table class="coverage-matrix" aria-label="Task associations by biological division and genomic feature"></table></div><div class="coverage-selection" role="status" aria-live="polite"></div></div><div class="coverage-notes"></div><div class="coverage-tooltip" role="tooltip" hidden></div>`;
+  element.innerHTML=`<div class="coverage-pane"><div class="coverage-tools"><div class="coverage-nav" aria-label="Jump to a biological division"></div><div class="coverage-controls"><label>Row layout<select class="counted coverage-detail" aria-describedby="ev-row-note">${matrixViews.map(v=>`<option value="${v.id}">${esc(v.label)}</option>`).join('')}</select></label><label>Column layout<select class="counted coverage-feature-detail" aria-describedby="ev-col-note">${matrixColumns.map(v=>`<option value="${v.id}">${esc(v.label)}</option>`).join('')}</select></label><button type="button" class="secondary coverage-expand" aria-pressed="false">Expand matrix</button></div></div><div class="matrix-notes" aria-live="polite"></div><div class="coverage-legends"></div><p class="coverage-key">Each symbol is one task. Select a cell to list its tasks.</p><div class="project-trail"></div><div class="coverage-scroll" role="region" aria-label="Scrollable organism by genomic feature matrix"><table class="coverage-matrix" aria-label="Task associations by biological division and genomic feature"></table></div><div class="coverage-selection" role="status" aria-live="polite"></div></div><div class="coverage-notes"></div><div class="coverage-tooltip" role="tooltip" hidden></div>`;
   const $=selector=>element.querySelector(selector),wrap=$('.coverage-scroll'),table=$('.coverage-matrix');
   function resizeColumns(){
     if(!features.length)return;
@@ -172,10 +200,13 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const {view,field,grouped}=projection;({rowTasks,cells,rows,features,usedMaps}=projection);
     $('.coverage-detail').value=view;
     $('.coverage-feature-detail').value=grouped?'grouped':'individual';
+    const counts=evaluationLayoutCounts(db,projection,state);
+    countOptions($('.coverage-detail'),matrixViews,counts.rowCounts,'rows');
+    const cols=countOptions($('.coverage-feature-detail'),matrixColumns,counts.columnCounts,'columns');
+    matrixNotes($('.matrix-notes'),[['Rows',rowNote(view,rows),'ev-row-note'],['Columns',cols,'ev-col-note']]);
     const entries=coverageIndexLayout(rows);
     function marks(indices,row,f){return indices.map(i=>{const m=db.tasks[i],t=taskLookup[m.id];return `<button type="button" class="coverage-dot mode-${m.mode}${m.protein?' protein':''}${t.status==='source-limited'?' panel':''}${state.open===t.id?' selected':''}" data-coverage-task="${esc(t.id)}" data-row="${esc(row)}" data-feature="${esc(f)}" data-output="${esc(m.output)}" aria-label="${esc(t.name+'; '+db.modes[m.mode]+'; '+t._outputLabel+'; '+db.sources[m.source].label+'; '+rows.find(r=>r.id===row).label+'; '+features.find(x=>x.id===f).label)}">${shape(db.sources[m.source].shape)}</button>`;}).join('');}
     table.classList.toggle('training-columns',grouped);
-    $('.coverage-key').textContent=(grouped?'Columns group training data by stage. ':'Columns describe genomic features. ')+'Each symbol is one task. Select a cell to list its tasks.';
     table.setAttribute('aria-label',grouped?'Tasks by biological division, training stage and training data':'Tasks by biological division and genomic feature');
     const corner=indexCorner('Unique tasks per row');
     table.innerHTML='<colgroup><col><col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map((entry,index)=>{
