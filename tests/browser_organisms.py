@@ -48,11 +48,11 @@ with sync_playwright() as p:
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
-    assert page.locator('.at-view option').all_text_contents()==['Species + Clade · 95 rows','Clade · 87 rows',f"Species · {len(C['projectIndex']['species']):,} rows"]
+    assert page.locator('.at-view option').all_text_contents()==['Species + Clade · 95 rows','Clade · 87 rows',"Species · 1,616 rows"]
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
-    assert page.locator('[data-scope=ref] [data-part]').all_text_contents()==['22','–','19','2','158','30']
-    assert page.locator('[data-scope=held] .scope-name b').inner_text()=='418'
+    assert page.locator('[data-scope=ref] [data-part]').all_text_contents()==['18','1','20','2','156','34']
+    assert page.locator('[data-scope=held] .scope-name b').inner_text()=='399'
     page.keyboard.press('ArrowDown')
     page.keyboard.press('ArrowDown')
     page.keyboard.press('Enter')
@@ -66,6 +66,16 @@ with sync_playwright() as p:
     page.locator('.scope-trigger').click()
     page.locator('[data-scope=ref]').click()
     assert page.locator('tr[data-at-row]').count()==231
+    extra=page.evaluate("Object.values(annotationRecords).find(s=>s.screenOnly).ncbi_taxid")
+    page.goto(url+'#view=annotations&species='+str(extra))
+    assert page.locator('.at-filter').input_value()=='held'
+    assert 'has not been reviewed' in page.locator('.species-sources').inner_text()
+    page.goto(url+'#view=annotations&species=4045')
+    assert 'Recovered' in page.locator('.species-sources').inner_text()
+    page.goto(url+'#view=annotations&species=2246')
+    assert 'suggested a different species' in page.locator('.species-sources').inner_text()
+    page.goto(url+'#view=annotations')
+    page.select_option('.at-view','allSpecies')
     page.locator('.at-search').fill('10090')
     assert page.locator('tr[data-at-row]').count()==1
     assert all(label.endswith('1 row') for label in page.locator('.at-view option').all_text_contents())

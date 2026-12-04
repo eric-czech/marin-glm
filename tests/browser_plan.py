@@ -10,7 +10,7 @@ data = ROOT / "data"
 atlas = json.loads((data / "support/cache/annotation-atlas.json").read_text())
 choices = json.loads((data / "support/cache/site-data.json").read_text())["policy_selections"]
 mapping = json.loads((data / "support/site/planning-features.json").read_text())["tasks"]
-held = {s["ncbi_taxid"]: s for s in atlas["species"].values() if s.get("owner") == s["ncbi_taxid"]}
+held = {s["ncbi_taxid"]: s for s in atlas["species"].values() if s.get("owner") == s["ncbi_taxid"] or s.get("supplement")}
 
 
 def sticky(page, element):
@@ -40,6 +40,17 @@ with sync_playwright() as driver:
     rows = page.locator("tr[data-taxid]")
     assert sorted(rows.evaluate_all("rr=>rr.map(r=>+r.dataset.taxid)")) == sorted(held)
     assert page.locator(".pl-test").count() == len(choices) == 6
+    page.select_option(".pl-published","supplement")
+    assert rows.count()==2 and page.locator('.pl-anno').count()==2
+    page.locator('[data-ncbi-taxid="28526"]').click()
+    expect(page.locator("dialog")).to_contain_text("without excluding another species")
+    page.keyboard.press("Escape")
+    page.select_option(".pl-tier","T1")
+    assert page.locator('.pl-anno').count()==1
+    page.select_option(".pl-tier","T12")
+    page.select_option(".pl-published","focal")
+    assert rows.count()==170
+    page.select_option(".pl-published","")
     headers = page.locator("[data-col]").evaluate_all("rr=>rr.map(r=>r.dataset.col)")
     assert headers == [
         "cds",
@@ -73,7 +84,7 @@ with sync_playwright() as driver:
     assert page.locator('th[data-group="published"][data-col]').all_text_contents()==["lncRNA vs mRNA"]
     page.locator(".pl-search").fill("")
     assert page.locator(".pl-view option").all_text_contents() == [
-        "Species + Clade · 90 rows", "Clade · 85 rows", "Species · 170 rows"
+        "Species + Clade · 90 rows", "Clade · 85 rows", "Species · 172 rows"
     ]
     for view,title,n in [("mixed","Species + Clade",90),("clades","Clade",85)]:
         page.select_option(".pl-view",view)
@@ -94,10 +105,10 @@ with sync_playwright() as driver:
     page.locator(".at-reset").click()
     sticky(page, ".plan-matrix-wrap")
     page.select_option(".pl-stage", "ID")
-    assert rows.count() == 85
+    assert rows.count() == 86
     page.select_option(".pl-stage", "OD*")
-    assert rows.count() == 7
-    assert '7 species' in page.locator('.pl-stage option:checked').text_content()
+    assert rows.count() == 17
+    assert '17 species' in page.locator('.pl-stage option:checked').text_content()
     assert 'no additional genome' in page.locator('#pl-stage-note').inner_text()
     page.select_option(".pl-stage", "")
     page.select_option(".pl-published", "yes")
@@ -116,7 +127,7 @@ with sync_playwright() as driver:
     page.locator(".policy-selection-details>summary").click()
     for box in page.locator(".plan-selection-input").all():
         box.uncheck()
-    assert page.locator(".pl-test").count() == 0 and rows.count() == 170
+    assert page.locator(".pl-test").count() == 0 and rows.count() == 172
     assert '0 species' in page.locator('.pl-published option[value=yes]').text_content()
     assert page.locator('[data-block="Published"]').count()==0
     assert '12 derived features.' in page.locator('.plan .matrix-notes').inner_text()

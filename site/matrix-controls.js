@@ -46,16 +46,17 @@ function matrixNotes(container,items){
 }
 
 const speciesScopes=[
-  {id:"all",label:"All reviewed",note:"All species reviewed for annotations, including those outside the genome pool.",match:s=>true},
+  {id:"all",label:"All reviewed",note:"All species reviewed for annotations, including those outside the genome pool.",match:s=>!s.screenOnly},
   {id:"ref",label:"In published evaluations",note:"Species in the Evaluations catalog, regardless of training or holdout status.",match:s=>s.ref},
   {id:"focal",label:"ID + OD focal",note:"Species chosen for development (ID) or final evaluation (OD).",match:s=>s.owner===s.ncbi_taxid},
-  {id:"held",label:"All reserved",note:"Focal species and close relatives excluded from training.",match:s=>s.owner},
+  {id:"supplement",label:"Selected relatives",note:"Already reserved relatives used for specific features. They remain in the Relatives columns.",match:s=>!!s.supplement},
+  {id:"held",label:"All reserved",note:"Both training stages exclude these species. Includes relatives from the wider genome screen.",match:s=>s.owner},
   {id:"ID",label:"ID + relatives",note:"Development species and relatives excluded with them.",match:s=>s.role==='ID'},
   {id:"OD",label:"OD + relatives",note:"Final evaluation species and relatives excluded with them.",match:s=>s.role==='OD'},
-  {id:"retained",label:"gLM training candidates",note:"Retained DNA candidates, including unlabeled species. No training mixture is fixed.",match:s=>s.genome&&!s.owner},
+  {id:"retained",label:"gLM training candidates",note:"Reviewed, dated DNA candidates, including unlabeled species. No training mixture is fixed.",match:s=>s.genome&&!s.owner},
   {id:"head",label:"Head candidates · T1",note:"Retained species with counted T1 windows for at least one feature. Select a cell to check that feature.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>e.cat==="T1"&&e.t>0&&e.assembly))},
   {id:"headPlus",label:"Head candidates · T1 + T2",note:"Comparison pool with counted T1 or T2 windows in at least one class. Includes the T1 candidates.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>inTier(e,"T12")&&e.t>0&&e.assembly))},
-  {id:"unplaced",label:"No TimeTree placement",note:"No usable divergence estimate. Annotation evidence may still exist.",match:s=>!s.placed}
+  {id:"unplaced",label:"No TimeTree placement",note:"No verified species placement. Includes viral references outside the cellular policy.",match:s=>!s.placed}
 ];
 // Each reviewed species belongs to exactly one column. Filter rows can overlap.
 const scopeParts=["ID focal","ID relatives","OD focal","OD relatives","Training candidates","Outside genome pool"];
@@ -74,7 +75,7 @@ function speciesSummary(id,items,defaultNote){
   if(id==="focal")return n(i)+" chosen for development (ID) and "+n(o)+" for final evaluation (OD).";
   if(["held","ID","OD"].includes(id)){
     const name={held:"focal",ID:"development",OD:"final evaluation"}[id];
-    return n(i+o)+" "+name+" species and "+matrixQuantity(ir+orr,"relatives")+" excluded from training.";
+    return n(i+o)+" "+name+" species and "+matrixQuantity(ir+orr,"relatives")+" excluded from training · "+n(items.filter(s=>s.screenOnly).length)+" relatives have only genome-screen data.";
   }
   return defaultNote;
 }

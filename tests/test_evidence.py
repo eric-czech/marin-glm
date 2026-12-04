@@ -220,7 +220,7 @@ class Evidence(unittest.TestCase):
 
     def test_focal_thresholds(self):
         focal = [s for s in self.by.values() if s.get("owner") == s["ncbi_taxid"]]
-        for tiers, count, closer in [({"T1"}, 169, 84), ({"T1", "T2"}, 1106, 983)]:
+        for tiers, count, closer in [({"T1"}, 215, 89), ({"T1", "T2"}, 1162, 976)]:
             cells = [
                 (s, f)
                 for s in focal

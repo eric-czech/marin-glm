@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=4;
+PRAGMA user_version=5;
 
 -- Taxonomy, annotation evidence, policies and evaluation targets
 CREATE TABLE branches (
@@ -28,7 +28,8 @@ CREATE TABLE functional_classes(id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
 CREATE TABLE holdout_policies(id TEXT PRIMARY KEY, definition TEXT NOT NULL);
 CREATE TABLE holdouts(ncbi_taxid INTEGER PRIMARY KEY REFERENCES species, focal_ncbi_taxid INTEGER NOT NULL REFERENCES species,
   policy_id TEXT NOT NULL REFERENCES holdout_policies, role TEXT NOT NULL CHECK(role IN ('ID','OD')),
-  radius_myr REAL NOT NULL, genome_gap_widened INTEGER NOT NULL);
+  radius_myr REAL NOT NULL, genome_gap_widened INTEGER NOT NULL,
+  supplemental_features TEXT NOT NULL DEFAULT '{}' CHECK(json_type(supplemental_features)='object'));
 CREATE TABLE providers(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, notes TEXT NOT NULL, reference TEXT);
 CREATE TABLE releases(id TEXT PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES providers,
   ncbi_taxid INTEGER NOT NULL REFERENCES species, assembly_id TEXT, name TEXT NOT NULL, producer TEXT,

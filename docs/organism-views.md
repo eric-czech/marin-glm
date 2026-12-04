@@ -1,6 +1,6 @@
 # Organism views
 
-Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and selected tests separately for ID above OD. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
+Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and selected tests separately for ID above OD. ID+ and OD+ identify already-reserved relatives selected for specific features. Their other Planning cells stay blank. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
 
 | Row layout | Resolution |
 |---|---|
@@ -8,7 +8,7 @@ Evaluations, Planning and Annotations share the three row views below. Annotatio
 | Clade | One row per represented clade. Expand for individual species. |
 | Species | One row per resolved organism. |
 
-Layout counts reflect the current filters and any expanded rows. In Annotations, the Species included menu counts distinct species within the branch and search filters. Its six status columns are mutually exclusive, while the filter options overlap.
+Layout counts reflect the current filters and any expanded rows. In Annotations, the Species included menu counts distinct species within the branch and search filters. Its six status columns are mutually exclusive, while the filter options overlap. All reviewed covers the annotation inventory. All reserved additionally includes relatives from the genome screen whose labels are unknown. Selected relatives count in the Relatives columns.
 
 Each task appears once per cell, even when several species contribute. An expanded child also appears in its parent total. Published evidence limited to a broad population, subviral target, synthetic sequence or unknown organism stays separate. Experimental hosts do not determine origin.
 

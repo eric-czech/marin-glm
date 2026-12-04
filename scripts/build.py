@@ -264,7 +264,7 @@ def build(test_data=False):
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     (ROOT/'index.html').write_text(html)
-    print(f'Built {len(payload["tasks"])} tasks and {len(atlas["species"])} reviewed species.')
+    print(f'Built {len(payload["tasks"])} tasks and {len(atlas["species"])} indexed species.')
 
 if __name__=='__main__':
     import argparse

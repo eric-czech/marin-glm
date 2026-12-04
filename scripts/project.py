@@ -55,7 +55,7 @@ def validate(db):
         or db.execute("PRAGMA foreign_key_check").fetchone()
     ):
         raise ValueError("Invalid project database")
-    if db.execute("PRAGMA user_version").fetchone()[0] != 4:
+    if db.execute("PRAGMA user_version").fetchone()[0] != 5:
         raise ValueError("Unexpected project schema")
     tree = taxonomy(db)
     members = dict(db.execute("select ncbi_taxid,clade_id from species"))
@@ -73,6 +73,17 @@ def validate(db):
         "task species mismatch": """select 1 from task_targets t
            left join species s on s.ncbi_taxid=json_extract(t.metadata_json,'$.speciesId')
            where t.species_ncbi_taxid is not s.ncbi_taxid""",
+        "invalid reservation": """select 1 from holdouts h join species s using(ncbi_taxid)
+          left join holdouts f on f.ncbi_taxid=h.focal_ncbi_taxid
+          where f.ncbi_taxid is null or f.focal_ncbi_taxid<>f.ncbi_taxid
+          or h.role<>f.role or h.radius_myr<>f.radius_myr or h.policy_id<>f.policy_id
+          or json_extract(s.context,'$.placed') is not 1
+          or h.radius_myr not in (0,5,10) or (h.role='OD' and h.radius_myr=0)""",
+        "invalid supplement": """select 1 from holdouts h, json_each(h.supplemental_features) j
+          where h.focal_ncbi_taxid=h.ncbi_taxid or j.value not in (1,2) or not exists
+          (select 1 from annotation_evidence e where e.ncbi_taxid=h.ncbi_taxid
+           and e.feature_id=j.key and e.tier_id<=j.value
+           and e.through_windows>=100 and e.through_contexts>=10)""",
         "duplicate focal role in clade": """select 1 from holdouts join species using(ncbi_taxid)
            where ncbi_taxid=focal_ncbi_taxid group by clade_id,role having count(*)>1""",
         "focal clade mismatch": """select 1 from detail_settings d,json_each(d.value,'$.decisions') j
@@ -350,7 +361,7 @@ def atlas(db):
     a = config(db, "atlas")
     by = {}
     species = {}
-    for r in db.execute("SELECT * FROM species WHERE reviewed=1 ORDER BY atlas_order"):
+    for r in db.execute("SELECT * FROM species WHERE reviewed=1 OR ncbi_taxid IN (SELECT ncbi_taxid FROM holdouts) ORDER BY reviewed DESC,atlas_order,ncbi_taxid"):
         s = json.loads(r["context"])
         s.update(ncbi_taxid=r["ncbi_taxid"], features={})
         s["clade_id"] = r["clade_id"]
@@ -358,8 +369,14 @@ def atlas(db):
     for r in db.execute("SELECT * FROM holdouts"):
         s = by[r["ncbi_taxid"]]
         s.update(owner=r["focal_ncbi_taxid"], role=r["role"])
+        if json.loads(r["supplemental_features"]):
+            s["supplement"] = json.loads(r["supplemental_features"])
         if r["focal_ncbi_taxid"] == r["ncbi_taxid"]:
             s.update(radius=r["radius_myr"], active=bool(r["genome_gap_widened"]))
+    outside = {x[key] for s in by.values() for x in s.get("near", {}).get("Genome", [])
+               for key in ("donor","before","reference") if key in x and x[key] not in by}
+    a["genomeNames"] = {t: db.execute("select scientific_name from species where ncbi_taxid=?", (t,)).fetchone()[0]
+                        for t in sorted(outside)}
     a["rules"] = {
         r["id"]: [
             r["reason"],
@@ -495,18 +512,19 @@ def export_registries(db, a):
     with (SITE / "species-reservations.tsv").open("w") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
         writer.writerow(
-            "ncbi_taxid species clade_id role case focal_ncbi_taxid radius_myr genome_gap_widened".split()
+            "ncbi_taxid species clade_id role case focal_ncbi_taxid radius_myr genome_gap_widened supplemental_features".split()
         )
         writer.writerows(
             db.execute("""select h.ncbi_taxid,s.scientific_name,s.clade_id,h.role,
-          case when h.ncbi_taxid<>h.focal_ncbi_taxid then 'relative'
+          case when h.supplemental_features<>'{}' then 'supplement'
+               when h.ncbi_taxid<>h.focal_ncbi_taxid then 'relative'
                when h.role='OD' and not h.genome_gap_widened then 'distance-only' else 'focal' end,
           h.focal_ncbi_taxid,case when h.radius_myr=cast(h.radius_myr as integer)
-                            then cast(h.radius_myr as integer) else h.radius_myr end,h.genome_gap_widened from holdouts h join species s using(ncbi_taxid) order by h.ncbi_taxid""")
+                            then cast(h.radius_myr as integer) else h.radius_myr end,h.genome_gap_widened,h.supplemental_features from holdouts h join species s using(ncbi_taxid) order by h.ncbi_taxid""")
         )
     slim = {
         key: {k: v for k, v in s.items() if k in ("ncbi_taxid", "ref", "tasks")}
-        for key, s in a["species"].items()
+        for key, s in a["species"].items() if not s.get("screenOnly")
     }
     (SITE / "reviewed-species.json").write_text(compact(dict(species=slim)) + "\n")
 
