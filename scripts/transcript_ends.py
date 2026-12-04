@@ -11,7 +11,7 @@ from annotation_counts import stream
 from regulatory_counts import binary, summarize, xrows
 
 
-def bacterial(name, pmc, file):
+def bacterial(name, pmc, file, *, summarize=summarize):
     url = "https://pmc-oa-opendata.s3.amazonaws.com/" + pmc + ".1/" + file
     z = zipfile.ZipFile(binary(url))
     promoters = set()
@@ -54,7 +54,7 @@ def bacterial(name, pmc, file):
     ]
 
 
-def yeast():
+def yeast(*, summarize=summarize):
     url = "https://zenodo.org/records/20828039"
     base = url + "/files/Data_Annotation_"
     with stream(base + "DRS_UTR_corrected.tsv?download=1") as lines:

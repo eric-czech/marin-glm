@@ -63,3 +63,51 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
   .feature-grid tbody th.matrix-organism{overflow-wrap:anywhere}
 }
 .atlas table.feature-grid{margin:0}
+
+/* A species occupies one segment of a cell. Excluded records are independent. */
+.atlas{--curated:#187366;--predicted:#5779ab;--both:#7862a1;--other:#956226}
+.source-strip,.source-legend,.source-picker header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.source-strip{margin-top:9px}.source-legend{font-size:11px;color:var(--muted);gap:11px}
+[data-swatch=C]{--mark:var(--curated)}[data-swatch=B]{--mark:var(--both)}
+[data-swatch=P]{--mark:var(--predicted)}[data-swatch=O]{--mark:var(--other)}
+.source-legend span:before{content:"";display:inline-block;width:14px;height:4px;border-radius:1px;background:var(--mark);margin:0 4px 2px 0}
+.source-legend [data-swatch=O]:before{width:5px;height:5px;border-radius:50%}
+.source-strip button,.source-close{font:inherit;color:var(--ink);background:#fafcfb;border:1px solid #b3c5bc;cursor:pointer;border-radius:6px;padding:6px 10px}
+.source-open{font-weight:600!important}.source-strip button:hover{background:#ebf5f0}
+.source-strip .source-clear{padding:4px 7px;border:0;font-size:11px;text-decoration:underline}
+.at-matrix td button.at-value{padding-bottom:4px;font-variant-numeric:tabular-nums}
+.at-value small{font-size:9px;color:#4a625a}
+.source-bar{position:absolute;bottom:4px;left:15%;right:15%;height:3px;display:flex;overflow:hidden;border-radius:2px}
+.source-bar span{background:var(--mark)}
+.at-matrix td button.at-other{inset:0 0 auto auto;width:16px;height:15px;display:grid;place-items:center;background:transparent;cursor:pointer}
+.at-other:before{content:"";width:5px;height:5px;background:var(--other);border-radius:50%}
+.source-picker{box-sizing:border-box;color:var(--ink);font-size:13px;padding:15px;border-radius:12px;border:1px solid #a7bcb1;width:min(610px,95vw);max-height:90dvh;box-shadow:0 15px 60px #0f291c35}
+.source-picker::backdrop{background:#12271b48}
+.source-picker header{justify-content:space-between;font-size:16px}
+.source-picker p{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.45}
+.source-close{padding:2px 8px}.source-picker input{width:100%}
+.sources-scroll{margin:8px 0;max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:white}
+.source-picker .sources-scroll{max-height:55dvh}
+.source-counts{width:100%;min-width:350px;border-collapse:separate;border-spacing:0;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
+.source-counts th,.source-counts td{padding:3px 4px;text-align:center;color:var(--muted);border-bottom:1px solid #e5ece7}
+.source-counts thead th{position:sticky;top:0;z-index:1;background:#ebf1ee;padding-block:7px}
+.source-counts th:first-child{text-align:left;padding-left:8px;color:var(--ink)}
+.source-counts tbody th{font-weight:500;max-width:230px}.source-counts tr:first-child th{font-weight:650}
+.source-counts button{width:100%;margin:0;cursor:pointer;background:#eff3f0;color:#324c42;font:inherit;padding:5px 4px;border:none;border-radius:4px;font-weight:600}
+.source-counts [data-lens=Curated]{color:#105c51;background:#e1f0eb}
+.source-counts [data-lens=Predicted]{color:#385886;background:#e7edf7}
+.source-counts [data-lens=Other]{color:#754614;background:#f6eddf}
+.source-counts button:is([aria-pressed=true],:hover,:focus-visible){box-shadow:inset 0 0 0 2px currentColor}
+.source-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.source-detail section{min-width:0}.group-sources h3{font-style:normal;font-size:15px}
+@container(min-width:800px){.source-detail{grid-template-columns:minmax(360px,2fr) minmax(0,3fr);gap:24px}}
+.source-card{overflow-wrap:anywhere;line-height:1.45;border:1px solid #dde6df;border-left:3px solid #187366;border-radius:4px;background:#fff;padding:8px 10px;margin:7px 0;font-size:12px}
+.source-card[data-evidence=Predicted]{border-left-color:#5779ab}
+.source-card[data-evidence=Other],.source-problems{border-left-color:#956226;background:#fffbf4}
+.source-values{margin:3px 0}
+.source-card small{display:block;font-size:11px}
+.source-problems{padding:8px;margin:9px 0;border-left:3px solid #956226}
+.at-info .source-problems summary,.excluded-list>summary{color:#754614;padding:4px 0}
+.plan-matrix .pl-anno[data-cat=Predicted]{background:#e7eef8;color:#324f74}
+.pl-keys .pred-key,.pl-keys .cur-key{padding:2px 5px;border-radius:3px;background:#e7eef8;color:#324f74}
+.pl-keys .cur-key{background:#e0efe7;color:#195c51}
