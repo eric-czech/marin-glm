@@ -55,7 +55,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .feature-grid col:nth-child(3){width:var(--group-width)!important}
 .feature-grid col:nth-child(4){width:var(--leaf)!important}
 .feature-grid thead th[data-col="gene-completion"]{font-size:10px;line-height:1.12;padding-inline:1px}
-.feature-grid thead th[data-col="promoter-strength"]{line-height:1.12}
+.feature-grid thead th:is([data-col="promoter"],[data-col="promoter-strength"]){line-height:1.12;padding-inline:1px}
 @media(max-width:640px){
   .at-matrix.feature-grid{--lane:0px;--group-width:0px;--leaf:148px}
   .feature-grid :is(thead,tbody) :is(th.matrix-division,th.matrix-group){padding:0;max-width:0;overflow:hidden;font-size:0;border:0}

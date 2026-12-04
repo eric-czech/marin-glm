@@ -10,7 +10,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri();page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.locator('.coverage-detail').input_value()=='clade'
-    assert page.locator('.coverage-detail option').all_text_contents()==['Species & groups','Taxonomy groups','Identified organisms']
+    assert page.locator('.coverage-detail option').all_text_contents()==['Species + taxonomy · 60 rows','Taxonomy · 70 rows','Species · 243 rows']
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
     for view,field in [('clade','projectRow'),('units','unitRow'),('allSpecies','allSpeciesRow')]:
         page.locator('.coverage-detail').select_option(view)
@@ -37,6 +37,8 @@ with sync_playwright() as p:
     toggle=page.locator(f'button[data-expand-organisms="{rid}"]')
     toggle.click()
     assert page.locator('.coverage-matrix .matrix-domain').evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==page.locator('tr[data-taxon]').count()
+    assert str(page.locator('tr[data-taxon]').count())+' rows' in page.locator('.coverage-detail option:checked').text_content()
+    assert 'expanded' in page.locator('#ev-row-note').inner_text()
     leaf=C['projectIndex']['species']['9913']['id']
     cell=page.locator(f'.coverage-dot[data-row="{leaf}"]').first
     assert cell.is_visible()
@@ -46,15 +48,28 @@ with sync_playwright() as p:
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
-    page.select_option('.at-filter','focal')
+    assert page.locator('.at-view option').all_text_contents()==['Species + taxonomy · 73 rows','Taxonomy · 87 rows','Species · 1,455 rows']
+    page.locator('.scope-trigger').press('ArrowDown')
+    page.wait_for_function("document.activeElement.dataset.scope==='all'")
+    assert page.locator('[data-scope=ref] [data-part]').all_text_contents()==['22','–','19','2','158','30']
+    assert page.locator('[data-scope=held] .scope-name b').inner_text()=='418'
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    assert page.locator('.at-filter').input_value()=='focal'
+    assert page.locator('.at-view option').all_text_contents()==['Species + taxonomy · 68 rows','Taxonomy · 85 rows','Species · 170 rows']
+    assert 'development' in page.locator('#species-note').inner_text()
     page.select_option('.at-view','units')
     assert page.locator('tr[data-at-row]').count()==85
     page.select_option('.at-view','allSpecies')
     assert page.locator('tr[data-at-row]').count()==170
-    page.select_option('.at-filter','ref')
+    page.locator('.scope-trigger').click()
+    page.locator('[data-scope=ref]').click()
     assert page.locator('tr[data-at-row]').count()==231
     page.locator('.at-search').fill('10090')
     assert page.locator('tr[data-at-row]').count()==1
+    assert all(label.endswith('1 row') for label in page.locator('.at-view option').all_text_contents())
+    assert page.locator('[data-scope=retained] b').text_content()=='0'
     assert page.locator('.at-matrix .domain-name').inner_text()=='Eukaryotes'
     assert not page.locator('.at-matrix .matrix-domain span').count()
     page.locator('button[data-feature="enhancer"]').click()
@@ -65,6 +80,16 @@ with sync_playwright() as p:
     page.locator('.at-reset').click()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert page.locator('.at-scroll').evaluate('(e)=>e.scrollWidth>e.clientWidth')
+    page.locator('.scope-trigger').click()
+    page.wait_for_function("document.activeElement.dataset.scope==='all'")
+    page.keyboard.press('End')
+    assert page.locator('#scope-menu').evaluate('''m=>{
+       const r=m.getBoundingClientRect(),b=document.activeElement.getBoundingClientRect();
+       return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
+         b.top>=m.firstElementChild.getBoundingClientRect().bottom && b.bottom<=r.bottom;
+    }''')
+    page.keyboard.press('Escape')
+    assert page.locator('.scope-trigger').evaluate("e=>e===document.activeElement")
     assert not errors,errors
     browser.close()
 print('Verified all task contributions in all three views, drill-down, species scopes and annotation filters.')
