@@ -12,12 +12,12 @@ class AtlasTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.atlas = json.loads((DATA / 'support/cache/annotation-atlas.json').read_text())
-        cls.rec = {s['tax']: s for s in cls.atlas['species'].values()}
+        cls.rec = {s['ncbi_taxid']: s for s in cls.atlas['species'].values()}
         cls.cov = json.loads((DATA / 'support/cache/site-data.json').read_text())['coverage']
         cls.index = cls.cov['projectIndex']
 
     def test_index_partitions_and_exact_task_contributors(self):
-        for key, mapping in [('rows', 'projectRow'), ('units', 'unitRow')]:
+        for key, mapping in [('rows', 'projectRow'), ('clades', 'cladeRow')]:
             rows = {r['id']:set(r['ids']) for r in self.index[key]}
             self.assertCountEqual([i for ids in rows.values() for i in ids],self.rec.keys())
             for task in self.cov['tasks']:
@@ -37,7 +37,7 @@ class AtlasTests(unittest.TestCase):
         self.assertFalse(any(e['cat'] in ('T1','T2','T3') for e in self.rec[60711]['features']['enhancer'] if e['provider']=='Villar liver atlas'))
 
     def test_unresolved_records_form_two_contiguous_blocks(self):
-        for key in ('rows', 'units'):
+        for key in ('rows', 'clades'):
             rows = self.index[key]
             scopes = [r for r in rows if r['lane'] == 'Species unspecified']
             others = [r for r in rows if r['lane'] == 'Other records']
@@ -52,7 +52,7 @@ class AtlasTests(unittest.TestCase):
             for role in ('ID','OD'):
                 t=d[role]
                 rec=self.rec[t]
-                self.assertEqual((rec['role'],rec['unit'],rec['owner']),(role,u,t))
+                self.assertEqual((rec['role'],rec['clade_id'],rec['owner']),(role,u,t))
                 self.assertIn(rec['radius'],(5,10) if role=='OD' else (0,5,10))
                 self.assertEqual(rec['active'],rec['near']['Genome'][0]['widened'])
                 self.assertTrue(rec['near']['cds'][0]['donor'])
@@ -65,11 +65,11 @@ class AtlasTests(unittest.TestCase):
             manifest=list(csv.DictReader(stream,delimiter='\t'))
         self.assertEqual(len(manifest),len(held))
         for row in manifest:
-            t=int(row['taxid'])
+            t=int(row['ncbi_taxid'])
             case=('relative' if held[t][0]!=t else
                   'distance-only' if held[t][1]=='OD' and not self.rec[t]['active'] else 'focal')
             self.assertEqual(row['case'],case)
-        self.assertEqual(held,{int(r['taxid']):(int(r['focal_taxid']),r['role']) for r in manifest})
+        self.assertEqual(held,{int(r['ncbi_taxid']):(int(r['focal_ncbi_taxid']),r['role']) for r in manifest})
         self.assertEqual(set(held),{t for t,r in self.rec.items() if r.get('role')})
 
     def test_feature_and_genome_comparisons(self):
@@ -85,12 +85,12 @@ class AtlasTests(unittest.TestCase):
                         if key not in x:
                             continue
                         q=self.rec[x[key]]
-                        self.assertNotEqual(t,q['tax'])
+                        self.assertNotEqual(t,q['ncbi_taxid'])
                         self.assertTrue(q['genome'])
                         if q.get('role'):
                             self.assertEqual(key,'before')
                             self.assertEqual(s['owner'],q['owner'])
-                            self.assertNotEqual(q['tax'],q['owner'])
+                            self.assertNotEqual(q['ncbi_taxid'],q['owner'])
                         if key=='reference':
                             self.assertTrue(q['ref'])
                         if f!='Genome':
@@ -105,5 +105,5 @@ class AtlasTests(unittest.TestCase):
                     if x.get('id'):
                         self.assertEqual(s['role'],'OD')
                         control=self.rec[x['id']]
-                        self.assertEqual((control['role'],control['owner']),('ID',control['tax']))
+                        self.assertEqual((control['role'],control['owner']),('ID',control['ncbi_taxid']))
                         self.assertTrue(any(y['k']==x['k'] and y.get('donor') for y in control['near'][f]))

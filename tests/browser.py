@@ -155,7 +155,7 @@ with sync_playwright() as p:
     page.select_option('.coverage-feature-detail','individual')
     reset();page.select_option('#population','phages')
     assert page.locator('.coverage-dot[data-coverage-task="evo-phage-essential"]').count()>0
-    reset();page.locator('.coverage-feature-detail').select_option('individual');page.locator('.coverage-detail').select_option('clade')
+    reset();page.locator('.coverage-feature-detail').select_option('individual');page.locator('.coverage-detail').select_option('mixed')
     dots=page.locator('.coverage-dot[data-row="focus-562"][data-feature="cds"]')
     expected=set(dots.evaluate_all('(els)=>els.map(e=>e.dataset.coverageTask)'))
     dots.first.click();assert set(rows())==expected
@@ -193,7 +193,7 @@ with sync_playwright() as p:
     assert page.locator('#active-filters').is_hidden()
     # Native taxonomy remains separate from the compact display hierarchy.
     visit()
-    for detail in ['allSpecies','clade','units']:
+    for detail in ['allSpecies','mixed','clades']:
         page.locator('.coverage-detail').select_option(detail)
         assert page.evaluate('new Set([...document.querySelectorAll(".coverage-dot")].map(e=>e.dataset.coverageTask)).size')==TOTAL
     assert page.locator('.coverage-division,.coverage-section').count()==0

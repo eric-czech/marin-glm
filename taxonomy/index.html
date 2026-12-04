@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Species explorer · Marin gLM</title>
+  <title>Taxonomy · Marin gLM</title>
   <link rel="stylesheet" href="./explorer.css">
   <script type="module" src="./explorer.mjs"></script>
 </head>
 <body>
 <main>
-  <header><a href="../">Marin gLM</a> <span>/</span> Project taxonomy <small>Species explorer</small></header>
-  <h1>Species explorer</h1>
+  <header><a href="../">Marin gLM</a> <span>/</span> Taxonomy <small>Species explorer</small></header>
+  <h1>Taxonomy</h1>
   <p id="summary" role="status">Loading species…</p>
   <noscript>Enable JavaScript to explore the taxonomy.</noscript>
   <section id="app" hidden>
@@ -25,7 +25,7 @@
       </div>
       <div id="find">
         <label for="search">Search all branches</label>
-        <input id="search" type="search" placeholder="Species, group or NCBI taxon ID" autocomplete="off">
+        <input id="search" type="search" placeholder="Species, clade or NCBI TaxID" autocomplete="off">
         <div id="results" hidden></div>
       </div>
     </div>
@@ -35,9 +35,9 @@
     <div id="rows"></div>
     <details id="guide">
       <summary>How examples and counts are chosen</summary>
-      <p>Each row starts with two lead species chosen for published evaluations, research use or familiarity. More curated examples illustrate the group’s range. Any other species with catalogued evaluations appear last in the expanded list. Tiers express display priority only.</p>
+      <p>Each row starts with two lead species chosen for published evaluations, research use or familiarity. More curated examples illustrate the clade’s range. Any other species with catalogued evaluations appear last in the expanded list. Tiers express display priority only.</p>
       <p>Each column counts distinct species. <b>Genomes</b> counts named species with at least one NCBI assembly marked Full, including draft assemblies. <b>Gene sets</b> counts species within that screen with evidence of a gene model. It says nothing about enhancer or promoter coverage. <b>Evals</b> counts identified species in the project’s evaluation catalogue, including those outside the genome screen. Zero means no evidence in these sources.</p>
-      <p>Search covers the genome screen, additional atlas records and curated examples. It uses scientific names, selected familiar names and aliases. Viral evaluation records are listed separately.</p>
+      <p>Search covers the genome screen, additional atlas records and curated examples. It uses scientific names, selected familiar names and aliases. Viral references are grouped by genome type.</p>
     </details>
     <footer><span id="snapshot"></span> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/project-taxonomy.md">Data definitions &amp; sources</a> · <a href="../#view=evaluations">Evaluations</a></footer>
   </section>

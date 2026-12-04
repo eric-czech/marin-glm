@@ -20,3 +20,13 @@
 .pl-detail form{float:right}.pl-detail form button{border:0;background:#ebf3ef;font-size:20px;color:var(--ink)}
 .pl-detail p{margin:5px 0 8px}
 .pl-role{flex-shrink:0;white-space:nowrap}
+.pl-pair{display:flex;align-items:center;min-height:22px;position:relative}
+.pl-pair+.pl-pair{border-top:1px solid var(--line)}
+.pl-members{flex:0 1 59%;font-size:10px;font-weight:500}
+.pl-members>span{display:block;line-height:22px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.pl-members .pl-role{min-width:28px;text-align:center}
+.plan-matrix tr:has(.pl-members) .project-name{flex:1 1 40%}
+.at-matrix.plan-matrix td .pl-pair button,.pl-pair .pl-empty{display:flex;width:100%;justify-content:center;align-items:center;gap:2px;padding:2px;min-height:22px;height:auto;font-size:11px;white-space:nowrap}
+.pl-pair .pl-diamond{position:static}
+.at-controls.pl-filters label:nth-child(3){flex:0 1 auto}
+.at-controls.pl-filters label:nth-child(4){flex:1 1 225px}

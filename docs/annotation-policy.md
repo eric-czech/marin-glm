@@ -12,7 +12,7 @@
 
 Keep all [418 reserved species](../data/support/site/species-reservations.tsv) out of both training stages, including their strains and alternate assemblies. A separate readout for a published benchmark may use its designated within-species training split. OD stays sealed during development.
 
-Each exclusive taxonomy unit keeps its original ID and OD choice. The selection balanced label quality and breadth, similarity of evolutionary gaps, and loss of scarce training references. OD excludes splits strictly younger than 10 Myr, or 5 Myr in nightshades, roses and flatworms. Fifteen units also have an ID buffer. In seven units the OD radius removes no closer genome.
+Each cellular clade keeps its original ID and OD choice. The selection balanced label quality and breadth, similarity of evolutionary gaps, and loss of scarce training references. OD excludes splits strictly younger than 10 Myr, or 5 Myr in nightshades, roses and flatworms. Fifteen clades also have an ID buffer. In seven clades the OD radius removes no closer genome.
 
 Screen additions against **every** focal radius. The expanded review adds 160 species with RefSeq evidence and the Iberian mole from VISTA. Of these, 152 have usable placements. None changes an exclusion or nearest genome. A missing placement requires separate clearance. Keep the origin of DNA distinct from the origin of an annotation. Documented transfers and conserved sequence cause no additional exclusions.
 
@@ -22,9 +22,9 @@ Screen additions against **every** focal radius. The expanded review adds 160 sp
 
 ## What can be measured
 
-With T1, 37 ID and 32 OD species have counted windows for any feature. **24 of 85 units** share at least one counted feature across ID and OD, including 21 for CDS and 23 for introns. With T1 + T2 all 85 share CDS. This extends the panel from **169 to 1,106** species–feature cells. Every one of these cells has an option outside Carbon-A and TOGA. This diversity of sources does not guarantee independence.
+With T1, 37 ID and 32 OD species have counted windows for any feature. **24 of 85 clades** share at least one counted feature across ID and OD, including 21 for CDS and 23 for introns. With T1 + T2 all 85 share CDS. This extends the panel from **169 to 1,106** species–feature cells. Every one of these cells has an option outside Carbon-A and TOGA. This diversity of sources does not guarantee independence.
 
-Only five groups share promoter evidence and five share enhancer evidence at T1 + T2. None shares silencer evidence. Pig has inferred candidates and mouse has direct reporter evidence. These enable distinct tests but provide no controlled silencer distance curve. T3 adds only one newly covered focal cell. Keep it outside the baseline tests.
+Only five clades share promoter evidence and five share enhancer evidence at T1 + T2. None shares silencer evidence. Pig has inferred candidates and mouse has direct reporter evidence. These enable distinct tests but provide no controlled silencer distance curve. T3 adds only one newly covered focal cell. Keep it outside the baseline tests.
 
 Each pair is **T1 / T1 + T2**. Count each species once per feature with at least one complete positive window on a named reference. The last column counts focal species with a strictly closer same-feature training candidate when T2 is admitted to training, at the two evaluation thresholds.
 

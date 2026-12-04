@@ -1,20 +1,25 @@
 "use strict";
 // A view changes membership presentation only. Evidence stays attached to its
 // original organism, feature and protocol even when its row is expanded.
-const matrixField=view=>({clade:"projectRow",units:"unitRow",allSpecies:"allSpeciesRow"})[view];
+const matrixField=view=>({mixed:"projectRow",clades:"cladeRow",allSpecies:"allSpeciesRow"})[view];
 const matrixMatch=(m,row,field)=>m[field]===row||m.allSpeciesRow===row;
+const withinBranch=(index,branch,ancestor)=>!ancestor||branch===ancestor||index.ancestors[branch]?.includes(ancestor);
 function projectRows(index,view,expanded,visible){
-  const rows=[], units=new Map(index.units.map(u=>[u.id,u]));
-  for(const base of view==="units"?index.units:index.rows){
+  const rows=[], clades=new Map(index.clades.map(c=>[c.clade_id,c]));
+  for(const base of view==="mixed"?index.rows:index.clades){
     const ids=base.ids.filter(t=>visible.has(t));
     if(!ids.length && base.branch!=="unplaced")continue;
-    const group={...base,ids,clade:base.id,expanded:expanded.has(base.id)};
+    const parent=clades.get(base.clade_id);
+    const group={...base,ids,expanded:expanded.has(base.id)};
+    if(base.breakouts?.length && !base.breakouts.some(t=>visible.has(t))){
+      group.label=parent.label;group.trail=parent.trail;group.sub="";
+    }
     const leaf=(t,child)=>{
-      const s=index.species[t],parent=units.get("unit-"+s.unit);
-      const path=base.id.startsWith("pool-")&&parent?parent.trail:base.trail;
+      const s=index.species[t];
+      const path=parent.trail;
       const trail=path.at(-1)===s.label?path:[...path,s.label];
-      const sub=child||base.kind==="species"?base.sub:(base.sub||base.label);
-      return {...group,kind:"species",ids:[t],id:s.id,label:s.label,common:s.label!==s.name?s.name:"NCBI "+t,
+      const sub=child?group.sub:parent.label;
+      return {...group,kind:"species",ids:[t],id:s.id,label:s.label,common:s.label!==s.name?s.name:"NCBI TaxID "+t,
         child,sub,trail,source:"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id="+t};
     };
     if(view==="allSpecies" && ids.length){
@@ -34,8 +39,8 @@ function projectRows(index,view,expanded,visible){
   for(const row of rows){
     row.displayLabel=row.trail.join(" › ");
     row.displayLineage=row.displayLabel;
-    row.indexDivision=[{id:row.hint+"|"+row.lane,label:row.lane}];
-    row.indexPath=row.sub?[{id:row.sub,label:row.sub}]:[];
+    row.indexDivision=[{id:row.branch==="unplaced"?row.lane:row.branch,label:row.lane}];
+    row.indexPath=row.sub?[{id:row.clade_id,label:row.sub}]:[];
     row.displayParent=row.branch;
     const path=index.branches[row.branch]||[];
     row.domain=path[0] || (row.branch==="viruses"?"Viruses":"");
@@ -48,15 +53,15 @@ function projectRows(index,view,expanded,visible){
 }
 const indexRailWidth=18;
 const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
-const indexCorner=(extra="")=>'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">Species or group'+(extra?'<small>'+extra+'</small>':'')+'</th>';
+const indexCorner=(view,extra="")=>'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">'+matrixViews.find(v=>v.id===view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
 function matrixIndex(entry,{esc,count=""}){
   const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
   const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
   const common=r.common?'<small>'+esc(r.common)+'</small>':'';
   const title=esc(r.label);
-  let content=r.source&&r.kind==='species'?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
+  let content=r.source&&r.kind==='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
   if(r.canExpand)content='<button type="button" class="project-toggle" data-expand-organisms="'+esc(r.id)+'" aria-expanded="'+!!r.expanded+'" aria-label="'+esc(r.label)+' · '+r.ids.length+' species">'+title+'</button>';
-  const examples=r.source&&r.kind!=='species'?'<a target="_blank" rel="noopener" href="'+esc(r.source)+'">'+common+'</a>':common;
+  const examples=r.source&&r.kind!=='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+common+'</a>':common;
   // One continuous rail spans the visible rows. Short sections use horizontal
   // labels so filtering down to one species never stretches the row.
   const domain=esc(r.domain), attr=' data-domain="'+domain+'"';

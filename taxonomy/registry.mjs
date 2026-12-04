@@ -1,25 +1,25 @@
 // All rule operands are NCBI taxon IDs. Supply a resolved organism's full lineage.
-export function classifyLineage(definition, taxids) {
+export function classifyNcbiLineage(definition, taxids) {
   const ids = new Set(Array.from(taxids, Number));
   if (![2, 2157, 2759].some(id => ids.has(id))) return null;
-  const matches = Object.keys(definition.units).filter(key => {
-    const {include, exclude} = definition.units[key];
-    return include.some(id => ids.has(id)) && !exclude.some(id => ids.has(id));
+  const matches = Object.keys(definition.clades).filter(key => {
+    const {ncbi_include, ncbi_exclude} = definition.clades[key];
+    return ncbi_include.some(id => ids.has(id)) && !ncbi_exclude.some(id => ids.has(id));
   });
   if (matches.length > 1) throw new Error('Overlapping taxonomy rules for ' + matches.join(', '));
   return matches[0] ?? null;
 }
 
 export function createRegistry(definition, tsv, atlas) {
-  if (definition.schemaVersion !== 1) throw new Error('Unsupported taxonomy schema');
-  const {branches, groups, units, representatives, viralReferences} = definition;
+  if (definition.schemaVersion !== 2) throw new Error('Unsupported taxonomy schema');
+  const {branches, collections, clades, representatives} = definition;
   const byTaxid = new Map(), byAtlasName = new Map();
-  const members = new Map(Object.keys(units).map(key => [key, []]));
+  const members = new Map(Object.keys(clades).map(key => [key, []]));
   const [header, ...lines] = tsv.split(/\r?\n/);
-  if (header !== 'taxid\tscientific_name\tunit\tevidence\tatlas_key') throw new Error('Unknown species columns');
+  if (header !== 'ncbi_taxid\tscientific_name\tdisplay_name\tclade_id\tevidence\tatlas_key') throw new Error('Unknown species columns');
   const records = [];
   function add(record) {
-    if (byTaxid.has(record.taxid)) throw new Error('Duplicate taxon ' + record.taxid);
+    if (byTaxid.has(record.ncbi_taxid)) throw new Error('Duplicate taxon ' + record.ncbi_taxid);
     if (record.atlasKey) {
       const annotation = atlas.species[record.atlasKey];
       if (!annotation) throw new Error('Missing atlas record for ' + record.atlasKey);
@@ -28,53 +28,49 @@ export function createRegistry(definition, tsv, atlas) {
       record.tasks = annotation.tasks ?? 0;
     }
     records.push(record);
-    byTaxid.set(record.taxid, record);
+    byTaxid.set(record.ncbi_taxid, record);
   }
   for (const line of lines) {
     if (!line) continue;
-    const [id, name, unit, evidence, atlasKey] = line.split('\t');
-    const {branch, group} = units[unit];
+    const [id, name, display, clade, evidence, atlasKey] = line.split('\t');
+    const {branch} = clades[clade];
     const record = {
-      taxid:Number(id), name, unit, branch, group, evidence, atlasKey,
+      ncbi_taxid:Number(id), label:display, name, clade, branch, evidence, atlasKey,
       genome:evidence.includes('G'), geneSet:/[CEPA]/.test(evidence),
       eval:false, tasks:0, tier:3
     };
     add(record);
-    members.get(unit).push(record);
+    members.get(clade).push(record);
   }
-  for (const [unit, list] of Object.entries(representatives)) {
+  for (const [clade, list] of Object.entries(representatives)) {
     list.forEach((example, order) => {
-      const record = byTaxid.get(example.taxid);
-      if (record?.unit !== unit) throw new Error('Misplaced example ' + example.taxid);
+      const record = byTaxid.get(example.ncbi_taxid);
+      if (record?.clade !== clade) throw new Error('Misplaced example ' + example.ncbi_taxid);
       Object.assign(record, example, {order});
-      if (record.displayTaxid) byTaxid.set(record.displayTaxid, record);
+      if (record.display_ncbi_taxid) byTaxid.set(record.display_ncbi_taxid, record);
     });
   }
-  for (const reference of viralReferences) {
-    add({taxid:reference.taxid, atlasKey:reference.atlasKey, name:reference.atlasKey,
-         molecule:reference.genome, label:reference.label, unit:null, branch:null, group:null});
+  function selectClades({clade, branch, collection} = {}) {
+    return Object.keys(clades).filter(key => (!clade || key === clade)
+      && (!branch || clades[key].branch === branch || branches[clades[key].branch].ancestors.includes(branch))
+      && (!collection || collections[collection].clades.includes(key)));
   }
 
-  function selectUnits({unit, branch, group} = {}) {
-    return Object.keys(units).filter(key => (!unit || key === unit)
-      && (!branch || units[key].branch === branch) && (!group || units[key].group === group));
-  }
-
-  // Editorial order within a tier. Across units, interleave examples by their
+  // Editorial order within a tier. Across clades, interleave examples by their
   // position so the first subgroup cannot crowd out the rest of a branch.
   function examples(scope = {}, limit = Infinity) {
     const pinned = branches[scope.branch]?.leads || [];
     const pin = id => pinned.includes(id) ? pinned.indexOf(id) : pinned.length;
-    const suggestions = selectUnits(scope).flatMap(key =>
+    const suggestions = selectClades(scope).flatMap(key =>
       members.get(key).filter(record => record.tier < 3 || record.eval));
-    return suggestions.sort((a,b) => a.tier - b.tier || pin(a.taxid) - pin(b.taxid)
+    return suggestions.sort((a,b) => a.tier - b.tier || pin(a.ncbi_taxid) - pin(b.ncbi_taxid)
       || (a.order ?? 0) - (b.order ?? 0) || (a.tier === 3 ? b.tasks - a.tasks : 0)
-      || a.taxid - b.taxid).slice(0, Math.max(0,limit));
+      || a.ncbi_taxid - b.ncbi_taxid).slice(0, Math.max(0,limit));
   }
 
   function counts(scope) {
     const result = {genomes:0, geneSets:0, evals:0};
-    for (const key of selectUnits(scope)) {
+    for (const key of selectClades(scope)) {
       for (const r of members.get(key)) {
         if (r.genome) result.genomes++;
         if (r.genome && r.geneSet) result.geneSets++;
@@ -83,8 +79,17 @@ export function createRegistry(definition, tsv, atlas) {
     }
     return result;
   }
-  return {definition, branches, groups, units, byTaxid, byAtlasName, records, members,
-          selectUnits, examples, counts};
+  // Read-only check on a resolved NCBI lineage. Never overwrite reviewed membership.
+  function checkNcbiLineage(taxid, lineage) {
+    const assigned = byTaxid.get(taxid)?.clade ?? null;
+    if (assigned && !clades[assigned].ncbi_include.length) return {assigned, suggested:null, status:'explicit'};
+    if (!lineage.map(Number).includes(taxid)) throw new Error('Missing species in NCBI lineage');
+    const suggested = classifyNcbiLineage(definition, lineage);
+    const status = !suggested ? 'unmatched' : !assigned ? 'new' : suggested === assigned ? 'match' : 'review';
+    return {assigned, suggested, status};
+  }
+  return {checkNcbiLineage, definition, branches, collections, clades, byTaxid, byAtlasName, records, members,
+          selectClades, examples, counts};
 }
 
 export async function loadRegistry(base = new URL('../data/support/site/', import.meta.url)) {

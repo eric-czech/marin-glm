@@ -36,7 +36,7 @@ def insert_evidence(db, release, counts):
                 db,
                 "annotation_evidence",
                 dict(
-                    taxid=release["taxid"],
+                    ncbi_taxid=release["ncbi_taxid"],
                     release_id=release["id"],
                     feature_id=feature,
                     tier_id=tier,

@@ -88,7 +88,7 @@ class LabelTests(unittest.TestCase):
                         self.assertEqual(e["unit"], "regions")
                         self.assertGreater(e["n"], 0)
                         self.assertGreaterEqual(e["t"], e["full"])
-            if s["tax"] == s.get("owner"):
+            if s["ncbi_taxid"] == s.get("owner"):
                 self.assertGreater(s["features"]["cds"][0]["t"], 0)
         for n in ("Mus musculus", "Sus scrofa"):
             self.assertEqual(set(S[n]["features"]), set(IDS[1:]))

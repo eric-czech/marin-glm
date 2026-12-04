@@ -10,40 +10,31 @@ function el(tag, cls, ...children) {
 const number = n => n.toLocaleString('en-US');
 const name = r => r.label || r.alias || r.name;
 const path = b => b.path.join(' › ');
-const ncbi = (id, label = 'NCBI ' + id) => {
+const ncbi = (id, label = 'NCBI TaxID ' + id) => {
   const a = el('a', '', label);
   a.href = 'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=' + id;
   return a;
 };
-const url = (branch, unit, taxid) => {
+const url = (branch, clade, taxid) => {
   const params = new URLSearchParams({branch});
-  if (unit) params.set('unit', unit);
-  if (taxid) params.set('taxid', taxid);
+  if (clade) params.set('clade', clade);
+  if (taxid) params.set('ncbi_taxid', taxid);
   return '#' + params.toString();
 };
 
 function start(reg) {
-  const {branches, groups, units, records, byTaxid, counts, examples} = reg;
+  const {branches, collections, clades, records, byTaxid, counts, examples} = reg;
   const dropdown = $('branch'), field = $('search'), results = $('results');
-  const viral = records.filter(r => !r.unit);
+  const collection = k => Object.keys(collections).find(id=>collections[id].clades.includes(k));
   const totals = counts();
-  $('summary').textContent = Object.keys(branches).length + ' branches · ' + Object.keys(groups).length
-    + ' comparison groups · ' + number(totals.genomes) + ' species in the genome screen';
-  $('snapshot').textContent = 'Snapshot ' + reg.definition.snapshot;
-  let category;
+  $('summary').textContent = Object.keys(branches).length + ' branches · ' + Object.keys(clades).length
+    + ' clades · ' + number(totals.genomes) + ' species in the genome screen';
+  $('snapshot').textContent = 'Taxonomy v' + reg.definition.version + ' · NCBI snapshot ' + reg.definition.ncbi_snapshot;
   for (const [id,b] of Object.entries(branches)) {
-    const parent = b.path.slice(0,-1).join(' › ') || 'Archaea';
-    if (category?.label !== parent) {
-      category = el('optgroup');
-      category.label = parent;
-      dropdown.add(category);
-    }
-    const leads = b.leads.map(id => name(byTaxid.get(id)));
-    category.append(new Option(b.path.at(-1) + '  ·  ' + leads.join(', '), id));
+    dropdown.add(new Option(path(b), id));
   }
-  dropdown.add(new Option('Viral evaluation references', 'viruses'));
-  function go(branch, unit, taxid) {
-    const dest = url(branch,unit,taxid);
+  function go(branch, clade, taxid) {
+    const dest = url(branch,clade,taxid);
     if (location.hash === dest) render();
     else location.hash = dest;
   }
@@ -56,18 +47,18 @@ function start(reg) {
     const grid = el('div','entries');
     for (const r of list) {
       const title = el('a','species', name(r));
-      title.href = url(r.branch || 'viruses', r.unit, r.taxid);
+      title.href = url(r.branch || 'viruses', r.clade, r.ncbi_taxid);
       const card = el('div', 'entry' + (selected === r ? ' hit' : ''), title);
       const scientific = el('div', 'sub');
-      if (r.displayTaxid) {
-        scientific.append(el('i','',r.alias), ' · ', ncbi(r.displayTaxid), el('br'), 'Species record · ');
+      if (r.display_ncbi_taxid) {
+        scientific.append(el('i','',r.alias), ' · ', ncbi(r.display_ncbi_taxid), el('br'), 'Species record · ');
       }
       if (r.name !== name(r)) scientific.append(el('i','',r.name), ' · ');
-      scientific.append(ncbi(r.taxid));
-      if (r.alias && !r.displayTaxid && r.alias !== name(r)) scientific.append(' · Also called ', el('i','',r.alias));
+      scientific.append(ncbi(r.ncbi_taxid));
+      if (r.alias && !r.display_ncbi_taxid && r.alias !== name(r)) scientific.append(' · Also called ', el('i','',r.alias));
       const sources = [['C','NCBI'],['E','Ensembl'],['P','Phytozome'],['A','atlas CDS']]
         .filter(([f]) => r.evidence?.includes(f)).map(([,label]) => label);
-      const facts = r.molecule ? [r.molecule] : [
+      const facts = r.branch==='viruses' ? [clades[r.clade].label] : [
         r.genome ? 'In genome screen' : 'Outside genome screen',
         sources.length ? 'Gene sets (' + sources.join(', ') + ')' : 'Gene set unconfirmed'
       ];
@@ -79,16 +70,17 @@ function start(reg) {
   }
 
   function detail(id,selected) {
-    const unit = units[id], list = examples({unit:id});
+    const clade = clades[id], list = examples({clade:id});
     const box = el('div','panel');
-    const siblings = reg.selectUnits({group:unit.group}).filter(k => k !== id);
+    const group = collection(id);
+    const siblings = group ? collections[group].clades.filter(k => k !== id) : [];
     if (siblings.length) {
-      const c = counts({group:unit.group});
-      const note = el('p','',el('b','',groups[unit.group]),' across all branches · '
+      const c = counts({collection:group});
+      const note = el('p','',el('b','',collections[group].label),' across all branches · '
         + number(c.genomes) + ' genomes · ' + number(c.geneSets) + ' gene sets · ' + c.evals + ' eval species. Also includes ');
       siblings.forEach((k,i) => {
-        const a = el('a','',units[k].label);
-        a.href = url(units[k].branch,k);
+        const a = el('a','',clades[k].label);
+        a.href = url(clades[k].branch,k);
         if (i) note.append(' and ');
         note.append(a);
       });
@@ -99,14 +91,15 @@ function start(reg) {
       const subset = list.filter(r => r.tier === i+1);
       if (subset.length) box.append(el('h3','',label),entries(subset,selected));
     });
-    const rule = el('details','',el('summary','','Group IDs and NCBI lineage rules'),
-      el('p','','Comparison group · ',el('code','',unit.group),'  /  Row · ',el('code','',id)));
-    for (const [label,taxa] of [['Include descendants of ',unit.include],['Exclude descendants of ',unit.exclude]]) {
+    const rule = el('details','',el('summary','','Clade ID and NCBI mapping'),
+      el('p','',path(branches[clade.branch]),' › ',clade.label,' · ',el('code','',id)));
+    if (!clade.ncbi_include.length) rule.append(el('p','','Species assigned explicitly by genome type.'));
+    for (const [label,taxa] of [['Include descendants of ',clade.ncbi_include],['Exclude descendants of ',clade.ncbi_exclude]]) {
       if (!taxa.length) continue;
       const line = el('p','',label);
       taxa.forEach((t,i) => {
         if (i) line.append(', ');
-        line.append(ncbi(t,reg.definition.anchors[t] + ' (' + t + ')'));
+        line.append(ncbi(t,reg.definition.ncbi_taxa[t] + ' (' + t + ')'));
       });
       rule.append(line);
     }
@@ -140,18 +133,18 @@ function start(reg) {
   }
   function table(branch,active,selected) {
     const head = el('tr');
-    for (const label of ['Group','Representative species',...Object.values(columns)]) head.append(el('th','',label));
+    for (const label of ['Clade','Representative species',...Object.values(columns)]) head.append(el('th','',label));
     const body = el('tbody');
-    for (const id of reg.selectUnits({branch})) {
+    for (const id of reg.selectClades({branch})) {
       const expanded = active === id;
-      const button = el('button','toggle',units[id].label);
+      const button = el('button','toggle',clades[id].label);
       button.id = 'row-' + id;
       button.setAttribute('aria-expanded',expanded);
-      const list = examples({unit:id},6);
-      const groupCell = el('td','',button,el('span','sub gloss',units[id].description));
-      if (units[id].group !== id) groupCell.append(el('span','sub','Part of ' + groups[units[id].group]));
+      const list = examples({clade:id},6);
+      const groupCell = el('td','',button,el('span','sub gloss',clades[id].description));
+      if (clades[id].branch !== branch) groupCell.prepend(el('span','sub',branches[clades[id].branch].path.slice(branches[branch].path.length).join(' › ')));
       const row = el('tr', expanded ? 'group active' : 'group',groupCell,
-        el('td','',brief(list.slice(0,2),'lead'),brief(list.slice(2),'sub')),...stats({unit:id}));
+        el('td','',brief(list.slice(0,2),'lead'),brief(list.slice(2),'sub')),...stats({clade:id}));
       row.onclick = () => go(branch,expanded ? null : id);
       body.append(row);
       if (expanded) {
@@ -167,46 +160,41 @@ function start(reg) {
 
   function render() {
     const query = new URLSearchParams(location.hash.slice(1));
-    const selected = byTaxid.get(Number(query.get('taxid')));
-    const unit = selected ? selected.unit : (reg.definition.unitRedirects?.[query.get('unit')] || query.get('unit'));
-    const candidate = selected?.molecule ? 'viruses' : units[unit]?.branch || query.get('branch');
+    const selected = byTaxid.get(Number(query.get('ncbi_taxid') || query.get('taxid')));
+    const requested=query.get('clade')||query.get('unit');
+    const clade = selected ? selected.clade : (reg.definition.redirects.clades[requested] || requested);
+    const parent = reg.definition.redirects.branches[query.get('branch')] || query.get('branch');
+    const candidate = clade && !reg.selectClades({branch:parent}).includes(clade) ? clades[clade]?.branch : parent || clades[clade]?.branch;
     const branch = candidate === 'viruses' || Object.hasOwn(branches,candidate) ? candidate : 'mammals';
     const focus = document.activeElement?.id;
     dropdown.value = branch;
     field.value = '';
     results.hidden = true;
-    if (branch === 'viruses') {
-      $('path').textContent = 'Separate catalogue';
-      $('title').textContent = 'Viral evaluation references';
-      $('intro').textContent = viral.length + ' identified records. These are outside the cellular genome screen and comparison groups.';
-      $('rows').replaceChildren(el('div','panel',entries(viral,selected)));
-    } else {
-      const parts = branches[branch].path;
-      $('path').textContent = parts.slice(0,-1).join(' › ') || 'Cellular organisms';
-      $('title').textContent = parts.at(-1);
-      $('intro').replaceChildren('Open a group for more species. Counts are species in this branch. ',
-        el('span','legend','● Catalogued eval'));
-      $('rows').replaceChildren(table(branch,unit,selected));
-    }
+    const parts = branches[branch].path;
+    $('path').textContent = parts.slice(0,-1).join(' › ') || 'Taxonomy';
+    $('title').textContent = parts.at(-1);
+    $('intro').replaceChildren('A clade is the level directly above species. Open a clade for examples and NCBI mappings. ',
+      el('span','legend','● Catalogued eval'));
+    $('rows').replaceChildren(table(branch,clade,selected));
     if (focus?.startsWith('row-')) $(focus)?.focus({preventScroll:true});
     if (selected) document.querySelector('.hit')?.scrollIntoView({block:'nearest'});
-    else if (unit) $('row-' + unit)?.scrollIntoView({block:'nearest'});
+    else if (clade) $('row-' + clade)?.scrollIntoView({block:'nearest'});
   }
 
   const index = [];
-  function add(keys,title,subtitle,priority,branch,unit,taxid) {
-    index.push({keys:keys.filter(Boolean).map(s => String(s).toLowerCase()),title,subtitle,priority,branch,unit,taxid});
+  function add(keys,title,subtitle,priority,branch,clade,taxid) {
+    index.push({keys:keys.filter(Boolean).map(s => String(s).toLowerCase()),title,subtitle,priority,branch,clade,ncbi_taxid:taxid});
   }
   for (const [id,b] of Object.entries(branches)) add(b.path,b.path.at(-1),'Branch · '+path(b),0,id);
-  for (const [id,u] of Object.entries(units)) {
-    add([u.label,groups[u.group],id,...u.include.map(t => reg.definition.anchors[t])],
-      u.label,'Group · '+path(branches[u.branch]),1,u.branch,id);
+  for (const [id,u] of Object.entries(clades)) {
+    add([u.label,collections[collection(id)]?.label,id,...u.ncbi_include.map(t => reg.definition.ncbi_taxa[t])],
+      u.label,'Clade · '+path(branches[u.branch]),1,u.branch,id);
   }
   for (const r of records) {
-    const keys = [r.name,r.label,r.alias,r.taxid,r.displayTaxid,r.atlasKey,...(r.synonyms || []),
+    const keys = [r.name,r.label,r.alias,r.ncbi_taxid,r.display_ncbi_taxid,r.atlasKey,...(r.synonyms || []),
       r.label?.match(/\(([^)]+)\)/)?.[1]];
-    const subtitle = [r.label || r.alias ? r.name : '',units[r.unit]?.label || 'Viral reference'].filter(Boolean).join(' · ');
-    add(keys,name(r),subtitle,r.tier < 3 ? r.tier : r.eval ? 3 : 4,r.branch || 'viruses',r.unit,r.taxid);
+    const subtitle = [r.label || r.alias ? r.name : '',clades[r.clade]?.label || 'Viral reference'].filter(Boolean).join(' · ');
+    add(keys,name(r),subtitle,r.tier < 3 ? r.tier : r.eval ? 3 : 4,r.branch || 'viruses',r.clade,r.ncbi_taxid);
   }
   field.oninput = () => {
     const q = field.value.trim().toLowerCase();
@@ -228,7 +216,7 @@ function start(reg) {
       const pick = el('button','',el('b','',item.title),el('span','sub',item.subtitle));
       pick.onmousedown = e => e.preventDefault();
 
-      pick.onclick = () => go(item.branch,item.unit,item.taxid);
+      pick.onclick = () => go(item.branch,item.clade,item.ncbi_taxid);
       results.append(pick);
     }
     if (!matches.length) results.append(el('p','','No matching name or ID.'));

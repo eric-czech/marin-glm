@@ -15,7 +15,7 @@ from tier_counts import unpack, summarize
 
 def groups(db):
     keys = defaultdict(lambda: defaultdict(set))
-    for r in db.execute("""select r.taxid,r.assembly_id,e.feature_id,r.id,x.path
+    for r in db.execute("""select r.ncbi_taxid,r.assembly_id,e.feature_id,r.id,x.path
        from annotation_evidence e join releases r on r.id=e.release_id
        join detail_assets x on x.release_id=r.id where tier_id<=3 and windows>0
        and not coalesce(json_extract(e.context,'$.bound'),0)"""):
@@ -117,6 +117,6 @@ def combine(db):
         "update species set context=json_remove(context,'$.cross') where reviewed"
     )
     db.executemany(
-        "update species set context=json_set(context,'$.cross',json(?)) where taxid=?",
+        "update species set context=json_set(context,'$.cross',json(?)) where ncbi_taxid=?",
         ((compact(v), t) for t, v in result.items()),
     )

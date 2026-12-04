@@ -84,14 +84,14 @@ def tree_pairs(tree, refs, held):
 def rebuild(cache, old_ages):
     a = load(cache / "original.json")
     S = a["species"]
-    rec = {s["tax"]: s for s in S.values()}
+    rec = {s["ncbi_taxid"]: s for s in S.values()}
     held = {t for t, s in rec.items() if s.get("owner")}
     reg = load(DATA / "support/site/genomic-classes.json")
     features = a["features"] = [c["id"] for c in reg["classes"][1:]]
     taxonomy = load(DATA / "support/site/project-taxonomy.json")
 
     def branch(t):
-        return taxonomy["units"][rec[t]["unit"]]["branch"]
+        return taxonomy["clades"][rec[t]["clade_id"]]["branch"]
 
     def division(t):
         return (
@@ -112,7 +112,7 @@ def rebuild(cache, old_ages):
     for name, s in S.items():
         old = s.get("features", {})
         new = defaultdict(list)
-        file = cache / "counts" / (str(s["tax"]) + ".json")
+        file = cache / "counts" / (str(s["ncbi_taxid"]) + ".json")
         if file.exists():
             doc = load(file)
             for f, (r, w, b) in doc["counts"].items():
@@ -188,7 +188,7 @@ def rebuild(cache, old_ages):
         s["features"] = {f: new[f] for f in features if new[f]}
         if s.get("owner"):
             s["near"] = {"Genome": s["near"]["Genome"]}
-    refs = {n: s["tax"] for n, s in S.items() if s.get("placed")}
+    refs = {n: s["ncbi_taxid"] for n, s in S.items() if s.get("placed")}
     pairs, mapped = tree_pairs((cache / "tree.nwk").read_text(), refs, held)
     a["labelPool"] = sum(bool(rec[t].get("genome")) for t in mapped - held)
     a["labelUnplaced"] = sorted(set(refs.values()) - mapped)
@@ -263,7 +263,7 @@ def rebuild(cache, old_ages):
                         (
                             not similar(d, dist),
                             not similar(g, genome),
-                            rec[i]["unit"] != s["unit"],
+                            rec[i]["clade_id"] != s["clade_id"],
                             branch(i) != branch(t),
                             gap(dist, d) + gap(genome, g),
                             i,

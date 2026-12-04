@@ -7,15 +7,15 @@ for(const species of Object.values(annotationAtlas.species))
 const classRegistry=annotationAtlas.registry;
 const classById=Object.fromEntries(classRegistry.classes.map(c=>[c.id,c]));
 const className=id=>classById[id].display_name;
-const annotationRecords=Object.fromEntries(Object.values(annotationAtlas.species).map(s=>[s.tax,s]));
+const annotationRecords=Object.fromEntries(Object.values(annotationAtlas.species).map(s=>[s.ncbi_taxid,s]));
 
-function featureHeaders(columns,esc){
+function featureHeaders(columns,esc,view){
   const groups=Object.entries(classRegistry.parents).map(([id,label])=>{
     const count=columns.filter(c=>c.parent_id===id).length;
     return count?`<th colspan="${count}" scope="colgroup" data-group="${id}">${esc(label)}</th>`:'';
   }).join('');
   const headers=columns.map(c=>`<th scope="col" data-col="${c.id}" data-group="${c.parent_id}" title="${esc(c.definition)}">${esc(c.display_name)}</th>`).join('');
-  return `<thead><tr>${indexCorner().replaceAll('__ROWSPAN__','2')}${groups}</tr><tr>${headers}</tr></thead>`;
+  return `<thead><tr>${indexCorner(view).replaceAll('__ROWSPAN__','2')}${groups}</tr><tr>${headers}</tr></thead>`;
 }
 function sourceCounts(e){
   const num=n=>n.toLocaleString('en-US');
@@ -43,7 +43,7 @@ function loadAnnotationDistances(){
 }
 
 function renderAnnotations(root,{db,esc}){
-  const a=annotationAtlas,index=db.coverage.projectIndex,units=Object.fromEntries(index.units.map(u=>[u.id,u]));
+  const a=annotationAtlas,index=db.coverage.projectIndex,clades=Object.fromEntries(index.clades.map(c=>[c.clade_id,c]));
   const records=annotationRecords;
   const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
   const focal=t=>records[t].owner===t;
@@ -63,7 +63,7 @@ function renderAnnotations(root,{db,esc}){
   const option=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
   const external=(u,l)=>`<a target="_blank" rel="noopener" href="${esc(u)}">${esc(l)}</a>`;
   const jump=t=>`<button class="at-link" data-pick="${t}">${esc(name(t))}</button>`;
-  const unit=t=>units['unit-'+meta(t).unit]||units[meta(t).unit];
+  const clade=t=>clades[meta(t).clade_id];
   const status=t=>{
     const s=records[t];
     if(!s.role)return s.genome?'Retained candidate':s.placed?'Outside genome pool':'Unplaced';
@@ -79,7 +79,7 @@ function renderAnnotations(root,{db,esc}){
     <div class="at-controls">
       <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${matrixViews.map(v=>option(v.id,v.label)).join('')}</select></label>
       <div class="scope-control"><label for="scope-native">Species included</label><select id="scope-native" class="at-filter counted" aria-describedby="species-note">${speciesScopes.map(v=>option(v.id,v.label)).join('')}</select></div>
-      <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.slice(path[0]==='Eukaryotes'?1:0).join(' › '))).join('')+option('viruses','Viruses')}</select></label>
+      <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.join(' › '))).join('')}</select></label>
       <label>Find<input type="search" class="at-search" placeholder="Species, taxon or ID"></label><button class="secondary at-reset">Reset</button>
     </div>
     <div class="matrix-notes" aria-live="polite"></div>
@@ -103,7 +103,7 @@ function renderAnnotations(root,{db,esc}){
     </div>
     <details class="at-reach"><summary>Holdout coverage &amp; distance matching <span>${cases.length/2} ID · ${active.length} buffered OD · ${cases.length/2-active.length} distance-only OD</span></summary><div></div></details>
     <details class="at-policy"><summary>Selection rules &amp; sources</summary>
-    <p>Each of ${cases.length/2} exclusive units has a development species (ID) and a final-only species (OD). Exclude both and their reserved relatives from gLM and annotation-head training. Keep OD relatives sealed too. OD normally excludes splits younger than 10 million years. Three units use 5. Distance-only cases have no extra genome inside the radius. ID buffers improve the match where affordable.</p>
+    <p>Each of ${cases.length/2} cellular clades has a development species (ID) and a final-only species (OD). Exclude both and their reserved relatives from gLM and annotation-head training. Keep OD relatives sealed too. OD normally excludes splits younger than 10 million years. Three clades use 5. Distance-only cases have no extra genome inside the radius. ID buffers improve the match where affordable.</p>
     <p>Reserve ${num(count(all,q=>records[q].owner))} species in total. Distances are <a href="https://timetree.org/">TimeTree 5</a> common-ancestor ages. The pool contains ${num(a.dated)} dated genome candidates before exclusions. The genome comparison approximates pretraining exposure. Feature gaps use the ${num(a.labelPool)} retained, dated genomes in the detailed inventory and compare the same class, under independent evaluation and head-training thresholds. Training candidates in feature comparisons need a named reference and at least one counted positive window. A reported study can establish coverage without meeting that requirement. Unplaced genomes require separate clearance. A region is a distinct interval, including strand where supplied. Each complete window counts once per class if any base overlaps. ≥ marks a lower bound when sequence lengths are unavailable. One species may have evidence in several categories. Cross-species transfers are flagged only when documented. A missing flag leaves provenance unknown. Missing labels give no evidence of neutrality.</p>
     <p><a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection and evidence notes</a> · <a href="#view=plan">ID/OD planning</a> · <a href="taxonomy/">Taxonomy explorer</a></p></details>
   </section>`;
@@ -127,11 +127,11 @@ function renderAnnotations(root,{db,esc}){
     const filter=$('.at-filter').value,b=$('.at-branch').value,txt=$('.at-search').value.trim().toLowerCase();
     const scope=all.filter(q=>{
       const v=meta(q);
-      return (!b||unit(q).branch===b)&&(!txt||[q,v.key,v.label,v.name,v.alias,unit(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
+      return withinBranch(index,clade(q).branch,b)&&(!txt||[q,v.key,v.label,v.name,v.alias,clade(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
     }).map(q=>records[q]);
     const sets=Object.fromEntries(speciesScopes.map(o=>[o.id,scope.filter(o.match)]));
     const speciesNote=updatePicker(sets);
-    const ids=sets[filter].map(s=>s.tax),visible=new Set(ids),view=$('.at-view').value;
+    const ids=sets[filter].map(s=>s.ncbi_taxid),visible=new Set(ids),view=$('.at-view').value;
     const counts={};
     for(const {id} of matrixViews){
       if(id==='allSpecies'&&view!==id){counts[id]=ids.length;continue;}
@@ -152,7 +152,7 @@ function renderAnnotations(root,{db,esc}){
     $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':'with T1–3 evidence.')+' The strip shows each species once at its strongest matching tier. Select a cell to see T4 and unresolved evidence in the details.';
     const entries=coverageIndexLayout(rows);
     table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
-      ${featureHeaders(fields.map(x=>classById[x]),esc)}
+      ${featureHeaders(fields.map(x=>classById[x]),esc,view)}
       <tbody>${entries.map(entry=>{
         const r=entry.row,ids=r.ids;
         const tags=badge(ids,'ID')+badge(ids,'OD');
@@ -188,14 +188,14 @@ function renderAnnotations(root,{db,esc}){
     const dev=x.id&&links(x.id,field).find(v=>v.k===x.k);
     const match=dev?(x.matched?(field==='Genome'?'similar gap':x.genomeMatched?'both gaps similar':'feature gap similar, genome gap differs'):'gap differs'):'';
     return `<div class="at-pair"><b>${label}</b><div>${donor(x.donor,0)}${x.widened?' <em>gap widened by buffer</em>':''}${x.closer?' <em>closer with T2</em>':''}</div>
-      ${records[t].role==='OD'?(dev?`<small>ID ${jump(x.id)}${date(age(x.id,field,dev))} · ${match}${unit(t)!==unit(x.id)?' · different unit':''}</small>`:'<small>No ID comparison for this gap</small>'):''}
+      ${records[t].role==='OD'?(dev?`<small>ID ${jump(x.id)}${date(age(x.id,field,dev))} · ${match}${clade(t)!==clade(x.id)?' · different clade':''}</small>`:'<small>No ID comparison for this gap</small>'):''}
       <details><summary>Alternative training pools</summary>
         ${before?`<small>Restore this buffer · ${donor(x.before,1)}</small>`:''}
         <small>Retained evaluation species only · ${donor(x.reference,2)}</small></details></div>`;
   }
   function inspect(){
-    const s=records[t],d=a.decisions[s.unit],own=records[s.owner],sources=evidence(t,f);
-    const n=meta(t),at=unit(t),role=s.role;
+    const s=records[t],d=a.decisions[s.clade_id],own=records[s.owner],sources=evidence(t,f);
+    const n=meta(t),at=clade(t),role=s.role;
     const which=role?focal(t)?(s.radius?`${s.radius} Myr radius · ${s.buffer.length} relatives${s.buffer.length?`<details><summary>Reserved with this species</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}`:'Species only'):'Reserved with '+jump(s.owner)+' · '+own.radius+' Myr radius':s.placed?'Outside the reserved set':'No comparable TimeTree placement';
     const breakdown=sourceBreakdown(choices,q=>evidence(q,f));
     const totals=breakdown[0]?.[1];
@@ -220,9 +220,9 @@ function renderAnnotations(root,{db,esc}){
         ${sourceTable(breakdown,esc,focus)}<small>Select a count to highlight its source. Species can appear in several columns or providers. 1–3 and 1+2 are unions. ? means unresolved.</small>`:'<p>No evidence in this row.</p>'}
       </section>
       <section class="species-sources"><div class="at-pick"><select aria-label="Species in selected row" class="at-species">${choices.map(q=>option(q,name(q)+(records[q].role?' · '+status(q):'')+(relevant(q,f)?' ✓':''))).join('')}</select><select aria-label="Feature" class="at-feature">${fields.map(x=>option(x,className(x))).join('')}</select></div>
-      <small>${esc(at.trail.join(' › '))}</small>
+      <small>${esc(at.trail.slice(0,-1).join(' › '))} · Clade <a href="taxonomy/#clade=${esc(s.clade_id)}">${esc(at.label)}</a></small>
       <h3>${esc(n.name)} <a href="#view=annotations&species=${t}&element=${f}" aria-label="Link to this species and feature">↗</a></h3>
-      <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI '+t)}${s.tasks?' · '+num(s.tasks)+' published tasks':''}</small>
+      <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI TaxID '+t)}${s.tasks?' · '+num(s.tasks)+' published tasks':''}</small>
       <p><b>${status(t)}</b> · ${which}</p>
       ${role?links(t,'Genome').map(x=>comparison(x,'Genome')).join(''):''}
       <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
@@ -235,10 +235,10 @@ function renderAnnotations(root,{db,esc}){
       ${problem?'':other}
       <small>Releases and reasons can overlap. Window counts stay on one reference. Transfer is shown only when documented.</small>
       ${links(t,f).length?'<h4>Nearest training candidates</h4><small>ID comparisons use '+tierName(evalMode)+' evaluation labels.</small>'+links(t,f).filter(v=>v.k!=='T123').map(x=>comparison(x,f)).join(''):''}
-      <details class="at-context"><summary>Reference &amp; unit choices</summary>
+      <details class="at-context"><summary>Reference &amp; clade choices</summary>
       ${s.acc?`<p>${esc(s.acc)} · ${esc(s.level||'')} · ${esc(s.annotation||s.build||'')}</p>`:''}
       ${s.catalogues?'<p>Also indexed by '+[s.catalogues.includes('E')?'Ensembl':'',s.catalogues.includes('P')?'Phytozome':''].filter(Boolean).join(' and ')+'.</p>':''}
-      ${d?`<p>ID ${jump(d.ID)} · OD ${jump(d.OD)}</p><p>${num(d.screen)} screened genome species · ${num(d.dated)} dated candidates · ${num(d.coding)} retained with coding evidence in this unit.</p>`:'<p>Viral references are outside the cellular species policy.</p>'}</details>
+      ${d?`<p>ID ${jump(d.ID)} · OD ${jump(d.OD)}</p><p>${num(d.screen)} screened genome species · ${num(d.dated)} dated candidates · ${num(d.coding)} retained with coding evidence in this clade.</p>`:'<p>Viral references are outside the cellular species policy.</p>'}</details>
       <small>${ages?'Distances in millions of years (Myr).':'Exact ages are available in the local edition under TimeTree’s reuse terms.'}</small></section></div>`;
     $('.at-species').value=t;$('.at-feature').value=f;
     mark();
@@ -253,17 +253,17 @@ function renderAnnotations(root,{db,esc}){
         return `<td>${count(ids,q=>has(q,x,evalMode))} / ${count(ids,q=>pairs(q).length)} / ${support.length}${xs.length?'<small>'+num(Math.min(...xs))+'–'+num(Math.max(...xs))+' Myr</small>':''}</td>`;
       });
       const ready=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched&&supported(q,x,v)&&supported(v.id,x,v)));
-      const same=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched&&unit(q)===unit(v.id)));
+      const same=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched&&clade(q)===clade(v.id)));
       const both=count(active,q=>pairs(q).some(v=>v.matched&&v.genomeMatched));
       const covered=cases.filter(q=>evidence(q,x).some(e=>inTier(e,evalMode)&&e.t>0));
       const closer=covered.filter(q=>links(q,x).some(v=>v.closer)).length;
       const gained=covered.filter(q=>!links(q,x).find(v=>v.k==='T1')?.donor&&links(q,x).find(v=>v.k==='T12')?.donor).length;
-      return `<tr><th>${className(x)}</th>${stats.join('')}<td>${closer} closer · ${gained} new <small>of ${covered.length} focal</small></td><td>${both} <small>${same} same unit · ${ready} both supported</small></td></tr>`;
+      return `<tr><th>${className(x)}</th>${stats.join('')}<td>${closer} closer · ${gained} new <small>of ${covered.length} focal</small></td><td>${both} <small>${same} same clade · ${ready} both supported</small></td></tr>`;
     });
     const selector=(label,cls,k)=>`<label>${label} <select class="${cls}">${['T1','T12'].map(m=>`<option value="${m}" ${k===m?'selected':''}>${tierName(m)}</option>`).join('')}</select></label>`;
     $('.at-reach>div').innerHTML=`<div class="tier-policies">${selector('Evaluation','eval-mode',evalMode)}${selector('Head training','reach-mode',reachMode)}</div><p>Whole panel, independent of filters. Each triplet counts species with matching evidence / a retained training candidate with counted labels / a candidate and spatial support in the held species. Support requires ≥100 complete positive 2,048 bp windows and ≥10 complete 131,072 bp blocks in one release at the evaluation threshold. Unknown spread does not qualify. These counts measure coverage. Accuracy and independent test size are unknown.</p>
       <div class="at-overflow"><table><thead><tr><th>Feature</th>${['ID','Buffered OD','Distance only','Relatives'].map((l,i)=>'<th>'+l+' ('+cells[i].length+')</th>').join('')}<th>Adding T2 to training</th><th>Both gaps similar</th></tr></thead><tbody>${counts.join('')}</tbody></table></div>
-      <p>Adding T2 compares the two training pools for focal species with counted evaluation labels. “New” means no T1 donor existed. The last column counts buffered OD species with an ID control in the same broad lineage with counted evaluation labels. Both genome and feature gaps must differ by ≤5 Myr or a factor of ≤1.5. Same unit and spatial support on both sides are independent subsets. Controls can recur. ${ages?'Ranges span the supported subset.':'Numeric ranges and the distance plot are local only under the <a href="https://timetree.org/faqs">TimeTree reuse terms</a>.'}</p><div class="at-chart"></div>`;
+      <p>Adding T2 compares the two training pools for focal species with counted evaluation labels. “New” means no T1 donor existed. The last column counts buffered OD species with an ID control in the same broad lineage with counted evaluation labels. Both genome and feature gaps must differ by ≤5 Myr or a factor of ≤1.5. Same clade and spatial support on both sides are independent subsets. Controls can recur. ${ages?'Ranges span the supported subset.':'Numeric ranges and the distance plot are local only under the <a href="https://timetree.org/faqs">TimeTree reuse terms</a>.'}</p><div class="at-chart"></div>`;
     if(ages)chart();
   }
   function chart(){
@@ -307,7 +307,7 @@ function renderAnnotations(root,{db,esc}){
   panel.addEventListener('click',e=>{
     const b=e.target.closest('button,[data-pick]');
     if(!b)return;
-    if(b.matches('.at-reset')){resetFilters();expanded.clear();$('.at-view').value='clade';render();wrap.scrollTop=0;return;}
+    if(b.matches('.at-reset')){resetFilters();expanded.clear();$('.at-view').value='mixed';render();wrap.scrollTop=0;return;}
     if(b.dataset.lens){
       focus.provider=b.closest('tr').dataset.provider;
       focus.cat=b.dataset.lens;

@@ -21,10 +21,10 @@ class ProjectStore(unittest.TestCase):
     def test_joins(self):
         self.assertFalse(
             self.db.execute("""select e.id from annotation_evidence e join releases r
-            on r.id=e.release_id where e.taxid!=r.taxid""").fetchall()
+            on r.id=e.release_id where e.ncbi_taxid!=r.ncbi_taxid""").fetchall()
         )
         self.assertEqual(
-            self.db.execute("select count(*) from holdouts where taxid=focal_taxid").fetchone()[0], 170
+            self.db.execute("select count(*) from holdouts where ncbi_taxid=focal_ncbi_taxid").fetchone()[0], 170
         )
         self.assertEqual(self.db.execute("select count(*) from evaluation_selections").fetchone()[0], 6)
         self.assertEqual(self.db.execute("select count(*) from tasks").fetchone()[0], 742)
@@ -36,8 +36,8 @@ class ProjectStore(unittest.TestCase):
 
     def test_distinct_species(self):
         self.assertFalse(
-            self.db.execute("""select taxid,feature_id from annotation_coverage
-            group by taxid,feature_id having count(*)>1""").fetchall()
+            self.db.execute("""select ncbi_taxid,feature_id from annotation_coverage
+            group by ncbi_taxid,feature_id having count(*)>1""").fetchall()
         )
         self.assertEqual(self.db.execute("select count(*) from training_mixtures").fetchone()[0], 0)
 
@@ -48,3 +48,33 @@ class ProjectStore(unittest.TestCase):
         ]}
         with self.assertRaisesRegex(ValueError, "Duplicate ordinal in counts"):
             project.unnest(data, "counts", "tasks", "task_id")
+
+    def test_core_and_ancestor_joins(self):
+        tables = {r[0] for r in self.db.execute("select name from sqlite_master where type='table'")}
+        core = {t for t in tables if not t.startswith("detail_")}
+        self.assertEqual(len(core), 20)
+        self.assertTrue({"branches","clades","species"} <= core)
+        self.assertFalse({"settings","taxon_groups"} & tables)
+        tree = project.taxonomy(self.db)
+        expected = [(ancestor,k) for k,c in tree["clades"].items()
+                    for ancestor in [c["branch"],*tree["branches"][c["branch"]]["ancestors"]]]
+        pairs = [tuple(row) for row in self.db.execute("SELECT * FROM branch_clades")]
+        self.assertCountEqual(expected,pairs)
+        self.assertEqual(len(pairs),len(set(pairs)))
+        for k in ("gymnosperms","grasses"):
+            self.assertIn(("land-plants",k),pairs)
+        self.assertNotIn(("land-plants","green-algae"),pairs)
+        self.assertEqual(dict(self.db.execute("""
+          select b.id,count(*) from branches b join branch_clades c on c.branch_id=b.id
+          where b.parent_id is null group by b.id""")),
+          {"eukaryotes":57,"bacteria":25,"archaea":3,"viruses":2})
+
+    def test_parent_cycles_rejected(self):
+        self.db.execute("SAVEPOINT cycle")
+        try:
+            self.db.execute("UPDATE branches SET parent_id='monocots' WHERE id='land-plants'")
+            with self.assertRaisesRegex(ValueError,"Cycle"):
+                project.validate(self.db)
+        finally:
+            self.db.execute("ROLLBACK TO cycle")
+            self.db.execute("RELEASE cycle")

@@ -1,7 +1,1862 @@
 {
-  "schemaVersion": 1,
-  "snapshot": "2026-12-03",
-  "anchors": {
+  "schemaVersion": 2,
+  "version": 1,
+  "ncbi_snapshot": "2026-12-03",
+  "branches": {
+    "eukaryotes": {
+      "parent_id": null,
+      "label": "Eukaryotes",
+      "leads": [],
+      "ancestors": [],
+      "path": [
+        "Eukaryotes"
+      ]
+    },
+    "animals": {
+      "parent_id": "eukaryotes",
+      "label": "Animals",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals"
+      ]
+    },
+    "vertebrates": {
+      "parent_id": "animals",
+      "label": "Vertebrates",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "animals"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates"
+      ]
+    },
+    "mammals": {
+      "parent_id": "vertebrates",
+      "label": "Mammals",
+      "leads": [
+        9606,
+        10090
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "animals",
+        "vertebrates"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Mammals"
+      ]
+    },
+    "birds": {
+      "parent_id": "vertebrates",
+      "label": "Birds",
+      "leads": [
+        9031,
+        59729
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "animals",
+        "vertebrates"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Birds"
+      ]
+    },
+    "fishes": {
+      "parent_id": "vertebrates",
+      "label": "Fish",
+      "leads": [
+        7955,
+        8030
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "animals",
+        "vertebrates"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Fish"
+      ]
+    },
+    "amphibians-reptiles": {
+      "parent_id": "vertebrates",
+      "label": "Amphibians & non-avian reptiles",
+      "leads": [
+        8364,
+        28377
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "animals",
+        "vertebrates"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Amphibians & non-avian reptiles"
+      ]
+    },
+    "invertebrates": {
+      "parent_id": "animals",
+      "label": "Invertebrates",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "animals"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Invertebrates"
+      ]
+    },
+    "arthropods": {
+      "parent_id": "invertebrates",
+      "label": "Arthropods",
+      "leads": [
+        7227,
+        7460
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "animals",
+        "invertebrates"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Invertebrates",
+        "Arthropods"
+      ]
+    },
+    "green-plants": {
+      "parent_id": "eukaryotes",
+      "label": "Green plants",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants"
+      ]
+    },
+    "land-plants": {
+      "parent_id": "green-plants",
+      "label": "Land plants",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "green-plants"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants"
+      ]
+    },
+    "flowering-plants": {
+      "parent_id": "land-plants",
+      "label": "Flowering plants",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "green-plants",
+        "land-plants"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Flowering plants"
+      ]
+    },
+    "monocots": {
+      "parent_id": "flowering-plants",
+      "label": "Monocots",
+      "leads": [
+        4577,
+        4530
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "green-plants",
+        "land-plants",
+        "flowering-plants"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Flowering plants",
+        "Monocots"
+      ]
+    },
+    "eudicots": {
+      "parent_id": "flowering-plants",
+      "label": "Eudicots",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "green-plants",
+        "land-plants",
+        "flowering-plants"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Flowering plants",
+        "Eudicots"
+      ]
+    },
+    "rosids": {
+      "parent_id": "eudicots",
+      "label": "Rosids",
+      "leads": [
+        3702,
+        3847
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "green-plants",
+        "land-plants",
+        "flowering-plants",
+        "eudicots"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Flowering plants",
+        "Eudicots",
+        "Rosids"
+      ]
+    },
+    "asterids": {
+      "parent_id": "eudicots",
+      "label": "Asterids",
+      "leads": [
+        4081,
+        4097
+      ],
+      "ancestors": [
+        "eukaryotes",
+        "green-plants",
+        "land-plants",
+        "flowering-plants",
+        "eudicots"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Flowering plants",
+        "Eudicots",
+        "Asterids"
+      ]
+    },
+    "fungi": {
+      "parent_id": "eukaryotes",
+      "label": "Fungi",
+      "leads": [
+        4932,
+        4896
+      ],
+      "ancestors": [
+        "eukaryotes"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Fungi"
+      ]
+    },
+    "ascomycetes": {
+      "parent_id": "fungi",
+      "label": "Ascomycetes",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "fungi"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Fungi",
+        "Ascomycetes"
+      ]
+    },
+    "basidiomycetes": {
+      "parent_id": "fungi",
+      "label": "Basidiomycetes",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "fungi"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Fungi",
+        "Basidiomycetes"
+      ]
+    },
+    "other-eukaryotes": {
+      "parent_id": "eukaryotes",
+      "label": "Other eukaryotic lineages",
+      "leads": [
+        5911,
+        44689
+      ],
+      "ancestors": [
+        "eukaryotes"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Other eukaryotic lineages"
+      ]
+    },
+    "bacteria": {
+      "parent_id": null,
+      "label": "Bacteria",
+      "leads": [],
+      "ancestors": [],
+      "path": [
+        "Bacteria"
+      ]
+    },
+    "proteobacteria": {
+      "parent_id": "bacteria",
+      "label": "Proteobacteria",
+      "leads": [
+        562,
+        303
+      ],
+      "ancestors": [
+        "bacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Proteobacteria"
+      ]
+    },
+    "alphaproteobacteria": {
+      "parent_id": "proteobacteria",
+      "label": "Alphaproteobacteria",
+      "leads": [],
+      "ancestors": [
+        "bacteria",
+        "proteobacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Proteobacteria",
+        "Alphaproteobacteria"
+      ]
+    },
+    "gammaproteobacteria": {
+      "parent_id": "proteobacteria",
+      "label": "Gammaproteobacteria",
+      "leads": [],
+      "ancestors": [
+        "bacteria",
+        "proteobacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Proteobacteria",
+        "Gammaproteobacteria"
+      ]
+    },
+    "actinobacteria": {
+      "parent_id": "bacteria",
+      "label": "Actinobacteria",
+      "leads": [
+        1902,
+        1718
+      ],
+      "ancestors": [
+        "bacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Actinobacteria"
+      ]
+    },
+    "firmicutes": {
+      "parent_id": "bacteria",
+      "label": "Firmicutes",
+      "leads": [
+        1423,
+        1358
+      ],
+      "ancestors": [
+        "bacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Firmicutes"
+      ]
+    },
+    "bacteroidota": {
+      "parent_id": "bacteria",
+      "label": "Bacteroidetes",
+      "leads": [
+        818,
+        986
+      ],
+      "ancestors": [
+        "bacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Bacteroidetes"
+      ]
+    },
+    "other-bacteria": {
+      "parent_id": "bacteria",
+      "label": "Other phyla",
+      "leads": [
+        1148,
+        1299
+      ],
+      "ancestors": [
+        "bacteria"
+      ],
+      "path": [
+        "Bacteria",
+        "Other phyla"
+      ]
+    },
+    "archaea": {
+      "parent_id": null,
+      "label": "Archaea",
+      "leads": [
+        2246,
+        311400
+      ],
+      "ancestors": [],
+      "path": [
+        "Archaea"
+      ]
+    },
+    "viruses": {
+      "parent_id": null,
+      "label": "Viruses",
+      "leads": [],
+      "ancestors": [],
+      "path": [
+        "Viruses"
+      ]
+    }
+  },
+  "clades": {
+    "primates": {
+      "branch": "mammals",
+      "label": "Primates",
+      "description": "Apes, monkeys, lemurs, lorises and tarsiers.",
+      "ncbi_include": [
+        9443
+      ],
+      "ncbi_exclude": []
+    },
+    "glires": {
+      "branch": "mammals",
+      "label": "Rodents & rabbits",
+      "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
+      "ncbi_include": [
+        314147
+      ],
+      "ncbi_exclude": []
+    },
+    "tree-shrews-colugos": {
+      "branch": "mammals",
+      "label": "Tree shrews & colugos",
+      "description": "Two small mammal orders closely related to primates.",
+      "ncbi_include": [
+        9392,
+        30656
+      ],
+      "ncbi_exclude": []
+    },
+    "ungulates-cetaceans": {
+      "branch": "mammals",
+      "label": "Hoofed mammals & whales",
+      "description": "Includes cattle, pigs, horses, deer and their relatives, plus whales, dolphins and porpoises.",
+      "ncbi_include": [
+        9787,
+        91561
+      ],
+      "ncbi_exclude": []
+    },
+    "carnivora": {
+      "branch": "mammals",
+      "label": "Carnivorans",
+      "description": "The dog and cat families, bears, weasels, seals and relatives.",
+      "ncbi_include": [
+        33554
+      ],
+      "ncbi_exclude": []
+    },
+    "bats": {
+      "branch": "mammals",
+      "label": "Bats",
+      "description": "Fruit bats, insect-eating bats and their relatives.",
+      "ncbi_include": [
+        9397
+      ],
+      "ncbi_exclude": []
+    },
+    "other-mammals": {
+      "branch": "mammals",
+      "label": "Other mammals",
+      "description": "Marsupials, egg-laying mammals and remaining placental lineages.",
+      "ncbi_include": [
+        40674
+      ],
+      "ncbi_exclude": [
+        9397,
+        9787,
+        33554,
+        91561,
+        314146
+      ]
+    },
+    "fowl": {
+      "branch": "birds",
+      "label": "Landfowl & waterfowl",
+      "description": "Landfowl and waterfowl include many domesticated birds.",
+      "ncbi_include": [
+        1549675
+      ],
+      "ncbi_exclude": []
+    },
+    "perching-birds": {
+      "branch": "birds",
+      "label": "Perching birds",
+      "description": "Songbirds and other perching birds.",
+      "ncbi_include": [
+        9126
+      ],
+      "ncbi_exclude": []
+    },
+    "other-birds": {
+      "branch": "birds",
+      "label": "Other birds",
+      "description": "Parrots, pigeons, birds of prey, seabirds and flightless birds.",
+      "ncbi_include": [
+        8782
+      ],
+      "ncbi_exclude": [
+        9126,
+        1549675
+      ]
+    },
+    "otomorpha": {
+      "branch": "fishes",
+      "label": "Carp, catfish, herring & relatives",
+      "description": "Carp, minnows, catfish, tetras, herring and relatives.",
+      "ncbi_include": [
+        186634
+      ],
+      "ncbi_exclude": []
+    },
+    "percomorphs": {
+      "branch": "fishes",
+      "label": "Percomorph fish",
+      "description": "Perch relatives span cichlids, killifish, tuna, seahorses and flatfish.",
+      "ncbi_include": [
+        1489872
+      ],
+      "ncbi_exclude": []
+    },
+    "salmon-relatives": {
+      "branch": "fishes",
+      "label": "Salmon, trout, pike & relatives",
+      "description": "Salmonids, pikes and a few smaller fish lineages.",
+      "ncbi_include": [
+        41705
+      ],
+      "ncbi_exclude": []
+    },
+    "other-ray-finned": {
+      "branch": "fishes",
+      "label": "Other ray-finned fish",
+      "description": "Includes cods, eels, sturgeons, gars and bonytongues.",
+      "ncbi_include": [
+        7898
+      ],
+      "ncbi_exclude": [
+        41705,
+        186634,
+        1489872
+      ]
+    },
+    "other-fishes": {
+      "branch": "fishes",
+      "label": "Other fish",
+      "description": "Cartilaginous, jawless and lobe-finned fish.",
+      "ncbi_include": [
+        7742
+      ],
+      "ncbi_exclude": [
+        7898,
+        8292,
+        8457,
+        40674
+      ]
+    },
+    "amphibians": {
+      "branch": "amphibians-reptiles",
+      "label": "Amphibians",
+      "description": "Frogs, toads, salamanders and caecilians.",
+      "ncbi_include": [
+        8292
+      ],
+      "ncbi_exclude": []
+    },
+    "reptiles": {
+      "branch": "amphibians-reptiles",
+      "label": "Non-avian reptiles",
+      "description": "Lizards, snakes, turtles, crocodilians and tuatara.",
+      "ncbi_include": [
+        8457
+      ],
+      "ncbi_exclude": [
+        8782
+      ]
+    },
+    "lepidoptera": {
+      "branch": "arthropods",
+      "label": "Butterflies & moths",
+      "description": "Butterflies and moths, including silk producers and crop pests.",
+      "ncbi_include": [
+        7088
+      ],
+      "ncbi_exclude": []
+    },
+    "diptera": {
+      "branch": "arthropods",
+      "label": "Flies & mosquitoes",
+      "description": "True flies, including fruit flies, mosquitoes and midges.",
+      "ncbi_include": [
+        7147
+      ],
+      "ncbi_exclude": []
+    },
+    "hymenoptera": {
+      "branch": "arthropods",
+      "label": "Bees, wasps & ants",
+      "description": "Bees, wasps, ants and sawflies.",
+      "ncbi_include": [
+        7399
+      ],
+      "ncbi_exclude": []
+    },
+    "coleoptera": {
+      "branch": "arthropods",
+      "label": "Beetles",
+      "description": "Beetles and weevils.",
+      "ncbi_include": [
+        7041
+      ],
+      "ncbi_exclude": []
+    },
+    "hemiptera": {
+      "branch": "arthropods",
+      "label": "True bugs & relatives",
+      "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
+      "ncbi_include": [
+        7524
+      ],
+      "ncbi_exclude": []
+    },
+    "other-hexapods": {
+      "branch": "arthropods",
+      "label": "Other hexapods",
+      "description": "Other insects and their six-legged relatives.",
+      "ncbi_include": [
+        6960
+      ],
+      "ncbi_exclude": [
+        7041,
+        7088,
+        7147,
+        7399,
+        7524
+      ]
+    },
+    "crustaceans": {
+      "branch": "arthropods",
+      "label": "Crustaceans",
+      "description": "Aquatic and terrestrial crustaceans, from plankton to shellfish.",
+      "ncbi_include": [
+        197562
+      ],
+      "ncbi_exclude": [
+        6960
+      ]
+    },
+    "other-arthropods": {
+      "branch": "arthropods",
+      "label": "Other arthropods",
+      "description": "Arachnids, horseshoe crabs, centipedes and millipedes.",
+      "ncbi_include": [
+        6656
+      ],
+      "ncbi_exclude": [
+        197562
+      ]
+    },
+    "mollusks": {
+      "branch": "invertebrates",
+      "label": "Mollusks",
+      "description": "Bivalves, snails and cephalopods.",
+      "ncbi_include": [
+        6447
+      ],
+      "ncbi_exclude": []
+    },
+    "nematodes": {
+      "branch": "invertebrates",
+      "label": "Roundworms",
+      "description": "Roundworms, including soil models and plant-associated species.",
+      "ncbi_include": [
+        6231
+      ],
+      "ncbi_exclude": []
+    },
+    "flatworms": {
+      "branch": "invertebrates",
+      "label": "Flatworms",
+      "description": "Planarians and related flatworms, including flukes and tapeworms.",
+      "ncbi_include": [
+        6157
+      ],
+      "ncbi_exclude": []
+    },
+    "cnidarians": {
+      "branch": "invertebrates",
+      "label": "Cnidarians",
+      "description": "Sea anemones, corals, hydras and jellyfish.",
+      "ncbi_include": [
+        6073
+      ],
+      "ncbi_exclude": []
+    },
+    "other-invertebrates": {
+      "branch": "invertebrates",
+      "label": "Other invertebrates",
+      "description": "Includes sea urchins, segmented worms, sea squirts and sponges.",
+      "ncbi_include": [
+        33208
+      ],
+      "ncbi_exclude": [
+        6073,
+        6157,
+        6231,
+        6447,
+        6656,
+        7742
+      ]
+    },
+    "green-algae": {
+      "branch": "green-plants",
+      "label": "Green algae",
+      "description": "Green algal lineages outside land plants, from plankton to seaweeds.",
+      "ncbi_include": [
+        33090
+      ],
+      "ncbi_exclude": [
+        3193
+      ]
+    },
+    "bryophytes": {
+      "branch": "land-plants",
+      "label": "Mosses & relatives",
+      "description": "Mosses, liverworts and hornworts.",
+      "ncbi_include": [
+        3193
+      ],
+      "ncbi_exclude": [
+        58023
+      ]
+    },
+    "ferns-lycophytes": {
+      "branch": "land-plants",
+      "label": "Ferns & lycophytes",
+      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
+      "ncbi_include": [
+        58023
+      ],
+      "ncbi_exclude": [
+        58024
+      ]
+    },
+    "gymnosperms": {
+      "branch": "land-plants",
+      "label": "Gymnosperms",
+      "description": "Seed plants including conifers, ginkgo and cycads.",
+      "ncbi_include": [
+        58024
+      ],
+      "ncbi_exclude": [
+        3398
+      ]
+    },
+    "grasses": {
+      "branch": "monocots",
+      "label": "Grasses",
+      "description": "The grass family includes cereals, cane, bamboo and pasture grasses.",
+      "ncbi_include": [
+        4479
+      ],
+      "ncbi_exclude": []
+    },
+    "other-monocots": {
+      "branch": "monocots",
+      "label": "Other monocots",
+      "description": "Palms, bananas, orchids, lilies, onions and other monocots.",
+      "ncbi_include": [
+        4447
+      ],
+      "ncbi_exclude": [
+        4479
+      ]
+    },
+    "mustards": {
+      "branch": "rosids",
+      "label": "Mustard family",
+      "description": "Mustards, cabbage crops and relatives of Arabidopsis.",
+      "ncbi_include": [
+        3700
+      ],
+      "ncbi_exclude": []
+    },
+    "legumes": {
+      "branch": "rosids",
+      "label": "Legumes",
+      "description": "Peas, beans, lentils and forage legumes.",
+      "ncbi_include": [
+        3803
+      ],
+      "ncbi_exclude": []
+    },
+    "roses": {
+      "branch": "rosids",
+      "label": "Rose family",
+      "description": "The rose family includes many orchard and berry crops.",
+      "ncbi_include": [
+        3745
+      ],
+      "ncbi_exclude": []
+    },
+    "other-rosids": {
+      "branch": "rosids",
+      "label": "Other rosids",
+      "description": "Includes grapes, citrus, cotton, oaks, poplars and cucurbits.",
+      "ncbi_include": [
+        71275
+      ],
+      "ncbi_exclude": [
+        3700,
+        3745,
+        3803
+      ]
+    },
+    "nightshades": {
+      "branch": "asterids",
+      "label": "Nightshades",
+      "description": "The tomato, potato, pepper and tobacco family.",
+      "ncbi_include": [
+        4070
+      ],
+      "ncbi_exclude": []
+    },
+    "daisies": {
+      "branch": "asterids",
+      "label": "Daisy family",
+      "description": "Sunflowers, lettuces, thistles and other composites.",
+      "ncbi_include": [
+        4210
+      ],
+      "ncbi_exclude": []
+    },
+    "other-asterids": {
+      "branch": "asterids",
+      "label": "Other asterids",
+      "description": "Includes coffee, olive, mint, carrot, blueberry and relatives.",
+      "ncbi_include": [
+        71274
+      ],
+      "ncbi_exclude": [
+        4070,
+        4210
+      ]
+    },
+    "other-eudicots": {
+      "branch": "eudicots",
+      "label": "Other eudicots",
+      "description": "Includes poppies, columbines, the beet family and lotus.",
+      "ncbi_include": [
+        41768,
+        71240,
+        232378,
+        280577,
+        400839
+      ],
+      "ncbi_exclude": [
+        71274,
+        71275
+      ]
+    },
+    "other-angiosperms": {
+      "branch": "flowering-plants",
+      "label": "Other flowering plants",
+      "description": "Magnoliids, water lilies and other early flowering lineages.",
+      "ncbi_include": [
+        3398
+      ],
+      "ncbi_exclude": [
+        4447,
+        41768,
+        71240,
+        232378,
+        280577,
+        400839
+      ]
+    },
+    "budding-yeasts": {
+      "branch": "ascomycetes",
+      "label": "Budding yeasts",
+      "description": "Budding yeasts used in cell biology, food and fermentation.",
+      "ncbi_include": [
+        147537
+      ],
+      "ncbi_exclude": []
+    },
+    "sordariomycetes": {
+      "branch": "ascomycetes",
+      "label": "Sordariomycetes",
+      "description": "Filamentous fungi including bread molds and many crop-associated fungi.",
+      "ncbi_include": [
+        147550
+      ],
+      "ncbi_exclude": []
+    },
+    "eurotiomycetes": {
+      "branch": "ascomycetes",
+      "label": "Eurotiomycetes",
+      "description": "Includes the Aspergillus and Penicillium molds.",
+      "ncbi_include": [
+        147545
+      ],
+      "ncbi_exclude": []
+    },
+    "dothideomycetes": {
+      "branch": "ascomycetes",
+      "label": "Dothideomycetes",
+      "description": "Includes leaf blotch, scab and other plant-associated fungi.",
+      "ncbi_include": [
+        147541
+      ],
+      "ncbi_exclude": []
+    },
+    "other-ascomycetes": {
+      "branch": "ascomycetes",
+      "label": "Other ascomycetes",
+      "description": "Fission yeasts, truffles, morels and many lichen-forming fungi.",
+      "ncbi_include": [
+        4890
+      ],
+      "ncbi_exclude": [
+        147537,
+        147541,
+        147545,
+        147550
+      ]
+    },
+    "agaricomycotina": {
+      "branch": "basidiomycetes",
+      "label": "Agaricomycotina",
+      "description": "Many mushrooms, wood-decay fungi and related yeasts.",
+      "ncbi_include": [
+        5302
+      ],
+      "ncbi_exclude": []
+    },
+    "other-basidiomycetes": {
+      "branch": "basidiomycetes",
+      "label": "Other basidiomycetes",
+      "description": "Rusts, smuts and red yeasts.",
+      "ncbi_include": [
+        5204
+      ],
+      "ncbi_exclude": [
+        5302
+      ]
+    },
+    "other-fungi": {
+      "branch": "fungi",
+      "label": "Other fungi",
+      "description": "Includes pin molds, root symbionts, chytrids and microsporidia.",
+      "ncbi_include": [
+        4751
+      ],
+      "ncbi_exclude": [
+        4890,
+        5204
+      ]
+    },
+    "stramenopiles": {
+      "branch": "other-eukaryotes",
+      "label": "Stramenopiles",
+      "description": "Diatoms, brown seaweeds and oomycetes.",
+      "ncbi_include": [
+        33634
+      ],
+      "ncbi_exclude": []
+    },
+    "alveolates": {
+      "branch": "other-eukaryotes",
+      "label": "Alveolates",
+      "description": "Ciliates, dinoflagellates and apicomplexans.",
+      "ncbi_include": [
+        33630
+      ],
+      "ncbi_exclude": []
+    },
+    "discoba": {
+      "branch": "other-eukaryotes",
+      "label": "Discoba",
+      "description": "Euglenids, kinetoplastids and related single-celled organisms.",
+      "ncbi_include": [
+        2611352
+      ],
+      "ncbi_exclude": []
+    },
+    "other-eukaryotes": {
+      "branch": "other-eukaryotes",
+      "label": "Other eukaryotes",
+      "description": "Red algae, amoebozoans, rhizarians and other eukaryotic lineages.",
+      "ncbi_include": [
+        2759
+      ],
+      "ncbi_exclude": [
+        4751,
+        33090,
+        33208,
+        33630,
+        33634,
+        2611352
+      ]
+    },
+    "hyphomicrobiales": {
+      "branch": "alphaproteobacteria",
+      "label": "Hyphomicrobiales",
+      "description": "Includes root-nodule bacteria of legumes and other plant associates.",
+      "ncbi_include": [
+        356
+      ],
+      "ncbi_exclude": []
+    },
+    "other-alpha": {
+      "branch": "alphaproteobacteria",
+      "label": "Other Alphaproteobacteria",
+      "description": "Includes photosynthetic bacteria, vinegar bacteria and insect symbionts.",
+      "ncbi_include": [
+        28211
+      ],
+      "ncbi_exclude": [
+        356
+      ]
+    },
+    "enterobacterales": {
+      "branch": "gammaproteobacteria",
+      "label": "Enterobacterales",
+      "description": "Includes E. coli, other gut bacteria and plant-associated bacteria.",
+      "ncbi_include": [
+        91347
+      ],
+      "ncbi_exclude": []
+    },
+    "pseudomonadales": {
+      "branch": "gammaproteobacteria",
+      "label": "Pseudomonadales",
+      "description": "Includes Pseudomonas species found in soil, water and plant roots.",
+      "ncbi_include": [
+        72274
+      ],
+      "ncbi_exclude": []
+    },
+    "vibrionales": {
+      "branch": "gammaproteobacteria",
+      "label": "Vibrionales",
+      "description": "Aquatic bacteria including light-producing symbionts of marine animals.",
+      "ncbi_include": [
+        135623
+      ],
+      "ncbi_exclude": []
+    },
+    "alteromonadales": {
+      "branch": "gammaproteobacteria",
+      "label": "Alteromonadales",
+      "description": "Aquatic bacteria including Shewanella and many marine decomposers.",
+      "ncbi_include": [
+        135622
+      ],
+      "ncbi_exclude": []
+    },
+    "other-gamma": {
+      "branch": "gammaproteobacteria",
+      "label": "Other Gammaproteobacteria",
+      "description": "Includes leaf-associated bacteria, animal associates and marine microbes.",
+      "ncbi_include": [
+        1236
+      ],
+      "ncbi_exclude": [
+        72274,
+        91347,
+        135622,
+        135623
+      ]
+    },
+    "other-proteobacteria": {
+      "branch": "proteobacteria",
+      "label": "Other Proteobacteria",
+      "description": "Includes Betaproteobacteria and smaller related classes.",
+      "ncbi_include": [
+        1224
+      ],
+      "ncbi_exclude": [
+        1236,
+        28211
+      ]
+    },
+    "micrococcales": {
+      "branch": "actinobacteria",
+      "label": "Micrococcales",
+      "description": "Includes environmental, skin-associated and cheese-ripening bacteria.",
+      "ncbi_include": [
+        85006
+      ],
+      "ncbi_exclude": []
+    },
+    "kitasatosporales": {
+      "branch": "actinobacteria",
+      "label": "Kitasatosporales",
+      "description": "Includes Streptomyces, a large group of filamentous soil bacteria.",
+      "ncbi_include": [
+        85011
+      ],
+      "ncbi_exclude": []
+    },
+    "mycobacteriales": {
+      "branch": "actinobacteria",
+      "label": "Mycobacteriales",
+      "description": "Includes corynebacteria, mycobacteria and relatives such as Gordonia.",
+      "ncbi_include": [
+        85007
+      ],
+      "ncbi_exclude": []
+    },
+    "other-actinobacteria": {
+      "branch": "actinobacteria",
+      "label": "Other Actinomycetota",
+      "description": "Includes gut bifidobacteria, skin bacteria and microbes of fermented foods.",
+      "ncbi_include": [
+        201174
+      ],
+      "ncbi_exclude": [
+        85006,
+        85007,
+        85011
+      ]
+    },
+    "caryophanales": {
+      "branch": "firmicutes",
+      "label": "Caryophanales",
+      "description": "Includes Bacillus, staphylococci and their relatives.",
+      "ncbi_include": [
+        1385
+      ],
+      "ncbi_exclude": []
+    },
+    "lactic-acid-bacteria": {
+      "branch": "firmicutes",
+      "label": "Lactobacillales",
+      "description": "Includes many cheese, yogurt and vegetable fermentation bacteria.",
+      "ncbi_include": [
+        186826
+      ],
+      "ncbi_exclude": []
+    },
+    "clostridia": {
+      "branch": "firmicutes",
+      "label": "Clostridia",
+      "description": "Includes gut and soil bacteria, many adapted to life without oxygen.",
+      "ncbi_include": [
+        186801
+      ],
+      "ncbi_exclude": []
+    },
+    "other-firmicutes": {
+      "branch": "firmicutes",
+      "label": "Other Bacillota",
+      "description": "Includes Veillonella and other mouth, gut and environmental bacteria.",
+      "ncbi_include": [
+        1239
+      ],
+      "ncbi_exclude": [
+        1385,
+        186801,
+        186826
+      ]
+    },
+    "flavobacteriia": {
+      "branch": "bacteroidota",
+      "label": "Flavobacteriia",
+      "description": "Includes aquatic bacteria that break down organic material or live with fish.",
+      "ncbi_include": [
+        117743
+      ],
+      "ncbi_exclude": []
+    },
+    "bacteroidia": {
+      "branch": "bacteroidota",
+      "label": "Bacteroidia",
+      "description": "Includes many gut bacteria that metabolize complex carbohydrates.",
+      "ncbi_include": [
+        200643
+      ],
+      "ncbi_exclude": []
+    },
+    "other-bacteroidota": {
+      "branch": "bacteroidota",
+      "label": "Other Bacteroidota",
+      "description": "Includes soil and freshwater groups such as Cytophagia and Sphingobacteriia.",
+      "ncbi_include": [
+        976
+      ],
+      "ncbi_exclude": [
+        117743,
+        200643
+      ]
+    },
+    "cyanobacteria": {
+      "branch": "other-bacteria",
+      "label": "Cyanobacteria",
+      "description": "Photosynthetic bacteria, including freshwater and marine plankton.",
+      "ncbi_include": [
+        1117
+      ],
+      "ncbi_exclude": []
+    },
+    "thermodesulfobacteriota": {
+      "branch": "other-bacteria",
+      "label": "Thermodesulfobacteriota",
+      "description": "Includes sediment bacteria involved in sulfur and iron cycling.",
+      "ncbi_include": [
+        200940
+      ],
+      "ncbi_exclude": []
+    },
+    "mycoplasmas": {
+      "branch": "other-bacteria",
+      "label": "Mycoplasmatota",
+      "description": "Includes mycoplasmas and related bacteria with small genomes.",
+      "ncbi_include": [
+        544448
+      ],
+      "ncbi_exclude": []
+    },
+    "campylobacterota": {
+      "branch": "other-bacteria",
+      "label": "Campylobacterota",
+      "description": "Includes Helicobacter, Campylobacter and sulfur-cycling marine bacteria.",
+      "ncbi_include": [
+        29547
+      ],
+      "ncbi_exclude": []
+    },
+    "spirochetes": {
+      "branch": "other-bacteria",
+      "label": "Spirochetes",
+      "description": "Spiral-shaped bacteria found in animals, soils and water.",
+      "ncbi_include": [
+        203691
+      ],
+      "ncbi_exclude": []
+    },
+    "other-bacteria": {
+      "branch": "other-bacteria",
+      "label": "Other bacteria",
+      "description": "Includes green sulfur bacteria, Deinococcus, myxobacteria and other phyla.",
+      "ncbi_include": [
+        2
+      ],
+      "ncbi_exclude": [
+        976,
+        1117,
+        1224,
+        1239,
+        29547,
+        200940,
+        201174,
+        203691,
+        544448
+      ]
+    },
+    "halobacteria": {
+      "branch": "archaea",
+      "label": "Halobacteria",
+      "description": "Salt-loving archaea, including microbes of salt lakes and brines.",
+      "ncbi_include": [
+        183963
+      ],
+      "ncbi_exclude": []
+    },
+    "other-methanobacteriota": {
+      "branch": "archaea",
+      "label": "Other Methanobacteriota",
+      "description": "Includes methane producers and heat-loving archaea.",
+      "ncbi_include": [
+        28890
+      ],
+      "ncbi_exclude": [
+        183963
+      ]
+    },
+    "other-archaea": {
+      "branch": "archaea",
+      "label": "Other archaea",
+      "description": "Includes marine ammonia oxidizers, hot-spring archaea and symbionts.",
+      "ncbi_include": [
+        2157
+      ],
+      "ncbi_exclude": [
+        28890
+      ]
+    },
+    "viral-dna": {
+      "branch": "viruses",
+      "label": "DNA viruses",
+      "description": "Viral references with DNA genomes. Membership is assigned explicitly.",
+      "ncbi_include": [],
+      "ncbi_exclude": []
+    },
+    "viral-rna": {
+      "branch": "viruses",
+      "label": "RNA viruses",
+      "description": "Viral references with RNA genomes. Membership is assigned explicitly.",
+      "ncbi_include": [],
+      "ncbi_exclude": []
+    }
+  },
+  "collections": {
+    "primates-rodents": {
+      "label": "Primates, rodents & relatives",
+      "clades": [
+        "primates",
+        "glires",
+        "tree-shrews-colugos"
+      ]
+    },
+    "ungulates-cetaceans": {
+      "label": "Hoofed mammals & whales",
+      "clades": [
+        "ungulates-cetaceans"
+      ]
+    },
+    "carnivora": {
+      "label": "Carnivorans",
+      "clades": [
+        "carnivora"
+      ]
+    },
+    "bats": {
+      "label": "Bats",
+      "clades": [
+        "bats"
+      ]
+    },
+    "other-mammals": {
+      "label": "Other mammals",
+      "clades": [
+        "other-mammals"
+      ]
+    },
+    "fowl": {
+      "label": "Landfowl & waterfowl",
+      "clades": [
+        "fowl"
+      ]
+    },
+    "perching-birds": {
+      "label": "Perching birds",
+      "clades": [
+        "perching-birds"
+      ]
+    },
+    "other-birds": {
+      "label": "Other birds",
+      "clades": [
+        "other-birds"
+      ]
+    },
+    "otomorpha": {
+      "label": "Carp, catfish, herring & relatives",
+      "clades": [
+        "otomorpha"
+      ]
+    },
+    "percomorphs": {
+      "label": "Percomorph fish",
+      "clades": [
+        "percomorphs"
+      ]
+    },
+    "salmon-relatives": {
+      "label": "Salmon, trout, pike & relatives",
+      "clades": [
+        "salmon-relatives"
+      ]
+    },
+    "other-ray-finned": {
+      "label": "Other ray-finned fish",
+      "clades": [
+        "other-ray-finned"
+      ]
+    },
+    "reptiles": {
+      "label": "Non-avian reptiles",
+      "clades": [
+        "reptiles"
+      ]
+    },
+    "amphibians": {
+      "label": "Amphibians",
+      "clades": [
+        "amphibians"
+      ]
+    },
+    "other-fishes": {
+      "label": "Other fish",
+      "clades": [
+        "other-fishes"
+      ]
+    },
+    "lepidoptera": {
+      "label": "Butterflies & moths",
+      "clades": [
+        "lepidoptera"
+      ]
+    },
+    "diptera": {
+      "label": "Flies & mosquitoes",
+      "clades": [
+        "diptera"
+      ]
+    },
+    "hymenoptera": {
+      "label": "Bees, wasps & ants",
+      "clades": [
+        "hymenoptera"
+      ]
+    },
+    "coleoptera": {
+      "label": "Beetles",
+      "clades": [
+        "coleoptera"
+      ]
+    },
+    "hemiptera": {
+      "label": "True bugs & relatives",
+      "clades": [
+        "hemiptera"
+      ]
+    },
+    "other-hexapods": {
+      "label": "Other hexapods",
+      "clades": [
+        "other-hexapods"
+      ]
+    },
+    "crustaceans": {
+      "label": "Crustaceans",
+      "clades": [
+        "crustaceans"
+      ]
+    },
+    "other-arthropods": {
+      "label": "Other arthropods",
+      "clades": [
+        "other-arthropods"
+      ]
+    },
+    "mollusks": {
+      "label": "Mollusks",
+      "clades": [
+        "mollusks"
+      ]
+    },
+    "nematodes": {
+      "label": "Roundworms",
+      "clades": [
+        "nematodes"
+      ]
+    },
+    "flatworms": {
+      "label": "Flatworms",
+      "clades": [
+        "flatworms"
+      ]
+    },
+    "cnidarians": {
+      "label": "Cnidarians",
+      "clades": [
+        "cnidarians"
+      ]
+    },
+    "other-invertebrates": {
+      "label": "Other invertebrates",
+      "clades": [
+        "other-invertebrates"
+      ]
+    },
+    "grasses": {
+      "label": "Monocots / Grasses",
+      "clades": [
+        "grasses"
+      ]
+    },
+    "other-monocots": {
+      "label": "Other monocots",
+      "clades": [
+        "other-monocots"
+      ]
+    },
+    "legumes": {
+      "label": "Rosids / Legumes",
+      "clades": [
+        "legumes"
+      ]
+    },
+    "mustards": {
+      "label": "Rosids / Mustard family",
+      "clades": [
+        "mustards"
+      ]
+    },
+    "roses": {
+      "label": "Rosids / Rose family",
+      "clades": [
+        "roses"
+      ]
+    },
+    "other-rosids": {
+      "label": "Other rosids",
+      "clades": [
+        "other-rosids"
+      ]
+    },
+    "nightshades": {
+      "label": "Asterids / Nightshades",
+      "clades": [
+        "nightshades"
+      ]
+    },
+    "daisies": {
+      "label": "Asterids / Daisy family",
+      "clades": [
+        "daisies"
+      ]
+    },
+    "other-asterids": {
+      "label": "Other asterids",
+      "clades": [
+        "other-asterids"
+      ]
+    },
+    "remaining-flowering-plants": {
+      "label": "Other flowering plant lineages",
+      "clades": [
+        "other-eudicots",
+        "other-angiosperms"
+      ]
+    },
+    "non-flowering-land-plants": {
+      "label": "Non-flowering land plants",
+      "clades": [
+        "bryophytes",
+        "ferns-lycophytes",
+        "gymnosperms"
+      ]
+    },
+    "green-algae": {
+      "label": "Green algae",
+      "clades": [
+        "green-algae"
+      ]
+    },
+    "budding-yeasts": {
+      "label": "Ascomycetes / Budding yeasts",
+      "clades": [
+        "budding-yeasts"
+      ]
+    },
+    "sordariomycetes": {
+      "label": "Ascomycetes / Sordariomycetes",
+      "clades": [
+        "sordariomycetes"
+      ]
+    },
+    "eurotiomycetes": {
+      "label": "Ascomycetes / Eurotiomycetes",
+      "clades": [
+        "eurotiomycetes"
+      ]
+    },
+    "dothideomycetes": {
+      "label": "Ascomycetes / Dothideomycetes",
+      "clades": [
+        "dothideomycetes"
+      ]
+    },
+    "other-ascomycetes": {
+      "label": "Other ascomycetes",
+      "clades": [
+        "other-ascomycetes"
+      ]
+    },
+    "agaricomycotina": {
+      "label": "Basidiomycetes / Agaricomycotina",
+      "clades": [
+        "agaricomycotina"
+      ]
+    },
+    "other-basidiomycetes": {
+      "label": "Other basidiomycetes",
+      "clades": [
+        "other-basidiomycetes"
+      ]
+    },
+    "other-fungi": {
+      "label": "Other fungi",
+      "clades": [
+        "other-fungi"
+      ]
+    },
+    "stramenopiles": {
+      "label": "Stramenopiles",
+      "clades": [
+        "stramenopiles"
+      ]
+    },
+    "alveolates": {
+      "label": "Alveolates",
+      "clades": [
+        "alveolates"
+      ]
+    },
+    "discoba": {
+      "label": "Discoba",
+      "clades": [
+        "discoba"
+      ]
+    },
+    "other-eukaryotes": {
+      "label": "Other eukaryotes",
+      "clades": [
+        "other-eukaryotes"
+      ]
+    },
+    "hyphomicrobiales": {
+      "label": "Alpha / Hyphomicrobiales",
+      "clades": [
+        "hyphomicrobiales"
+      ]
+    },
+    "other-alpha": {
+      "label": "Other Alphaproteobacteria",
+      "clades": [
+        "other-alpha"
+      ]
+    },
+    "enterobacterales": {
+      "label": "Gamma / Enterobacterales",
+      "clades": [
+        "enterobacterales"
+      ]
+    },
+    "pseudomonadales": {
+      "label": "Gamma / Pseudomonadales",
+      "clades": [
+        "pseudomonadales"
+      ]
+    },
+    "vibrionales": {
+      "label": "Gamma / Vibrionales",
+      "clades": [
+        "vibrionales"
+      ]
+    },
+    "alteromonadales": {
+      "label": "Gamma / Alteromonadales",
+      "clades": [
+        "alteromonadales"
+      ]
+    },
+    "other-gamma": {
+      "label": "Other Gammaproteobacteria",
+      "clades": [
+        "other-gamma"
+      ]
+    },
+    "other-proteobacteria": {
+      "label": "Other Proteobacteria",
+      "clades": [
+        "other-proteobacteria"
+      ]
+    },
+    "micrococcales": {
+      "label": "Micrococcales",
+      "clades": [
+        "micrococcales"
+      ]
+    },
+    "kitasatosporales": {
+      "label": "Kitasatosporales",
+      "clades": [
+        "kitasatosporales"
+      ]
+    },
+    "mycobacteriales": {
+      "label": "Mycobacteriales",
+      "clades": [
+        "mycobacteriales"
+      ]
+    },
+    "other-actinobacteria": {
+      "label": "Other Actinomycetota",
+      "clades": [
+        "other-actinobacteria"
+      ]
+    },
+    "caryophanales": {
+      "label": "Caryophanales",
+      "clades": [
+        "caryophanales"
+      ]
+    },
+    "lactic-acid-bacteria": {
+      "label": "Lactobacillales",
+      "clades": [
+        "lactic-acid-bacteria"
+      ]
+    },
+    "clostridia": {
+      "label": "Clostridia",
+      "clades": [
+        "clostridia"
+      ]
+    },
+    "other-firmicutes": {
+      "label": "Other Bacillota",
+      "clades": [
+        "other-firmicutes"
+      ]
+    },
+    "flavobacteriia": {
+      "label": "Flavobacteriia",
+      "clades": [
+        "flavobacteriia"
+      ]
+    },
+    "bacteroidia": {
+      "label": "Bacteroidia",
+      "clades": [
+        "bacteroidia"
+      ]
+    },
+    "other-bacteroidota": {
+      "label": "Other Bacteroidota",
+      "clades": [
+        "other-bacteroidota"
+      ]
+    },
+    "cyanobacteria": {
+      "label": "Cyanobacteria",
+      "clades": [
+        "cyanobacteria"
+      ]
+    },
+    "thermodesulfobacteriota": {
+      "label": "Thermodesulfobacteriota",
+      "clades": [
+        "thermodesulfobacteriota"
+      ]
+    },
+    "mycoplasmas": {
+      "label": "Mycoplasmatota",
+      "clades": [
+        "mycoplasmas"
+      ]
+    },
+    "campylobacterota": {
+      "label": "Campylobacterota",
+      "clades": [
+        "campylobacterota"
+      ]
+    },
+    "spirochetes": {
+      "label": "Spirochetes",
+      "clades": [
+        "spirochetes"
+      ]
+    },
+    "other-bacteria": {
+      "label": "Other bacteria",
+      "clades": [
+        "other-bacteria"
+      ]
+    },
+    "halobacteria": {
+      "label": "Halobacteria",
+      "clades": [
+        "halobacteria"
+      ]
+    },
+    "other-methanobacteriota": {
+      "label": "Other Methanobacteriota",
+      "clades": [
+        "other-methanobacteriota"
+      ]
+    },
+    "other-archaea": {
+      "label": "Other archaea",
+      "clades": [
+        "other-archaea"
+      ]
+    }
+  },
+  "ncbi_taxa": {
     "2": "Bacteria",
     "356": "Hyphomicrobiales",
     "976": "Bacteroidota",
@@ -42,11 +1897,14 @@
     "8457": "Sauropsida",
     "8782": "Aves",
     "9126": "Passeriformes",
+    "9392": "Scandentia",
     "9397": "Chiroptera",
+    "9443": "Primates",
     "9787": "Perissodactyla",
     "28211": "Alphaproteobacteria",
     "28890": "Methanobacteriota",
     "29547": "Campylobacterota",
+    "30656": "Dermoptera",
     "33090": "Viridiplantae",
     "33208": "Metazoa",
     "33554": "Carnivora",
@@ -85,2766 +1943,2362 @@
     "232378": "Proteales",
     "280577": "Buxales",
     "314146": "Euarchontoglires",
+    "314147": "Glires",
     "400839": "Trochodendrales",
     "544448": "Mycoplasmatota",
     "1489872": "Percomorphaceae",
     "1549675": "Galloanserae",
-    "2611352": "Discoba",
-    "9443": "Primates",
-    "314147": "Glires",
-    "9392": "Scandentia",
-    "30656": "Dermoptera"
+    "2611352": "Discoba"
   },
   "representatives": {
     "ungulates-cetaceans": [
       {
-        "taxid": 9913,
         "tier": 1,
-        "label": "Cattle"
+        "ncbi_taxid": 9913
       },
       {
-        "taxid": 9823,
         "tier": 1,
-        "label": "Pig"
+        "ncbi_taxid": 9823
       },
       {
-        "taxid": 9796,
         "tier": 2,
-        "label": "Horse"
+        "ncbi_taxid": 9796
       },
       {
-        "taxid": 9940,
         "tier": 2,
-        "label": "Sheep"
+        "ncbi_taxid": 9940
       },
       {
-        "taxid": 9860,
         "tier": 2,
-        "label": "Red deer"
+        "ncbi_taxid": 9860
       },
       {
-        "taxid": 9749,
         "tier": 2,
-        "label": "Beluga"
+        "ncbi_taxid": 9749
       },
       {
-        "taxid": 9925,
         "tier": 2,
-        "label": "Goat"
+        "ncbi_taxid": 9925
       },
       {
-        "taxid": 9838,
         "tier": 2,
-        "label": "Dromedary"
+        "ncbi_taxid": 9838
       },
       {
-        "taxid": 9739,
         "tier": 2,
-        "label": "Bottlenose dolphin"
+        "ncbi_taxid": 9739
       },
       {
-        "taxid": 9833,
         "tier": 2,
-        "label": "Hippopotamus"
+        "ncbi_taxid": 9833
       }
     ],
     "carnivora": [
       {
-        "taxid": 9612,
         "tier": 1,
-        "label": "Domestic dog",
-        "displayTaxid": 9615,
         "alias": "Canis lupus familiaris",
         "synonyms": [
           "gray wolf"
-        ]
+        ],
+        "ncbi_taxid": 9612,
+        "display_ncbi_taxid": 9615
       },
       {
-        "taxid": 9685,
         "tier": 1,
-        "label": "Domestic cat"
+        "ncbi_taxid": 9685
       },
       {
-        "taxid": 9668,
         "tier": 2,
-        "label": "European polecat"
+        "ncbi_taxid": 9668
       },
       {
-        "taxid": 9646,
         "tier": 2,
-        "label": "Giant panda"
+        "ncbi_taxid": 9646
       },
       {
-        "taxid": 29073,
         "tier": 2,
-        "label": "Polar bear"
+        "ncbi_taxid": 29073
       },
       {
-        "taxid": 9720,
         "tier": 2,
-        "label": "Harbor seal"
+        "ncbi_taxid": 9720
       },
       {
-        "taxid": 9627,
         "tier": 2,
-        "label": "Red fox"
+        "ncbi_taxid": 9627
       },
       {
-        "taxid": 9694,
         "tier": 2,
-        "label": "Tiger"
+        "ncbi_taxid": 9694
       }
     ],
     "bats": [
       {
-        "taxid": 59463,
         "tier": 1,
-        "label": "Little brown bat"
+        "ncbi_taxid": 59463
       },
       {
-        "taxid": 9407,
         "tier": 1,
-        "label": "Egyptian fruit bat"
+        "ncbi_taxid": 9407
       },
       {
-        "taxid": 132908,
         "tier": 2,
-        "label": "Large flying fox"
+        "ncbi_taxid": 132908
       },
       {
-        "taxid": 59479,
         "tier": 2,
-        "label": "Greater horseshoe bat"
+        "ncbi_taxid": 59479
       },
       {
-        "taxid": 9430,
         "tier": 2,
-        "label": "Common vampire bat"
+        "ncbi_taxid": 9430
       },
       {
-        "taxid": 59472,
         "tier": 2,
-        "label": "Kuhl’s pipistrelle"
+        "ncbi_taxid": 59472
       }
     ],
     "other-mammals": [
       {
-        "taxid": 9258,
         "tier": 1,
-        "label": "Platypus"
+        "ncbi_taxid": 9258
       },
       {
-        "taxid": 13616,
         "tier": 1,
-        "label": "Gray short-tailed opossum"
+        "ncbi_taxid": 13616
       },
       {
-        "taxid": 9785,
         "tier": 2,
-        "label": "African savanna elephant"
+        "ncbi_taxid": 9785
       },
       {
-        "taxid": 38626,
         "tier": 2,
-        "label": "Koala"
+        "ncbi_taxid": 38626
       },
       {
-        "taxid": 9305,
         "tier": 2,
-        "label": "Tasmanian devil"
+        "ncbi_taxid": 9305
       },
       {
-        "taxid": 9365,
         "tier": 2,
-        "label": "European hedgehog"
+        "ncbi_taxid": 9365
       },
       {
-        "taxid": 9361,
         "tier": 2,
-        "label": "Nine-banded armadillo"
+        "ncbi_taxid": 9361
       }
     ],
     "fowl": [
       {
-        "taxid": 9031,
         "tier": 1,
-        "label": "Chicken"
+        "ncbi_taxid": 9031
       },
       {
-        "taxid": 8839,
         "tier": 1,
-        "label": "Mallard"
+        "ncbi_taxid": 8839
       },
       {
-        "taxid": 9103,
         "tier": 2,
-        "label": "Turkey"
+        "ncbi_taxid": 9103
       },
       {
-        "taxid": 93934,
         "tier": 2,
-        "label": "Japanese quail"
+        "ncbi_taxid": 93934
       },
       {
-        "taxid": 8845,
         "tier": 2,
-        "label": "Swan goose"
+        "ncbi_taxid": 8845
       },
       {
-        "taxid": 8869,
         "tier": 2,
-        "label": "Mute swan"
+        "ncbi_taxid": 8869
       }
     ],
     "perching-birds": [
       {
-        "taxid": 59729,
         "tier": 1,
-        "label": "Zebra finch"
+        "ncbi_taxid": 59729
       },
       {
-        "taxid": 9157,
         "tier": 1,
-        "label": "Great tit"
+        "ncbi_taxid": 9157
       },
       {
-        "taxid": 48849,
         "tier": 2,
-        "label": "House sparrow"
+        "ncbi_taxid": 48849
       },
       {
-        "taxid": 56781,
         "tier": 2,
-        "label": "Common raven"
+        "ncbi_taxid": 56781
       },
       {
-        "taxid": 59894,
         "tier": 2,
-        "label": "Collared flycatcher"
+        "ncbi_taxid": 59894
       },
       {
-        "taxid": 48883,
         "tier": 2,
-        "label": "Medium ground finch"
+        "ncbi_taxid": 48883
       }
     ],
     "other-birds": [
       {
-        "taxid": 8932,
         "tier": 1,
-        "label": "Rock pigeon"
+        "ncbi_taxid": 8932
       },
       {
-        "taxid": 13146,
         "tier": 1,
-        "label": "Budgerigar"
+        "ncbi_taxid": 13146
       },
       {
-        "taxid": 8954,
         "tier": 2,
-        "label": "Peregrine falcon"
+        "ncbi_taxid": 8954
       },
       {
-        "taxid": 9233,
         "tier": 2,
-        "label": "Emperor penguin"
+        "ncbi_taxid": 9233
       },
       {
-        "taxid": 8801,
         "tier": 2,
-        "label": "Ostrich"
+        "ncbi_taxid": 8801
       },
       {
-        "taxid": 52644,
         "tier": 2,
-        "label": "Bald eagle"
+        "ncbi_taxid": 52644
       }
     ],
     "otomorpha": [
       {
-        "taxid": 7955,
         "tier": 1,
-        "label": "Zebrafish"
+        "ncbi_taxid": 7955
       },
       {
-        "taxid": 7962,
         "tier": 1,
-        "label": "Common carp"
+        "ncbi_taxid": 7962
       },
       {
-        "taxid": 7998,
         "tier": 2,
-        "label": "Channel catfish"
+        "ncbi_taxid": 7998
       },
       {
-        "taxid": 7994,
         "tier": 2,
-        "label": "Mexican tetra"
+        "ncbi_taxid": 7994
       },
       {
-        "taxid": 7957,
         "tier": 2,
-        "label": "Goldfish"
+        "ncbi_taxid": 7957
       },
       {
-        "taxid": 7950,
         "tier": 2,
-        "label": "Atlantic herring"
+        "ncbi_taxid": 7950
       },
       {
-        "taxid": 8005,
         "tier": 2,
-        "label": "Electric eel"
+        "ncbi_taxid": 8005
       }
     ],
     "percomorphs": [
       {
-        "taxid": 8090,
         "tier": 1,
-        "label": "Japanese medaka"
+        "ncbi_taxid": 8090
       },
       {
-        "taxid": 8128,
         "tier": 1,
-        "label": "Nile tilapia"
+        "ncbi_taxid": 8128
       },
       {
-        "taxid": 69293,
         "tier": 2,
-        "label": "Three-spined stickleback"
+        "ncbi_taxid": 69293
       },
       {
-        "taxid": 8083,
         "tier": 2,
-        "label": "Southern platyfish"
+        "ncbi_taxid": 8083
       },
       {
-        "taxid": 13489,
         "tier": 2,
-        "label": "European sea bass"
+        "ncbi_taxid": 13489
       },
       {
-        "taxid": 8237,
         "tier": 2,
-        "label": "Atlantic bluefin tuna"
+        "ncbi_taxid": 8237
       },
       {
-        "taxid": 52904,
         "tier": 2,
-        "label": "Turbot"
+        "ncbi_taxid": 52904
       },
       {
-        "taxid": 31033,
         "tier": 2,
-        "label": "Tiger puffer"
+        "ncbi_taxid": 31033
       },
       {
-        "taxid": 8081,
         "tier": 2,
-        "label": "Guppy"
+        "ncbi_taxid": 8081
       }
     ],
     "salmon-relatives": [
       {
-        "taxid": 8030,
         "tier": 1,
-        "label": "Atlantic salmon"
+        "ncbi_taxid": 8030
       },
       {
-        "taxid": 8022,
         "tier": 1,
-        "label": "Rainbow trout"
+        "ncbi_taxid": 8022
       },
       {
-        "taxid": 8010,
         "tier": 2,
-        "label": "Northern pike"
+        "ncbi_taxid": 8010
       },
       {
-        "taxid": 8032,
         "tier": 2,
-        "label": "Brown trout"
+        "ncbi_taxid": 8032
       },
       {
-        "taxid": 74940,
         "tier": 2,
-        "label": "Chinook salmon"
+        "ncbi_taxid": 74940
       },
       {
-        "taxid": 8036,
         "tier": 2,
-        "label": "Arctic char"
+        "ncbi_taxid": 8036
       }
     ],
     "other-ray-finned": [
       {
-        "taxid": 8049,
         "tier": 1,
-        "label": "Atlantic cod"
+        "ncbi_taxid": 8049
       },
       {
-        "taxid": 7918,
         "tier": 1,
-        "label": "Spotted gar"
+        "ncbi_taxid": 7918
       },
       {
-        "taxid": 7936,
         "tier": 2,
-        "label": "European eel"
+        "ncbi_taxid": 7936
       },
       {
-        "taxid": 7906,
         "tier": 2,
-        "label": "Sterlet sturgeon"
+        "ncbi_taxid": 7906
       },
       {
-        "taxid": 113540,
         "tier": 2,
-        "label": "Asian arowana"
+        "ncbi_taxid": 113540
       },
       {
-        "taxid": 55291,
         "tier": 2,
-        "label": "Senegal bichir"
+        "ncbi_taxid": 55291
       }
     ],
     "reptiles": [
       {
-        "taxid": 28377,
         "tier": 1,
-        "label": "Green anole"
+        "ncbi_taxid": 28377
       },
       {
-        "taxid": 8479,
         "tier": 1,
-        "label": "Painted turtle"
+        "ncbi_taxid": 8479
       },
       {
-        "taxid": 8496,
         "tier": 2,
-        "label": "American alligator"
+        "ncbi_taxid": 8496
       },
       {
-        "taxid": 176946,
         "tier": 2,
-        "label": "Burmese python"
+        "ncbi_taxid": 176946
       },
       {
-        "taxid": 8508,
         "tier": 2,
-        "label": "Tuatara"
+        "ncbi_taxid": 8508
       },
       {
-        "taxid": 8469,
         "tier": 2,
-        "label": "Green sea turtle"
+        "ncbi_taxid": 8469
       }
     ],
     "amphibians": [
       {
-        "taxid": 8364,
         "tier": 1,
-        "label": "Western clawed frog"
+        "ncbi_taxid": 8364
       },
       {
-        "taxid": 8296,
         "tier": 1,
-        "label": "Axolotl"
+        "ncbi_taxid": 8296
       },
       {
-        "taxid": 8355,
         "tier": 2,
-        "label": "African clawed frog"
+        "ncbi_taxid": 8355
       },
       {
-        "taxid": 8407,
         "tier": 2,
-        "label": "Common frog"
+        "ncbi_taxid": 8407
       },
       {
-        "taxid": 8319,
         "tier": 2,
-        "label": "Iberian ribbed newt"
+        "ncbi_taxid": 8319
       },
       {
-        "taxid": 8386,
         "tier": 2,
-        "label": "Cane toad"
+        "ncbi_taxid": 8386
       }
     ],
     "other-fishes": [
       {
-        "taxid": 7757,
         "tier": 1,
-        "label": "Sea lamprey"
+        "ncbi_taxid": 7757
       },
       {
-        "taxid": 7897,
         "tier": 1,
-        "label": "African coelacanth"
+        "ncbi_taxid": 7897
       },
       {
-        "taxid": 7782,
         "tier": 2,
-        "label": "Little skate"
+        "ncbi_taxid": 7782
       },
       {
-        "taxid": 7868,
         "tier": 2,
-        "label": "Elephant shark"
+        "ncbi_taxid": 7868
       },
       {
-        "taxid": 7892,
         "tier": 2,
-        "label": "Australian lungfish"
+        "ncbi_taxid": 7892
       },
       {
-        "taxid": 259920,
         "tier": 2,
-        "label": "Whale shark"
+        "ncbi_taxid": 259920
       },
       {
-        "taxid": 13397,
         "tier": 2,
-        "label": "Great white shark"
+        "ncbi_taxid": 13397
       }
     ],
     "lepidoptera": [
       {
-        "taxid": 7091,
         "tier": 1,
-        "label": "Silkworm"
+        "ncbi_taxid": 7091
       },
       {
-        "taxid": 13037,
         "tier": 1,
-        "label": "Monarch butterfly"
+        "ncbi_taxid": 13037
       },
       {
-        "taxid": 34740,
         "tier": 2,
-        "label": "Postman butterfly"
+        "ncbi_taxid": 34740
       },
       {
-        "taxid": 7130,
         "tier": 2,
-        "label": "Tobacco hornworm"
+        "ncbi_taxid": 7130
       },
       {
-        "taxid": 171605,
         "tier": 2,
-        "label": "Painted lady"
+        "ncbi_taxid": 171605
       },
       {
-        "taxid": 7108,
         "tier": 2,
-        "label": "Fall armyworm"
+        "ncbi_taxid": 7108
       }
     ],
     "diptera": [
       {
-        "taxid": 7227,
         "tier": 1,
-        "label": "Fruit fly"
+        "ncbi_taxid": 7227
       },
       {
-        "taxid": 7159,
         "tier": 1,
-        "label": "Yellow fever mosquito"
+        "ncbi_taxid": 7159
       },
       {
-        "taxid": 7165,
         "tier": 2,
-        "label": "African malaria mosquito"
+        "ncbi_taxid": 7165
       },
       {
-        "taxid": 7370,
         "tier": 2,
-        "label": "Housefly"
+        "ncbi_taxid": 7370
       },
       {
-        "taxid": 7245,
         "tier": 2,
-        "label": "African fruit fly"
+        "ncbi_taxid": 7245
       },
       {
-        "taxid": 343691,
         "tier": 2,
-        "label": "Black soldier fly"
+        "ncbi_taxid": 343691
       }
     ],
     "hymenoptera": [
       {
-        "taxid": 7460,
         "tier": 1,
-        "label": "Western honey bee"
+        "ncbi_taxid": 7460
       },
       {
-        "taxid": 1086592,
         "tier": 1,
-        "label": "Iberian desert ant"
+        "ncbi_taxid": 1086592
       },
       {
-        "taxid": 7425,
         "tier": 2,
-        "label": "Jewel wasp"
+        "ncbi_taxid": 7425
       },
       {
-        "taxid": 1437190,
         "tier": 2,
-        "label": "Red mason bee"
+        "ncbi_taxid": 1437190
       },
       {
-        "taxid": 30195,
         "tier": 2,
-        "label": "Buff-tailed bumblebee"
+        "ncbi_taxid": 30195
       },
       {
-        "taxid": 13686,
         "tier": 2,
-        "label": "Red imported fire ant"
+        "ncbi_taxid": 13686
       }
     ],
     "coleoptera": [
       {
-        "taxid": 7070,
         "tier": 1,
-        "label": "Red flour beetle"
+        "ncbi_taxid": 7070
       },
       {
-        "taxid": 7539,
         "tier": 1,
-        "label": "Colorado potato beetle"
+        "ncbi_taxid": 7539
       },
       {
-        "taxid": 115357,
         "tier": 2,
-        "label": "Harlequin ladybird"
+        "ncbi_taxid": 115357
       },
       {
-        "taxid": 77166,
         "tier": 2,
-        "label": "Mountain pine beetle"
+        "ncbi_taxid": 77166
       },
       {
-        "taxid": 7067,
         "tier": 2,
-        "label": "Mealworm beetle"
+        "ncbi_taxid": 7067
       }
     ],
     "hemiptera": [
       {
-        "taxid": 7029,
         "tier": 1,
-        "label": "Pea aphid"
+        "ncbi_taxid": 7029
       },
       {
-        "taxid": 7038,
         "tier": 1,
-        "label": "Sweetpotato whitefly"
+        "ncbi_taxid": 7038
       },
       {
-        "taxid": 13164,
         "tier": 2,
-        "label": "Green peach aphid"
+        "ncbi_taxid": 13164
       },
       {
-        "taxid": 108931,
         "tier": 2,
-        "label": "Brown planthopper"
+        "ncbi_taxid": 108931
       },
       {
-        "taxid": 286706,
         "tier": 2,
-        "label": "Brown marmorated stink bug"
+        "ncbi_taxid": 286706
       },
       {
-        "taxid": 79782,
         "tier": 2,
-        "label": "Bed bug"
+        "ncbi_taxid": 79782
       }
     ],
     "other-hexapods": [
       {
-        "taxid": 7004,
         "tier": 1,
-        "label": "Migratory locust"
+        "ncbi_taxid": 7004
       },
       {
-        "taxid": 6999,
         "tier": 1,
-        "label": "Two-spotted cricket"
+        "ncbi_taxid": 6999
       },
       {
-        "taxid": 6973,
         "tier": 2,
-        "label": "German cockroach"
+        "ncbi_taxid": 6973
       },
       {
-        "taxid": 158441,
         "tier": 2,
-        "label": "White springtail"
+        "ncbi_taxid": 158441
       },
       {
-        "taxid": 197161,
         "tier": 2,
-        "label": "Blue-tailed damselfly"
+        "ncbi_taxid": 197161
       },
       {
-        "taxid": 136037,
         "tier": 2,
-        "label": "Dampwood termite"
+        "ncbi_taxid": 136037
       }
     ],
     "crustaceans": [
       {
-        "taxid": 6669,
         "tier": 1,
-        "label": "Water flea"
+        "ncbi_taxid": 6669
       },
       {
-        "taxid": 6689,
         "tier": 1,
-        "label": "Whiteleg shrimp"
+        "ncbi_taxid": 6689
       },
       {
-        "taxid": 6706,
         "tier": 2,
-        "label": "American lobster"
+        "ncbi_taxid": 6706
       },
       {
-        "taxid": 95602,
         "tier": 2,
-        "label": "Chinese mitten crab"
+        "ncbi_taxid": 95602
       },
       {
-        "taxid": 317513,
         "tier": 2,
-        "label": "Hawaiian amphipod"
+        "ncbi_taxid": 317513
       },
       {
-        "taxid": 35525,
         "tier": 2,
-        "label": "Large water flea"
+        "ncbi_taxid": 35525
       }
     ],
     "other-arthropods": [
       {
-        "taxid": 6945,
         "tier": 1,
-        "label": "Blacklegged tick"
+        "ncbi_taxid": 6945
       },
       {
-        "taxid": 32264,
         "tier": 1,
-        "label": "Two-spotted spider mite"
+        "ncbi_taxid": 32264
       },
       {
-        "taxid": 114398,
         "tier": 2,
-        "label": "Common house spider"
+        "ncbi_taxid": 114398
       },
       {
-        "taxid": 6850,
         "tier": 2,
-        "label": "Atlantic horseshoe crab"
+        "ncbi_taxid": 6850
       },
       {
-        "taxid": 126957,
         "tier": 2,
-        "label": "Sea centipede"
+        "ncbi_taxid": 126957
       }
     ],
     "mollusks": [
       {
-        "taxid": 29159,
         "tier": 1,
-        "label": "Pacific oyster"
+        "ncbi_taxid": 29159
       },
       {
-        "taxid": 37653,
         "tier": 1,
-        "label": "California two-spot octopus"
+        "ncbi_taxid": 37653
       },
       {
-        "taxid": 6500,
         "tier": 2,
-        "label": "California sea hare"
+        "ncbi_taxid": 6500
       },
       {
-        "taxid": 6550,
         "tier": 2,
-        "label": "Blue mussel"
+        "ncbi_taxid": 6550
       },
       {
-        "taxid": 6579,
         "tier": 2,
-        "label": "King scallop"
+        "ncbi_taxid": 6579
       },
       {
-        "taxid": 6613,
         "tier": 2,
-        "label": "Hawaiian bobtail squid"
+        "ncbi_taxid": 6613
       }
     ],
     "nematodes": [
       {
-        "taxid": 6239,
         "tier": 1,
-        "label": "C. elegans"
+        "ncbi_taxid": 6239
       },
       {
-        "taxid": 54126,
         "tier": 1,
-        "label": "Beetle-associated roundworm"
+        "ncbi_taxid": 54126
       },
       {
-        "taxid": 6238,
         "tier": 2,
-        "label": "C. briggsae"
+        "ncbi_taxid": 6238
       },
       {
-        "taxid": 6306,
         "tier": 2,
-        "label": "Southern root-knot nematode"
+        "ncbi_taxid": 6306
       },
       {
-        "taxid": 51029,
         "tier": 2,
-        "label": "Soybean cyst nematode"
+        "ncbi_taxid": 51029
       }
     ],
     "flatworms": [
       {
-        "taxid": 79327,
         "tier": 1,
-        "label": "Mediterranean planarian"
+        "ncbi_taxid": 79327
       },
       {
-        "taxid": 282301,
         "tier": 1,
-        "label": "Marine flatworm"
+        "ncbi_taxid": 282301
       },
       {
-        "taxid": 6161,
         "tier": 2,
-        "label": "Japanese planarian"
+        "ncbi_taxid": 6161
       },
       {
-        "taxid": 6183,
         "tier": 2,
-        "label": "Blood fluke"
+        "ncbi_taxid": 6183
       },
       {
-        "taxid": 6211,
         "tier": 2,
-        "label": "Fox tapeworm"
+        "ncbi_taxid": 6211
       }
     ],
     "cnidarians": [
       {
-        "taxid": 6100,
         "tier": 1,
-        "label": "Crystal jelly"
+        "ncbi_taxid": 6100
       },
       {
-        "taxid": 45351,
         "tier": 1,
-        "label": "Starlet sea anemone"
+        "ncbi_taxid": 45351
       },
       {
-        "taxid": 6087,
         "tier": 2,
-        "label": "Freshwater hydra"
+        "ncbi_taxid": 6087
       },
       {
-        "taxid": 45264,
         "tier": 2,
-        "label": "Staghorn coral"
+        "ncbi_taxid": 45264
       },
       {
-        "taxid": 6145,
         "tier": 2,
-        "label": "Moon jelly"
+        "ncbi_taxid": 6145
       }
     ],
     "other-invertebrates": [
       {
-        "taxid": 7668,
         "tier": 1,
-        "label": "Purple sea urchin"
+        "ncbi_taxid": 7668
       },
       {
-        "taxid": 7719,
         "tier": 1,
-        "label": "Sea squirt"
+        "ncbi_taxid": 7719
       },
       {
-        "taxid": 6359,
         "tier": 2,
-        "label": "Marine ragworm"
+        "ncbi_taxid": 6359
       },
       {
-        "taxid": 400682,
         "tier": 2,
-        "label": "Reef sponge"
+        "ncbi_taxid": 400682
       },
       {
-        "taxid": 7739,
         "tier": 2,
-        "label": "Florida lancelet"
+        "ncbi_taxid": 7739
       },
       {
-        "taxid": 6412,
         "tier": 2,
-        "label": "Freshwater leech"
+        "ncbi_taxid": 6412
       }
     ],
     "grasses": [
       {
-        "taxid": 4577,
         "tier": 1,
-        "label": "Maize (corn)"
+        "ncbi_taxid": 4577
       },
       {
-        "taxid": 4530,
         "tier": 1,
-        "label": "Rice"
+        "ncbi_taxid": 4530
       },
       {
-        "taxid": 4558,
         "tier": 2,
-        "label": "Sorghum"
+        "ncbi_taxid": 4558
       },
       {
-        "taxid": 4565,
         "tier": 2,
-        "label": "Bread wheat"
+        "ncbi_taxid": 4565
       },
       {
-        "taxid": 15368,
         "tier": 2,
-        "label": "Brachypodium"
+        "ncbi_taxid": 15368
       },
       {
-        "taxid": 4513,
         "tier": 2,
-        "label": "Barley"
+        "ncbi_taxid": 4513
       },
       {
-        "taxid": 4547,
         "tier": 2,
-        "label": "Sugarcane"
+        "ncbi_taxid": 4547
       },
       {
-        "taxid": 4556,
         "tier": 2,
-        "label": "Green foxtail"
+        "ncbi_taxid": 4556
       },
       {
-        "taxid": 62337,
         "tier": 2,
-        "label": "Chinese silver grass"
+        "ncbi_taxid": 62337
       }
     ],
     "other-monocots": [
       {
-        "taxid": 51953,
         "tier": 1,
-        "label": "Oil palm"
+        "ncbi_taxid": 51953
       },
       {
-        "taxid": 4641,
         "tier": 1,
-        "label": "Banana"
+        "ncbi_taxid": 4641
       },
       {
-        "taxid": 4686,
         "tier": 2,
-        "label": "Asparagus"
+        "ncbi_taxid": 4686
       },
       {
-        "taxid": 4615,
         "tier": 2,
-        "label": "Pineapple"
+        "ncbi_taxid": 4615
       },
       {
-        "taxid": 29656,
         "tier": 2,
-        "label": "Giant duckweed"
+        "ncbi_taxid": 29656
       },
       {
-        "taxid": 4679,
         "tier": 2,
-        "label": "Onion"
+        "ncbi_taxid": 4679
       },
       {
-        "taxid": 78828,
         "tier": 2,
-        "label": "Moth orchid"
+        "ncbi_taxid": 78828
       },
       {
-        "taxid": 29655,
         "tier": 2,
-        "label": "Eelgrass"
+        "ncbi_taxid": 29655
       }
     ],
     "legumes": [
       {
-        "taxid": 3847,
         "tier": 1,
-        "label": "Soybean"
+        "ncbi_taxid": 3847
       },
       {
-        "taxid": 3885,
         "tier": 1,
-        "label": "Common bean"
+        "ncbi_taxid": 3885
       },
       {
-        "taxid": 3880,
         "tier": 2,
-        "label": "Barrel medic"
+        "ncbi_taxid": 3880
       },
       {
-        "taxid": 34305,
         "tier": 2,
-        "label": "Japanese trefoil"
+        "ncbi_taxid": 34305
       },
       {
-        "taxid": 3888,
         "tier": 2,
-        "label": "Pea",
-        "alias": "Pisum sativum"
+        "alias": "Pisum sativum",
+        "ncbi_taxid": 3888
       },
       {
-        "taxid": 3827,
         "tier": 2,
-        "label": "Chickpea"
+        "ncbi_taxid": 3827
       },
       {
-        "taxid": 3818,
         "tier": 2,
-        "label": "Peanut"
+        "ncbi_taxid": 3818
       },
       {
-        "taxid": 3864,
         "tier": 2,
-        "label": "Lentil"
+        "ncbi_taxid": 3864
       }
     ],
     "mustards": [
       {
-        "taxid": 3702,
         "tier": 1,
-        "label": "Arabidopsis (thale cress)"
+        "ncbi_taxid": 3702
       },
       {
-        "taxid": 3708,
         "tier": 1,
-        "label": "Rapeseed (canola)"
+        "ncbi_taxid": 3708
       },
       {
-        "taxid": 59689,
         "tier": 2,
-        "label": "Lyreleaf rockcress"
+        "ncbi_taxid": 59689
       },
       {
-        "taxid": 81985,
         "tier": 2,
-        "label": "Red shepherd’s purse"
+        "ncbi_taxid": 81985
       },
       {
-        "taxid": 3712,
         "tier": 2,
-        "label": "Cabbage"
+        "ncbi_taxid": 3712
       },
       {
-        "taxid": 3711,
         "tier": 2,
-        "label": "Turnip"
+        "ncbi_taxid": 3711
       },
       {
-        "taxid": 3726,
         "tier": 2,
-        "label": "Radish"
+        "ncbi_taxid": 3726
       }
     ],
     "roses": [
       {
-        "taxid": 3760,
         "tier": 1,
-        "label": "Peach"
+        "ncbi_taxid": 3760
       },
       {
-        "taxid": 3750,
         "tier": 1,
-        "label": "Apple"
+        "ncbi_taxid": 3750
       },
       {
-        "taxid": 57918,
         "tier": 2,
-        "label": "Woodland strawberry"
+        "ncbi_taxid": 57918
       },
       {
-        "taxid": 3755,
         "tier": 2,
-        "label": "Almond"
+        "ncbi_taxid": 3755
       },
       {
-        "taxid": 74649,
         "tier": 2,
-        "label": "China rose"
+        "ncbi_taxid": 74649
       },
       {
-        "taxid": 23211,
         "tier": 2,
-        "label": "European pear"
+        "ncbi_taxid": 23211
       },
       {
-        "taxid": 42229,
         "tier": 2,
-        "label": "Sweet cherry"
+        "ncbi_taxid": 42229
       }
     ],
     "other-rosids": [
       {
-        "taxid": 3694,
         "tier": 1,
-        "label": "Black cottonwood"
+        "ncbi_taxid": 3694
       },
       {
-        "taxid": 3635,
         "tier": 1,
-        "label": "Upland cotton"
+        "ncbi_taxid": 3635
       },
       {
-        "taxid": 51240,
         "tier": 2,
-        "label": "English walnut"
+        "ncbi_taxid": 51240
       },
       {
-        "taxid": 29760,
         "tier": 2,
-        "label": "Wine grape"
+        "ncbi_taxid": 29760
       },
       {
-        "taxid": 3512,
         "tier": 2,
-        "label": "Red oak"
+        "ncbi_taxid": 3512
       },
       {
-        "taxid": 3983,
         "tier": 2,
-        "label": "Cassava"
+        "ncbi_taxid": 3983
       },
       {
-        "taxid": 3641,
         "tier": 2,
-        "label": "Cacao"
+        "ncbi_taxid": 3641
       },
       {
-        "taxid": 4024,
         "tier": 2,
-        "label": "Sugar maple"
+        "ncbi_taxid": 4024
       }
     ],
     "nightshades": [
       {
-        "taxid": 4081,
         "tier": 1,
-        "label": "Tomato"
+        "ncbi_taxid": 4081
       },
       {
-        "taxid": 4097,
         "tier": 1,
-        "label": "Tobacco"
+        "ncbi_taxid": 4097
       },
       {
-        "taxid": 4113,
         "tier": 2,
-        "label": "Potato"
+        "ncbi_taxid": 4113
       },
       {
-        "taxid": 4100,
         "tier": 2,
-        "label": "N. benthamiana"
+        "ncbi_taxid": 4100
       },
       {
-        "taxid": 4072,
         "tier": 2,
-        "label": "Pepper"
+        "ncbi_taxid": 4072
       },
       {
-        "taxid": 4111,
         "tier": 2,
-        "label": "Eggplant"
+        "ncbi_taxid": 4111
       },
       {
-        "taxid": 4096,
         "tier": 2,
-        "label": "Woodland tobacco"
+        "ncbi_taxid": 4096
       }
     ],
     "daisies": [
       {
-        "taxid": 4232,
         "tier": 1,
-        "label": "Sunflower"
+        "ncbi_taxid": 4232
       },
       {
-        "taxid": 4236,
         "tier": 1,
-        "label": "Lettuce"
+        "ncbi_taxid": 4236
       },
       {
-        "taxid": 4265,
         "tier": 2,
-        "label": "Cardoon (artichoke)"
+        "ncbi_taxid": 4265
       },
       {
-        "taxid": 35608,
         "tier": 2,
-        "label": "Sweet wormwood"
+        "ncbi_taxid": 35608
       },
       {
-        "taxid": 13427,
         "tier": 2,
-        "label": "Chicory"
+        "ncbi_taxid": 13427
       },
       {
-        "taxid": 4222,
         "tier": 2,
-        "label": "Safflower"
+        "ncbi_taxid": 4222
       }
     ],
     "other-asterids": [
       {
-        "taxid": 13443,
         "tier": 1,
-        "label": "Arabica coffee"
+        "ncbi_taxid": 13443
       },
       {
-        "taxid": 4155,
         "tier": 1,
-        "label": "Yellow monkeyflower"
+        "ncbi_taxid": 4155
       },
       {
-        "taxid": 4146,
         "tier": 2,
-        "label": "Olive"
+        "ncbi_taxid": 4146
       },
       {
-        "taxid": 4039,
         "tier": 2,
-        "label": "Carrot"
+        "ncbi_taxid": 4039
       },
       {
-        "taxid": 229202,
         "tier": 2,
-        "label": "Darrow’s blueberry"
+        "ncbi_taxid": 229202
       },
       {
-        "taxid": 4151,
         "tier": 2,
-        "label": "Snapdragon"
+        "ncbi_taxid": 4151
       },
       {
-        "taxid": 4442,
         "tier": 2,
-        "label": "Tea"
+        "ncbi_taxid": 4442
       }
     ],
     "other-eudicots": [
       {
-        "taxid": 3562,
         "tier": 1,
-        "label": "Spinach"
+        "ncbi_taxid": 3562
       },
       {
-        "taxid": 3467,
         "tier": 1,
-        "label": "California poppy"
+        "ncbi_taxid": 3467
       },
       {
-        "taxid": 161934,
         "tier": 2,
-        "label": "Beet"
+        "ncbi_taxid": 161934
       },
       {
-        "taxid": 63459,
         "tier": 2,
-        "label": "Quinoa"
+        "ncbi_taxid": 63459
       },
       {
-        "taxid": 218851,
         "tier": 2,
-        "label": "Colorado blue columbine"
+        "ncbi_taxid": 218851
       },
       {
-        "taxid": 4432,
         "tier": 2,
-        "label": "Sacred lotus"
+        "ncbi_taxid": 4432
       },
       {
-        "taxid": 3617,
         "tier": 2,
-        "label": "Buckwheat"
+        "ncbi_taxid": 3617
       }
     ],
     "other-angiosperms": [
       {
-        "taxid": 210225,
         "tier": 1,
-        "label": "Blue water lily"
+        "ncbi_taxid": 210225
       },
       {
-        "taxid": 13333,
         "tier": 1,
-        "label": "Amborella"
+        "ncbi_taxid": 13333
       },
       {
-        "taxid": 337465,
         "tier": 2,
-        "label": "Stout camphor tree",
-        "alias": "Cinnamomum kanehirae"
+        "alias": "Cinnamomum kanehirae",
+        "ncbi_taxid": 337465
       },
       {
-        "taxid": 3435,
         "tier": 2,
-        "label": "Avocado"
+        "ncbi_taxid": 3435
       },
       {
-        "taxid": 13216,
         "tier": 2,
-        "label": "Black pepper"
+        "ncbi_taxid": 13216
       },
       {
-        "taxid": 3414,
         "tier": 2,
-        "label": "Chinese tulip tree"
+        "ncbi_taxid": 3414
       }
     ],
     "bryophytes": [
       {
-        "taxid": 3218,
         "tier": 1,
-        "label": "Physcomitrium (moss)"
+        "ncbi_taxid": 3218
       },
       {
-        "taxid": 3197,
         "tier": 1,
-        "label": "Marchantia (liverwort)"
+        "ncbi_taxid": 3197
       },
       {
-        "taxid": 3225,
         "tier": 2,
-        "label": "Purple moss"
+        "ncbi_taxid": 3225
       },
       {
-        "taxid": 53036,
         "tier": 2,
-        "label": "Peat moss"
+        "ncbi_taxid": 53036
       },
       {
-        "taxid": 41834,
         "tier": 2,
-        "label": "Field hornwort"
+        "ncbi_taxid": 41834
       }
     ],
     "ferns-lycophytes": [
       {
-        "taxid": 88036,
         "tier": 1,
-        "label": "Selaginella (spikemoss)"
+        "ncbi_taxid": 88036
       },
       {
-        "taxid": 49495,
         "tier": 1,
-        "label": "C-Fern"
+        "ncbi_taxid": 49495
       },
       {
-        "taxid": 84609,
         "tier": 2,
-        "label": "Water fern"
+        "ncbi_taxid": 84609
       },
       {
-        "taxid": 32188,
         "tier": 2,
-        "label": "Floating fern"
+        "ncbi_taxid": 32188
       },
       {
-        "taxid": 13818,
         "tier": 2,
-        "label": "Maidenhair fern"
+        "ncbi_taxid": 13818
       },
       {
-        "taxid": 99432,
         "tier": 2,
-        "label": "Taiwan quillwort"
+        "ncbi_taxid": 99432
       }
     ],
     "gymnosperms": [
       {
-        "taxid": 3329,
         "tier": 1,
-        "label": "Norway spruce"
+        "ncbi_taxid": 3329
       },
       {
-        "taxid": 3352,
         "tier": 1,
-        "label": "Loblolly pine"
+        "ncbi_taxid": 3352
       },
       {
-        "taxid": 3311,
         "tier": 2,
-        "label": "Ginkgo"
+        "ncbi_taxid": 3311
       },
       {
-        "taxid": 99814,
         "tier": 2,
-        "label": "Giant sequoia"
+        "ncbi_taxid": 99814
       },
       {
-        "taxid": 29808,
         "tier": 2,
-        "label": "Chinese yew"
+        "ncbi_taxid": 29808
       },
       {
-        "taxid": 123604,
         "tier": 2,
-        "label": "Panzhihua cycad"
+        "ncbi_taxid": 123604
       }
     ],
     "green-algae": [
       {
-        "taxid": 3055,
         "tier": 1,
-        "label": "Chlamydomonas"
+        "ncbi_taxid": 3055
       },
       {
-        "taxid": 70448,
         "tier": 1,
-        "label": "Ostreococcus"
+        "ncbi_taxid": 70448
       },
       {
-        "taxid": 41875,
         "tier": 2,
-        "label": "Bathycoccus"
+        "ncbi_taxid": 41875
       },
       {
-        "taxid": 105231,
         "tier": 2,
-        "label": "Klebsormidium"
+        "ncbi_taxid": 105231
       },
       {
-        "taxid": 3067,
         "tier": 2,
-        "label": "Volvox"
+        "ncbi_taxid": 3067
       },
       {
-        "taxid": 3077,
         "tier": 2,
-        "label": "Chlorella"
+        "ncbi_taxid": 3077
       },
       {
-        "taxid": 498180,
         "tier": 2,
-        "label": "Sea lettuce"
+        "ncbi_taxid": 498180
       }
     ],
     "budding-yeasts": [
       {
-        "taxid": 4932,
         "tier": 1,
-        "label": "Baker’s yeast"
+        "ncbi_taxid": 4932
       },
       {
-        "taxid": 460519,
         "tier": 1,
-        "label": "Pichia yeast"
+        "ncbi_taxid": 460519
       },
       {
-        "taxid": 1080349,
         "tier": 2,
-        "label": "Lager yeast ancestor"
+        "ncbi_taxid": 1080349
       },
       {
-        "taxid": 28985,
         "tier": 2,
-        "label": "Milk yeast"
+        "ncbi_taxid": 28985
       },
       {
-        "taxid": 4952,
         "tier": 2,
-        "label": "Oil-accumulating yeast"
+        "ncbi_taxid": 4952
       },
       {
-        "taxid": 5476,
         "tier": 2,
-        "label": "C. albicans"
+        "ncbi_taxid": 5476
       }
     ],
     "sordariomycetes": [
       {
-        "taxid": 5141,
         "tier": 1,
-        "label": "Red bread mold"
+        "ncbi_taxid": 5141
       },
       {
-        "taxid": 51453,
         "tier": 1,
-        "label": "T. reesei"
+        "ncbi_taxid": 51453
       },
       {
-        "taxid": 5147,
         "tier": 2,
-        "label": "Sordaria"
+        "ncbi_taxid": 5147
       },
       {
-        "taxid": 5518,
         "tier": 2,
-        "label": "Fusarium head blight fungus"
+        "ncbi_taxid": 5518
       },
       {
-        "taxid": 318829,
         "tier": 2,
-        "label": "Rice blast fungus",
-        "alias": "Magnaporthe oryzae"
+        "alias": "Magnaporthe oryzae",
+        "ncbi_taxid": 318829
       },
       {
-        "taxid": 38033,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 38033
       }
     ],
     "eurotiomycetes": [
       {
-        "taxid": 162425,
         "tier": 1,
-        "label": "A. nidulans"
+        "ncbi_taxid": 162425
       },
       {
-        "taxid": 5062,
         "tier": 1,
-        "label": "Koji mold"
+        "ncbi_taxid": 5062
       },
       {
-        "taxid": 5061,
         "tier": 2,
-        "label": "Black aspergillus"
+        "ncbi_taxid": 5061
       },
       {
-        "taxid": 5082,
         "tier": 2,
-        "label": "Blue cheese mold"
+        "ncbi_taxid": 5082
       },
       {
-        "taxid": 1108849,
-        "tier": 2
-      },
-      {
-        "taxid": 5098,
         "tier": 2,
-        "label": "Red rice mold"
+        "ncbi_taxid": 1108849
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 5098
       }
     ],
     "dothideomycetes": [
       {
-        "taxid": 1047171,
         "tier": 1,
-        "label": "Wheat leaf blotch fungus"
+        "ncbi_taxid": 1047171
       },
       {
-        "taxid": 5599,
         "tier": 1,
-        "label": "Alternaria mold"
+        "ncbi_taxid": 5599
       },
       {
-        "taxid": 5025,
         "tier": 2,
-        "label": "Apple scab fungus"
+        "ncbi_taxid": 5025
       },
       {
-        "taxid": 29917,
-        "tier": 2
-      },
-      {
-        "taxid": 5580,
         "tier": 2,
-        "label": "Black yeast"
+        "ncbi_taxid": 29917
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 5580
       }
     ],
     "other-ascomycetes": [
       {
-        "taxid": 4896,
         "tier": 1,
-        "label": "Fission yeast"
+        "ncbi_taxid": 4896
       },
       {
-        "taxid": 40559,
         "tier": 1,
-        "label": "Gray mold"
+        "ncbi_taxid": 40559
       },
       {
-        "taxid": 39416,
         "tier": 2,
-        "label": "Black truffle"
+        "ncbi_taxid": 39416
       },
       {
-        "taxid": 39407,
         "tier": 2,
-        "label": "Common morel"
+        "ncbi_taxid": 39407
       },
       {
-        "taxid": 34373,
         "tier": 2,
-        "label": "Grass powdery mildew"
+        "ncbi_taxid": 34373
       },
       {
-        "taxid": 5180,
         "tier": 2,
-        "label": "White mold"
+        "ncbi_taxid": 5180
       }
     ],
     "agaricomycotina": [
       {
-        "taxid": 5341,
         "tier": 1,
-        "label": "Button mushroom"
+        "ncbi_taxid": 5341
       },
       {
-        "taxid": 5353,
         "tier": 1,
-        "label": "Shiitake"
+        "ncbi_taxid": 5353
       },
       {
-        "taxid": 5346,
         "tier": 2,
-        "label": "Inky cap"
+        "ncbi_taxid": 5346
       },
       {
-        "taxid": 5322,
         "tier": 2,
-        "label": "Oyster mushroom"
+        "ncbi_taxid": 5322
       },
       {
-        "taxid": 5334,
         "tier": 2,
-        "label": "Split gill"
+        "ncbi_taxid": 5334
       },
       {
-        "taxid": 153919,
-        "tier": 2
-      },
-      {
-        "taxid": 153505,
         "tier": 2,
-        "label": "Lilac bonnet"
+        "ncbi_taxid": 153919
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 153505
       }
     ],
     "other-basidiomycetes": [
       {
-        "taxid": 5286,
         "tier": 1,
-        "label": "Red yeast"
+        "ncbi_taxid": 5286
       },
       {
-        "taxid": 5270,
         "tier": 1,
-        "label": "Corn smut",
-        "alias": "Ustilago maydis"
+        "alias": "Ustilago maydis",
+        "ncbi_taxid": 5270
       },
       {
-        "taxid": 5297,
         "tier": 2,
-        "label": "Stem rust"
+        "ncbi_taxid": 5297
       },
       {
-        "taxid": 203908,
         "tier": 2,
-        "label": "Poplar leaf rust"
+        "ncbi_taxid": 203908
       },
       {
-        "taxid": 76773,
         "tier": 2,
-        "label": "Skin yeast"
+        "ncbi_taxid": 76773
       },
       {
-        "taxid": 27350,
         "tier": 2,
-        "label": "Stripe rust"
+        "ncbi_taxid": 27350
       }
     ],
     "other-fungi": [
       {
-        "taxid": 588596,
         "tier": 1,
-        "label": "Mycorrhizal root fungus"
+        "ncbi_taxid": 588596
       },
       {
-        "taxid": 4846,
         "tier": 1,
-        "label": "Black bread mold"
+        "ncbi_taxid": 4846
       },
       {
-        "taxid": 36080,
         "tier": 2,
-        "label": "Pin mold"
+        "ncbi_taxid": 36080
       },
       {
-        "taxid": 28583,
         "tier": 2,
-        "label": "Aquatic fungus"
+        "ncbi_taxid": 28583
       },
       {
-        "taxid": 6035,
         "tier": 2,
-        "label": "Microsporidian"
+        "ncbi_taxid": 6035
       }
     ],
     "stramenopiles": [
       {
-        "taxid": 35128,
         "tier": 1,
-        "label": "Thalassiosira (diatom)"
+        "ncbi_taxid": 35128
       },
       {
-        "taxid": 2850,
         "tier": 1,
-        "label": "Phaeodactylum (diatom)"
+        "ncbi_taxid": 2850
       },
       {
-        "taxid": 2880,
         "tier": 2,
-        "label": "Ectocarpus (brown alga)"
+        "ncbi_taxid": 2880
       },
       {
-        "taxid": 88149,
         "tier": 2,
-        "label": "Japanese kelp"
+        "ncbi_taxid": 88149
       },
       {
-        "taxid": 4787,
         "tier": 2,
-        "label": "Potato late blight oomycete"
+        "ncbi_taxid": 4787
       }
     ],
     "alveolates": [
       {
-        "taxid": 5911,
         "tier": 1,
-        "label": "Tetrahymena"
+        "ncbi_taxid": 5911
       },
       {
-        "taxid": 5833,
         "tier": 1,
-        "label": "P. falciparum"
+        "ncbi_taxid": 5833
       },
       {
-        "taxid": 5888,
         "tier": 2,
-        "label": "Paramecium"
+        "ncbi_taxid": 5888
       },
       {
-        "taxid": 5811,
         "tier": 2,
-        "label": "T. gondii"
+        "ncbi_taxid": 5811
       },
       {
-        "taxid": 2499525,
         "tier": 2,
-        "label": "Coral symbiont"
+        "ncbi_taxid": 2499525
       },
       {
-        "taxid": 1172189,
         "tier": 2,
-        "label": "Oxytricha"
+        "ncbi_taxid": 1172189
       }
     ],
     "discoba": [
       {
-        "taxid": 3039,
         "tier": 1,
-        "label": "Euglena"
+        "ncbi_taxid": 3039
       },
       {
-        "taxid": 5691,
         "tier": 1,
-        "label": "T. brucei"
+        "ncbi_taxid": 5691
       },
       {
-        "taxid": 5762,
         "tier": 2,
-        "label": "Naegleria"
+        "ncbi_taxid": 5762
       },
       {
-        "taxid": 5664,
         "tier": 2,
-        "label": "L. major"
+        "ncbi_taxid": 5664
       },
       {
-        "taxid": 75058,
         "tier": 2,
-        "label": "Bodo"
+        "ncbi_taxid": 75058
       },
       {
-        "taxid": 91374,
         "tier": 2,
-        "label": "Diplonema"
+        "ncbi_taxid": 91374
       }
     ],
     "other-eukaryotes": [
       {
-        "taxid": 44689,
         "tier": 1,
-        "label": "Social amoeba"
+        "ncbi_taxid": 44689
       },
       {
-        "taxid": 860625,
         "tier": 1,
-        "label": "Chondria (red alga)"
+        "ncbi_taxid": 860625
       },
       {
-        "taxid": 945030,
         "tier": 2,
-        "label": "Digenea (red alga)"
+        "ncbi_taxid": 945030
       },
       {
-        "taxid": 45157,
         "tier": 2,
-        "label": "Cyanidioschyzon (red alga)"
+        "ncbi_taxid": 45157
       },
       {
-        "taxid": 5791,
         "tier": 2,
-        "label": "Slime mold",
-        "alias": "Physarum polycephalum"
+        "alias": "Physarum polycephalum",
+        "ncbi_taxid": 5791
       },
       {
-        "taxid": 2903,
         "tier": 2,
-        "label": "Chalk-forming plankton"
+        "ncbi_taxid": 2903
       }
     ],
     "hyphomicrobiales": [
       {
-        "taxid": 382,
         "tier": 1,
-        "label": "Alfalfa rhizobium"
+        "ncbi_taxid": 382
       },
       {
-        "taxid": 1355477,
         "tier": 1,
-        "label": "Soybean rhizobium"
+        "ncbi_taxid": 1355477
       },
       {
-        "taxid": 384,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 384
       },
       {
-        "taxid": 358,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 358
       },
       {
-        "taxid": 2066070,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2066070
       },
       {
-        "taxid": 408,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 408
       }
     ],
     "other-alpha": [
       {
-        "taxid": 155892,
         "tier": 1,
-        "label": "Caulobacter"
+        "ncbi_taxid": 155892
       },
       {
-        "taxid": 1061,
         "tier": 1,
-        "label": "R. capsulatus"
+        "ncbi_taxid": 1061
       },
       {
-        "taxid": 163164,
         "tier": 2,
-        "label": "Fruit fly Wolbachia"
+        "ncbi_taxid": 163164
       },
       {
-        "taxid": 435,
         "tier": 2,
-        "label": "Vinegar bacterium"
+        "ncbi_taxid": 435
       },
       {
-        "taxid": 84159,
         "tier": 2,
-        "alias": "Magnetospirillum magneticum"
+        "alias": "Magnetospirillum magneticum",
+        "ncbi_taxid": 84159
       },
       {
-        "taxid": 13689,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 13689
       }
     ],
     "enterobacterales": [
       {
-        "taxid": 562,
         "tier": 1,
-        "label": "E. coli"
+        "ncbi_taxid": 562
       },
       {
-        "taxid": 28901,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 28901
       },
       {
-        "taxid": 573,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 573
       },
       {
-        "taxid": 615,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 615
       },
       {
-        "taxid": 552,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 552
       },
       {
-        "taxid": 2218628,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2218628
       }
     ],
     "pseudomonadales": [
       {
-        "taxid": 303,
         "tier": 1,
-        "label": "P. putida"
+        "ncbi_taxid": 303
       },
       {
-        "taxid": 287,
         "tier": 1,
-        "label": "P. aeruginosa"
+        "ncbi_taxid": 287
       },
       {
-        "taxid": 380021,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 380021
       },
       {
-        "taxid": 294,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 294
       },
       {
-        "taxid": 317,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 317
       },
       {
-        "taxid": 354,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 354
       }
     ],
     "vibrionales": [
       {
-        "taxid": 666,
         "tier": 1,
-        "label": "V. cholerae"
+        "ncbi_taxid": 666
       },
       {
-        "taxid": 668,
         "tier": 1,
-        "label": "Squid light-organ symbiont"
+        "ncbi_taxid": 668
       },
       {
-        "taxid": 691,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 691
       },
       {
-        "taxid": 669,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 669
       },
       {
-        "taxid": 671,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 671
       },
       {
-        "taxid": 659,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 659
       }
     ],
     "alteromonadales": [
       {
-        "taxid": 70863,
         "tier": 1,
-        "label": "S. oneidensis"
+        "ncbi_taxid": 70863
       },
       {
-        "taxid": 28108,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 28108
       },
       {
-        "taxid": 228,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 228
       },
       {
-        "taxid": 28229,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 28229
       },
       {
-        "taxid": 62322,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 62322
       }
     ],
     "other-gamma": [
       {
-        "taxid": 339,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 339
       },
       {
-        "taxid": 470,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 470
       },
       {
-        "taxid": 727,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 727
       },
       {
-        "taxid": 2371,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2371
       },
       {
-        "taxid": 346,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 346
       },
       {
-        "taxid": 414,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 414
       }
     ],
     "other-proteobacteria": [
       {
-        "taxid": 487,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 487
       },
       {
-        "taxid": 106590,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 106590
       },
       {
-        "taxid": 418699,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 418699
       },
       {
-        "taxid": 95486,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 95486
       },
       {
-        "taxid": 536,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 536
       },
       {
-        "taxid": 915,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 915
       }
     ],
     "micrococcales": [
       {
-        "taxid": 1270,
-        "tier": 1
-      },
-      {
-        "taxid": 1703,
         "tier": 1,
-        "label": "Cheese-ripening bacterium"
+        "ncbi_taxid": 1270
       },
       {
-        "taxid": 1665,
-        "tier": 2
+        "tier": 1,
+        "ncbi_taxid": 1703
       },
       {
-        "taxid": 1708,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1665
       },
       {
-        "taxid": 72000,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1708
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 72000
       }
     ],
     "kitasatosporales": [
       {
-        "taxid": 1902,
         "tier": 1,
-        "label": "S. coelicolor"
+        "ncbi_taxid": 1902
       },
       {
-        "taxid": 33903,
         "tier": 1,
-        "label": "S. avermitilis"
+        "ncbi_taxid": 33903
       },
       {
-        "taxid": 1911,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1911
       },
       {
-        "taxid": 54571,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 54571
       },
       {
-        "taxid": 2066,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2066
       }
     ],
     "mycobacteriales": [
       {
-        "taxid": 1718,
         "tier": 1,
-        "label": "C. glutamicum"
+        "ncbi_taxid": 1718
       },
       {
-        "taxid": 1773,
         "tier": 1,
-        "label": "M. tuberculosis"
+        "ncbi_taxid": 1773
       },
       {
-        "taxid": 1772,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1772
       },
       {
-        "taxid": 1833,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1833
       },
       {
-        "taxid": 2054,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2054
       },
       {
-        "taxid": 1717,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1717
       }
     ],
     "other-actinobacteria": [
       {
-        "taxid": 216816,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 216816
       },
       {
-        "taxid": 1747,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 1747
       },
       {
-        "taxid": 1744,
         "tier": 2,
-        "label": "Swiss cheese bacterium"
+        "ncbi_taxid": 1744
       },
       {
-        "taxid": 1836,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1836
       },
       {
-        "taxid": 1681,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1681
       },
       {
-        "taxid": 1859,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1859
       }
     ],
     "caryophanales": [
       {
-        "taxid": 1423,
         "tier": 1,
-        "label": "B. subtilis"
+        "ncbi_taxid": 1423
       },
       {
-        "taxid": 1280,
         "tier": 1,
-        "label": "S. aureus"
+        "ncbi_taxid": 1280
       },
       {
-        "taxid": 1390,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1390
       },
       {
-        "taxid": 1402,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1402
       },
       {
-        "taxid": 1282,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1282
       },
       {
-        "taxid": 1422,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1422
       }
     ],
     "lactic-acid-bacteria": [
       {
-        "taxid": 1358,
         "tier": 1,
-        "label": "Cheese starter"
+        "ncbi_taxid": 1358
       },
       {
-        "taxid": 1590,
         "tier": 1,
-        "label": "L. plantarum"
+        "ncbi_taxid": 1590
       },
       {
-        "taxid": 33959,
-        "tier": 2
-      },
-      {
-        "taxid": 1351,
-        "tier": 2
-      },
-      {
-        "taxid": 1308,
         "tier": 2,
-        "label": "Yogurt starter"
+        "ncbi_taxid": 33959
       },
       {
-        "taxid": 1245,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1351
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 1308
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 1245
       }
     ],
     "clostridia": [
       {
-        "taxid": 1488,
-        "tier": 1
-      },
-      {
-        "taxid": 853,
         "tier": 1,
-        "label": "Gut butyrate producer"
+        "ncbi_taxid": 1488
       },
       {
-        "taxid": 1502,
-        "tier": 2
+        "tier": 1,
+        "ncbi_taxid": 853
       },
       {
-        "taxid": 166486,
-        "tier": 2
-      },
-      {
-        "taxid": 1264,
         "tier": 2,
-        "alias": "Ruminococcus albus"
+        "ncbi_taxid": 1502
       },
       {
-        "taxid": 33952,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 166486
+      },
+      {
+        "tier": 2,
+        "alias": "Ruminococcus albus",
+        "ncbi_taxid": 1264
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 33952
       }
     ],
     "other-firmicutes": [
       {
-        "taxid": 29466,
-        "tier": 1
-      },
-      {
-        "taxid": 907,
         "tier": 1,
-        "label": "Rumen bacterium"
+        "ncbi_taxid": 29466
       },
       {
-        "taxid": 1648,
-        "tier": 2
+        "tier": 1,
+        "ncbi_taxid": 907
       },
       {
-        "taxid": 218538,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1648
       },
       {
-        "taxid": 905,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 218538
       },
       {
-        "taxid": 69823,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 905
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 69823
       }
     ],
     "flavobacteriia": [
       {
-        "taxid": 986,
-        "tier": 1
-      },
-      {
-        "taxid": 63186,
         "tier": 1,
-        "label": "Seaweed-associated bacterium"
+        "ncbi_taxid": 986
       },
       {
-        "taxid": 96345,
-        "tier": 2
+        "tier": 1,
+        "ncbi_taxid": 63186
       },
       {
-        "taxid": 531,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 96345
       },
       {
-        "taxid": 708091,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 531
       },
       {
-        "taxid": 107401,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 708091
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 107401
       }
     ],
     "bacteroidia": [
       {
-        "taxid": 818,
         "tier": 1,
-        "label": "B. thetaiotaomicron"
+        "ncbi_taxid": 818
       },
       {
-        "taxid": 817,
         "tier": 1,
-        "label": "B. fragilis"
+        "ncbi_taxid": 817
       },
       {
-        "taxid": 820,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 820
       },
       {
-        "taxid": 821,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 821
       },
       {
-        "taxid": 28131,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 28131
       },
       {
-        "taxid": 837,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 837
       }
     ],
     "other-bacteroidota": [
       {
-        "taxid": 985,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 985
       },
       {
-        "taxid": 79329,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 79329
       },
       {
-        "taxid": 28454,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 28454
       },
       {
-        "taxid": 108,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 108
       },
       {
-        "taxid": 94254,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 94254
       },
       {
-        "taxid": 984,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 984
       }
     ],
     "cyanobacteria": [
       {
-        "taxid": 1148,
         "tier": 1,
-        "label": "Synechocystis PCC 6803"
+        "ncbi_taxid": 1148
       },
       {
-        "taxid": 32046,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 32046
       },
       {
-        "taxid": 103690,
         "tier": 2,
-        "label": "Nostoc PCC 7120"
+        "ncbi_taxid": 103690
       },
       {
-        "taxid": 1219,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1219
       },
       {
-        "taxid": 1126,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1126
       },
       {
-        "taxid": 32049,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 32049
       }
     ],
     "thermodesulfobacteriota": [
       {
-        "taxid": 35554,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 35554
       },
       {
-        "taxid": 345632,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 345632
       },
       {
-        "taxid": 483547,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 483547
       },
       {
-        "taxid": 876,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 876
       },
       {
-        "taxid": 1741,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 1741
       },
       {
-        "taxid": 28232,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 28232
       }
     ],
     "mycoplasmas": [
       {
-        "taxid": 2097,
         "tier": 1,
-        "label": "M. genitalium"
+        "ncbi_taxid": 2097
       },
       {
-        "taxid": 2104,
         "tier": 1,
-        "label": "M. pneumoniae"
+        "ncbi_taxid": 2104
       },
       {
-        "taxid": 2102,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2102
       },
       {
-        "taxid": 2148,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2148
       },
       {
-        "taxid": 2133,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2133
       },
       {
-        "taxid": 134821,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 134821
       }
     ],
     "campylobacterota": [
       {
-        "taxid": 210,
         "tier": 1,
-        "label": "H. pylori"
+        "ncbi_taxid": 210
       },
       {
-        "taxid": 197,
         "tier": 1,
-        "label": "C. jejuni"
+        "ncbi_taxid": 197
       },
       {
-        "taxid": 195,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 195
       },
       {
-        "taxid": 32025,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 32025
       },
       {
-        "taxid": 39766,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 39766
       },
       {
-        "taxid": 844,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 844
       }
     ],
     "spirochetes": [
       {
-        "taxid": 158,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 158
       },
       {
-        "taxid": 139,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 139
       },
       {
-        "taxid": 173,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 173
       },
       {
-        "taxid": 160,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 160
       },
       {
-        "taxid": 52584,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 52584
       },
       {
-        "taxid": 172,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 172
       }
     ],
     "other-bacteria": [
       {
-        "taxid": 1097,
         "tier": 1,
-        "label": "Green sulfur bacterium"
+        "ncbi_taxid": 1097
       },
       {
-        "taxid": 1299,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 1299
       },
       {
-        "taxid": 274,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 274
       },
       {
-        "taxid": 34,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 34
       },
       {
-        "taxid": 239935,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 239935
       },
       {
-        "taxid": 813,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 813
       },
       {
-        "taxid": 2336,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2336
       }
     ],
     "halobacteria": [
       {
-        "taxid": 2246,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 2246
       },
       {
-        "taxid": 2242,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 2242
       },
       {
-        "taxid": 403191,
-        "tier": 2
-      },
-      {
-        "taxid": 293091,
         "tier": 2,
-        "label": "Square salt-lake archaeon"
+        "ncbi_taxid": 403191
       },
       {
-        "taxid": 2238,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 293091
       },
       {
-        "taxid": 2252,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2238
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 2252
       }
     ],
     "other-methanobacteriota": [
       {
-        "taxid": 311400,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 311400
       },
       {
-        "taxid": 2190,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 2190
       },
       {
-        "taxid": 39152,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 39152
       },
       {
-        "taxid": 2209,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2209
       },
       {
-        "taxid": 2261,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2261
       },
       {
-        "taxid": 2173,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2173
       }
     ],
     "other-archaea": [
       {
-        "taxid": 2287,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 2287
       },
       {
-        "taxid": 338192,
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 338192
       },
       {
-        "taxid": 160232,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 160232
       },
       {
-        "taxid": 56636,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 56636
       },
       {
-        "taxid": 2285,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2285
       },
       {
-        "taxid": 2303,
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 2303
       }
     ],
     "primates": [
       {
-        "taxid": 9606,
-        "label": "Human",
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 9606
       },
       {
-        "taxid": 9483,
-        "label": "Common marmoset",
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 9483
       },
       {
-        "taxid": 9544,
-        "label": "Rhesus macaque",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 9544
       },
       {
-        "taxid": 9598,
-        "label": "Chimpanzee",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 9598
       },
       {
-        "taxid": 9593,
-        "label": "Western gorilla",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 9593
       },
       {
-        "taxid": 9601,
-        "label": "Sumatran orangutan",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 9601
       }
     ],
     "glires": [
       {
-        "taxid": 10090,
-        "label": "House mouse",
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 10090
       },
       {
-        "taxid": 10116,
-        "label": "Brown rat",
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 10116
       },
       {
-        "taxid": 9986,
-        "label": "European rabbit",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 9986
       },
       {
-        "taxid": 10141,
-        "label": "Guinea pig",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 10141
       },
       {
-        "taxid": 10036,
-        "label": "Golden hamster",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 10036
       },
       {
-        "taxid": 10181,
-        "label": "Naked mole-rat",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 10181
       },
       {
-        "taxid": 79684,
-        "label": "Prairie vole",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 79684
       }
     ],
     "tree-shrews-colugos": [
       {
-        "taxid": 37347,
-        "label": "Northern tree shrew",
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 37347
       },
       {
-        "taxid": 482537,
-        "label": "Sunda colugo",
-        "tier": 1
+        "tier": 1,
+        "ncbi_taxid": 482537
       },
       {
-        "taxid": 70687,
-        "label": "Large tree shrew",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 70687
       },
       {
-        "taxid": 110931,
-        "label": "Philippine colugo",
-        "tier": 2
+        "tier": 2,
+        "ncbi_taxid": 110931
+      }
+    ],
+    "viral-dna": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 10678
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 10710
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 1511891
+      }
+    ],
+    "viral-rna": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 2955291
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3048459
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3052230
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3052464
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3418604
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3418650
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3428502
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3432266
       }
     ]
   },
-  "viralReferences": [
-    {
-      "taxid": 10678,
-      "atlasKey": "Punavirus P1",
-      "label": "P1 phage",
-      "genome": "DNA"
+  "redirects": {
+    "branches": {
+      "other-invertebrates": "invertebrates",
+      "green-algae": "green-plants",
+      "bryophytes": "land-plants",
+      "ferns-lycophytes": "land-plants",
+      "gymnosperms": "land-plants",
+      "other-eudicots": "eudicots",
+      "other-angiosperms": "flowering-plants"
     },
-    {
-      "taxid": 10710,
-      "atlasKey": "Lambdavirus lambda",
-      "label": "Lambda phage",
-      "genome": "DNA"
-    },
-    {
-      "taxid": 1511891,
-      "atlasKey": "Dependoparvovirus primate1",
-      "label": "Adeno-associated viruses",
-      "genome": "DNA"
-    },
-    {
-      "taxid": 2955291,
-      "atlasKey": "Alphainfluenzavirus influenzae",
-      "label": "Influenza A virus",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3048459,
-      "atlasKey": "Orthoflavivirus zikaense",
-      "label": "Zika virus",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3052230,
-      "atlasKey": "Orthohepacivirus hominis",
-      "label": "Hepatitis C virus",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3052464,
-      "atlasKey": "Orthoflavivirus denguei",
-      "label": "Dengue virus",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3418604,
-      "atlasKey": "Betacoronavirus pandemicum",
-      "label": "SARS-related coronaviruses",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3418650,
-      "atlasKey": "Lentivirus humimdef1",
-      "label": "HIV-1",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3428502,
-      "atlasKey": "Enterovirus betacoxsackie",
-      "label": "Enterovirus B",
-      "genome": "RNA"
-    },
-    {
-      "taxid": 3432266,
-      "atlasKey": "Sapovirus sapporoense",
-      "label": "Sapporo virus",
-      "genome": "RNA"
+    "clades": {
+      "primates-rodents": "primates"
     }
-  ],
-  "unitRedirects": {
-    "primates-rodents": "primates"
   },
   "matrix": {
     "breakouts": {
@@ -2877,1342 +4331,8 @@
       "grasses": "Other grasses",
       "mustards": "Other mustards",
       "legumes": "Other legumes",
-      "nightshades": "Other nightshades"
-    },
-    "subgroups": {
-      "primates": "Primates",
-      "glires": "Rodents & rabbits",
-      "grasses": "Grasses",
-      "mustards": "Mustards",
-      "legumes": "Legumes",
-      "nightshades": "Nightshades"
-    },
-    "branchRollups": {
-      "proteobacteria": "Other Proteobacteria",
-      "actinobacteria": "Actinobacteria (Actinomycetota)",
-      "firmicutes": "Firmicutes (Bacillota)",
-      "bacteroidota": "Bacteroidetes (Bacteroidota)",
-      "other-bacteria": "Other bacteria",
-      "archaea": "Archaea"
-    }
-  },
-  "branches": {
-    "mammals": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Mammals"
-      ],
-      "leads": [
-        9606,
-        10090
-      ]
-    },
-    "birds": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Birds"
-      ],
-      "leads": [
-        9031,
-        59729
-      ]
-    },
-    "fishes": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Fish"
-      ],
-      "leads": [
-        7955,
-        8030
-      ]
-    },
-    "amphibians-reptiles": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Amphibians & non-avian reptiles"
-      ],
-      "leads": [
-        8364,
-        28377
-      ]
-    },
-    "arthropods": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Invertebrates",
-        "Arthropods"
-      ],
-      "leads": [
-        7227,
-        7460
-      ]
-    },
-    "other-invertebrates": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Invertebrates",
-        "Other invertebrates"
-      ],
-      "leads": [
-        6239,
-        6100
-      ]
-    },
-    "green-algae": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Green algae"
-      ],
-      "leads": [
-        3055,
-        70448
-      ]
-    },
-    "bryophytes": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Land plants",
-        "Mosses & relatives"
-      ],
-      "leads": [
-        3218,
-        3197
-      ]
-    },
-    "ferns-lycophytes": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Land plants",
-        "Ferns & lycophytes"
-      ],
-      "leads": [
-        88036,
-        49495
-      ]
-    },
-    "gymnosperms": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Land plants",
-        "Gymnosperms"
-      ],
-      "leads": [
-        3329,
-        3352
-      ]
-    },
-    "monocots": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Monocots"
-      ],
-      "leads": [
-        4577,
-        4530
-      ]
-    },
-    "rosids": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Eudicots",
-        "Rosids"
-      ],
-      "leads": [
-        3702,
-        3847
-      ]
-    },
-    "asterids": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Eudicots",
-        "Asterids"
-      ],
-      "leads": [
-        4081,
-        4097
-      ]
-    },
-    "other-eudicots": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Eudicots",
-        "Other eudicots"
-      ],
-      "leads": [
-        3562,
-        3467
-      ]
-    },
-    "other-angiosperms": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Other flowering plants"
-      ],
-      "leads": [
-        210225,
-        13333
-      ]
-    },
-    "fungi": {
-      "path": [
-        "Eukaryotes",
-        "Fungi"
-      ],
-      "leads": [
-        4932,
-        4896
-      ]
-    },
-    "other-eukaryotes": {
-      "path": [
-        "Eukaryotes",
-        "Other lineages"
-      ],
-      "leads": [
-        5911,
-        44689
-      ]
-    },
-    "proteobacteria": {
-      "path": [
-        "Bacteria",
-        "Proteobacteria (Pseudomonadota)"
-      ],
-      "leads": [
-        562,
-        303
-      ]
-    },
-    "actinobacteria": {
-      "path": [
-        "Bacteria",
-        "Actinobacteria (Actinomycetota)"
-      ],
-      "leads": [
-        1902,
-        1718
-      ]
-    },
-    "firmicutes": {
-      "path": [
-        "Bacteria",
-        "Firmicutes (Bacillota)"
-      ],
-      "leads": [
-        1423,
-        1358
-      ]
-    },
-    "bacteroidota": {
-      "path": [
-        "Bacteria",
-        "Bacteroidetes (Bacteroidota)"
-      ],
-      "leads": [
-        818,
-        986
-      ]
-    },
-    "other-bacteria": {
-      "path": [
-        "Bacteria",
-        "Other phyla"
-      ],
-      "leads": [
-        1148,
-        1299
-      ]
-    },
-    "archaea": {
-      "path": [
-        "Archaea"
-      ],
-      "leads": [
-        2246,
-        311400
-      ]
-    }
-  },
-  "groups": {
-    "primates-rodents": "Primates, rodents & relatives",
-    "ungulates-cetaceans": "Hoofed mammals & whales",
-    "carnivora": "Carnivorans",
-    "bats": "Bats",
-    "other-mammals": "Other mammals",
-    "fowl": "Landfowl & waterfowl",
-    "perching-birds": "Perching birds",
-    "other-birds": "Other birds",
-    "otomorpha": "Carp, catfish, herring & relatives",
-    "percomorphs": "Percomorph fish",
-    "salmon-relatives": "Salmon, trout, pike & relatives",
-    "other-ray-finned": "Other ray-finned fish",
-    "reptiles": "Non-avian reptiles",
-    "amphibians": "Amphibians",
-    "other-fishes": "Other fish",
-    "lepidoptera": "Butterflies & moths",
-    "diptera": "Flies & mosquitoes",
-    "hymenoptera": "Bees, wasps & ants",
-    "coleoptera": "Beetles",
-    "hemiptera": "True bugs & relatives",
-    "other-hexapods": "Other hexapods",
-    "crustaceans": "Crustaceans",
-    "other-arthropods": "Other arthropods",
-    "mollusks": "Mollusks",
-    "nematodes": "Roundworms",
-    "flatworms": "Flatworms",
-    "cnidarians": "Cnidarians",
-    "other-invertebrates": "Other invertebrates",
-    "grasses": "Monocots / Grasses",
-    "other-monocots": "Other monocots",
-    "legumes": "Rosids / Legumes",
-    "mustards": "Rosids / Mustard family",
-    "roses": "Rosids / Rose family",
-    "other-rosids": "Other rosids",
-    "nightshades": "Asterids / Nightshades",
-    "daisies": "Asterids / Daisy family",
-    "other-asterids": "Other asterids",
-    "remaining-flowering-plants": "Other flowering plant lineages",
-    "non-flowering-land-plants": "Non-flowering land plants",
-    "green-algae": "Green algae",
-    "budding-yeasts": "Ascomycetes / Budding yeasts",
-    "sordariomycetes": "Ascomycetes / Sordariomycetes",
-    "eurotiomycetes": "Ascomycetes / Eurotiomycetes",
-    "dothideomycetes": "Ascomycetes / Dothideomycetes",
-    "other-ascomycetes": "Other ascomycetes",
-    "agaricomycotina": "Basidiomycetes / Agaricomycotina",
-    "other-basidiomycetes": "Other basidiomycetes",
-    "other-fungi": "Other fungi",
-    "stramenopiles": "Stramenopiles",
-    "alveolates": "Alveolates",
-    "discoba": "Discoba",
-    "other-eukaryotes": "Other eukaryotes",
-    "hyphomicrobiales": "Alpha / Hyphomicrobiales",
-    "other-alpha": "Other Alphaproteobacteria",
-    "enterobacterales": "Gamma / Enterobacterales",
-    "pseudomonadales": "Gamma / Pseudomonadales",
-    "vibrionales": "Gamma / Vibrionales",
-    "alteromonadales": "Gamma / Alteromonadales",
-    "other-gamma": "Other Gammaproteobacteria",
-    "other-proteobacteria": "Other Proteobacteria",
-    "micrococcales": "Micrococcales",
-    "kitasatosporales": "Kitasatosporales",
-    "mycobacteriales": "Mycobacteriales",
-    "other-actinobacteria": "Other Actinomycetota",
-    "caryophanales": "Caryophanales",
-    "lactic-acid-bacteria": "Lactobacillales",
-    "clostridia": "Clostridia",
-    "other-firmicutes": "Other Bacillota",
-    "flavobacteriia": "Flavobacteriia",
-    "bacteroidia": "Bacteroidia",
-    "other-bacteroidota": "Other Bacteroidota",
-    "cyanobacteria": "Cyanobacteria",
-    "thermodesulfobacteriota": "Thermodesulfobacteriota",
-    "mycoplasmas": "Mycoplasmatota",
-    "campylobacterota": "Campylobacterota",
-    "spirochetes": "Spirochetes",
-    "other-bacteria": "Other bacteria",
-    "halobacteria": "Halobacteria",
-    "other-methanobacteriota": "Other Methanobacteriota",
-    "other-archaea": "Other archaea"
-  },
-  "units": {
-    "primates": {
-      "branch": "mammals",
-      "group": "primates-rodents",
-      "label": "Primates",
-      "description": "Apes, monkeys, lemurs, lorises and tarsiers.",
-      "include": [
-        9443
-      ],
-      "exclude": []
-    },
-    "glires": {
-      "branch": "mammals",
-      "group": "primates-rodents",
-      "label": "Rodents & rabbits",
-      "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
-      "include": [
-        314147
-      ],
-      "exclude": []
-    },
-    "tree-shrews-colugos": {
-      "branch": "mammals",
-      "group": "primates-rodents",
-      "label": "Tree shrews & colugos",
-      "description": "Two small mammal orders closely related to primates.",
-      "include": [
-        9392,
-        30656
-      ],
-      "exclude": []
-    },
-    "ungulates-cetaceans": {
-      "branch": "mammals",
-      "group": "ungulates-cetaceans",
-      "label": "Hoofed mammals & whales",
-      "description": "Includes cattle, pigs, horses, deer and their relatives, plus whales, dolphins and porpoises.",
-      "include": [
-        91561,
-        9787
-      ],
-      "exclude": []
-    },
-    "carnivora": {
-      "branch": "mammals",
-      "group": "carnivora",
-      "label": "Carnivorans",
-      "description": "The dog and cat families, bears, weasels, seals and relatives.",
-      "include": [
-        33554
-      ],
-      "exclude": []
-    },
-    "bats": {
-      "branch": "mammals",
-      "group": "bats",
-      "label": "Bats",
-      "description": "Fruit bats, insect-eating bats and their relatives.",
-      "include": [
-        9397
-      ],
-      "exclude": []
-    },
-    "other-mammals": {
-      "branch": "mammals",
-      "group": "other-mammals",
-      "label": "Other mammals",
-      "description": "Marsupials, egg-laying mammals and remaining placental lineages.",
-      "include": [
-        40674
-      ],
-      "exclude": [
-        314146,
-        91561,
-        9787,
-        33554,
-        9397
-      ]
-    },
-    "fowl": {
-      "branch": "birds",
-      "group": "fowl",
-      "label": "Landfowl & waterfowl",
-      "description": "Landfowl and waterfowl include many domesticated birds.",
-      "include": [
-        1549675
-      ],
-      "exclude": []
-    },
-    "perching-birds": {
-      "branch": "birds",
-      "group": "perching-birds",
-      "label": "Perching birds",
-      "description": "Songbirds and other perching birds.",
-      "include": [
-        9126
-      ],
-      "exclude": []
-    },
-    "other-birds": {
-      "branch": "birds",
-      "group": "other-birds",
-      "label": "Other birds",
-      "description": "Parrots, pigeons, birds of prey, seabirds and flightless birds.",
-      "include": [
-        8782
-      ],
-      "exclude": [
-        1549675,
-        9126
-      ]
-    },
-    "otomorpha": {
-      "branch": "fishes",
-      "group": "otomorpha",
-      "label": "Carp, catfish, herring & relatives",
-      "description": "Carp, minnows, catfish, tetras, herring and relatives.",
-      "include": [
-        186634
-      ],
-      "exclude": []
-    },
-    "percomorphs": {
-      "branch": "fishes",
-      "group": "percomorphs",
-      "label": "Percomorph fish",
-      "description": "Perch relatives span cichlids, killifish, tuna, seahorses and flatfish.",
-      "include": [
-        1489872
-      ],
-      "exclude": []
-    },
-    "salmon-relatives": {
-      "branch": "fishes",
-      "group": "salmon-relatives",
-      "label": "Salmon, trout, pike & relatives",
-      "description": "Salmonids, pikes and a few smaller fish lineages.",
-      "include": [
-        41705
-      ],
-      "exclude": []
-    },
-    "other-ray-finned": {
-      "branch": "fishes",
-      "group": "other-ray-finned",
-      "label": "Other ray-finned fish",
-      "description": "Includes cods, eels, sturgeons, gars and bonytongues.",
-      "include": [
-        7898
-      ],
-      "exclude": [
-        186634,
-        1489872,
-        41705
-      ]
-    },
-    "other-fishes": {
-      "branch": "fishes",
-      "group": "other-fishes",
-      "label": "Other fish",
-      "description": "Cartilaginous, jawless and lobe-finned fish.",
-      "include": [
-        7742
-      ],
-      "exclude": [
-        40674,
-        7898,
-        8457,
-        8292
-      ]
-    },
-    "amphibians": {
-      "branch": "amphibians-reptiles",
-      "group": "amphibians",
-      "label": "Amphibians",
-      "description": "Frogs, toads, salamanders and caecilians.",
-      "include": [
-        8292
-      ],
-      "exclude": []
-    },
-    "reptiles": {
-      "branch": "amphibians-reptiles",
-      "group": "reptiles",
-      "label": "Non-avian reptiles",
-      "description": "Lizards, snakes, turtles, crocodilians and tuatara.",
-      "include": [
-        8457
-      ],
-      "exclude": [
-        8782
-      ]
-    },
-    "lepidoptera": {
-      "branch": "arthropods",
-      "group": "lepidoptera",
-      "label": "Butterflies & moths",
-      "description": "Butterflies and moths, including silk producers and crop pests.",
-      "include": [
-        7088
-      ],
-      "exclude": []
-    },
-    "diptera": {
-      "branch": "arthropods",
-      "group": "diptera",
-      "label": "Flies & mosquitoes",
-      "description": "True flies, including fruit flies, mosquitoes and midges.",
-      "include": [
-        7147
-      ],
-      "exclude": []
-    },
-    "hymenoptera": {
-      "branch": "arthropods",
-      "group": "hymenoptera",
-      "label": "Bees, wasps & ants",
-      "description": "Bees, wasps, ants and sawflies.",
-      "include": [
-        7399
-      ],
-      "exclude": []
-    },
-    "coleoptera": {
-      "branch": "arthropods",
-      "group": "coleoptera",
-      "label": "Beetles",
-      "description": "Beetles and weevils.",
-      "include": [
-        7041
-      ],
-      "exclude": []
-    },
-    "hemiptera": {
-      "branch": "arthropods",
-      "group": "hemiptera",
-      "label": "True bugs & relatives",
-      "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
-      "include": [
-        7524
-      ],
-      "exclude": []
-    },
-    "other-hexapods": {
-      "branch": "arthropods",
-      "group": "other-hexapods",
-      "label": "Other hexapods",
-      "description": "Other insects and their six-legged relatives.",
-      "include": [
-        6960
-      ],
-      "exclude": [
-        7088,
-        7147,
-        7399,
-        7041,
-        7524
-      ]
-    },
-    "crustaceans": {
-      "branch": "arthropods",
-      "group": "crustaceans",
-      "label": "Crustaceans",
-      "description": "Aquatic and terrestrial crustaceans, from plankton to shellfish.",
-      "include": [
-        197562
-      ],
-      "exclude": [
-        6960
-      ]
-    },
-    "other-arthropods": {
-      "branch": "arthropods",
-      "group": "other-arthropods",
-      "label": "Other arthropods",
-      "description": "Arachnids, horseshoe crabs, centipedes and millipedes.",
-      "include": [
-        6656
-      ],
-      "exclude": [
-        197562
-      ]
-    },
-    "mollusks": {
-      "branch": "other-invertebrates",
-      "group": "mollusks",
-      "label": "Mollusks",
-      "description": "Bivalves, snails and cephalopods.",
-      "include": [
-        6447
-      ],
-      "exclude": []
-    },
-    "nematodes": {
-      "branch": "other-invertebrates",
-      "group": "nematodes",
-      "label": "Roundworms",
-      "description": "Roundworms, including soil models and plant-associated species.",
-      "include": [
-        6231
-      ],
-      "exclude": []
-    },
-    "flatworms": {
-      "branch": "other-invertebrates",
-      "group": "flatworms",
-      "label": "Flatworms",
-      "description": "Planarians and related flatworms, including flukes and tapeworms.",
-      "include": [
-        6157
-      ],
-      "exclude": []
-    },
-    "cnidarians": {
-      "branch": "other-invertebrates",
-      "group": "cnidarians",
-      "label": "Cnidarians",
-      "description": "Sea anemones, corals, hydras and jellyfish.",
-      "include": [
-        6073
-      ],
-      "exclude": []
-    },
-    "other-invertebrates": {
-      "branch": "other-invertebrates",
-      "group": "other-invertebrates",
-      "label": "Other invertebrates",
-      "description": "Includes sea urchins, segmented worms, sea squirts and sponges.",
-      "include": [
-        33208
-      ],
-      "exclude": [
-        7742,
-        6656,
-        6447,
-        6231,
-        6157,
-        6073
-      ]
-    },
-    "green-algae": {
-      "branch": "green-algae",
-      "group": "green-algae",
-      "label": "Green algae",
-      "description": "Green algal lineages outside land plants, from plankton to seaweeds.",
-      "include": [
-        33090
-      ],
-      "exclude": [
-        3193
-      ]
-    },
-    "bryophytes": {
-      "branch": "bryophytes",
-      "group": "non-flowering-land-plants",
-      "label": "Mosses & relatives",
-      "description": "Mosses, liverworts and hornworts.",
-      "include": [
-        3193
-      ],
-      "exclude": [
-        58023
-      ]
-    },
-    "ferns-lycophytes": {
-      "branch": "ferns-lycophytes",
-      "group": "non-flowering-land-plants",
-      "label": "Ferns & lycophytes",
-      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
-      "include": [
-        58023
-      ],
-      "exclude": [
-        58024
-      ]
-    },
-    "gymnosperms": {
-      "branch": "gymnosperms",
-      "group": "non-flowering-land-plants",
-      "label": "Gymnosperms",
-      "description": "Seed plants including conifers, ginkgo and cycads.",
-      "include": [
-        58024
-      ],
-      "exclude": [
-        3398
-      ]
-    },
-    "grasses": {
-      "branch": "monocots",
-      "group": "grasses",
-      "label": "Grasses",
-      "description": "The grass family includes cereals, cane, bamboo and pasture grasses.",
-      "include": [
-        4479
-      ],
-      "exclude": []
-    },
-    "other-monocots": {
-      "branch": "monocots",
-      "group": "other-monocots",
-      "label": "Other monocots",
-      "description": "Palms, bananas, orchids, lilies, onions and other monocots.",
-      "include": [
-        4447
-      ],
-      "exclude": [
-        4479
-      ]
-    },
-    "mustards": {
-      "branch": "rosids",
-      "group": "mustards",
-      "label": "Mustard family",
-      "description": "Mustards, cabbage crops and relatives of Arabidopsis.",
-      "include": [
-        3700
-      ],
-      "exclude": []
-    },
-    "legumes": {
-      "branch": "rosids",
-      "group": "legumes",
-      "label": "Legumes",
-      "description": "Peas, beans, lentils and forage legumes.",
-      "include": [
-        3803
-      ],
-      "exclude": []
-    },
-    "roses": {
-      "branch": "rosids",
-      "group": "roses",
-      "label": "Rose family",
-      "description": "The rose family includes many orchard and berry crops.",
-      "include": [
-        3745
-      ],
-      "exclude": []
-    },
-    "other-rosids": {
-      "branch": "rosids",
-      "group": "other-rosids",
-      "label": "Other rosids",
-      "description": "Includes grapes, citrus, cotton, oaks, poplars and cucurbits.",
-      "include": [
-        71275
-      ],
-      "exclude": [
-        3803,
-        3700,
-        3745
-      ]
-    },
-    "nightshades": {
-      "branch": "asterids",
-      "group": "nightshades",
-      "label": "Nightshades",
-      "description": "The tomato, potato, pepper and tobacco family.",
-      "include": [
-        4070
-      ],
-      "exclude": []
-    },
-    "daisies": {
-      "branch": "asterids",
-      "group": "daisies",
-      "label": "Daisy family",
-      "description": "Sunflowers, lettuces, thistles and other composites.",
-      "include": [
-        4210
-      ],
-      "exclude": []
-    },
-    "other-asterids": {
-      "branch": "asterids",
-      "group": "other-asterids",
-      "label": "Other asterids",
-      "description": "Includes coffee, olive, mint, carrot, blueberry and relatives.",
-      "include": [
-        71274
-      ],
-      "exclude": [
-        4070,
-        4210
-      ]
-    },
-    "other-eudicots": {
-      "branch": "other-eudicots",
-      "group": "remaining-flowering-plants",
-      "label": "Other eudicots",
-      "description": "Includes poppies, columbines, the beet family and lotus.",
-      "include": [
-        71240,
-        41768,
-        232378,
-        280577,
-        400839
-      ],
-      "exclude": [
-        71275,
-        71274
-      ]
-    },
-    "other-angiosperms": {
-      "branch": "other-angiosperms",
-      "group": "remaining-flowering-plants",
-      "label": "Other flowering plants",
-      "description": "Magnoliids, water lilies and other early flowering lineages.",
-      "include": [
-        3398
-      ],
-      "exclude": [
-        4447,
-        71240,
-        41768,
-        232378,
-        280577,
-        400839
-      ]
-    },
-    "budding-yeasts": {
-      "branch": "fungi",
-      "group": "budding-yeasts",
-      "label": "Ascomycetes / Budding yeasts",
-      "description": "Budding yeasts used in cell biology, food and fermentation.",
-      "include": [
-        147537
-      ],
-      "exclude": []
-    },
-    "sordariomycetes": {
-      "branch": "fungi",
-      "group": "sordariomycetes",
-      "label": "Ascomycetes / Sordariomycetes",
-      "description": "Filamentous fungi including bread molds and many crop-associated fungi.",
-      "include": [
-        147550
-      ],
-      "exclude": []
-    },
-    "eurotiomycetes": {
-      "branch": "fungi",
-      "group": "eurotiomycetes",
-      "label": "Ascomycetes / Eurotiomycetes",
-      "description": "Includes the Aspergillus and Penicillium molds.",
-      "include": [
-        147545
-      ],
-      "exclude": []
-    },
-    "dothideomycetes": {
-      "branch": "fungi",
-      "group": "dothideomycetes",
-      "label": "Ascomycetes / Dothideomycetes",
-      "description": "Includes leaf blotch, scab and other plant-associated fungi.",
-      "include": [
-        147541
-      ],
-      "exclude": []
-    },
-    "other-ascomycetes": {
-      "branch": "fungi",
-      "group": "other-ascomycetes",
-      "label": "Other ascomycetes",
-      "description": "Fission yeasts, truffles, morels and many lichen-forming fungi.",
-      "include": [
-        4890
-      ],
-      "exclude": [
-        147537,
-        147550,
-        147545,
-        147541
-      ]
-    },
-    "agaricomycotina": {
-      "branch": "fungi",
-      "group": "agaricomycotina",
-      "label": "Basidiomycetes / Agaricomycotina",
-      "description": "Many mushrooms, wood-decay fungi and related yeasts.",
-      "include": [
-        5302
-      ],
-      "exclude": []
-    },
-    "other-basidiomycetes": {
-      "branch": "fungi",
-      "group": "other-basidiomycetes",
-      "label": "Other basidiomycetes",
-      "description": "Rusts, smuts and red yeasts.",
-      "include": [
-        5204
-      ],
-      "exclude": [
-        5302
-      ]
-    },
-    "other-fungi": {
-      "branch": "fungi",
-      "group": "other-fungi",
-      "label": "Other fungi",
-      "description": "Includes pin molds, root symbionts, chytrids and microsporidia.",
-      "include": [
-        4751
-      ],
-      "exclude": [
-        4890,
-        5204
-      ]
-    },
-    "stramenopiles": {
-      "branch": "other-eukaryotes",
-      "group": "stramenopiles",
-      "label": "Stramenopiles",
-      "description": "Diatoms, brown seaweeds and oomycetes.",
-      "include": [
-        33634
-      ],
-      "exclude": []
-    },
-    "alveolates": {
-      "branch": "other-eukaryotes",
-      "group": "alveolates",
-      "label": "Alveolates",
-      "description": "Ciliates, dinoflagellates and apicomplexans.",
-      "include": [
-        33630
-      ],
-      "exclude": []
-    },
-    "discoba": {
-      "branch": "other-eukaryotes",
-      "group": "discoba",
-      "label": "Discoba",
-      "description": "Euglenids, kinetoplastids and related single-celled organisms.",
-      "include": [
-        2611352
-      ],
-      "exclude": []
-    },
-    "other-eukaryotes": {
-      "branch": "other-eukaryotes",
-      "group": "other-eukaryotes",
-      "label": "Other eukaryotes",
-      "description": "Red algae, amoebozoans, rhizarians and other eukaryotic lineages.",
-      "include": [
-        2759
-      ],
-      "exclude": [
-        33208,
-        33090,
-        4751,
-        33634,
-        33630,
-        2611352
-      ]
-    },
-    "hyphomicrobiales": {
-      "branch": "proteobacteria",
-      "group": "hyphomicrobiales",
-      "label": "Alpha / Hyphomicrobiales",
-      "description": "Includes root-nodule bacteria of legumes and other plant associates.",
-      "include": [
-        356
-      ],
-      "exclude": []
-    },
-    "other-alpha": {
-      "branch": "proteobacteria",
-      "group": "other-alpha",
-      "label": "Other Alphaproteobacteria",
-      "description": "Includes photosynthetic bacteria, vinegar bacteria and insect symbionts.",
-      "include": [
-        28211
-      ],
-      "exclude": [
-        356
-      ]
-    },
-    "enterobacterales": {
-      "branch": "proteobacteria",
-      "group": "enterobacterales",
-      "label": "Gamma / Enterobacterales",
-      "description": "Includes E. coli, other gut bacteria and plant-associated bacteria.",
-      "include": [
-        91347
-      ],
-      "exclude": []
-    },
-    "pseudomonadales": {
-      "branch": "proteobacteria",
-      "group": "pseudomonadales",
-      "label": "Gamma / Pseudomonadales",
-      "description": "Includes Pseudomonas species found in soil, water and plant roots.",
-      "include": [
-        72274
-      ],
-      "exclude": []
-    },
-    "vibrionales": {
-      "branch": "proteobacteria",
-      "group": "vibrionales",
-      "label": "Gamma / Vibrionales",
-      "description": "Aquatic bacteria including light-producing symbionts of marine animals.",
-      "include": [
-        135623
-      ],
-      "exclude": []
-    },
-    "alteromonadales": {
-      "branch": "proteobacteria",
-      "group": "alteromonadales",
-      "label": "Gamma / Alteromonadales",
-      "description": "Aquatic bacteria including Shewanella and many marine decomposers.",
-      "include": [
-        135622
-      ],
-      "exclude": []
-    },
-    "other-gamma": {
-      "branch": "proteobacteria",
-      "group": "other-gamma",
-      "label": "Other Gammaproteobacteria",
-      "description": "Includes leaf-associated bacteria, animal associates and marine microbes.",
-      "include": [
-        1236
-      ],
-      "exclude": [
-        91347,
-        72274,
-        135623,
-        135622
-      ]
-    },
-    "other-proteobacteria": {
-      "branch": "proteobacteria",
-      "group": "other-proteobacteria",
-      "label": "Other Proteobacteria",
-      "description": "Includes Betaproteobacteria and smaller related classes.",
-      "include": [
-        1224
-      ],
-      "exclude": [
-        28211,
-        1236
-      ]
-    },
-    "micrococcales": {
-      "branch": "actinobacteria",
-      "group": "micrococcales",
-      "label": "Micrococcales",
-      "description": "Includes environmental, skin-associated and cheese-ripening bacteria.",
-      "include": [
-        85006
-      ],
-      "exclude": []
-    },
-    "kitasatosporales": {
-      "branch": "actinobacteria",
-      "group": "kitasatosporales",
-      "label": "Kitasatosporales",
-      "description": "Includes Streptomyces, a large group of filamentous soil bacteria.",
-      "include": [
-        85011
-      ],
-      "exclude": []
-    },
-    "mycobacteriales": {
-      "branch": "actinobacteria",
-      "group": "mycobacteriales",
-      "label": "Mycobacteriales",
-      "description": "Includes corynebacteria, mycobacteria and relatives such as Gordonia.",
-      "include": [
-        85007
-      ],
-      "exclude": []
-    },
-    "other-actinobacteria": {
-      "branch": "actinobacteria",
-      "group": "other-actinobacteria",
-      "label": "Other Actinomycetota",
-      "description": "Includes gut bifidobacteria, skin bacteria and microbes of fermented foods.",
-      "include": [
-        201174
-      ],
-      "exclude": [
-        85006,
-        85011,
-        85007
-      ]
-    },
-    "caryophanales": {
-      "branch": "firmicutes",
-      "group": "caryophanales",
-      "label": "Caryophanales",
-      "description": "Includes Bacillus, staphylococci and their relatives.",
-      "include": [
-        1385
-      ],
-      "exclude": []
-    },
-    "lactic-acid-bacteria": {
-      "branch": "firmicutes",
-      "group": "lactic-acid-bacteria",
-      "label": "Lactobacillales",
-      "description": "Includes many cheese, yogurt and vegetable fermentation bacteria.",
-      "include": [
-        186826
-      ],
-      "exclude": []
-    },
-    "clostridia": {
-      "branch": "firmicutes",
-      "group": "clostridia",
-      "label": "Clostridia",
-      "description": "Includes gut and soil bacteria, many adapted to life without oxygen.",
-      "include": [
-        186801
-      ],
-      "exclude": []
-    },
-    "other-firmicutes": {
-      "branch": "firmicutes",
-      "group": "other-firmicutes",
-      "label": "Other Bacillota",
-      "description": "Includes Veillonella and other mouth, gut and environmental bacteria.",
-      "include": [
-        1239
-      ],
-      "exclude": [
-        1385,
-        186826,
-        186801
-      ]
-    },
-    "flavobacteriia": {
-      "branch": "bacteroidota",
-      "group": "flavobacteriia",
-      "label": "Flavobacteriia",
-      "description": "Includes aquatic bacteria that break down organic material or live with fish.",
-      "include": [
-        117743
-      ],
-      "exclude": []
-    },
-    "bacteroidia": {
-      "branch": "bacteroidota",
-      "group": "bacteroidia",
-      "label": "Bacteroidia",
-      "description": "Includes many gut bacteria that metabolize complex carbohydrates.",
-      "include": [
-        200643
-      ],
-      "exclude": []
-    },
-    "other-bacteroidota": {
-      "branch": "bacteroidota",
-      "group": "other-bacteroidota",
-      "label": "Other Bacteroidota",
-      "description": "Includes soil and freshwater groups such as Cytophagia and Sphingobacteriia.",
-      "include": [
-        976
-      ],
-      "exclude": [
-        117743,
-        200643
-      ]
-    },
-    "cyanobacteria": {
-      "branch": "other-bacteria",
-      "group": "cyanobacteria",
-      "label": "Cyanobacteria",
-      "description": "Photosynthetic bacteria, including freshwater and marine plankton.",
-      "include": [
-        1117
-      ],
-      "exclude": []
-    },
-    "thermodesulfobacteriota": {
-      "branch": "other-bacteria",
-      "group": "thermodesulfobacteriota",
-      "label": "Thermodesulfobacteriota",
-      "description": "Includes sediment bacteria involved in sulfur and iron cycling.",
-      "include": [
-        200940
-      ],
-      "exclude": []
-    },
-    "mycoplasmas": {
-      "branch": "other-bacteria",
-      "group": "mycoplasmas",
-      "label": "Mycoplasmatota",
-      "description": "Includes mycoplasmas and related bacteria with small genomes.",
-      "include": [
-        544448
-      ],
-      "exclude": []
-    },
-    "campylobacterota": {
-      "branch": "other-bacteria",
-      "group": "campylobacterota",
-      "label": "Campylobacterota",
-      "description": "Includes Helicobacter, Campylobacter and sulfur-cycling marine bacteria.",
-      "include": [
-        29547
-      ],
-      "exclude": []
-    },
-    "spirochetes": {
-      "branch": "other-bacteria",
-      "group": "spirochetes",
-      "label": "Spirochetes",
-      "description": "Spiral-shaped bacteria found in animals, soils and water.",
-      "include": [
-        203691
-      ],
-      "exclude": []
-    },
-    "other-bacteria": {
-      "branch": "other-bacteria",
-      "group": "other-bacteria",
-      "label": "Other bacteria",
-      "description": "Includes green sulfur bacteria, Deinococcus, myxobacteria and other phyla.",
-      "include": [
-        2
-      ],
-      "exclude": [
-        1224,
-        201174,
-        1239,
-        976,
-        1117,
-        200940,
-        544448,
-        29547,
-        203691
-      ]
-    },
-    "halobacteria": {
-      "branch": "archaea",
-      "group": "halobacteria",
-      "label": "Halobacteria",
-      "description": "Salt-loving archaea, including microbes of salt lakes and brines.",
-      "include": [
-        183963
-      ],
-      "exclude": []
-    },
-    "other-methanobacteriota": {
-      "branch": "archaea",
-      "group": "other-methanobacteriota",
-      "label": "Other Methanobacteriota",
-      "description": "Includes methane producers and heat-loving archaea.",
-      "include": [
-        28890
-      ],
-      "exclude": [
-        183963
-      ]
-    },
-    "other-archaea": {
-      "branch": "archaea",
-      "group": "other-archaea",
-      "label": "Other archaea",
-      "description": "Includes marine ammonia oxidizers, hot-spring archaea and symbionts.",
-      "include": [
-        2157
-      ],
-      "exclude": [
-        28890
-      ]
+      "nightshades": "Other nightshades",
+      "enterobacterales": "Other Enterobacterales"
     }
   }
 }

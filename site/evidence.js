@@ -98,10 +98,10 @@ function renderProviders(root,esc){
   for(const [species,s] of Object.entries(a.species))for(const [feature,items] of Object.entries(s.features))for(const e of items){
     if(!data.has(e.provider))data.set(e.provider,{releases:new Map(),rules:new Map(),species:new Set(),examples:{}});
     const d=data.get(e.provider);
-    d.species.add(s.tax);
+    d.species.add(s.ncbi_taxid);
     if(!d.releases.has(e.release)){
-      d.releases.set(e.release,{species,t:s.tax,e,feature});
-      for(const [k,row] of Object.entries(a.provenance[e.release].examples||{}))d.examples[k]=[s.tax,...row];
+      d.releases.set(e.release,{species,t:s.ncbi_taxid,e,feature});
+      for(const [k,row] of Object.entries(a.provenance[e.release].examples||{}))d.examples[k]=[s.ncbi_taxid,...row];
     }
     for(const k of Object.keys(e.why)){
       if(!d.rules.has(k))d.rules.set(k,new Set());

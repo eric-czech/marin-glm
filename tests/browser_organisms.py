@@ -9,10 +9,10 @@ with sync_playwright() as p:
     browser=p.chromium.launch();page=browser.new_page(viewport={'width':1920,'height':1080});errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri();page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
-    assert page.locator('.coverage-detail').input_value()=='clade'
-    assert page.locator('.coverage-detail option').all_text_contents()==['Species + taxonomy · 60 rows','Taxonomy · 70 rows','Species · 243 rows']
+    assert page.locator('.coverage-detail').input_value()=='mixed'
+    assert page.locator('.coverage-detail option').all_text_contents()==['Species + Clade · 78 rows','Clade · 70 rows','Species · 243 rows']
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
-    for view,field in [('clade','projectRow'),('units','unitRow'),('allSpecies','allSpeciesRow')]:
+    for view,field in [('mixed','projectRow'),('clades','cladeRow'),('allSpecies','allSpeciesRow')]:
         page.locator('.coverage-detail').select_option(view)
         expected=set()
         for t in C['tasks']:
@@ -28,7 +28,7 @@ with sync_playwright() as p:
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon] .matrix-organism:not(.wide)').count()
         assert not page.locator('.coverage-division,.coverage-section,a[href="undefined"],a[href="null"]').count()
-    page.locator('.coverage-detail').select_option('clade')
+    page.locator('.coverage-detail').select_option('mixed')
     assert page.locator('tr[data-taxon="focus-9606"]').count()==1
     assert page.locator('tr[data-taxon="focus-10090"]').count()==1
     animals=next(r for r in C['projectIndex']['rows'] if 9913 in r['ids'])
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
-    assert page.locator('.at-view option').all_text_contents()==['Species + taxonomy · 73 rows','Taxonomy · 87 rows',f"Species · {len(C['projectIndex']['species']):,} rows"]
+    assert page.locator('.at-view option').all_text_contents()==['Species + Clade · 95 rows','Clade · 87 rows',f"Species · {len(C['projectIndex']['species']):,} rows"]
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
     assert page.locator('[data-scope=ref] [data-part]').all_text_contents()==['22','–','19','2','158','30']
@@ -57,9 +57,9 @@ with sync_playwright() as p:
     page.keyboard.press('ArrowDown')
     page.keyboard.press('Enter')
     assert page.locator('.at-filter').input_value()=='focal'
-    assert page.locator('.at-view option').all_text_contents()==['Species + taxonomy · 68 rows','Taxonomy · 85 rows','Species · 170 rows']
+    assert page.locator('.at-view option').all_text_contents()==['Species + Clade · 90 rows','Clade · 85 rows','Species · 170 rows']
     assert 'development' in page.locator('#species-note').inner_text()
-    page.select_option('.at-view','units')
+    page.select_option('.at-view','clades')
     assert page.locator('tr[data-at-row]').count()==85
     page.select_option('.at-view','allSpecies')
     assert page.locator('tr[data-at-row]').count()==170
