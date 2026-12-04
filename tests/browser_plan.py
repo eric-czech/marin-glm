@@ -27,7 +27,7 @@ def sticky(page, element):
         w.scrollTop=w.scrollLeft=0;
         return out;
     }""")
-    assert metrics == [2, True, True, True], metrics
+    assert metrics == [3 if element=='.plan-matrix-wrap' else 2, True, True, True], metrics
 
 
 with sync_playwright() as driver:
@@ -43,12 +43,10 @@ with sync_playwright() as driver:
     headers = page.locator("[data-col]").evaluate_all("rr=>rr.map(r=>r.dataset.col)")
     assert headers == [
         "cds",
-        "gene-completion",
         "5utr",
         "3utr",
         "intron",
         "promoter",
-        "promoter-strength",
         "enhancer",
         "silencer",
         "trna",
@@ -56,7 +54,24 @@ with sync_playwright() as driver:
         "lncrna",
         "snrna",
         "snorna",
+        "gene-completion",
+        "promoter-strength",
+        "lncrna-classification",
     ]
+    assert page.locator("[data-block]").all_text_contents()==["Derived evals","Published evals"]
+    assert page.locator('[data-block="Derived"]').get_attribute("colspan")=="12"
+    assert page.locator('[data-block="Published"]').get_attribute("colspan")=="3"
+    assert "◆" not in page.locator(".plan").inner_text()
+    assert page.locator('td[data-group="published"] .pl-anno').count()==0
+    assert page.locator('td:not([data-group="published"]) .pl-test').count()==0
+    page.select_option(".pl-tier","T1")
+    assert page.locator(".pl-test").all_text_contents()==["1"]*6
+    page.select_option(".pl-tier","T12")
+    page.locator(".pl-search").fill("4081")
+    assert page.locator('[data-block="Published"]').get_attribute("colspan")=="1"
+    assert page.locator('[data-col="lncrna"]').count()==1
+    assert page.locator('th[data-group="published"][data-col]').all_text_contents()==["lncRNA vs mRNA"]
+    page.locator(".pl-search").fill("")
     assert page.locator(".pl-view option").all_text_contents() == [
         "Species + Clade · 90 rows", "Clade · 85 rows", "Species · 170 rows"
     ]
@@ -88,12 +103,12 @@ with sync_playwright() as driver:
     page.select_option(".pl-published", "yes")
     assert rows.count() == 5
     assert '5 species' in page.locator('.pl-stage option:checked').text_content()
-    assert '14 in total' in page.locator('.plan .matrix-notes').inner_text()
+    assert '15 in total' in page.locator('.plan .matrix-notes').inner_text()
     for s in choices:
         cell = page.locator(
             f'[data-taxid="{s["species_ncbi_taxid"]}"] [data-plan-feature="{mapping[s["task_id"]]}"]'
         )
-        assert cell.locator(".pl-diamond").count() == 1
+        assert cell.inner_text() == "1"
         cell.click()
         expect(page.locator("dialog")).to_contain_text(s["scope"])
         page.keyboard.press("Escape")
@@ -103,7 +118,8 @@ with sync_playwright() as driver:
         box.uncheck()
     assert page.locator(".pl-test").count() == 0 and rows.count() == 170
     assert '0 species' in page.locator('.pl-published option[value=yes]').text_content()
-    assert '12 functional classes.' in page.locator('.plan .matrix-notes').inner_text()
+    assert page.locator('[data-block="Published"]').count()==0
+    assert '12 derived features.' in page.locator('.plan .matrix-notes').inner_text()
     assert page.locator("[data-col]").count() == 12
     page.locator(".plan-reset").click()
     assert page.locator(".pl-test").count() == 6

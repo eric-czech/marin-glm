@@ -236,8 +236,10 @@ def build(test_data=False):
     mapping=atlas["planning"]["tasks"]
     extra=atlas["planning"]["columns"]
     if (set(mapping) != {s["task_id"] for s in payload["policy_selections"]}
-        or any(c["after"] not in atlas["features"] for c in extra)
-        or set(mapping.values())-set(atlas["features"])-{c["id"]for c in extra}):
+        or any(c["related_feature"] not in atlas["features"] for c in extra)
+        or len({c["id"] for c in extra}) != len(extra)
+        or set(atlas["features"]) & {c["id"] for c in extra}
+        or set(mapping.values())-{c["id"] for c in extra}):
         raise ValueError("Planning columns and published selections disagree.")
     # Layout and mapping records are expanded for compatibility. The
     # page receives only their compiled form, without embedding both copies.

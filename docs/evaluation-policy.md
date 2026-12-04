@@ -1,6 +1,6 @@
 # Published tests on reserved species
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) highlights six species slices of three tasks. Each inherits its focal ID or buffered OD role from [Annotations](annotation-policy.md). A diamond applies only to the selected species, protocol and collection. The [column mapping](../data/support/site/planning-features.json) keeps promoter strength beside promoter presence and gene completion beside CDS. Transcript classification shares the lncRNA column. Select a cell to see the protocol and annotation sources separately. Checkboxes change the visible plan without changing the holdouts.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) highlights six species slices of three tasks. Each inherits its focal ID or buffered OD role from [Annotations](annotation-policy.md). The Derived evals block reports annotation coverage at the selected tier. The Published evals block counts selected tests for each species and links to the protocol and collection. Its [three outcomes](../data/support/site/planning-features.json) are gene completion, promoter strength and lncRNA versus mRNA transcript classification. Genomic lncRNA overlap has its own derived column. Published columns appear when at least one visible species has a selected test. Checkboxes change the visible plan without changing the holdouts.
 
 | Task | ID for development | OD for final reporting | Readout |
 |---|---|---|---|
