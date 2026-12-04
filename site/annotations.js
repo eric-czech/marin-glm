@@ -9,12 +9,17 @@ const classById=Object.fromEntries(classRegistry.classes.map(c=>[c.id,c]));
 const className=id=>classById[id].display_name;
 const annotationRecords=Object.fromEntries(Object.values(annotationAtlas.species).map(s=>[s.ncbi_taxid,s]));
 
-function featureHeaders(columns,esc,view){
-  const groups=Object.entries(classRegistry.parents).map(([id,label])=>{
+function featureGroupHeaders(columns,esc){
+  return Object.entries(classRegistry.parents).map(([id,label])=>{
     const count=columns.filter(c=>c.parent_id===id).length;
     return count?`<th colspan="${count}" scope="colgroup" data-group="${id}">${esc(label)}</th>`:'';
   }).join('');
-  const headers=columns.map(c=>`<th scope="col" data-col="${c.id}" data-group="${c.parent_id}" title="${esc(c.definition)}">${esc(c.display_name)}</th>`).join('');
+}
+function featureLeafHeaders(columns,esc){
+  return columns.map(c=>`<th scope="col" data-col="${c.id}" data-group="${c.parent_id}" title="${esc(c.definition)}">${esc(c.display_name)}</th>`).join('');
+}
+function featureHeaders(columns,esc,view){
+  const groups=featureGroupHeaders(columns,esc),headers=featureLeafHeaders(columns,esc);
   return `<thead><tr>${indexCorner(view).replaceAll('__ROWSPAN__','2')}${groups}</tr><tr>${headers}</tr></thead>`;
 }
 function sourceCounts(e){

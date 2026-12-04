@@ -8,7 +8,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
   const index=db.coverage.projectIndex, mapping=annotationAtlas.planning;
   const focal=Object.values(annotationRecords).filter(s=>s.owner===s.ncbi_taxid);
   const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
-  const anchor=s=>mapping.columns.find(c=>c.id===mapping.tasks[s.task_id])?.after||mapping.tasks[s.task_id];
+  const anchor=s=>mapping.columns.find(c=>c.id===mapping.tasks[s.task_id]).related_feature;
   const annotationLink=(t,id)=>'#view=annotations&species='+t+'&element='+id;
   const taskLink=s=>'#view=evaluations&mode=tasks&task='+encodeURIComponent(s.task_id);
   const short=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1});
@@ -56,7 +56,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       .flatMap(c=>[c.branch,...index.ancestors[c.branch]]));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
       <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
-      <p>Counts show the positive labels available to create a window test. Diamonds mark published tests selected for that species. OD stays sealed until the final model and protocol are fixed.</p>
+      <p>Derived evals show annotation coverage available to build window tests. Published evals count selected tests for each species. OD stays sealed until the final model and protocol are fixed.</p>
       <div class="at-controls pl-filters">
         <label>Row layout<select class="pl-view counted" aria-describedby="pl-row-note">${options(matrixViews)}</select></label>
         <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
@@ -66,8 +66,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <button class="secondary at-reset">Reset</button>
       </div>
       <div class="matrix-notes" aria-live="polite"></div>
-      <div class="tier-policies"><label>Evaluation labels <select class="pl-tier"><option value="T1">T1 only</option><option value="T12">T1 + T2</option></select></label><span class="pl-gain" aria-live="polite"></span><a href="#view=sources&sourceView=providers">Tier definitions ↗</a></div>
-      <div class="pl-keys"><span class="cur-key">T1</span><span class="pred-key">Includes T2</span><span class="pl-count-key"></span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
+      <div class="tier-policies"><label>Derived labels <select class="pl-tier"><option value="T1">T1 only</option><option value="T12">T1 + T2</option></select></label><span class="pl-gain" aria-live="polite"></span><a href="#view=sources&sourceView=providers">Tier definitions ↗</a></div>
+      <div class="pl-keys"><span class="cur-key">T1</span><span class="pred-key">Includes T2</span><span class="pl-count-key"></span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> no qualifying label (Derived) or no selected test (Published)</span><span><b>OD*</b> distance only</span></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
         <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
         <div class="at-caption pl-summary" role="status"></div>
@@ -75,7 +75,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
           <p>Select a cell for exact counts and sources. Prefer releases with counted T1 windows, then other counted references, then Carbon-A or TOGA. Within each group choose the largest number of windows. Within a release T1 + T2 counts overlapping windows once. The reference can change between thresholds. This is available coverage. Prefer T1 for primary tests and report T2 supplements separately. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
-          <p>Gene completion and promoter strength measure different outcomes from CDS and promoter presence. The published lncRNA task recognizes spliced transcripts, so it shares a column with genomic lncRNA evidence. Counts never include published test examples. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Selection policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+          <p>Gene completion and promoter strength measure different outcomes from CDS and promoter presence. Derived lncRNA measures genomic overlap. The published lncRNA test distinguishes spliced lncRNA from mRNA. Published counts refer to selected tests, independent of the annotation tier. Select a count to see the protocol. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Selection policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
         </details>
         <details class="policy-selection-details"><summary>Published species selections and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore published selections</button><p>Checkbox changes affect this view only.</p></details>
       </div>
@@ -89,15 +89,30 @@ function createPlanExplorer(root,{db,esc,tasks}){
     const all=projectRows(index,'allSpecies',new Set(),new Set(focal.map(s=>s.ncbi_taxid))).filter(r=>r.ids.length);
     let columns,selected;
     const slices=(t,c)=>selected.filter(s=>s.species_ncbi_taxid===t&&mapping.tasks[s.task_id]===c);
+    function headers(derived,tests){
+      const band=(kind,n)=>n?`<th scope="colgroup" colspan="${n}" data-block="${kind}"><span>${kind} evals</span></th>`:'';
+      const selected=tests.length?`<th data-group="published" scope="colgroup" colspan="${tests.length}">Test count</th>`:'';
+      return `<thead><tr>${indexCorner(layout.value).replaceAll('__ROWSPAN__','3')}${band('Derived',derived.length)}${band('Published',tests.length)}</tr>
+        <tr>${featureGroupHeaders(derived,esc)}${selected}</tr>
+        <tr>${featureLeafHeaders(columns,esc)}</tr></thead>`;
+    }
     function button(t,c,paired){
-      const src=labelOptions(record(t).features[c.id],threshold)[0],matches=slices(t,c.id);
-      if(!src&&!matches.length)return '<span class="pl-empty" title="No coverage recorded">–</span>';
-      const detail=[role(record(t)),index.species[t].label,c.display_name,src&&tierName(src.cat==='T2'?'T12':'T1'),src&&sourceCounts(src),src?.m,...matches.map(s=>s.title)].filter(Boolean).join(' · ');
-      const n=src?.n,w=src?.t;
-      const compact=w!=null?(src.bound?'≥'+floorShort.format(w):short.format(w)):'•';
-      const annotation=paired&&src?compact:src?`<span>${n!=null?short.format(n):'•'}</span><small>${w!=null?(src.bound?'≥'+floorShort.format(w):short.format(w)):'–'}</small>`:'';
-      const test=matches.length?`<strong class="pl-diamond">${src?'◆':'◆ '+matches.length}</strong>`:'';
-      return `<button class="${src?'pl-anno':''} ${matches.length?'pl-test':''}" data-cat="${src?.cat||''}" data-ncbi-taxid="${t}" data-plan-feature="${c.id}" title="${esc(detail)}" aria-label="${esc(detail)}">${annotation}${test}</button>`;
+      const context=[role(record(t)),index.species[t].label,c.display_name];
+      const empty=why=>`<span class="pl-empty" title="${why}" aria-label="${why}">–</span>`;
+      const cell=(cls,cat,description,value)=>{
+        const detail=esc([...context,...description].filter(Boolean).join(' · '));
+        return `<button class="${cls}" data-cat="${cat}" data-ncbi-taxid="${t}" data-plan-feature="${c.id}" title="${detail}" aria-label="${detail}">${value}</button>`;
+      };
+      if(c.parent_id==='published'){
+        const matches=slices(t,c.id);
+        if(!matches.length)return empty('No published test selected');
+        return cell('pl-test','',[matrixQuantity(matches.length,'selected tests'),...matches.map(s=>s.title)],matches.length);
+      }
+      const src=labelOptions(record(t).features[c.id],threshold)[0];
+      if(!src)return empty('No qualifying annotation at this tier');
+      const windows=src.t!=null?(src.bound?'≥'+floorShort.format(src.t):short.format(src.t)):null;
+      const value=paired?(windows??'•'):`<span>${src.n!=null?short.format(src.n):'•'}</span><small>${windows??'–'}</small>`;
+      return cell('pl-anno',src.cat,[tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m],value);
     }
     function update(resetScroll=true){
       Object.assign(filters,{layout:layout.value,stage:stage.value,branch:branch.value,published:!!only.value,query:search.value});
@@ -123,19 +138,18 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const displayed=layouts[layout.value];
       countOptions(layout,matrixViews,Object.fromEntries(matrixViews.map(v=>[v.id,layouts[v.id].length])),'rows');
       const used=new Set(shown.map(s=>mapping.tasks[s.task_id]));
-      columns=annotationAtlas.features.flatMap(id=>{
-        const c=classById[id];
-        return [c,...mapping.columns.filter(x=>x.after===id&&used.has(x.id)).map(x=>({...x,parent_id:c.parent_id}))];
-      });
-      const extra=columns.length-annotationAtlas.features.length;
+      const derived=annotationAtlas.features.map(id=>classById[id]);
+      const outcomes=mapping.columns.filter(c=>used.has(c.id)).map(c=>({...c,parent_id:'published'}));
+      columns=[...derived,...outcomes];
+      const extra=outcomes.length;
       matrixNotes(q('.matrix-notes'),[
         ['Rows',rowNote(layout.value,displayed),'pl-row-note'],
         ['Selection',stageNote,'pl-stage-note'],
         ['Species',speciesNote,'pl-species-note'],
-        ['Columns',extra?`${columns.length} in total. ${annotationAtlas.features.length} functional classes plus ${extra} distinct published ${extra===1?'outcome':'outcomes'}.`:`${columns.length} functional classes.`]
+        ['Columns',extra?`${columns.length} in total. ${derived.length} derived features and ${extra} published ${extra===1?'outcome':'outcomes'}.`:`${derived.length} derived features. No published tests selected for these species.`]
       ]);
       table.style.setProperty('--columns',columns.length);
-      table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${columns.map(()=>'<col>').join('')}</colgroup>${featureHeaders(columns,esc,layout.value)}
+      table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px"></colgroup><colgroup span="${derived.length}"></colgroup>${extra?`<colgroup class="pl-published-cols" span="${extra}"></colgroup>`:''}${headers(derived,outcomes)}
         <tbody>${coverageIndexLayout(displayed).map(entry=>{
           const ids=[...entry.row.ids].sort((a,b)=>record(a).role.localeCompare(record(b).role));
           const paired=ids.length>1;
@@ -148,8 +162,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
           }).join('');
           return `<tr data-plan-row="${esc(entry.row.id)}" ${paired?'':'data-taxid="'+ids[0]+'"'}>${matrixIndex(entry,{esc,count:badge})}${cells}</tr>`;
         }).join('')}</tbody>`;
-      q('.pl-count-key').textContent='Single species · regions above positive 2-kb windows'+
-        (displayed.some(r=>r.ids.length>1)?' · Paired rows show positive windows for ID above OD. Select either for regions.':'');
+      q('.pl-count-key').textContent='Derived · regions above positive 2-kb windows'+
+        (displayed.some(r=>r.ids.length>1)?' · Paired rows show ID above OD, with window counts for Derived.':'');
       const counted=k=>rows.reduce((n,r)=>n+annotationAtlas.features.filter(f=>record(r.ids[0]).features[f]?.some(e=>inTier(e,k)&&e.t>0)).length,0);
       const first=counted('T1'),second=counted('T12');
       q('.pl-gain').textContent=`${matrixNumber(first)} species × feature cells with T1 windows · T2 adds ${matrixNumber(second-first)} · ${matrixNumber(second)} combined`;
@@ -164,14 +178,15 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const b=event.target.closest('button[data-plan-feature]');
       if(!b)return;
       const t=+b.dataset.ncbiTaxid,s=record(t),c=columns.find(x=>x.id===b.dataset.planFeature);
-      const items=s.features[c.id]||[],sources=labelOptions(items,threshold),tests=slices(t,c.id);
+      const published=c.parent_id==='published';
+      const items=published?[]:s.features[c.id]||[],sources=labelOptions(items,threshold),tests=published?slices(t,c.id):[];
       const byPolicy=k=>{
         const e=labelOptions(items,k)[0];
         return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+e.provider+' · '+(e.assembly||e.m)):'No evidence')+'</small>';
       };
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="taxonomy/#clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
-        ${tests.map(v=>`<h4>◆ Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><small>${resourceLinks(v)}</small>`).join('')}
+        ${tests.map(v=>`<h4>Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length?'<h4>Preferred release at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
         ${sources.map((v,i)=>{
           const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));
@@ -179,7 +194,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
           const delta=v.cat==='T2'&&v.t!=null?' · '+matrixNumber(v.t-base)+' additional counted windows from T2 on this release':'';
           return `<h4>${i?'Alternative annotation':'Displayed annotation'}</h4><p>${esc(sourceCounts(v))}${delta}</p>${tiers.map(e=>evidenceCard(e,esc)).join('')}`;
         }).join('')}
-        <a href="${annotationLink(t,c.after||c.id)}">Open species in Annotations ↗</a>`;
+        <a href="${annotationLink(t,c.related_feature||c.id)}">Open species in Annotations ↗</a>`;
       dialog.showModal();dialog.scrollTop=0;
     };
     dialog.onclick=e=>{if(e.target===dialog||e.target.closest('a[href^="#"]'))dialog.close();};

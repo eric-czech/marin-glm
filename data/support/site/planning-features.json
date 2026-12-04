@@ -3,19 +3,25 @@
     {
       "id": "gene-completion",
       "display_name": "Gene completion",
-      "after": "cds",
-      "definition": "Generate a coding gene continuation from a prefix. Evo uses two prompts per selected species."
+      "definition": "Generate a coding gene continuation from a prefix. Evo uses two prompts per selected species.",
+      "related_feature": "cds"
     },
     {
       "id": "promoter-strength",
       "display_name": "Promoter strength",
-      "after": "promoter",
-      "definition": "Predict reporter activity of plant promoter inserts. Activity is measured in a separate assay host."
+      "definition": "Predict reporter activity of plant promoter inserts. Activity is measured in a separate assay host.",
+      "related_feature": "promoter"
+    },
+    {
+      "id": "lncrna-classification",
+      "display_name": "lncRNA vs mRNA",
+      "related_feature": "lncrna",
+      "definition": "Classify a spliced transcript as a long noncoding RNA or a protein-coding messenger RNA."
     }
   ],
   "tasks": {
     "pgb-promoter-strength": "promoter-strength",
-    "pgb-lncrna": "lncrna",
+    "pgb-lncrna": "lncrna-classification",
     "evo-gen-completion": "gene-completion"
   }
 }
