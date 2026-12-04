@@ -197,7 +197,6 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 [data-swatch=T1]{--mark:var(--curated)}[data-swatch=T3]{--mark:var(--both)}
 [data-swatch=T2]{--mark:var(--predicted)}[data-swatch=T4]{--mark:var(--other)}
 .source-legend span:before{content:"";display:inline-block;width:14px;height:4px;border-radius:1px;background:var(--mark);margin:0 4px 2px 0}
-.source-legend [data-swatch=T4]:before{width:5px;height:5px;border-radius:50%}
 .source-strip button,.source-close{font:inherit;color:var(--ink);background:#fafcfb;border:1px solid #b3c5bc;cursor:pointer;border-radius:6px;padding:6px 10px}
 .source-open{font-weight:600!important}.source-strip button:hover{background:#ebf5f0}
 .source-strip .source-clear{padding:4px 7px;border:0;font-size:11px;text-decoration:underline}
@@ -205,8 +204,6 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .at-value small{font-size:9px;color:#4a625a}
 .source-bar{position:absolute;bottom:4px;left:15%;right:15%;height:3px;display:flex;overflow:hidden;border-radius:2px}
 .source-bar span{background:var(--mark)}
-.at-matrix td button.at-other{inset:0 0 auto auto;width:16px;height:15px;display:grid;place-items:center;background:transparent;cursor:pointer}
-.at-other:before{content:"";width:5px;height:5px;background:var(--other);border-radius:50%}
 .source-picker{box-sizing:border-box;color:var(--ink);font-size:13px;padding:15px;border-radius:12px;border:1px solid #a7bcb1;width:min(610px,95vw);max-height:90dvh;box-shadow:0 15px 60px #0f291c35}
 .source-picker::backdrop{background:#12271b48}
 .source-picker header{justify-content:space-between;font-size:16px}
@@ -2060,7 +2057,7 @@ function renderAnnotations(root,{db,esc}){
   const fields=a.features,meta=t=>index.species[t],name=t=>meta(t).label;
   const evidence=(t,f)=>records[t].features[f]||[];
   const focus={provider:'',cat:'T123'};
-  let pickOther=false,reachMode='T1',evalMode='T12',menuRows=[];
+  let reachMode='T1',evalMode='T12',menuRows=[];
   const includes=inTier;
   const matches=e=>(!focus.provider||e.provider===focus.provider)&&includes(e,focus.cat);
   const has=(t,f,mode)=>evidence(t,f).some(e=>includes(e,mode));
@@ -2158,7 +2155,7 @@ function renderAnnotations(root,{db,esc}){
     const total=menuRows.find(([p])=>p===focus.provider)?.[1][focus.cat]||0;
     $('.source-open').textContent=(focused?sourceTitle():'All providers · T1–3')+' · '+num(total)+' species ▾';
     $('.source-clear').hidden=!focused;
-    $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':'with T1–3 evidence.')+' The strip shows each species once at its strongest matching tier. The corner dot opens T4 and unresolved reasons.';
+    $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':'with T1–3 evidence.')+' The strip shows each species once at its strongest matching tier. Select a cell to see T4 and unresolved evidence in the details.';
     const entries=coverageIndexLayout(rows);
     table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
       ${featureHeaders(fields.map(x=>classById[x]),esc)}
@@ -2167,21 +2164,18 @@ function renderAnnotations(root,{db,esc}){
         const tags=badge(ids,'ID')+badge(ids,'OD');
         return `<tr data-at-row="${esc(r.id)}">${matrixIndex(entry,{esc,count:tags?'<span class="at-tags">'+tags+'</span>':''})}${fields.map(x=>{
           const bins={T1:0,T2:0,T3:0,T4:0,Open:0};
-          let other=0,total=0,n=0;
+          let total=0,n=0;
           for(const q of ids){
             const entries=evidence(q,x);
             if(entries.some(e=>inTier(e,focus.cat)))total++;
             const best=entries.find(matches);
             if(best){bins[best.cat]++;n++;}
-            if(entries.some(e=>inTier(e,'Outside')&&(!focus.provider||focus.provider===e.provider)))other++;
           }
-          const excluded=['T4','Open'].includes(focus.cat);
           const label=r.label+' · '+className(x);
           const parts=Object.entries(bins).filter(v=>v[1]);
           const desc=label+' · '+sourceTitle()+' · '+n+' of '+ids.length+' species · strongest matching tier '+parts.map(([k,v])=>tierName(k)+' '+v).join(', ');
-          const why=label+' · '+other+' species with T4 or unresolved evidence. Show reasons.';
           const bar=n?'<span class="source-bar" aria-hidden="true">'+parts.map(([k,v])=>'<span data-swatch="'+k+'" style="flex:'+v+'"></span>').join('')+'</span>':'';
-          return `<td data-group="${classById[x].parent_id}"><button class="at-value" data-feature="${x}" title="${esc(desc)}" aria-label="${esc(desc)}" style="--tint:${n?0.06+0.19*n/ids.length:0}">${n||(focused&&total?0:'–')}${focused&&total?'<small>/'+total+'</small>':''}${bar}</button>${other&&!excluded?`<button class="at-other" data-excluded="${x}" aria-label="${esc(why)}" title="${esc(why)}"></button>`:''}</td>`;
+          return `<td data-group="${classById[x].parent_id}"><button class="at-value" data-feature="${x}" title="${esc(desc)}" aria-label="${esc(desc)}" style="--tint:${n?0.06+0.19*n/ids.length:0}">${n||(focused&&total?0:'–')}${focused&&total?'<small>/'+total+'</small>':''}${bar}</button></td>`;
         }).join('')}</tr>`;
       }).join('')}</tbody>`;
     bindMatrixPaths(table,$('.project-trail'));
@@ -2211,11 +2205,10 @@ function renderAnnotations(root,{db,esc}){
     const which=role?focal(t)?(s.radius?`${s.radius} Myr radius · ${s.buffer.length} relatives${s.buffer.length?`<details><summary>Reserved with this species</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}`:'Species only'):'Reserved with '+jump(s.owner)+' · '+own.radius+' Myr radius':s.placed?'Outside the reserved set':'No comparable TimeTree placement';
     const breakdown=sourceBreakdown(choices,q=>evidence(q,f));
     const totals=breakdown[0]?.[1];
-    const problem=pickOther||['T4','Open'].includes(focus.cat);
-    const filtered=e=>!focus.provider||focus.provider===e.provider;
+    const problem=['T4','Open'].includes(focus.cat);
     const reasonCounts=new Map();
     if(problem)for(const q of choices){
-      const reasons=new Set(evidence(q,f).filter(e=>inTier(e,'Outside')&&filtered(e)).flatMap(e=>Object.keys(e.why)));
+      const reasons=new Set(evidence(q,f).filter(matches).flatMap(e=>Object.keys(e.why)));
       for(const key of reasons){
         if(!reasonCounts.has(key))reasonCounts.set(key,[]);
         reasonCounts.get(key).push(q);
@@ -2223,7 +2216,7 @@ function renderAnnotations(root,{db,esc}){
     }
     const excluded=sources.filter(e=>inTier(e,'Outside'));
     const visible=sources.filter(e=>inTier(e,'T123'));
-    const cards=items=>items.sort((a,b)=>Number(filtered(b)&&includes(b,problem&&pickOther?'Outside':focus.cat))-Number(filtered(a)&&includes(a,problem&&pickOther?'Outside':focus.cat))).map(e=>evidenceCard(e,esc)).join('');
+    const cards=items=>items.sort((a,b)=>Number(matches(b))-Number(matches(a))).map(e=>evidenceCard(e,esc)).join('');
     const other=excluded.length?`<details class="excluded-list" ${problem||!visible.length?'open':''}><summary>T4 &amp; unresolved · ${excluded.length} assessments</summary>${cards(excluded)}</details>`:'';
     const group=rows.find(row=>row.id===current);
     info.innerHTML=`<div class="source-detail">
@@ -2307,7 +2300,7 @@ function renderAnnotations(root,{db,esc}){
     if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)picker.close();
   }};
   picker.querySelector('input').oninput=options;
-  function clearFocus(){focus.provider='';focus.cat='T123';pickOther=false;}
+  function clearFocus(){focus.provider='';focus.cat='T123';}
   $('.source-clear').onclick=()=>{clearFocus();render();};
   function resetFilters(){
     clearFocus();
@@ -2324,7 +2317,6 @@ function renderAnnotations(root,{db,esc}){
     if(b.dataset.lens){
       focus.provider=b.closest('tr').dataset.provider;
       focus.cat=b.dataset.lens;
-      pickOther=false;
       if(!relevant(t,f))t=choices.find(q=>relevant(q,f))||t;
       if(picker.open)picker.close();
       render();return;
@@ -2334,12 +2326,10 @@ function renderAnnotations(root,{db,esc}){
       t=+b.dataset.pick;f=b.dataset.plot||f;
       if(!rows.some(r=>r.ids.includes(t)))resetFilters();
       current='';render();locate();
-    }else if(b.dataset.feature||b.dataset.excluded||b.dataset.role){
+    }else if(b.dataset.feature||b.dataset.role){
       current=b.closest('tr').dataset.atRow;choices=rows.find(r=>r.id===current).ids;
-      f=b.dataset.feature||b.dataset.excluded||f;
-      pickOther=!!b.dataset.excluded;
-      const selected=q=>pickOther?evidence(q,f).some(e=>inTier(e,'Outside')&&(!focus.provider||e.provider===focus.provider)):relevant(q,f);
-      const match=choices.filter(q=>b.dataset.role?focal(q)&&records[q].role===b.dataset.role:selected(q));
+      f=b.dataset.feature||f;
+      const match=choices.filter(q=>b.dataset.role?focal(q)&&records[q].role===b.dataset.role:relevant(q,f));
       t=match.includes(t)?t:match[0]||choices.find(q=>evidence(q,f).length)||choices[0];
       inspect();
     }else return;

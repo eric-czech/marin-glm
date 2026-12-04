@@ -71,7 +71,6 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 [data-swatch=T1]{--mark:var(--curated)}[data-swatch=T3]{--mark:var(--both)}
 [data-swatch=T2]{--mark:var(--predicted)}[data-swatch=T4]{--mark:var(--other)}
 .source-legend span:before{content:"";display:inline-block;width:14px;height:4px;border-radius:1px;background:var(--mark);margin:0 4px 2px 0}
-.source-legend [data-swatch=T4]:before{width:5px;height:5px;border-radius:50%}
 .source-strip button,.source-close{font:inherit;color:var(--ink);background:#fafcfb;border:1px solid #b3c5bc;cursor:pointer;border-radius:6px;padding:6px 10px}
 .source-open{font-weight:600!important}.source-strip button:hover{background:#ebf5f0}
 .source-strip .source-clear{padding:4px 7px;border:0;font-size:11px;text-decoration:underline}
@@ -79,8 +78,6 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .at-value small{font-size:9px;color:#4a625a}
 .source-bar{position:absolute;bottom:4px;left:15%;right:15%;height:3px;display:flex;overflow:hidden;border-radius:2px}
 .source-bar span{background:var(--mark)}
-.at-matrix td button.at-other{inset:0 0 auto auto;width:16px;height:15px;display:grid;place-items:center;background:transparent;cursor:pointer}
-.at-other:before{content:"";width:5px;height:5px;background:var(--other);border-radius:50%}
 .source-picker{box-sizing:border-box;color:var(--ink);font-size:13px;padding:15px;border-radius:12px;border:1px solid #a7bcb1;width:min(610px,95vw);max-height:90dvh;box-shadow:0 15px 60px #0f291c35}
 .source-picker::backdrop{background:#12271b48}
 .source-picker header{justify-content:space-between;font-size:16px}
