@@ -14,12 +14,12 @@ Run `python scripts/project.py checkout` to unpack `data/project.sqlite`. Edit i
 | taxon_groups | One branch, comparison group or exclusive unit. The level and ID form the key. |
 | functional_classes | One classifier output, with its tensor index. Neutral has no positive annotation track. |
 | providers, releases, assemblies | Distribution project, versioned evidence track, and species-specific coordinate namespace. |
-| annotation_evidence | One feature and evidence category on one release. The context lists the rules applied and how the counts were obtained. Window counts require complete 2,048 bp tiles. Regions on different references are never summed. |
-| annotation_decisions | Reviewed criteria and supporting references. |
-| annotation_coverage | One species and feature. Category flags can overlap. |
+| evidence_tiers | Four ordinal IDs, definitions and provider examples shared with the site. |
+| annotation_evidence | One release, feature and exact tier, or null if unresolved. Native placements, distinct intervals, exact and cumulative tile counts. Context stores rule counts and examples. Reported quantities retain their original units. |
+| annotation_decisions | Rule ID, version, status, nullable tier, reviewed provider and feature scope, rationale and citation. The release records the originating method and input references. |
+| annotation_coverage | One species and feature. Best tier, best tier with a counted window, and separate flags for T4 and unresolved evidence. |
 | detail_assets | File within the project, access, byte length, SHA-256 and release link where applicable. |
 | detail_transfers | A documented transfer for a release and feature, with donor species, scope and citation. A missing record leaves transfer status unknown. |
-| detail_window_overlap | Counts of Curated-only, shared and Predicted-only tiles within a release. Verified cross-provider unions and nearest training candidates are stored in species context. |
 | holdouts | One excluded species with its focal ID and policy. The radius is in millions of years. |
 | training_policies, training_decisions, training_mixtures | Stage defaults, exceptions and optional planned/actual manifests. Empty selections mean no mixture has been specified. |
 | evaluations, evaluation_tasks, tasks, protocols | Published collections, their membership, prediction targets and test procedures. |
@@ -32,13 +32,13 @@ Missing means unknown. Bounded counts are marked. Supporting records use the `de
 
 ## Adding evidence
 
-Keep a record only if it changes a decision, identifies a source or supports a count. Keep unusable feature claims as Other with a reason. Discard failed download logs, trial joins and intermediate exports.
+Keep a record only if it changes a decision, identifies a source or supports a count. Keep unusable feature claims as T4 with a reason, or as unresolved when the evidence cannot establish a tier. Discard failed download logs, trial joins and intermediate exports.
 
 1. Review the species assignment and all holdout radii first. Record the provider, producer, release, coordinate system, primary URL and any shared origin. Use existing decision IDs where possible. A new decision needs an explanation and a reference.
-2. Use `scripts/annotations/intervals.py` to count and save interval data when available. In a transaction on the working copy, use `scripts/annotations/ingest.py` (`insert`) to append the reviewed release. Repeated identities fail. A changed release gets a new identity. Explicitly review the status of superseded evidence.
+2. Keep original IDs, coordinates, flags and decisions in Parquet. Use `scripts/annotations/ingest.py` (`append_release`) for a new reviewed asset. Decisions must exist with the correct provider and feature scope. Repeated release IDs fail. A new scientific criterion needs a new rule ID and version. Retain earlier evidence and review superseded releases explicitly.
 3. With the local assets present, refresh reference unions with `overlap.combine` and training distances with `distance.compare`. The latter returns private ages for `annotation-ages.js`. Keep them local. Validate, pack, rebuild the site and run the tests. Compare changes in coverage and holdout membership before committing to Git.
 
-The migration in `scripts/annotations/review.py` is restricted to its original input snapshot. Regular updates retain earlier judgments. Training policies describe eligibility. The separate planned and used manifest fields are empty until training inputs are actually chosen.
+The compressed snapshot includes editorial judgments. Scripts do not reconstruct missing research. `python scripts/annotations/verify.py` independently rereads the local assets, checks their hashes and recounts the current summaries. The prior snapshot and one-time migration are in Git history. Training policies describe eligibility. The separate planned and used manifest fields are empty until training inputs are actually chosen.
 
 ## Supporting files
 
@@ -49,4 +49,8 @@ The migration in `scripts/annotations/review.py` is restricted to its original i
 
 Public files must exclude restricted observations and local paths outside the project. Only the loopback or file edition reads the local age file.
 
-Local annotations use compressed Parquet with zero-based, half-open coordinates. Each row has sequence, length, a lower-bound flag, feature, start, end, strand and evidence basis. Generic model calls can receive a provider-specific Predicted rule during import. Excluded rows may contain invalid coordinates. The RefSeq status subset retains versioned accessions. `local/timetree/` holds divergence inputs and the local display file. Run `python scripts/annotation_report.py` to refresh the private HTML distance report there. `local/archives/` holds compact inventory inputs and the earlier pilot.
+Current placements live in `local/evidence/<provider>/<release>.parquet`, compressed with Zstandard. Each row has a placement or model identifier, method, native support fields and reference sequence. The parallel `start`, `end`, `feature` and `decision` lists describe zero-based, half-open intervals in that record. Bad coordinates may survive only as withheld records. A placement can have different decisions for different features. A sheet row or file line identifies assays that lack stable record IDs.
+
+`local/annotations/` holds earlier normalized intervals and the versioned RefSeq status subset. For derived interval tracks without native multiplicity, the snapshot still references those normalized files. `local/reviews/evidence-tiers/` holds the compact provider investigation and accession support. `local/timetree/` holds the trees, private age file and HTML distance report. Refresh the report with `python scripts/annotation_report.py`. `local/archives/` holds prior inventory and pilot inputs. Consult `detail_assets` for the current ledger for each release.
+
+In RefSeq placement support, the suffix after the accession status encodes structured comments. R and V indicate reviewed and validated, J means all introns supported in one sample, C means an exon combination, F means full length, and 5 or 3 marks end completeness. A period indicates no such flag, a question mark an unavailable record and a dash an accession outside the lookup subset. Native escaped GFF attributes remain in the ledger. Decisions use project and feature context, never agreement with an independent provider.

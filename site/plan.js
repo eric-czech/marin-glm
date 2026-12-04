@@ -3,6 +3,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
   const policy=db.evaluation_policies[0];
   const evals=Object.fromEntries(db.evaluations.map(e=>[e.id,e]));
   const choices=db.policy_selections.filter(s=>s.policy_id===policy.id).sort((a,b)=>a.sort_order-b.sort_order);
+  let threshold='T12';
   const active=new Set(choices.map(s=>s.id));
   const index=db.coverage.projectIndex, mapping=annotationAtlas.planning;
   const focal=Object.values(annotationRecords).filter(s=>s.owner===s.tax);
@@ -62,14 +63,15 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <button class="secondary at-reset">Reset</button>
       </div>
       <div class="matrix-notes" aria-live="polite"></div>
-      <div class="pl-keys"><span class="cur-key">Curated first</span><span class="pred-key">Predicted fallback</span><span><b>Top</b> distinct regions</span><span><b>Bottom</b> positive 2-kb windows</span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
+      <div class="tier-policies"><label>Evaluation labels <select class="pl-tier"><option value="T1">T1 only</option><option value="T12">T1 + T2</option></select></label><span class="pl-gain" aria-live="polite"></span><a href="#view=sources&sourceView=providers">Tier definitions ↗</a></div>
+      <div class="pl-keys"><span class="cur-key">T1</span><span class="pred-key">Includes T2</span><span><b>Top</b> distinct regions</span><span><b>Bottom</b> positive 2-kb windows</span><span><b class="pl-diamond">◆</b> published test</span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> unknown</span><span><b>OD*</b> distance only</span></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
         <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
         <div class="at-caption pl-summary" role="status"></div>
       </div>
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
-          <p>Select a cell for exact counts and sources. Rounded counts come from one reference per cell, with alternatives listed separately. Curated labels take priority, even for a smaller study. Predicted labels are a separate evaluation option. Other is excluded. For example, pig silencer labels are inferred and mouse labels come from a reporter assay. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
+          <p>Select a cell for exact counts and sources. Prefer releases with counted T1 windows, then other counted references, then Carbon-A or TOGA. Within each group choose the largest number of windows. Within a release T1 + T2 counts overlapping windows once. The reference can change between thresholds. This is available coverage. Prefer T1 for primary tests and report T2 supplements separately. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
           <p>Gene completion and promoter strength measure different outcomes from CDS and promoter presence. The published lncRNA task recognizes spliced transcripts, so it shares a column with genomic lncRNA evidence. Counts never include published test examples. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Selection policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
         </details>
         <details class="policy-selection-details"><summary>Published species selections and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore published selections</button><p>Checkbox changes affect this view only.</p></details>
@@ -84,10 +86,10 @@ function createPlanExplorer(root,{db,esc,tasks}){
     let columns,selected;
     const slices=(t,c)=>selected.filter(s=>s.species_taxid===t&&mapping.tasks[s.task_id]===c);
     function button(t,c){
-      const src=record(t).features[c.id]?.find(e=>e.cat!=='Other'),matches=slices(t,c.id);
+      const src=labelOptions(record(t).features[c.id],threshold)[0],matches=slices(t,c.id);
       if(!src&&!matches.length)return '<span class="pl-empty" title="No coverage recorded">–</span>';
-      const detail=[index.species[t].label,c.display_name,src?.cat,src&&sourceCounts(src),src?.m,...matches.map(s=>s.title)].filter(Boolean).join(' · ');
-      const n=src?.unit==='regions'?src.n:null,w=src?.t;
+      const detail=[index.species[t].label,c.display_name,src&&tierName(src.cat==='T2'?'T12':'T1'),src&&sourceCounts(src),src?.m,...matches.map(s=>s.title)].filter(Boolean).join(' · ');
+      const n=src?.n,w=src?.t;
       const annotation=src?`<span>${n!=null?short.format(n):'•'}</span><small>${w!=null?(src.bound?'≥'+floorShort.format(w):short.format(w)):'–'}</small>`:'';
       const test=matches.length?`<strong class="pl-diamond">${src?'◆':'◆ '+matches.length}</strong>`:'';
       return `<button class="${src?'pl-anno':''} ${matches.length?'pl-test':''}" data-cat="${src?.cat||''}" data-plan-feature="${c.id}" title="${esc(detail)}" aria-label="${esc(detail)}">${annotation}${test}</button>`;
@@ -129,6 +131,9 @@ function createPlanExplorer(root,{db,esc,tasks}){
           const t=entry.row.ids[0];
           return `<tr data-taxid="${t}">${matrixIndex(entry,{esc,count:tag(record(t))})}${columns.map(c=>`<td data-group="${c.parent_id}">${button(t,c)}</td>`).join('')}</tr>`;
         }).join('')}</tbody>`;
+      const counted=k=>rows.reduce((n,r)=>n+annotationAtlas.features.filter(f=>record(r.ids[0]).features[f]?.some(e=>inTier(e,k)&&e.t>0)).length,0);
+      const first=counted('T1'),second=counted('T12');
+      q('.pl-gain').textContent=`${matrixNumber(first)} cells with T1 windows · T2 adds ${matrixNumber(second-first)} · ${matrixNumber(second)} combined`;
       const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
       q('.pl-summary').textContent=rows.length?`${ids} ID · ${rows.length-ids} OD · ${shown.length} published species selections · Select a cell for exact counts, reference and protocol.`:'No selected species match these filters.';
       if(resetScroll)wrap.scrollTo(0,0);
@@ -138,18 +143,30 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const b=event.target.closest('button[data-plan-feature]');
       if(!b)return;
       const t=+b.closest('tr').dataset.taxid,s=record(t),c=columns.find(x=>x.id===b.dataset.planFeature);
-      const sources=(s.features[c.id]||[]).filter(e=>e.cat!=='Other'),tests=slices(t,c.id);
+      const items=s.features[c.id]||[],sources=labelOptions(items,threshold),tests=slices(t,c.id);
+      const byPolicy=k=>{
+        const e=labelOptions(items,k)[0];
+        return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+e.provider+' · '+(e.assembly||e.m)):'No evidence')+'</small>';
+      };
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)}</small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
         ${tests.map(v=>`<h4>◆ Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><small>${resourceLinks(v)}</small>`).join('')}
-        ${sources.map((e,i)=>`<h4>${i?'Alternative annotation':'Displayed annotation'}</h4>${evidenceCard(e,esc)}`).join('')}
+        ${items.length?'<h4>Preferred release at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
+        ${sources.map((v,i)=>{
+          const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));
+          const base=tiers.find(e=>e.cat==='T1')?.t||0;
+          const delta=v.cat==='T2'&&v.t!=null?' · '+matrixNumber(v.t-base)+' additional counted windows from T2 on this release':'';
+          return `<h4>${i?'Alternative annotation':'Displayed annotation'}</h4><p>${esc(sourceCounts(v))}${delta}</p>${tiers.map(e=>evidenceCard(e,esc)).join('')}`;
+        }).join('')}
         <a href="${annotationLink(t,c.after||c.id)}">Open species in Annotations ↗</a>`;
       dialog.showModal();dialog.scrollTop=0;
     };
     dialog.onclick=e=>{if(e.target===dialog||e.target.closest('a[href^="#"]'))dialog.close();};
+    q('.pl-tier').value=threshold;
+    q('.pl-tier').onchange=e=>{threshold=e.target.value;update(false);};
     [stage,only,branch].forEach(el=>el.onchange=()=>update());
     search.oninput=()=>update();
-    q('.at-reset').onclick=()=>{stage.value=only.value=branch.value=search.value='';update();};
+    q('.at-reset').onclick=()=>{stage.value=only.value=branch.value=search.value='';q('.pl-tier').value=threshold='T12';update();};
     q('.policy-selection-details').onchange=e=>{
       if(!e.target.matches('.plan-selection-input'))return;
       e.target.checked?active.add(e.target.value):active.delete(e.target.value);update(false);

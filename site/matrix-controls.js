@@ -48,7 +48,8 @@ const speciesScopes=[
   {id:"ID",label:"ID + relatives",note:"Development species and relatives excluded with them.",match:s=>s.role==='ID'},
   {id:"OD",label:"OD + relatives",note:"Final evaluation species and relatives excluded with them.",match:s=>s.role==='OD'},
   {id:"retained",label:"gLM training candidates",note:"Retained DNA candidates, including unlabeled species. No training mixture is fixed.",match:s=>s.genome&&!s.owner},
-  {id:"head",label:"Head training candidates",note:"Retained species with counted Curated windows for at least one feature. Select a cell to check that feature.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>e.cat==="Curated"&&e.t>0&&e.assembly))},
+  {id:"head",label:"Head candidates · T1",note:"Retained species with counted T1 windows for at least one feature. Select a cell to check that feature.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>e.cat==="T1"&&e.t>0&&e.assembly))},
+  {id:"headPlus",label:"Head candidates · T1 + T2",note:"Comparison pool with counted T1 or T2 windows in at least one class. Includes the T1 candidates.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>inTier(e,"T12")&&e.t>0&&e.assembly))},
   {id:"unplaced",label:"No TimeTree placement",note:"No usable divergence estimate. Annotation evidence may still exist.",match:s=>!s.placed}
 ];
 // Each reviewed species belongs to exactly one column. Filter rows can overlap.

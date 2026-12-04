@@ -68,10 +68,10 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .atlas{--curated:#187366;--predicted:#5779ab;--both:#7862a1;--other:#956226}
 .source-strip,.source-legend,.source-picker header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .source-strip{margin-top:9px}.source-legend{font-size:11px;color:var(--muted);gap:11px}
-[data-swatch=C]{--mark:var(--curated)}[data-swatch=B]{--mark:var(--both)}
-[data-swatch=P]{--mark:var(--predicted)}[data-swatch=O]{--mark:var(--other)}
+[data-swatch=T1]{--mark:var(--curated)}[data-swatch=T3]{--mark:var(--both)}
+[data-swatch=T2]{--mark:var(--predicted)}[data-swatch=T4]{--mark:var(--other)}
 .source-legend span:before{content:"";display:inline-block;width:14px;height:4px;border-radius:1px;background:var(--mark);margin:0 4px 2px 0}
-.source-legend [data-swatch=O]:before{width:5px;height:5px;border-radius:50%}
+.source-legend [data-swatch=T4]:before{width:5px;height:5px;border-radius:50%}
 .source-strip button,.source-close{font:inherit;color:var(--ink);background:#fafcfb;border:1px solid #b3c5bc;cursor:pointer;border-radius:6px;padding:6px 10px}
 .source-open{font-weight:600!important}.source-strip button:hover{background:#ebf5f0}
 .source-strip .source-clear{padding:4px 7px;border:0;font-size:11px;text-decoration:underline}
@@ -94,20 +94,49 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .source-counts th:first-child{text-align:left;padding-left:8px;color:var(--ink)}
 .source-counts tbody th{font-weight:500;max-width:230px}.source-counts tr:first-child th{font-weight:650}
 .source-counts button{width:100%;margin:0;cursor:pointer;background:#eff3f0;color:#324c42;font:inherit;padding:5px 4px;border:none;border-radius:4px;font-weight:600}
-.source-counts [data-lens=Curated]{color:#105c51;background:#e1f0eb}
-.source-counts [data-lens=Predicted]{color:#385886;background:#e7edf7}
-.source-counts [data-lens=Other]{color:#754614;background:#f6eddf}
+.source-counts [data-lens=T1]{color:#105c51;background:#e1f0eb}
+.source-counts [data-lens=T2]{color:#385886;background:#e7edf7}
+.source-counts [data-lens=T4]{color:#754614;background:#f6eddf}
 .source-counts button:is([aria-pressed=true],:hover,:focus-visible){box-shadow:inset 0 0 0 2px currentColor}
 .source-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .source-detail section{min-width:0}.group-sources h3{font-style:normal;font-size:15px}
 @container(min-width:800px){.source-detail{grid-template-columns:minmax(360px,2fr) minmax(0,3fr);gap:24px}}
 .source-card{overflow-wrap:anywhere;line-height:1.45;border:1px solid #dde6df;border-left:3px solid #187366;border-radius:4px;background:#fff;padding:8px 10px;margin:7px 0;font-size:12px}
-.source-card[data-evidence=Predicted]{border-left-color:#5779ab}
-.source-card[data-evidence=Other],.source-problems{border-left-color:#956226;background:#fffbf4}
+.source-card[data-evidence=T2]{border-left-color:#5779ab}
+.source-card[data-evidence=T4],.source-problems{border-left-color:#956226;background:#fffbf4}
 .source-values{margin:3px 0}
 .source-card small{display:block;font-size:11px}
 .source-problems{padding:8px;margin:9px 0;border-left:3px solid #956226}
 .at-info .source-problems summary,.excluded-list>summary{color:#754614;padding:4px 0}
-.plan-matrix .pl-anno[data-cat=Predicted]{background:#e7eef8;color:#324f74}
+.plan-matrix .pl-anno[data-cat=T2]{background:#e7eef8;color:#324f74}
 .pl-keys .pred-key,.pl-keys .cur-key{padding:2px 5px;border-radius:3px;background:#e7eef8;color:#324f74}
 .pl-keys .cur-key{background:#e0efe7;color:#195c51}
+
+[data-swatch=T1]{--mark:#167363}[data-swatch=T2]{--mark:#5278ab}
+[data-swatch=T3]{--mark:#8960a9}[data-swatch=T4]{--mark:#a56b24}[data-swatch=Open]{--mark:#687778}
+.source-counts [data-lens=T3]{color:#63447d;background:#f0ebf6}
+.source-counts [data-lens=Open]{background:#e4e9e9}
+.source-card[data-evidence=T3]{border-left-color:#8960a9}
+.source-card[data-evidence=Open]{border-left-color:#687778;background:#f5f8f8}
+.method-id{display:block;color:var(--muted);font:10px/1.6 ui-monospace,monospace}
+.tier-help{font-size:12px;margin:0 0 8px}.tier-help summary,.provider-row summary,.source-card summary,.provider-body summary{cursor:pointer}
+.tier-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:12px 0}
+.tier-guide section{background:#f1f5f3;border-top:3px solid var(--mark);padding:12px;font-size:13px;line-height:1.48}
+.tier-guide p{margin:5px 0}.tier-guide small{font-size:12px;color:var(--muted)}
+.tier-policies{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0;font-size:12px}
+.tier-policies label{display:flex;gap:8px;align-items:center;font-weight:650}
+.tier-policies select,.provider-index :is(select,input){font:inherit;border:1px solid #adbbb4;padding:6px;border-radius:6px;background:white;max-width:100%;color:inherit}
+.provider-index{max-width:1120px;line-height:1.5;font-size:14px}.provider-index h3{margin-top:22px}
+.provider-list{border-top:1px solid #c4d1c9}
+.provider-row{border-bottom:1px solid #c4d1c9}
+.provider-row>summary{display:grid;grid-template-columns:1.2fr 1fr repeat(5,minmax(68px,.36fr));gap:8px;align-items:center;padding:10px 0;list-style:none}
+.provider-row>summary b:before{content:"›";margin:0 8px}.provider-row[open]>summary b:before{content:"⌄"}
+.provider-row>summary span{color:var(--muted);font-size:12px}
+.provider-row>summary small{font-variant-numeric:tabular-nums;border-left:3px solid var(--mark);padding-left:6px}
+.provider-row>summary:hover,.provider-row[open]>summary{background:#eef5f2}
+.provider-body{padding:12px 18px;overflow-wrap:anywhere}
+.provider-body label,.provider-body select,.provider-body small,.pl-dialog small{display:block}
+.provider-body select{width:100%}.provider-release{margin:12px 0}
+.provider-rule{display:grid;grid-template-columns:6em 1fr;font-size:13px;border-top:1px solid #dbe5de;padding:9px 0}
+.provider-rule small,.provider-release small{color:var(--muted);font-size:12px;margin-block:3px}
+@media(max-width:950px){.provider-row>summary{grid-template-columns:repeat(5,1fr)}.provider-row>summary>b,.provider-row>summary>span{grid-column:1/-1}}

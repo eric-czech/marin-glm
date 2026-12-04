@@ -94,7 +94,7 @@ with sync_playwright() as driver:
     assert rows.count() == 1
     page.locator('[data-plan-feature="silencer"]').click()
     source = held[10090]["features"]["silencer"][0]
-    expect(page.locator("dialog")).to_contain_text(f"{source['n']:,} regions")
+    expect(page.locator("dialog")).to_contain_text(f"{source['n']:,} distinct intervals")
     expect(page.locator("dialog")).to_contain_text(f"{source['t']:,} positive 2-kb windows")
     page.locator('dialog a[href^="#view=annotations"]').click()
     expect(page.locator(".at-feature")).to_have_value("silencer")

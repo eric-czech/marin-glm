@@ -90,7 +90,7 @@
     delete state.status;
     if(state.view==="data")state.view="models";
     if(["projects","models","papers"].includes(state.view)){state.sourceView=state.view;state.view="sources";}
-    if(!["projects","models","papers"].includes(state.sourceView))state.sourceView="models";
+    if(!["projects","models","papers","providers"].includes(state.sourceView))state.sourceView="models";
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
     state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
@@ -169,13 +169,13 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and selected published tests on held-out species."};
+    const descriptions={annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and selected published tests on held-out species."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
-    $("coverage").hidden=["plan","architecture","annotations"].includes(state.view);
+    $("coverage").hidden=["plan","architecture","annotations"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
-      subpages=[['models','Models'],['papers','Papers'],['projects','Projects']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
+      subpages=[['models','Models'],['papers','Papers'],['projects','Projects'],['providers','Annotation providers']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
     }else if(state.view==='annotations'){
       current='atlas';label='Annotations pages';
       subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
@@ -421,6 +421,8 @@
       const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
+      const registry=$("other-view").querySelector('.arch-tiers');
+      if(registry)registry.innerHTML=tierDefinitions(esc);
       for(const copy of $("other-view").querySelectorAll('.copy-code'))copy.addEventListener('click',async()=>{
         const code=copy.closest('.head-code').querySelector('pre code');
         try {
@@ -437,8 +439,8 @@
     if(state.view==='plan'){planExplorer.render();return;}
     if(state.view==="splits"){splitsExplorer.render(state);return;}
     if(state.view==='sources'){
-      ({projects:renderProjects,models:renderModels,papers:renderPapers})[state.sourceView]();
-      const title={projects:'Projects',models:'Models',papers:'Papers'}[state.sourceView];
+      ({projects:renderProjects,models:renderModels,papers:renderPapers,providers:()=>renderProviders($('other-view'),esc)})[state.sourceView]();
+      const title={projects:'Projects',models:'Models',papers:'Papers',providers:'Annotation providers'}[state.sourceView];
       $('other-view').insertAdjacentHTML('afterbegin',`<h2 class="subview-heading">${title}</h2>`);return;
     }
 

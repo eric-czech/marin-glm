@@ -33,8 +33,8 @@ class AtlasTests(unittest.TestCase):
         for t in (9606,10090,4577,4530,3702,3847,4081,562):
             self.assertEqual(where[t],'focus-'+str(t))
         self.assertEqual(sum(bool(s.get('ref')) for s in self.rec.values()),231)
-        self.assertTrue(any(e.get('n',0)>20000 and e['cat']!='Other' for e in self.rec[10090]['features']['cds']))
-        self.assertFalse(any(e['cat']!='Other' for e in self.rec[60711]['features']['enhancer'] if e['provider']=='Villar liver atlas'))
+        self.assertTrue(any(e.get('n',0)>20000 and e['cat'] in ('T1','T2','T3') for e in self.rec[10090]['features']['cds']))
+        self.assertFalse(any(e['cat'] in ('T1','T2','T3') for e in self.rec[60711]['features']['enhancer'] if e['provider']=='Villar liver atlas'))
 
     def test_unresolved_records_form_two_contiguous_blocks(self):
         for key in ('rows', 'units'):
@@ -75,12 +75,12 @@ class AtlasTests(unittest.TestCase):
     def test_feature_and_genome_comparisons(self):
         def native(s,f):
             cats={e['cat'] for e in s['features'].get(f,[])}
-            return ({'Usable'} if cats-{'Other'} else set()) | (cats&{'Curated'})
+            return {m for m in ('T1','T12','T123') if cats & {'T'+c for c in m[1:]}}
         for t,s in self.rec.items():
             for f,links in s.get('near',{}).items():
-                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else {'Curated','Usable'})
+                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else {'T1','T12','T123'})
                 for x in links:
-                    self.assertLessEqual(set(x),{'k','before','donor','reference','id','matched','genomeMatched','widened'})
+                    self.assertLessEqual(set(x),{'k','before','donor','reference','id','matched','genomeMatched','widened','closer','peers'})
                     for key in ('donor','reference','before'):
                         if key not in x:
                             continue
@@ -95,6 +95,13 @@ class AtlasTests(unittest.TestCase):
                             self.assertTrue(q['ref'])
                         if f!='Genome':
                             self.assertIn(x['k'],native(q,f))
+                    for k,match in x.get('peers',{}).items():
+                        control=self.rec[match['id']]
+                        self.assertEqual(control['role'],'ID')
+                        self.assertEqual(s['role'],'OD')
+                        for row in (control,s):
+                            self.assertTrue(any(e.get('t') and e['cat'] in {'T'+n for n in k[1:]} for e in row['features'][f]))
+                            self.assertTrue(any(v['k']==x['k'] and v.get('donor') for v in row['near'][f]))
                     if x.get('id'):
                         self.assertEqual(s['role'],'OD')
                         control=self.rec[x['id']]
