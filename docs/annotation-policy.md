@@ -31,9 +31,9 @@ Each entry is **Curated / either usable type**. A species needs at least one com
 | CDS | 16 / 85 | 14 / 85 | 212 / 1028 |
 | 5′ UTR | 17 / 54 | 14 / 45 | 205 / 581 |
 | 3′ UTR | 16 / 53 | 13 / 44 | 205 / 578 |
-| Intron | 33 / 60 | 30 / 56 | 403 / 686 |
+| Intron | 33 / 60 | 30 / 56 | 403 / 684 |
 | Promoter | 8 / 11 | 8 / 8 | 18 / 23 |
-| Enhancer | 4 / 7 | 4 / 6 | 7 / 13 |
+| Enhancer | 5 / 7 | 4 / 6 | 9 / 15 |
 | Silencer | 0 / 1 | 1 / 1 | 2 / 2 |
 | tRNA | 1 / 83 | 2 / 82 | 5 / 877 |
 | rRNA | 2 / 82 | 2 / 77 | 6 / 830 |

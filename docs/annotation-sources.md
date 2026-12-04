@@ -1,6 +1,6 @@
 # Annotation sources · 4 December 2026
 
-Counts apply only to the reviewed inventory. The review covers 1,616 species and 56 providers. Across 3,575 releases, 1,483 species have at least one usable feature. Of the 546 with Curated evidence, 533 have a counted Curated window. The snapshot includes 19,044 interval-based summaries and 144 documentary summaries. The species picker and source picker in [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) recompute counts within the selected branch and species filter.
+Counts apply only to the reviewed inventory. The review covers 1,616 species and 56 providers. Across 3,575 releases, 1,483 species have at least one usable feature. Of the 546 with Curated evidence, 533 have a counted Curated window. The snapshot includes 19,128 interval-based summaries and 144 documentary summaries. The species picker and source picker in [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) recompute counts within the selected branch and species filter.
 
 ## Evidence decisions
 
@@ -26,6 +26,12 @@ The unit of adjudication is the feature within a track. For example, measured sp
 | Transferred labels | [TOGA](https://genome.senckenberg.de/download/TOGA/README.txt) 175 | Only intact coding projections and internal gaps qualify, as Predicted. Track the human, mouse, chicken or Arabidopsis donor. Do not infer a transfer from homology, a foreign assay host or a database cross-reference. |
 
 TOGA documents transfers into 128 retained species, including 105 with a focal OD donor. These counts cover documented transfers in the reviewed inventory. The true prevalence is unknown. The same species may have independently reviewed labels. No further exclusions were made.
+
+## Checks that affected the counts
+
+- [NCBI describes artificial gaps](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/file-formats/annotation-files/about-ncbi-gff3/) used to represent assembly or reading-frame discrepancies. As a conservative project rule, gaps of 1–5 bp are Other for introns only. This excludes 143,598 distinct gaps counted within 703 releases. Short CDS fragments keep their original treatment.
+- We verified reference lengths for seven sparse VISTA tracks using UCSC chromosome sizes or versioned NCBI contigs. Cat, tropical clawed frog and Burmese python have one counted enhancer window each. The lancelet count remains a lower bound.
+- The [tomato reporter study](https://www.biorxiv.org/content/10.64898/2026.04.26.720828v1.full) used a preliminary M82 build. These enhancer coordinates require the matching DNA reference before use.
 
 ## Boundaries of the review
 

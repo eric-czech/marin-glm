@@ -206,7 +206,10 @@ def unnest(records, child, parent, key):
     for group in records[parent]:
         for row in group.pop(child, []):
             row[key] = group["id"]
-            rows[row.pop("ordinal")] = row
+            ordinal = row.pop("ordinal")
+            if ordinal in rows:
+                raise ValueError(f"Duplicate ordinal in {child}: {ordinal}")
+            rows[ordinal] = row
     records[child] = [rows[i] for i in sorted(rows)]
 
 
@@ -383,8 +386,10 @@ def export_registries(db, a):
         writer.writerow("taxid species unit role case focal_taxid radius_myr genome_gap_widened".split())
         writer.writerows(
             db.execute("""select h.taxid,s.scientific_name,s.unit,h.role,
-          case when h.taxid=h.focal_taxid then 'focal' else 'relative' end,
-          h.focal_taxid,h.radius_myr,h.genome_gap_widened from holdouts h join species s using(taxid) order by h.taxid""")
+          case when h.taxid<>h.focal_taxid then 'relative'
+               when h.role='OD' and not h.genome_gap_widened then 'distance-only' else 'focal' end,
+          h.focal_taxid,case when h.radius_myr=cast(h.radius_myr as integer)
+                            then cast(h.radius_myr as integer) else h.radius_myr end,h.genome_gap_widened from holdouts h join species s using(taxid) order by h.taxid""")
         )
     slim = {
         key: {k: v for k, v in s.items() if k in ("tax", "ref", "tasks")} for key, s in a["species"].items()
