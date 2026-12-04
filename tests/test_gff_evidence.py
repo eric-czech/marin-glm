@@ -19,7 +19,14 @@ class GffEvidence(unittest.TestCase):
         cls.addClassCleanup(cls.work.cleanup)
         cls.path = Path(cls.work.name)
         subprocess.run(
-            ["c++", "-std=c++17", ROOT / "scripts/annotations/gff.cpp", "-lz", "-o", cls.path / "gff"],
+            [
+                "c++",
+                "-std=c++17",
+                ROOT / "scripts/annotations/gff.cpp",
+                "-lz",
+                "-o",
+                cls.path / "gff",
+            ],
             check=True,
         )
 
@@ -30,7 +37,9 @@ class GffEvidence(unittest.TestCase):
         (self.path / "test.gz").write_bytes(gzip.compress(gff.encode()))
         (self.path / "accessions").write_text("reviewed.1\n")
         out = subprocess.check_output(
-            ["./gff", "test.gz", "sizes", "accessions", family, ""], text=True, cwd=self.path
+            ["./gff", "test.gz", "sizes", "accessions", family, ""],
+            text=True,
+            cwd=self.path,
         )
         return {
             (f, int(lo), int(hi), rule)
@@ -94,3 +103,75 @@ class GffEvidence(unittest.TestCase):
                 ("cds", 19994, 20001, "O.range"),
             },
         )
+
+    def tier_rows(self, rows, statuses="", provider="RefSeq"):
+        text = (
+            "##sequence-region contig 1 20000\n"
+            + "\n".join(
+                f"contig\t{method}\t{kind}\t{lo}\t{hi}\t.\t+\t.\t{attrs}"
+                for method, kind, lo, hi, attrs in rows
+            )
+            + "\n"
+        )
+        (self.path / "test.gz").write_bytes(gzip.compress(text.encode()))
+        (self.path / "status").write_text(statuses)
+        family = "carbon" if provider == "Carbon-A" else "ncbi"
+        result = subprocess.check_output(
+            ["./gff", "test.gz", "sizes", "status", family, "", "native", provider],
+            cwd=self.path,
+            text=True,
+        )
+        return {(v[3], v[7]) for v in (row.split("\t") for row in result.splitlines())}
+
+    def test_full_coding_evidence_is_not_end_evidence(self):
+        rows = [
+            (
+                "Gnomon",
+                "mRNA",
+                1,
+                66,
+                "ID=X;model_evidence=2 Proteins%2C and 100%25 coverage by RNAseq alignments%2C support for all annotated introns",
+            ),
+            ("Gnomon", "exon", 1, 18, "Parent=X"),
+            ("Gnomon", "exon", 49, 66, "Parent=X"),
+            ("Gnomon", "CDS", 4, 18, "Parent=X"),
+            ("Gnomon", "CDS", 49, 63, "Parent=X"),
+        ]
+        self.assertEqual(
+            self.tier_rows(rows),
+            {
+                ("cds", "ref.triple"),
+                ("intron", "C.junction"),
+                ("5utr", "ref.align"),
+                ("3utr", "ref.align"),
+            },
+        )
+
+    def test_native_carbon_confidence(self):
+        for value, rule in [
+            ("0.1", "carbon.pass"),
+            ("0.09", "carbon.below"),
+            ("0.95error", "open.score"),
+            ("NA", "open.score"),
+        ]:
+            rows = [
+                ("M", "gene", 4, 36, "ID=G;status=complete;confidence=" + value),
+                ("M", "mRNA", 4, 36, "ID=X;Parent=G"),
+                ("M", "CDS", 4, 36, "Parent=X"),
+            ]
+            self.assertIn(("cds", rule), self.tier_rows(rows, provider="Carbon-A"))
+
+    def test_accession_version_and_gene_must_match(self):
+        rows = [
+            ("BestRefSeq", "mRNA", 1, 66, "ID=X;transcript_id=NM_A.1;Dbxref=GeneID:9"),
+            ("BestRefSeq", "CDS", 4, 63, "Parent=X;protein_id=NP_A.1"),
+        ]
+        for key, rule in [
+            ("9\\tNM_A.1\\tNP_A.1", "ref.review"),
+            ("9\\tNM_A.1\\tNP_A.2", "ref.placement"),
+            ("8\\tNM_A.1\\tNP_A.1", "ref.placement"),
+        ]:
+            self.assertIn(
+                ("cds", rule),
+                self.tier_rows(rows, key.replace("\\t", "\t") + "\tREVIEWED\t-\n"),
+            )

@@ -1,94 +1,122 @@
-"""Cross-provider tile unions only for an exact reference and verifiable sequence lengths."""
+"""Optional counts across providers on an identical, versioned reference.
 
-import json, re
+A union measures coverage only. It never assigns a decision or changes the
+primary, single-release counts. No liftovers or unverified chromosome aliases.
+"""
+
 from collections import defaultdict
+import re
 import numpy as np
-import pyarrow.compute as pc
+import pyarrow as pa
 import pyarrow.parquet as pq
-from intervals import ROOT
+from project import compact, ROOT
+from tier_counts import unpack, summarize
+
+
+def groups(db):
+    keys = defaultdict(lambda: defaultdict(set))
+    for r in db.execute("""select r.taxid,r.assembly_id,e.feature_id,r.id,x.path
+       from annotation_evidence e join releases r on r.id=e.release_id
+       join detail_assets x on x.release_id=r.id where tier_id<=3 and windows>0
+       and not coalesce(json_extract(e.context,'$.bound'),0)"""):
+        t, a, f, rid, path = r
+        if re.fullmatch(
+            r"GC[AF]_\d+\.\d+|(?:hg|mm|rn|bosTau|susScr|canFam|rheMac|danRer|dm)\d+", a
+        ):
+            keys[t, a][f].add((rid, path))
+    return [
+        (key, {f: sorted(ds) for f, ds in feats.items() if len(ds) > 1})
+        for key, feats in keys.items()
+        if any(len(ds) > 1 for ds in feats.values())
+    ]
+
+
+def reference_union(job, tiers):
+    (t, a), groups = job
+    files = {path: rid for entries in groups.values() for rid, path in entries}
+    frames = defaultdict(dict)
+    for path, rid in files.items():
+        table = pq.read_table(ROOT / path, use_threads=False)
+        u = unpack(table)
+        feat, fs = u["feature"]
+        rule, rs = u["basis"]
+        codes = np.asarray([tiers[k] or 0 for k in rs], np.int8)[rule]
+        seq = u["seq"]
+        strands = (
+            table["strand"].combine_chunks().dictionary_encode().dictionary.to_pylist()
+        )
+        for f, ds in groups.items():
+            if (rid, path) not in ds:
+                continue
+            keep = np.flatnonzero((feat == fs.index(f)) & (codes >= 1) & (codes <= 3))
+            if np.any(u["lower"][keep]):
+                continue
+            nr = seq[keep]
+            known = {u["names"][k] for k in np.unique(nr)}
+            # Accept accession-based references and named UCSC chromosomes with
+            # identical spelling only. Mixed namespaces cannot be safely added.
+            if a.startswith(("GCF_", "GCA_")):
+                if any(not re.fullmatch(r"[A-Z][A-Z_0-9]*\.\d+", c) for c in known):
+                    continue
+            elif any(not c.startswith("chr") for c in known):
+                continue
+            part = {k: u[k][keep] for k in ("start", "end", "length")}
+
+            def decode(values, idx):
+                return pa.array(values).take(pa.array(idx))
+
+            part.update(
+                lower_bound=u["lower"][keep].astype(np.int8),
+                strand=decode(strands, u["strand"][keep]),
+                sequence=decode(u["names"], nr),
+                feature=pa.repeat(f, len(keep)),
+                basis=decode(rs, rule[keep]),
+            )
+            frames[f][rid] = pa.table(part).cast(
+                pa.schema(
+                    [
+                        (
+                            k,
+                            pa.int64()
+                            if k in ("start", "end", "length", "lower_bound")
+                            else pa.string(),
+                        )
+                        for k in part
+                    ]
+                )
+            )
+    out = {}
+    for f, parts in frames.items():
+        if len(parts) < 2:
+            continue
+        all_rows = pa.concat_tables(list(parts.values()))
+        sizes = (
+            all_rows.select(["sequence", "length"])
+            .group_by("sequence")
+            .aggregate([("length", "count_distinct")])
+        )
+        if max(sizes["length_count_distinct"].to_pylist()) != 1:
+            continue
+        tallies = summarize(all_rows, tiers)[f]
+        out[f] = dict(
+            assembly=a,
+            releases=sorted(parts),
+            through={n: d["through"] for n, d in tallies.items()},
+        )
+    return t, out
 
 
 def combine(db):
+    tiers = dict(db.execute("select id,tier_id from annotation_decisions"))
+    result = defaultdict(lambda: defaultdict(list))
+    for job in groups(db):
+        tax, counts = reference_union(job, tiers)
+        for f, values in counts.items():
+            result[tax][f].append(values)
     db.execute(
-        "update species set context=json_remove(context,'$.cross') where json_type(context,'$.cross') is not null"
+        "update species set context=json_remove(context,'$.cross') where reviewed"
     )
-    groups = defaultdict(dict)
-    for row in db.execute("""select e.taxid,feature_id,assembly_id,r.id,provider_id,category,path
-                             from annotation_evidence e join releases r on r.id=e.release_id
-                             join detail_assets a on a.release_id=r.id
-                             where category!='Other' and assembly_id is not null"""):
-        tax, feature, asm, rid, p, cat, path = row
-        ent = groups[tax, feature, asm].setdefault(rid, (p, path, set()))
-        ent[2].add(cat)
-    for (tax, f, asm), entries in groups.items():
-        sources = list(entries.values())
-        if len({s[0] for s in sources}) < 2 or len(set.union(*(s[2] for s in sources))) < 2:
-            continue
-        if not re.fullmatch(r"GC[FA]_\d+\.\d+|hg\d+|mm\d+|bosTau\d+|canFam\d+", asm):
-            continue
-        result = union(asm, f, [s[1] for s in sources])
-        if result is None:
-            continue
-        obj = json.loads(db.execute("select context from species where taxid=?", (tax,)).fetchone()[0])
-        obj.setdefault("cross", {}).setdefault(f, []).append(
-            {"assembly": asm, "releases": sorted(entries), "mix": result}
-        )
-        db.execute(
-            "update species set context=? where taxid=?", (json.dumps(obj, separators=(",", ":")), tax)
-        )
-
-
-def union(asm, feature, paths):
-    # Exact NCBI sequence.version tokens or UCSC chromosome aliases on the very
-    # same build. Never combine different assemblies or guess an unknown length.
-    batches = []
-    lengths = {}
-    seen = set()
-    for path in paths:
-        t = pq.read_table(ROOT / path, filters=[("feature", "=", feature)])
-        t = t.filter(pc.invert(pc.starts_with(t["basis"], "O.")))
-        d = pc.dictionary_encode(t["sequence"].combine_chunks())
-        names = d.dictionary.to_pylist()
-        if not asm.startswith(("GCF_", "GCA_")):
-            names = [x.removeprefix("chr") if re.fullmatch("chr([0-9]+|X|Y)", x) else x for x in names]
-        idx = d.indices.to_numpy()
-        known = t["lower_bound"].to_numpy() == 0
-        n = t["length"].to_numpy()
-        for j, c in enumerate(names):
-            seen.add(c)
-            actual = np.unique(n[(idx == j) & known])
-            if len(actual) > 1:
-                return
-            if len(actual):
-                if c in lengths and lengths[c] != actual[0]:
-                    return
-                lengths[c] = actual[0]
-        batches.append(
-            (
-                names,
-                idx,
-                t["start"].to_numpy(),
-                t["end"].to_numpy(),
-                pc.starts_with(t["basis"], "C.").to_numpy(),
-            )
-        )
-    if seen - lengths.keys():
-        return
-    # Difference arrays for coverage, indexed by complete windows per sequence.
-    sums = [0, 0, 0]
-    for c, n in lengths.items():
-        bins = int(n) // 2048
-        delta = np.zeros((2, bins + 1), dtype=np.int64)
-        for names, idx, starts, ends, is_c in batches:
-            if c not in names:
-                continue
-            sel = idx == names.index(c)
-            if np.any(ends[sel] > n):
-                return
-            k = is_c[sel].astype(int)
-            np.add.at(delta, (k, np.minimum(starts[sel] // 2048, bins)), 1)
-            np.add.at(delta, (k, np.minimum((ends[sel] - 1) // 2048 + 1, bins)), -1)
-        predicted, curated = delta[:, :-1].cumsum(axis=1) > 0
-        for i, m in enumerate([curated & ~predicted, curated & predicted, predicted & ~curated]):
-            sums[i] += int(m.sum())
-    return sums
+    db.executemany(
+        "update species set context=json_set(context,'$.cross',json(?)) where taxid=?",
+        ((compact(v), t) for t, v in result.items()),
+    )

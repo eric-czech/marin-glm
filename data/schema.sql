@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=2;
+PRAGMA user_version=3;
 -- Small vocabularies and editorial settings. Evidence and policy have dedicated tables.
 CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL CHECK(json_valid(value)));
 CREATE TABLE taxon_groups(level TEXT NOT NULL, id TEXT NOT NULL, label TEXT NOT NULL,
@@ -14,28 +14,42 @@ CREATE TABLE holdout_policies(id TEXT PRIMARY KEY, definition TEXT NOT NULL);
 CREATE TABLE holdouts(taxid INTEGER PRIMARY KEY REFERENCES species, focal_taxid INTEGER NOT NULL REFERENCES species,
   policy_id TEXT NOT NULL REFERENCES holdout_policies, role TEXT NOT NULL CHECK(role IN ('ID','OD')),
   radius_myr REAL NOT NULL, genome_gap_widened INTEGER NOT NULL);
-CREATE TABLE providers(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE providers(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, notes TEXT NOT NULL, reference TEXT);
 CREATE TABLE releases(id TEXT PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES providers,
   taxid INTEGER NOT NULL REFERENCES species, assembly_id TEXT, name TEXT NOT NULL, producer TEXT,
   url TEXT NOT NULL, version TEXT, sha256 TEXT, origin_id TEXT,
+  provenance TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(provenance)),
   FOREIGN KEY(taxid,assembly_id) REFERENCES assemblies);
-CREATE TABLE annotation_decisions(id TEXT PRIMARY KEY, category TEXT NOT NULL CHECK(category IN ('Curated','Predicted','Other')),
-  scope TEXT NOT NULL, reason TEXT NOT NULL, citation TEXT NOT NULL);
-CREATE TABLE annotation_evidence(id INTEGER PRIMARY KEY, taxid INTEGER NOT NULL REFERENCES species,
+CREATE TABLE evidence_tiers (
+  id INTEGER PRIMARY KEY CHECK(id BETWEEN 1 AND 4),
+  name TEXT NOT NULL UNIQUE, definition TEXT NOT NULL, examples TEXT NOT NULL
+);
+CREATE TABLE annotation_decisions (
+  id TEXT PRIMARY KEY, version INTEGER NOT NULL CHECK(version>0),
+  tier_id INTEGER REFERENCES evidence_tiers,
+  status TEXT NOT NULL CHECK(status IN ('assessed','unresolved','unreviewed')),
+  scope TEXT NOT NULL CHECK(json_valid(scope)), reason TEXT NOT NULL, citation TEXT NOT NULL,
+  CHECK((tier_id IS NOT NULL)=(status='assessed'))
+);
+CREATE TABLE annotation_evidence (
+  id INTEGER PRIMARY KEY, taxid INTEGER NOT NULL REFERENCES species,
   feature_id TEXT NOT NULL REFERENCES functional_classes, release_id TEXT NOT NULL REFERENCES releases,
-  category TEXT NOT NULL CHECK(category IN ('Curated','Predicted','Other')), decision_id TEXT NOT NULL REFERENCES annotation_decisions,
-  regions INTEGER, windows INTEGER, contexts INTEGER, context TEXT NOT NULL CHECK(json_valid(context)),
-  UNIQUE(release_id,feature_id,category));
+  tier_id INTEGER REFERENCES evidence_tiers,
+  decision_id TEXT NOT NULL REFERENCES annotation_decisions,
+  records INTEGER, regions INTEGER, windows INTEGER, contexts INTEGER,
+  through_regions INTEGER, through_windows INTEGER, through_contexts INTEGER,
+  context TEXT NOT NULL CHECK(json_valid(context))
+);
+CREATE UNIQUE INDEX evidence_by_release ON annotation_evidence(release_id,feature_id,coalesce(tier_id,0));
 CREATE INDEX evidence_by_species ON annotation_evidence(taxid,feature_id);
 CREATE TABLE detail_transfers(release_id TEXT REFERENCES releases, feature_id TEXT REFERENCES functional_classes,
   donor_taxid INTEGER REFERENCES species, scope TEXT NOT NULL, reference TEXT NOT NULL,
   UNIQUE(release_id,feature_id,donor_taxid,scope));
 CREATE TABLE detail_assets(path TEXT PRIMARY KEY, release_id TEXT REFERENCES releases, sha256 TEXT NOT NULL,
   bytes INTEGER NOT NULL, access TEXT NOT NULL, external_url TEXT);
-CREATE TABLE detail_window_overlap(release_id TEXT REFERENCES releases, feature_id TEXT REFERENCES functional_classes,
-  curated_only INTEGER NOT NULL, both INTEGER NOT NULL, predicted_only INTEGER NOT NULL, PRIMARY KEY(release_id,feature_id));
 CREATE TABLE training_policies(id TEXT PRIMARY KEY,stage TEXT NOT NULL CHECK(stage IN ('glm','head')),
-  holdout_policy_id TEXT NOT NULL REFERENCES holdout_policies,rule TEXT NOT NULL);
+  holdout_policy_id TEXT NOT NULL REFERENCES holdout_policies,rule TEXT NOT NULL,
+  max_tier INTEGER REFERENCES evidence_tiers CHECK(max_tier BETWEEN 1 AND 3));
 CREATE TABLE training_decisions(id TEXT PRIMARY KEY,policy_id TEXT NOT NULL REFERENCES training_policies,
   taxid INTEGER REFERENCES species, assembly_id TEXT, feature_id TEXT REFERENCES functional_classes,
   release_id TEXT REFERENCES releases,decision TEXT NOT NULL CHECK(decision IN ('exclude','allow')),
@@ -43,9 +57,10 @@ CREATE TABLE training_decisions(id TEXT PRIMARY KEY,policy_id TEXT NOT NULL REFE
 CREATE TABLE training_mixtures(id TEXT PRIMARY KEY,policy_id TEXT NOT NULL REFERENCES training_policies,
   planned_manifest TEXT REFERENCES detail_assets,used_manifest TEXT REFERENCES detail_assets, notes TEXT);
 CREATE VIEW annotation_coverage AS
-  SELECT taxid,feature_id,max(category='Curated') AS curated,max(category='Predicted') AS predicted,
-    max(category='Other') AS excluded
-  FROM annotation_evidence GROUP BY taxid,feature_id;
+ SELECT taxid,feature_id,min(CASE WHEN tier_id<=3 THEN tier_id END) AS best_tier,
+   min(CASE WHEN windows>0 THEN tier_id END) AS best_counted_tier,
+   max(tier_id IS 4) AS excluded, max(tier_id IS NULL) AS unresolved
+ FROM annotation_evidence GROUP BY taxid,feature_id;
 -- Published evaluations and referenced detail
 CREATE TABLE detail_documents (
   id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL,

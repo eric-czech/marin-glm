@@ -15,9 +15,13 @@ def render():
     a = project.atlas(project.connect())
     labels = {
         c["id"]: c["display_name"]
-        for c in json.loads((ROOT / "data/support/site/genomic-classes.json").read_text())["classes"]
+        for c in json.loads(
+            (ROOT / "data/support/site/genomic-classes.json").read_text()
+        )["classes"]
     }
-    taxonomy = json.loads((ROOT / "data/support/site/project-taxonomy.json").read_text())
+    taxonomy = json.loads(
+        (ROOT / "data/support/site/project-taxonomy.json").read_text()
+    )
     rec = {s["tax"]: s for s in a["species"].values()}
     names = {s["tax"]: n for n, s in a["species"].items()}
     held = [q for q, s in rec.items() if s.get("role")]
@@ -32,11 +36,13 @@ def render():
         return s["role"]
 
     def qualifies(e, k):
-        return e["cat"] == "Curated" or k == "Usable" and e["cat"] == "Predicted"
+        return e["cat"] == "T1" or k == "T12" and e["cat"] == "T2"
 
     def spread(q, f, k):
         return any(
-            qualifies(e, k) and e.get("t", 0) >= 100 and e.get("full", 0) >= 10
+            qualifies(e, k)
+            and e.get("through", [0, 0, 0])[1] >= 100
+            and e.get("through", [0, 0, 0])[2] >= 10
             for e in rec[q]["features"].get(f, [])
         )
 
@@ -57,7 +63,7 @@ small{color:#52695d;display:block}td.d{background:#f4faf6}tr:hover{background:#f
 OD* denotes a naturally distant case with no extra genome removed. Distances are common-ancestor ages in millions of years (Myr).
 The retained pool is a planning assumption. Recompute both gaps against actual genomes and feature sources before attributing performance changes to distance.</p>
 <h2>How far do labels reach?</h2><p>Each cell counts species with a retained candidate with counted labels and at least 100 complete positive 2,048 bp windows and 10 full 131,072 bp blocks in one source.
-Curated requires Curated windows on both species. Either includes Predicted windows. Extremes can be single cases. Separate assay families and clades when interpreting degradation.</p>"""
+Each row specifies the evaluation and training thresholds independently. Extremes can be single cases. Separate assay families and clades when interpreting degradation.</p>"""
     ]
     pools = ["ID", "OD", "OD*", "ID relatives", "OD relatives"]
 
@@ -73,16 +79,18 @@ Curated requires Curated windows on both species. Either includes Predicted wind
         )
 
     summary = []
-    modes = {"Curated": "Curated", "Usable": "Either"}
-    for f, k in ((f, k) for f in a["features"] for k in modes):
-        row = f"<tr><th>{labels[f]}<small>{modes[k]}</small></th>"
+    modes = {"T1": "T1", "T12": "T1+2"}
+    for f, v, k in ((f, v, k) for f in a["features"] for v in modes for k in modes):
+        row = (
+            f"<tr><th>{labels[f]}<small>Eval {modes[v]} · head {modes[k]}</small></th>"
+        )
         for pool in pools:
             hits = [
                 (ages[str(q)][f][x["k"]][0], q, x["k"])
                 for q in held
                 if case(q) == pool
                 for x in rec[q]["near"].get(f, [])
-                if x.get("donor") and x["k"] == k and spread(q, f, k)
+                if x.get("donor") and x["k"] == k and spread(q, f, v)
             ]
             if not hits:
                 row += "<td>0</td>"
@@ -95,7 +103,7 @@ Curated requires Curated windows on both species. Either includes Predicted wind
         summary.append(row + "</tr>")
     table(["Feature", *pools], summary)
     parts.append("""<h2>Focal pairs by unit</h2><p>Genome shows the gap with just this buffer restored → the gap after all exclusions.
-Feature cells give the gap by evidence type. Bold indicates spatial support. ✓ marks an OD case with a comparable ID control for both gaps. A blank indicates no usable evidence for this species. ∅ means no eligible training candidate.
+Feature cells use T1+2 evaluation labels and give the gap by training threshold. Bold indicates spatial support. ✓ marks an OD case with a comparable ID control for both gaps. A blank indicates no usable evidence for this species. ∅ means no eligible training candidate.
 Point to a value for the training candidate and ID control or open the species in the matrix.</p>""")
     rows = []
     for u, d in a["decisions"].items():
@@ -114,13 +122,16 @@ Point to a value for the training candidate and ID control or open the species i
                 row += "<td>"
                 for x in s["near"].get(f, []):
                     k = x["k"]
-                    if not any(qualifies(e, k) for e in s["features"].get(f, [])):
+                    x = {**x, **x.get("peers", {}).get("T12", {})}
+                    if k not in modes or not any(
+                        qualifies(e, "T12") for e in s["features"].get(f, [])
+                    ):
                         continue
                     after = ages[str(t)][f][k][0]
                     label = f"{after:.2f}" if after is not None else "∅"
                     if x.get("matched") and x.get("genomeMatched"):
                         label += " ✓"
-                    if spread(t, f, k):
+                    if spread(t, f, "T12"):
                         label = f"<strong>{label}</strong>"
                     donor = names.get(x.get("donor"), "No candidate")
                     if x.get("id"):
@@ -128,7 +139,9 @@ Point to a value for the training candidate and ID control or open the species i
                     row += f'<div title="{escape(donor)}">{label} <small>{modes[k]}</small></div>'
                 row += "</td>"
             rows.append(row + "</tr>")
-    table(["Unit", "Focal species", "Genome", *(labels[f] for f in a["features"])], rows)
+    table(
+        ["Unit", "Focal species", "Genome", *(labels[f] for f in a["features"])], rows
+    )
     parts.append(
         "<h2>Unplaced evaluation species</h2><p>Keep these cellular references visible but outside distance estimates. Missing placement does not clear a species for training.</p>"
     )
@@ -139,7 +152,9 @@ Point to a value for the training candidate and ID control or open the species i
             if s.get("ref") and not s["placed"] and not s["unit"].startswith("viral-")
         )
     )
-    parts.append('<p><a href="https://timetree.org/faqs">TimeTree terms</a> · Local use only.</p></html>')
+    parts.append(
+        '<p><a href="https://timetree.org/faqs">TimeTree terms</a> · Local use only.</p></html>'
+    )
     (LOCAL / "annotation-holdouts.html").write_text("\n".join(parts))
 
 

@@ -55,21 +55,33 @@ def validate(db):
         or db.execute("PRAGMA foreign_key_check").fetchone()
     ):
         raise ValueError("Invalid project database")
-    if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+    if db.execute("PRAGMA user_version").fetchone()[0] != 3:
         raise ValueError("Unexpected project schema")
     checks = {
         "evidence mismatch": """select 1 from annotation_evidence e join releases r on r.id=e.release_id
           join annotation_decisions a on a.id=e.decision_id join species s on s.taxid=e.taxid
-          where e.taxid<>r.taxid or a.category<>e.category or s.reviewed=0 or regions<0 or windows<0
+          where e.taxid<>r.taxid or a.tier_id IS NOT e.tier_id or s.reviewed=0 or regions<0 or windows<0
           or contexts<0 or (windows is not null and r.assembly_id is null)
-          or (e.category='Other' and (windows is not null or contexts is not null))""",
+          or ((e.tier_id IS NULL or e.tier_id=4) and (windows is not null or contexts is not null))""",
         "unclassified evidence": """select 1 from annotation_evidence e, json_each(e.context,'$.why') j
-          left join annotation_decisions a on a.id=j.key where a.category is null or a.category<>e.category""",
-        "invalid overlap": """select 1 from detail_window_overlap o left join annotation_evidence c
-          on c.release_id=o.release_id and c.feature_id=o.feature_id and c.category='Curated'
-          left join annotation_evidence p on p.release_id=o.release_id and p.feature_id=o.feature_id and p.category='Predicted'
-          where curated_only<0 or predicted_only<0 or both<0 or both+curated_only<>coalesce(c.windows,0)
-          or both+predicted_only<>coalesce(p.windows,0)""",
+          left join annotation_decisions a on a.id=j.key where a.id is null or a.tier_id IS NOT e.tier_id""",
+        "invalid cumulative counts": """select 1 from annotation_evidence e
+          where records<0 or ((windows is null)<>(through_windows is null))
+          or through_windows<windows or through_regions<regions or through_contexts<contexts
+          or (tier_id=1 and (windows is not through_windows or contexts is not through_contexts))
+          or through_windows > (select sum(x.windows) from annotation_evidence x
+            where x.release_id=e.release_id and x.feature_id=e.feature_id and x.tier_id<=e.tier_id)""",
+        "decision outside reviewed scope": """select 1 from annotation_evidence e
+          join releases r on r.id=e.release_id, json_each(e.context,'$.why') w
+          join annotation_decisions a on a.id=w.key
+          where not exists (select 1 from json_each(a.scope) p,json_each(p.value) f
+              where p.key=r.provider_id and f.value=e.feature_id)""",
+        "nonmonotone coverage": """select 1 from annotation_evidence e join annotation_evidence f
+           on e.release_id=f.release_id and e.feature_id=f.feature_id and e.tier_id<f.tier_id
+           where e.through_regions>f.through_regions or e.through_windows>f.through_windows
+              or e.through_contexts>f.through_contexts""",
+        "invalid registry": "select 1 where (select count(*) from evidence_tiers)<>4",
+        "release missing evidence": "select 1 from releases r where not exists (select 1 from annotation_evidence where release_id=r.id)",
         "missing evidence basis": """select 1 from annotation_evidence e
           where not exists(select 1 from json_each(e.context,'$.why') where key=e.decision_id)""",
         "invalid training scope": """select 1 from training_decisions d
@@ -79,11 +91,11 @@ def validate(db):
              or d.taxid<>r.taxid or d.assembly_id<>r.assembly_id
              or (d.decision='allow' and r.taxid in (select taxid from holdouts))""",
         "holdout override": """select 1 from training_decisions t join holdouts h using(taxid) where t.decision='allow' """,
-        "head override without Curated windows": """select 1 from training_decisions d
+        "head override outside eligible tiers": """select 1 from training_decisions d
           join training_policies p on p.id=d.policy_id
           where p.stage='head' and d.decision='allow' and not exists(
             select 1 from annotation_evidence e join releases r on r.id=e.release_id
-            where e.category='Curated' and e.windows>0 and r.assembly_id is not null
+            where e.tier_id<=p.max_tier and e.windows>0 and r.assembly_id is not null
             and (d.taxid is null or d.taxid=e.taxid) and (d.feature_id is null or d.feature_id=e.feature_id)
             and (d.release_id is null or d.release_id=e.release_id)
             and (d.assembly_id is null or d.assembly_id=r.assembly_id)
@@ -123,13 +135,19 @@ def publish(db, expected):
 
 
 def config(db, key):
-    return json.loads(db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()[0])
+    return json.loads(
+        db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()[0]
+    )
 
 
 # The web adapter expands nested records only in memory, to retain all existing
 # catalog validations and presentation code. Order matters for cited releases.
 FOLDS = {
-    "models": ["model_summaries:id", "model_properties:model_id", "model_collection_evaluations:model_id"],
+    "models": [
+        "model_summaries:id",
+        "model_properties:model_id",
+        "model_collection_evaluations:model_id",
+    ],
     "projects": ["project_summaries:id"],
     "project_reviews": [
         "project_review_papers:review_id",
@@ -216,7 +234,9 @@ def unnest(records, child, parent, key):
 def catalog(db, tracks=False):
     d = config(db, "catalog_vocabulary")
     for old, new in TABLES.items():
-        d[old] = [dict(r) for r in db.execute("SELECT * FROM " + new + " ORDER BY rowid")]
+        d[old] = [
+            dict(r) for r in db.execute("SELECT * FROM " + new + " ORDER BY rowid")
+        ]
         for row in d[old]:
             if old == "coverage_mappings":
                 row.pop("species_taxid")
@@ -255,21 +275,29 @@ def taxonomy(db):
     for key in ("branches", "groups", "units"):
         taxonomy[key] = {
             r["id"]: json.loads(r["definition"])
-            for r in db.execute("SELECT * FROM taxon_groups WHERE level=? ORDER BY rowid", (key,))
+            for r in db.execute(
+                "SELECT * FROM taxon_groups WHERE level=? ORDER BY rowid", (key,)
+            )
         }
     return taxonomy
 
 
 def classes(db):
     reg = config(db, "classes")
-    reg["classes"] = [dict(r) for r in db.execute('SELECT * FROM functional_classes ORDER BY "index"')]
+    reg["classes"] = [
+        dict(r) for r in db.execute('SELECT * FROM functional_classes ORDER BY "index"')
+    ]
     return reg
 
 
 def planning(db):
     return dict(
         columns=config(db, "planning_columns"),
-        tasks=dict(db.execute("SELECT task_id,planning_feature FROM evaluation_selections ORDER BY rowid")),
+        tasks=dict(
+            db.execute(
+                "SELECT task_id,planning_feature FROM evaluation_selections ORDER BY rowid"
+            )
+        ),
     )
 
 
@@ -289,7 +317,15 @@ def atlas(db):
         if r["focal_taxid"] == r["taxid"]:
             s.update(radius=r["radius_myr"], active=bool(r["genome_gap_widened"]))
     a["rules"] = {
-        r["id"]: [r["reason"], r["citation"]] for r in db.execute("select * from annotation_decisions")
+        r["id"]: [
+            r["reason"],
+            r["citation"],
+            r["tier_id"],
+            r["scope"],
+            r["version"],
+            r["status"],
+        ]
+        for r in db.execute("select * from annotation_decisions")
     }
     transfers = {}
     for r in db.execute(
@@ -298,19 +334,29 @@ def atlas(db):
         transfers.setdefault((r["release_id"], r["feature_id"]), []).append(
             [r["donor_taxid"], r["scientific_name"], r["scope"]]
         )
-    overlap = {(r[0], r[1]): list(r)[2:] for r in db.execute("select * from detail_window_overlap")}
-    for (
-        r
-    ) in db.execute("""SELECT e.*,r.url,r.name,r.provider_id,r.assembly_id,r.producer,r.version,r.origin_id
+    a["providers"] = {r["id"]: dict(r) for r in db.execute("select * from providers")}
+    a["tiers"] = [
+        dict(r) for r in db.execute("select * from evidence_tiers order by id")
+    ]
+    a["policies"] = {
+        r["stage"]: dict(r) for r in db.execute("select * from training_policies")
+    }
+    a["provenance"] = {
+        r["id"]: json.loads(r["provenance"])
+        for r in db.execute("select id,provenance from releases")
+    }
+    for r in db.execute("""SELECT e.*,r.url,r.name,r.provider_id,r.assembly_id,r.producer,r.version,r.origin_id
                          FROM annotation_evidence e JOIN releases r ON r.id=e.release_id ORDER BY e.id"""):
         item = json.loads(r["context"])
+        if r["regions"] is not None:
+            item["unit"] = "regions"
         item.update(m=r["name"], u=r["url"])
         for src, key in [("regions", "n"), ("windows", "t"), ("contexts", "full")]:
             if r[src] is not None:
                 item[key] = r[src]
-        if r["category"] is not None:
+        if r["decision_id"]:
             item.update(
-                cat=r["category"],
+                cat="T" + str(r["tier_id"]) if r["tier_id"] else "Open",
                 provider=r["provider_id"],
                 release=r["release_id"],
                 assembly=r["assembly_id"],
@@ -321,8 +367,14 @@ def atlas(db):
             key = (r["release_id"], r["feature_id"])
             if key in transfers:
                 item["transfer"] = transfers[key]
-            if key in overlap and r["category"] != "Other":
-                item["mix"] = overlap[key]
+            if r["records"] is not None:
+                item["records"] = r["records"]
+            if r["through_windows"] is not None:
+                item["through"] = [
+                    r["through_regions"],
+                    r["through_windows"],
+                    r["through_contexts"],
+                ]
             if r["origin_id"] != r["release_id"]:
                 item["origin"] = r["origin_id"]
         by[r["taxid"]]["features"].setdefault(r["feature_id"], []).append(item)
@@ -338,7 +390,7 @@ def source_rank(e):
     # Category first. Prefer counted labels, then direct reference models over
     # projections or secondary predictions, then the broadest single release.
     return (
-        ["Curated", "Predicted", "Other"].index(e["cat"]),
+        ["T1", "T2", "T3", "T4", "Open"].index(e["cat"]),
         "t" not in e,
         e["provider"] in {"Carbon-A", "TOGA"},
         -e.get("t", 0),
@@ -353,7 +405,15 @@ def compact_atlas(a):
     for s in a["species"].values():
         for items in s["features"].values():
             for e in items:
-                fields = ("u", "m", "provider", "assembly", "producer", "origin", "version")
+                fields = (
+                    "u",
+                    "m",
+                    "provider",
+                    "assembly",
+                    "producer",
+                    "origin",
+                    "version",
+                )
                 meta = {k: e.pop(k) for k in fields if k in e}
                 shared[e["release"]] = meta
                 e.pop("inputs", None)
@@ -373,17 +433,26 @@ def export_registries(db, a):
     fields = ["taxid", "scientific_name", "unit", "evidence", "atlas_key"]
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
     writer.writerow(fields)
-    for r in db.execute("SELECT " + ",".join(fields) + " FROM species WHERE unit IS NOT NULL ORDER BY taxid"):
+    for r in db.execute(
+        "SELECT "
+        + ",".join(fields)
+        + " FROM species WHERE unit IS NOT NULL ORDER BY taxid"
+    ):
         writer.writerow(r)
     # Stable gzip header across supported Python versions and OSes.
     path = SITE / "project-species.tsv.gz"
     content = output.getvalue().encode()
     if not path.exists() or gzip.decompress(path.read_bytes()) != content:
-        with path.open("wb") as f, gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as gz:
+        with (
+            path.open("wb") as f,
+            gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as gz,
+        ):
             gz.write(content)
     with (SITE / "species-reservations.tsv").open("w") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-        writer.writerow("taxid species unit role case focal_taxid radius_myr genome_gap_widened".split())
+        writer.writerow(
+            "taxid species unit role case focal_taxid radius_myr genome_gap_widened".split()
+        )
         writer.writerows(
             db.execute("""select h.taxid,s.scientific_name,s.unit,h.role,
           case when h.taxid<>h.focal_taxid then 'relative'
@@ -392,14 +461,17 @@ def export_registries(db, a):
                             then cast(h.radius_myr as integer) else h.radius_myr end,h.genome_gap_widened from holdouts h join species s using(taxid) order by h.taxid""")
         )
     slim = {
-        key: {k: v for k, v in s.items() if k in ("tax", "ref", "tasks")} for key, s in a["species"].items()
+        key: {k: v for k, v in s.items() if k in ("tax", "ref", "tasks")}
+        for key, s in a["species"].items()
     }
     (SITE / "reviewed-species.json").write_text(compact(dict(species=slim)) + "\n")
 
 
 def checkout():
     if WORKING.exists():
-        raise FileExistsError("Working copy exists. Preserve or remove it before checkout.")
+        raise FileExistsError(
+            "Working copy exists. Preserve or remove it before checkout."
+        )
     WORKING.write_bytes(gzip.decompress(SNAPSHOT.read_bytes()))
     WORKING.with_suffix(".sqlite.base").write_text(sha(SNAPSHOT))
 
