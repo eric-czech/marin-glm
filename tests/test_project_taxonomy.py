@@ -11,9 +11,9 @@ DATA = Path(__file__).resolve().parents[1] / 'data'
 class TestProjectTaxonomy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.model = json.loads((DATA / 'project-taxonomy.json').read_text())
-        cls.atlas = json.loads((DATA / 'annotation-atlas.json').read_text())['species']
-        with gzip.open(DATA / 'project-species.tsv.gz', 'rt', encoding='utf-8') as f:
+        cls.model = json.loads((DATA / 'support/site/project-taxonomy.json').read_text())
+        cls.atlas = json.loads((DATA / 'support/cache/annotation-atlas.json').read_text())['species']
+        with gzip.open(DATA / 'support/site/project-species.tsv.gz', 'rt', encoding='utf-8') as f:
             cls.rows = list(csv.DictReader(f, delimiter='\t'))
         cls.species = {int(r['taxid']): r for r in cls.rows}
 

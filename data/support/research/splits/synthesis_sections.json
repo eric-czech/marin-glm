@@ -1,0 +1,620 @@
+[
+  {
+    "id": "overview",
+    "title": "",
+    "kind": "overview",
+    "sort_order": 0,
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 0,
+        "id": "overview-1",
+        "body": "Splits apply separately to pretraining, supervised training and model selection. Evo 2’s species-held-out exon/intron probe excludes those species from readout fitting. AlphaGenome’s chromosome-held-out QTL labels exclude those labels from scorer selection; its final sequence model is trained across all genomic partitions. Neither rule establishes exclusion of the corresponding reference DNA from pretraining.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 0,
+            "evidence_id": "evo2-review-exon"
+          },
+          {
+            "ordinal": 1,
+            "evidence_id": "s2f-ag1-shared-variant-methods"
+          },
+          {
+            "ordinal": 2,
+            "evidence_id": "s2f-ag2-eqtl-methods"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "random",
+    "title": "Random examples",
+    "kind": "strategy",
+    "sort_order": 1,
+    "assignment_unit": "Sequence row or gene–variant pair",
+    "construction_rule": "Random assignment within label classes: GB examples use 75/25; DNALongBench eQTL pairs use 80/10/10.",
+    "examples": "Genomic Benchmarks; DNALongBench eQTL",
+    "limitation": "Repeated genes, loci or similar sequences can cross sets.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 1,
+        "id": "random-1",
+        "body": "Shuffle examples, then allocate fixed proportions to each set. Stratification preserves label proportions. Genomic Benchmarks’ Cohn enhancer and non-TATA promoter notebooks split each class approximately 75/25; its open-chromatin and regulatory helper uses 80/20. DNALongBench splits eQTL gene–variant pairs 80/10/10, stratified by label. Genes can recur across sets. GB’s human-versus-worm task includes both species in both sets.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 3,
+            "evidence_id": "split-gb-human_enhancers_cohn"
+          },
+          {
+            "ordinal": 4,
+            "evidence_id": "split-gb-human_nontata_promoters"
+          },
+          {
+            "ordinal": 5,
+            "evidence_id": "split-gb-ensembl-helper"
+          },
+          {
+            "ordinal": 6,
+            "evidence_id": "final-dnalongbench-loaders-evidence"
+          },
+          {
+            "ordinal": 7,
+            "evidence_id": "split-gb-demo_human_or_worm"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 0,
+        "evidence_id": "split-gb-human_enhancers_cohn"
+      },
+      {
+        "ordinal": 1,
+        "evidence_id": "final-dnalongbench-loaders-evidence"
+      }
+    ]
+  },
+  {
+    "id": "chromosomes",
+    "title": "Whole chromosomes",
+    "kind": "strategy",
+    "sort_order": 2,
+    "assignment_unit": "Chromosome",
+    "construction_rule": "Reserve named chromosomes, or rotate the omitted chromosome.",
+    "examples": "Revised NT; DART trained readouts; TraitGym fitted models",
+    "limitation": "Separates loci; does not remove cross-chromosome homology.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 2,
+        "id": "chromosomes-1",
+        "body": "Assign all eligible loci on a chromosome together. The revised 18-task Nucleotide Transformer benchmark tests on human chr20/21. DART’s trained regulatory readouts validate on chr6/21 and test on chr5/10/14/18/20/22. TraitGym fits on all but one chromosome and predicts the omitted chromosome, repeating for each chromosome. Repeats and homologous genes on different chromosomes remain possible.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 8,
+            "evidence_id": "split-nt-revised-native"
+          },
+          {
+            "ordinal": 9,
+            "evidence_id": "final-dart-methods"
+          },
+          {
+            "ordinal": 10,
+            "evidence_id": "split-traitgym-outer"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 2,
+        "evidence_id": "split-nt-revised-native"
+      },
+      {
+        "ordinal": 3,
+        "evidence_id": "final-dart-methods"
+      },
+      {
+        "ordinal": 4,
+        "evidence_id": "split-traitgym-outer"
+      }
+    ]
+  },
+  {
+    "id": "regions",
+    "title": "Genomic regions and full input windows",
+    "kind": "strategy",
+    "sort_order": 3,
+    "assignment_unit": "Contiguous region; optionally linked regions in different genomes",
+    "construction_rule": "Borzoi: randomly assign ortholog-linked chromosome fragments to eight balanced groups. AlphaGenome 2 also excludes overlapping full 1-Mb inputs.",
+    "examples": "Borzoi / NTv3; AlphaGenome 2",
+    "limitation": "A held-out target can still have input flanks in training unless full windows are excluded.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 3,
+        "id": "regions-1",
+        "body": "Borzoi fragments human and mouse chromosomes, groups orthologous fragments together, and randomly assigns those groups to eight roughly equal partitions. Each partition contains multiple regions from both genomes. Six partitions supply training, one validation and one test. The published construction recipe caps initial fragments at 2,097,152 bp before grouping. NTv3 reuses the human/mouse region assignments, merges neighboring intervals with the same membership, and extracts new input windows. The labels fold3 and fold4 identify its test and validation groups; they do not describe the construction rule.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 11,
+            "evidence_id": "split-borzoi-construction"
+          },
+          {
+            "ordinal": 12,
+            "evidence_id": "split-borzoi-construction-code"
+          },
+          {
+            "ordinal": 13,
+            "evidence_id": "ntv3-final-native-protocol"
+          }
+        ]
+      },
+      {
+        "ordinal": 4,
+        "id": "regions-2",
+        "body": "For other species, NTv3 starts with 1-Mb windows and extends boundaries to include complete genes. It links windows containing homologous genes, clusters the resulting graph, and assigns whole clusters to training, validation or test. Weak homology links are removed in Arabidopsis, worm and rice when needed to reach the target partition sizes.",
+        "sort_order": 1,
+        "synthesis_evidence": [
+          {
+            "ordinal": 14,
+            "evidence_id": "ntv3-final-native-protocol"
+          }
+        ]
+      },
+      {
+        "ordinal": 5,
+        "id": "regions-3",
+        "body": "AlphaGenome 2 also uses eight groups of genomic regions, with six for training, one for validation and one for test. It expands each 196,608-bp target to a 1,048,576-bp input, then removes validation/test inputs that overlap training inputs. This checks the entire visible sequence. NTv3’s DeepFARM comparison separately reports exclusion of only the 200-bp scored bin and exclusion of the full 1-Mb input; those cohorts provide different guarantees.",
+        "sort_order": 2,
+        "synthesis_evidence": [
+          {
+            "ordinal": 15,
+            "evidence_id": "split-ag2-region-construction"
+          },
+          {
+            "ordinal": 16,
+            "evidence_id": "ntv3-final-deepfarm"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 5,
+        "evidence_id": "split-borzoi-construction"
+      },
+      {
+        "ordinal": 6,
+        "evidence_id": "ntv3-final-native-protocol"
+      },
+      {
+        "ordinal": 7,
+        "evidence_id": "split-ag2-region-construction"
+      }
+    ]
+  },
+  {
+    "id": "entities",
+    "title": "Genes, elements and parent clusters",
+    "kind": "strategy",
+    "sort_order": 4,
+    "assignment_unit": "Gene, regulatory element or parent BGC",
+    "construction_rule": "Assign all variants or measurements of an entity together.",
+    "examples": "BEND 2.0 OpenSplice/context tasks; BGC-Bench A-domains",
+    "limitation": "Distinct entities may contain homologous or identical sequence.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 6,
+        "id": "entities-1",
+        "body": "Assign every observation from the same gene, regulatory element or parent biosynthetic gene cluster (BGC) together. BEND 2.0 divides OpenSplice genes into five groups, fitting on four and evaluating the fifth in turn. Its context tasks keep an element and related backgrounds together. BGC-Bench similarly groups A-domains by their parent BGC. Homologous genes or domains in different groups may remain.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 17,
+            "evidence_id": "final-bend2-fixed-ridge"
+          },
+          {
+            "ordinal": 18,
+            "evidence_id": "final-bgc-substrate-scorer"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 8,
+        "evidence_id": "final-bend2-fixed-ridge"
+      },
+      {
+        "ordinal": 9,
+        "evidence_id": "final-bgc-substrate-scorer"
+      }
+    ]
+  },
+  {
+    "id": "similarity",
+    "title": "Homology and sequence similarity",
+    "kind": "strategy",
+    "sort_order": 5,
+    "assignment_unit": "Homology family or sequence cluster",
+    "construction_rule": "BEND: 80% global protein identity. LAMBDA phages: 95% average nucleotide identity. mRNABench: mapped families. RNAGym: similarity-reducing swaps.",
+    "examples": "BEND gene finding; mRNABench; LAMBDA; RNAGym",
+    "limitation": "Specify similarity object, threshold, algorithm and handling of unmapped rows.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 7,
+        "id": "similarity-1",
+        "body": "Original BEND gene finding partitions examples using an 80% global identity threshold on translated mature proteins. mRNABench keeps genes with the same supplied HomoloGene family assignment together. LAMBDA groups phage genomes at 95% average nucleotide identity before sampling fragments. Protein identity, mapped gene families and whole-genome identity constrain different sequences.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 19,
+            "evidence_id": "bend1-gene-method"
+          },
+          {
+            "ordinal": 20,
+            "evidence_id": "split-mrna-unmapped-code"
+          },
+          {
+            "ordinal": 21,
+            "evidence_id": "final-lambda-evo-interfaces-evidence"
+          }
+        ]
+      },
+      {
+        "ordinal": 8,
+        "id": "similarity-2",
+        "body": "RNAGym’s min_similarity procedure instead swaps examples from a random 80/20 split for at most 10,000 iterations to reduce high-similarity pairs. It does not enforce a strict threshold; six distinct Pitt validation strings still occur in training. mRNABench assigns unmapped rows independently, allowing repeated genes despite disjoint mapped families.",
+        "sort_order": 1,
+        "synthesis_evidence": [
+          {
+            "ordinal": 22,
+            "evidence_id": "rnagym-split-audit"
+          },
+          {
+            "ordinal": 23,
+            "evidence_id": "split-evidence-da86f10ed88ccfc9"
+          },
+          {
+            "ordinal": 24,
+            "evidence_id": "split-mrna-unmapped-code"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 10,
+        "evidence_id": "bend1-gene-method"
+      },
+      {
+        "ordinal": 11,
+        "evidence_id": "split-mrna-unmapped-code"
+      },
+      {
+        "ordinal": 12,
+        "evidence_id": "final-lambda-evo-interfaces-evidence"
+      },
+      {
+        "ordinal": 13,
+        "evidence_id": "rnagym-split-audit"
+      }
+    ]
+  },
+  {
+    "id": "taxa",
+    "title": "Species, genera and larger clades",
+    "kind": "strategy",
+    "sort_order": 6,
+    "assignment_unit": "Species, genus or larger clade",
+    "construction_rule": "Assign complete taxa together: species for Evo 2 probes; genera for BacBench and NTv3 annotation; pretraining-family exclusion for PlantCAD2 potato.",
+    "examples": "Evo 2 exon/intron; BacBench essentiality; NTv3 annotation; PlantCAD2 potato",
+    "limitation": "Taxonomic separation does not exclude conserved sequence or imply pretraining exclusion.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 9,
+        "id": "taxa-1",
+        "body": "Assign all examples from each taxon together. Evo 2’s exon/intron probe holds out species. Native BacBench essentiality assigns 55 genomes to 37 training, 9 validation and 9 test genomes with disjoint genera. NTv3 annotation excludes test genera from supervised training and validation, although validation species may share genera with training. PlantCAD2’s potato experiment reports a different exclusion: the Solanaceae family is absent from pretraining.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 25,
+            "evidence_id": "evo2-review-exon"
+          },
+          {
+            "ordinal": 26,
+            "evidence_id": "final-bacbench-essential-native-test"
+          },
+          {
+            "ordinal": 27,
+            "evidence_id": "final-bacbench-essential-scorer"
+          },
+          {
+            "ordinal": 28,
+            "evidence_id": "ntv3-final-annotation"
+          },
+          {
+            "ordinal": 29,
+            "evidence_id": "plantcad2-potato"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 14,
+        "evidence_id": "evo2-review-exon"
+      },
+      {
+        "ordinal": 15,
+        "evidence_id": "final-bacbench-essential-scorer"
+      },
+      {
+        "ordinal": 16,
+        "evidence_id": "ntv3-final-annotation"
+      },
+      {
+        "ordinal": 17,
+        "evidence_id": "plantcad2-potato"
+      }
+    ]
+  },
+  {
+    "id": "positions",
+    "title": "Mutation positions",
+    "kind": "strategy",
+    "sort_order": 7,
+    "assignment_unit": "Mutation position or contiguous position block",
+    "construction_rule": "Keep alleles at one position together; optionally hold out adjacent positions as a block.",
+    "examples": "Evo 2 BRCA1 readout; NABench",
+    "limitation": "Tests new positions within a represented sequence; multimutants need an explicit assignment rule.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 10,
+        "id": "positions-1",
+        "body": "Keep alternative alleles at a position together. Evo 2’s BRCA1 readout assigns 1,060 positions to training and 266 to test; tuning also groups by position within training. NABench divides the wild-type sequence into five contiguous position blocks and holds out one block at a time. Its released assay CSVs do not specify how multimutants spanning blocks are assigned. These evaluations retain the same gene or sequence background.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 30,
+            "evidence_id": "evo2-review-brca-probe"
+          },
+          {
+            "ordinal": 31,
+            "evidence_id": "nabench-complete-methods"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 18,
+        "evidence_id": "evo2-review-brca-probe"
+      },
+      {
+        "ordinal": 19,
+        "evidence_id": "nabench-complete-methods"
+      }
+    ]
+  },
+  {
+    "id": "individuals",
+    "title": "Individuals and gene regions",
+    "kind": "strategy",
+    "sort_order": 8,
+    "assignment_unit": "Person; optionally person × gene region",
+    "construction_rule": "Group by person (DNA Foundation: 75/25); MAGE additionally reports gene-region exclusion.",
+    "examples": "DNA Foundation personal expression; MAGE",
+    "limitation": "The same genes can remain represented when only people are held out.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 11,
+        "id": "individuals-1",
+        "body": "Assign all observations of a person together. DNA Foundation Benchmark’s personal-expression task uses a 75/25 subject split with shared genes. MAGE holds out people and also reports a stricter setting that excludes gene regions, grouping overlapping 8-kb windows. Person-level separation alone tests new people at represented genes; gene-region separation additionally tests new loci.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 32,
+            "evidence_id": "dnafoundation-personal-expression-code"
+          },
+          {
+            "ordinal": 33,
+            "evidence_id": "final-mage-setting"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 20,
+        "evidence_id": "dnafoundation-personal-expression-code"
+      },
+      {
+        "ordinal": 21,
+        "evidence_id": "final-mage-setting"
+      }
+    ]
+  },
+  {
+    "id": "experiments",
+    "title": "Assays, conditions and studies",
+    "kind": "strategy",
+    "sort_order": 9,
+    "assignment_unit": "Assay track, condition or study",
+    "construction_rule": "Withhold designated labels/conditions, or train on complete source studies and test another.",
+    "examples": "AlphaGenome 2 track imputation; NABench assay transfer; Genos-m cohorts",
+    "limitation": "New labels or studies can reuse reference DNA and participants.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 12,
+        "id": "experiments-1",
+        "body": "Remove selected assay labels or whole studies from fitting. AlphaGenome 2 withholds 184 test tracks across 30 human conditions and 26 validation tracks across 12 conditions; the sets share some conditions. NABench fits source assays and evaluates another assay. Genos-m separately reports within-study cross-validation and training on one of 14 colorectal-cancer cohorts while testing on another. Study separation does not establish participant disjointness when repeated-sample handling is unspecified.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 34,
+            "evidence_id": "s2f-ag2-imputation"
+          },
+          {
+            "ordinal": 35,
+            "evidence_id": "nabench-complete-methods"
+          },
+          {
+            "ordinal": 36,
+            "evidence_id": "genosm-crc"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 22,
+        "evidence_id": "s2f-ag2-imputation"
+      },
+      {
+        "ordinal": 23,
+        "evidence_id": "nabench-complete-methods"
+      },
+      {
+        "ordinal": 24,
+        "evidence_id": "genosm-crc"
+      }
+    ]
+  },
+  {
+    "id": "time",
+    "title": "Publication dates",
+    "kind": "strategy",
+    "sort_order": 10,
+    "assignment_unit": "Dataset publication date",
+    "construction_rule": "AlphaGenome 2 excludes 16 studies published after 1 October 2025 from cell-encoder and expression-conditioning training.",
+    "examples": "AlphaGenome 2 single-cell expression",
+    "limitation": "Combine with locus/participant exclusions when those are required; dates alone do not provide them.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 13,
+        "id": "time-1",
+        "body": "Separate datasets by publication date. AlphaGenome 2 excludes 16 single-cell datasets published after 1 October 2025 from cell-encoder training and subsequent expression-conditioning training. Its expression comparison also scores genomic regions excluded from sequence-model training: the validation group in the eight-part regional split described above. The paper states that these regions were not used for fine-tuning or model selection in this comparison. New measurements can still concern previously represented genes or participants.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 37,
+            "evidence_id": "s2f-ag2-cellxgene-expression"
+          },
+          {
+            "ordinal": 38,
+            "evidence_id": "split-ag2-region-construction"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 25,
+        "evidence_id": "s2f-ag2-cellxgene-expression"
+      }
+    ]
+  },
+  {
+    "id": "chemistry",
+    "title": "Product scaffolds and biosynthetic families",
+    "kind": "strategy",
+    "sort_order": 11,
+    "assignment_unit": "Product scaffold, BGC family or biosynthetic class",
+    "construction_rule": "Reserve 20% of first-product scaffold groups or BGC families for test; retrieval also omits whole biosynthetic classes.",
+    "examples": "BGC-Bench",
+    "limitation": "Chemical scaffold separation is not DNA-identity separation; families can cross scaffold splits.",
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 14,
+        "id": "chemistry-1",
+        "body": "BGC-Bench groups clusters by their first product’s ring-and-linker scaffold (Bemis–Murcko), or by supplied BiG-SCAPE gene-cluster-family assignments based on biosynthetic similarity. Each split reserves 20% of those groups for test; ring-free products form one scaffold group. Its retrieval task also holds out each biosynthetic class in turn. Parent-BGC, family and product-scaffold grouping constrain different relationships and can yield different cross-set intersections.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 39,
+            "evidence_id": "final-bgc-release"
+          },
+          {
+            "ordinal": 40,
+            "evidence_id": "final-bgc-substrate-scorer"
+          }
+        ]
+      }
+    ],
+    "synthesis_summary_evidence": [
+      {
+        "ordinal": 26,
+        "evidence_id": "final-bgc-release"
+      }
+    ]
+  },
+  {
+    "id": "interpretation",
+    "title": "Overlap and model selection",
+    "kind": "interpretation",
+    "sort_order": 12,
+    "synthesis_paragraphs": [
+      {
+        "ordinal": 15,
+        "id": "interpretation-1",
+        "body": "PlantCAD2 has disjoint training/test chromosomes but 18 distinct shared DNA strings. BEND’s protein-based grouping leaves 109 of 597 test input windows overlapping training spans. Neither construction rule promises the other form of independence. These measured intersections do not quantify their effect on prediction scores.",
+        "sort_order": 0,
+        "synthesis_evidence": [
+          {
+            "ordinal": 41,
+            "evidence_id": "split-evidence-face9b470c556621"
+          },
+          {
+            "ordinal": 42,
+            "evidence_id": "split-evidence-a295180f3dd84b7c"
+          }
+        ]
+      },
+      {
+        "ordinal": 16,
+        "id": "interpretation-2",
+        "body": "Tuning must respect the evaluation boundary. TraitGym selects regularization using chromosome groups inside each outer training set. SpliceAI2’s human-only 352-gene reconstruction instead uses chr21/22 for both validation and evaluation. Revised NT repeats fitting ten times against the same test cohort; those runs do not create ten independent biological test sets.",
+        "sort_order": 1,
+        "synthesis_evidence": [
+          {
+            "ordinal": 43,
+            "evidence_id": "split-traitgym-inner"
+          },
+          {
+            "ordinal": 44,
+            "evidence_id": "spliceai2-top-transcript-method"
+          },
+          {
+            "ordinal": 45,
+            "evidence_id": "split-nt-revised-native"
+          }
+        ]
+      },
+      {
+        "ordinal": 17,
+        "id": "interpretation-3",
+        "body": "Fixed zero-shot assays need not have a downstream training split. A withheld generation suffix, a chromosome-weighted metric or a dataset partition named train does not establish exclusion from model training.",
+        "sort_order": 2,
+        "synthesis_evidence": [
+          {
+            "ordinal": 46,
+            "evidence_id": "traitgym-definition"
+          },
+          {
+            "ordinal": 47,
+            "evidence_id": "evo2-review-brca-probe"
+          },
+          {
+            "ordinal": 48,
+            "evidence_id": "evo2-review-evo-gen-completion-generation"
+          }
+        ]
+      }
+    ]
+  }
+]

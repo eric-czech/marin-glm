@@ -55,14 +55,14 @@ def populate(d):
             reviewed=DATE,scope=scope,evidence_ids_json=json.dumps(eids),limitations=limitations),('entity_table','entity_id'))
     release_sid=c.source('evo2-diagnostic-release-inventory','Evo 2 complete current official release',
         f'https://github.com/ArcInstitute/evo2/tree/{REV}','repository-tree',REV,
-        'research/artifacts/final-audit/evo2-diagnostics/tree.json',
+        'data/support/local/archives/final-audit/evo2-diagnostics/tree.json',
         'Complete recursive tree and complete archive inspected; no per-species synthetic-mutation/cohort manifests for Supplement A.3.1–A.3.5 are present.')
     release=c.evidence('evo2-diagnostic-release-scope',release_sid,'Complete repository inventory',
         'Official release has scoring utilities and selected BRCA1, exon-classifier, SAE, generation, gene-completion and later phage-generation examples. It does not contain the original boundary/mutation-preference/genetic-code/codon-ramp processed cohort arrays or the synthetic retrieval evaluation implementation. These six original-paper tasks are paper-audited, not artifact-audited.','documentation')
     for repo,rev in [('savanna','7b819b8609ce0b29deff79358a294b59d8299d07'),('vortex','8b00afebeac745d1f31e7e2788f0e0e39fa47637')]:
         sid=c.source('evo2-diagnostic-'+repo+'-inventory','Evo 2 linked '+repo+' release inventory',
             f'https://github.com/zymrael/{repo}/tree/{rev}','repository-tree',rev,
-            'research/artifacts/final-audit/evo2-diagnostics/'+repo+'-tree.json',
+            'data/support/local/archives/final-audit/evo2-diagnostics/'+repo+'-tree.json',
             'Complete archive and recursive tree retrieved; targeted search for original mutation/codon/needle diagnostics. Savanna longeval.py is an unrelated text-based evaluation, not the paper’s DNA categorical-Jacobian task.')
         e=c.evidence(sid+'-inspection',sid,'Complete inventory; targeted source search',
             'The source-linked repository contains model training/inference code but no identified original Evo 2 mutation-cohort/score manifests or DNA categorical-Jacobian retrieval harness. Presence of general long-context text evaluation code is not counted as the DNA diagnostic implementation.','documentation')
@@ -219,7 +219,7 @@ def populate(d):
         'Main Fig. 2e identifies Paramecium tetraurelia; supplementary A.3.4 identifies Thalassiosira pseudonana and calls it ciliate-code. The released processed score manifest does not resolve the discrepancy.',code_main)
     figure_sid=c.source('evo2-genetic-code-figure-source','Evo 2 Extended Data Fig. 3f',
         'https://www.nature.com/articles/s41586-026-10176-5/figures/9','figure','Nature 2026',
-        'research/artifacts/final-audit/evo2-review/fig9.jpg',
+        'data/support/local/archives/final-audit/evo2-review/fig9.jpg',
         'Original published high-resolution image visually inspected, including taxon and context-length labels.')
     figure=c.evidence('evo2-genetic-code-figure-contexts',figure_sid,'Panel f: organism names and horizontal axes',
         'The actual figure names Paramecium tetraurelia and Tetrahymena thermophila and labels six context lengths: 50, 100, 500, 1,000, 4,000 and 8,192 bp. This supplies exact plotted contexts, whereas A.3.4 states a 100–8,192 bp range.','paper')
@@ -271,7 +271,7 @@ class Taxonomy:
         self.d=d;self.c=c
         self.records={}
         self.queries={}
-        for file in (ROOT/'research/artifacts/final-audit/taxonomy').glob('*.json'):
+        for file in (ROOT/'data/support/local/archives/final-audit/taxonomy').glob('*.json'):
             query=file.stem.replace('_',' ')
             meta=json.loads(file.read_text())['reports'][0]['taxonomy']
             self.records[query]=meta
@@ -282,7 +282,7 @@ class Taxonomy:
 
     def evidence(self,name,meta):
         tid=meta['tax_id'];sid='evo2-taxonomy-'+str(tid)
-        path='research/artifacts/final-audit/taxonomy/'+self.queries[tid].replace(' ','_')+'.json'
+        path='data/support/local/archives/final-audit/taxonomy/'+self.queries[tid].replace(' ','_')+'.json'
         url='https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+str(tid)
         self.c.source(sid,'NCBI taxonomy: '+meta['current_scientific_name']['name'],url,'taxonomy',DATE,path)
         cls=meta['classification'];code=meta.get('genetic_code',{}).get('primary')

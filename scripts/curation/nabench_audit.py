@@ -15,27 +15,27 @@ def populate(d):
     # Earlier imports confused this identity inventory with an actual split.
     for table in ['task_resources','evaluation_resources']:
         d[table]=[r for r in d.get(table,[]) if not (r['resource_id']=='nabench-metadata' and r['relation']=='split-manifest')]
-    root=ROOT/'research/artifacts/final-audit/registered-nabench'
+    root=ROOT/'data/support/local/archives/final-audit/registered-nabench'
     metadata=list(csv.DictReader((root/'metadata.csv').open()))
-    scans=json.loads((ROOT/'data/nabench-artifact-inspections.json').read_text())
+    scans=json.loads((ROOT/'data/support/research/catalog/nabench-artifact-inspections.json').read_text())
     files={r['id']:r for r in scans['files']}
     byid={r['DMS_ID']:r for r in metadata}
     c.source('nabench-complete-paper','NABench complete paper and appendices',PDF,
-        version='arXiv 2511.02888v1; 42 pages',path='research/artifacts/final-audit/nabench.pdf')
+        version='arXiv 2511.02888v1; 42 pages',path='data/support/local/archives/final-audit/nabench.pdf')
     methods=c.evidence('nabench-complete-methods','nabench-complete-paper','§3.4–3.6; AppendicesB–D; PDFpp.6–7,25–29',
         'Paper reports mean representation scores without fitting, ridge probes with fivefold random or mutation-position-block CV, ten-label ridge probes and cross-assay transfer. DMS supervised metric is Spearman; SELEX supervised metric is AUROC. Zero-shot reports Spearman, NDCG, AUROC and MCC, defining the top 10% of fitness scores as positives. Splits are over mutant rows, positions or assays, not species or chromosomes. Exact fold indices and downstream ridge implementation are not in the inspected release.',url=PDF+'#page=6')
     biology=c.evidence('nabench-complete-biology','nabench-complete-paper','AppendixA, Tables3–4 and study descriptions; PDFpp.18–25',
         'Named phenotypes include catalytic RNA activity, aminoacylation, suppressor function, splicing, promoter/enhancer activity and binding selection. Table 3 and Appendix A.4 contain biological misdescriptions. Classifications use the released files and original assay studies where available; the benchmark appendix alone is not reliable evidence of molecule identity or organism.',url=PDF+'#page=18')
     c.source('nabench-release-readme','NABench released-data availability',REPO+f'/blob/{REV}/README.md','repository-file',REV,
-        'research/artifacts/final-audit/registered-nabench/README.md')
+        'data/support/local/archives/final-audit/registered-nabench/README.md')
     release=c.evidence('nabench-release-availability','nabench-release-readme','Resources, lines68–70; complete repository data tree',
         'README says DMS assay data are released in data/, while processed SELEX data are not released. At this pinned revision there are 47 CSV files. The 170-row metadata manifest is not a 170-file release or the same inventory as the 162 paper assays.','documentation',REPO+f'/blob/{REV}/README.md#L68-L70')
     c.source('nabench-release-metadata','NABench assay metadata',REPO+f'/blob/{REV}/metadata.csv','dataset-manifest',REV,
-        'research/artifacts/final-audit/registered-nabench/metadata.csv')
+        'data/support/local/archives/final-audit/registered-nabench/metadata.csv')
     manifest=c.evidence('nabench-manifest-complete-review','nabench-release-metadata','All 170 manifest rows, compared with 47 CSV filenames',
         f'Manifest has 170 rows. {len(scans["manifest_ids_without_files"])} manifest IDs have no corresponding CSV. Two Rachapun f1u files are present but absent from the manifest; both appear in paper Table 4. The union is 172 named entries, not 172 independent tasks. Many entries are selection rounds, linker lengths, environments or trajectory libraries.','data')
     c.source('nabench-evo-extractor','NABench Evo readout implementation',REPO+f'/blob/{REV}/scripts/evo/seq_emb.py','repository-file',REV,
-        'research/artifacts/final-audit/registered-nabench/scripts/evo/seq_emb.py')
+        'data/support/local/archives/final-audit/registered-nabench/scripts/evo/seq_emb.py')
     interface=c.evidence('nabench-evo-readout-review','nabench-evo-extractor','extract_features and main; lines 139–248',
         'Despite the embedding docstring, the Evo script stores per-position logits_to_logprobs of observed tokens. It does not extract a hidden-layer embedding or trim individual padded positions after batching. It removes nonfinite rows and saves scores with DMS_score. Generic paper embedding terminology is not proof that all models use hidden embeddings; exact downstream ridge/fold code is not released.','code',REPO+f'/blob/{REV}/scripts/evo/seq_emb.py#L139-L248')
     c.resource('nabench-data','nabench-release-readme','NABench released assay CSVs','dataset','github',REPO+f'/tree/{REV}/data',release,REV,
@@ -127,8 +127,8 @@ def populate(d):
             if not s:continue
             sid='nabench-file-'+aid.lower().replace('_','-')
             url=REPO+f'/blob/{REV}/'+s['path']
-            c.source(sid,'NABench '+aid,url,'dataset-file',REV,'research/artifacts/final-audit/registered-nabench/'+s['path'])
-            eid=c.evidence(sid+'-inspection',sid,'Complete CSV scan; data/nabench-artifact-inspections.json',
+            c.source(sid,'NABench '+aid,url,'dataset-file',REV,'data/support/local/archives/final-audit/registered-nabench/'+s['path'])
+            eid=c.evidence(sid+'-inspection',sid,'Complete CSV scan; data/support/research/catalog/nabench-artifact-inspections.json',
                 f'{s["rows"]} rows; {s["unique_sequences"]} unique exact sequences; lengths {s["length_min"]}–{s["length_max"]}; columns {s["columns"]}; {s["nonfinite_score_rows"]} nonfinite scores. Whole-file hash retained. No fold column.','data')
             rid='nabench-data-'+aid.lower().replace('_','-')
             c.resource(rid,sid,aid,'dataset','github',url,eid,REV,notes='Exact released CSV. Scope and counts refer to this NABench file, not upstream cohort totals.')
@@ -176,7 +176,7 @@ def populate(d):
          'The study synthesizes 13,000 oligos encoding 7,536 unique 118 bp core-promoter sequences, with extra barcoded replicates, and measures reporter activity in S. cerevisiae. It includes native, designed and orthologous promoters. NABench does not release this processed file; neither the study total nor a generic ADH1 library description establishes its retained NABench cohort.')]
     for name,doi,title,tid,locator,statement in primaries:
         sid='nabench-primary-'+name;url='https://doi.org/'+doi
-        c.source(sid,title,url,version='Full-text primary study; Europe PMC XML',path='research/artifacts/final-audit/nabench-'+name+'.xml')
+        c.source(sid,title,url,version='Full-text primary study; Europe PMC XML',path='data/support/local/archives/final-audit/nabench-'+name+'.xml')
         eid=c.evidence(sid+'-review',sid,locator,statement,url=url)
         for field in ['target','label_basis','input_description']:c.field('tasks',tid,field,eid)
         for r in d['task_categories']:
@@ -197,4 +197,4 @@ def populate(d):
 
 
 if __name__=='__main__':
-    p=ROOT/'data/catalogue.json';p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')
+    p=ROOT/'data/support/cache/catalogue.json';p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')

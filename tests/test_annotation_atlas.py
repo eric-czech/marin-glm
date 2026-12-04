@@ -11,9 +11,9 @@ DATA = Path(__file__).resolve().parents[1] / 'data'
 class AtlasTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.atlas = json.loads((DATA / 'annotation-atlas.json').read_text())
+        cls.atlas = json.loads((DATA / 'support/cache/annotation-atlas.json').read_text())
         cls.rec = {s['tax']: s for s in cls.atlas['species'].values()}
-        cls.cov = json.loads((DATA / 'site-data.json').read_text())['coverage']
+        cls.cov = json.loads((DATA / 'support/cache/site-data.json').read_text())['coverage']
         cls.index = cls.cov['projectIndex']
 
     def test_index_partitions_and_exact_task_contributors(self):
@@ -61,7 +61,7 @@ class AtlasTests(unittest.TestCase):
                     self.assertEqual((self.rec[q]['owner'],self.rec[q]['role']),(t,role))
                     self.assertTrue(self.rec[q]['placed'])
                     held[q]=(t,role)
-        with (DATA/'species-reservations.tsv').open() as stream:
+        with (DATA/'support/site/species-reservations.tsv').open() as stream:
             manifest=list(csv.DictReader(stream,delimiter='\t'))
         self.assertEqual(len(manifest),len(held))
         self.assertEqual(held,{int(r['taxid']):(int(r['focal_taxid']),r['role']) for r in manifest})

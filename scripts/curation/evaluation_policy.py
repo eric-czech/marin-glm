@@ -49,5 +49,5 @@ def populate(d):
 
 
 if __name__=='__main__':
-    path=ROOT/'data/catalogue.json'
+    path=ROOT/'data/support/cache/catalogue.json'
     path.write_text(json.dumps(populate(json.loads(path.read_text())),ensure_ascii=False,indent=2)+'\n')

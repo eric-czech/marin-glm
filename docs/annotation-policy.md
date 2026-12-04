@@ -1,6 +1,6 @@
 # Annotation holdouts · 3 December 2026
 
-[Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) compares species for [twelve window labels](../data/genomic-classes.json). A positive window overlaps at least one annotated base of the requested type. Missing coverage is unknown. The inventory does not certify neutral DNA.
+[Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) compares species for [twelve window labels](../data/support/site/genomic-classes.json). A positive window overlaps at least one annotated base of the requested type. Missing coverage is unknown. The inventory does not certify neutral DNA.
 
 ## Decision
 
@@ -10,7 +10,7 @@
 | Buffered OD | 78 | 218 | Final model only |
 | Distance-only OD | 7 | 0 | Final distance analysis, separate from buffered OD |
 
-The [exclusion list](../data/species-reservations.tsv) contains 418 distinct species. The [atlas](../data/annotation-atlas.json) records each unit’s choices, each relative’s owner, sources, donor alternatives and ID controls. Of 220 cellular species identified in published evaluations, 201 have a dated genome candidate and 43 are reserved. Human, rat, maize and several scarce regulatory donors remain available. The 11 viral references have a separate display outside the cellular holdout policy.
+The [exclusion list](../data/support/site/species-reservations.tsv) contains 418 distinct species. The [atlas](../data/project.sqlite.gz) records each unit’s choices, each relative’s owner, sources, donor alternatives and ID controls. Of 220 cellular species identified in published evaluations, 201 have a dated genome candidate and 43 are reserved. Human, rat, maize and several scarce regulatory donors remain available. The 11 viral references have a separate display outside the cellular holdout policy.
 
 ## Selection and exclusions
 
@@ -66,7 +66,7 @@ The first three columns require a native source with at least one counted full 2
 
 ### Reproducing the inventory
 
-The site builds offline from the checked-in atlas. For a new count pass, `scripts/annotation_counts.py` streams the native NCBI references. `scripts/regulatory_counts.py` and `scripts/transcript_ends.py` summarize specialist releases. These collectors retain only counts. The [class atlas builder](../scripts/class_atlas.py) joins the count caches to the original selection inventory at commit `bf2e6db` and a local TimeTree subtree of the placed names. It reads the prior private genome ages, writes new label ages only under ignored `research/artifacts/`, and keeps the public matrix at species and source resolution.
+The site builds offline from the checked-in atlas. For a new count pass, `scripts/annotation_counts.py` streams the native NCBI references. `scripts/regulatory_counts.py` and `scripts/transcript_ends.py` summarize specialist releases. These collectors retain only counts. The [class atlas builder](../scripts/class_atlas.py) joins the count caches to the original selection inventory at commit `bf2e6db` and a local TimeTree subtree of the placed names. It reads the prior private genome ages, writes new label ages only under ignored `data/support/local/archives/`, and keeps the public matrix at species and source resolution.
 
 ## Useful species without dates
 

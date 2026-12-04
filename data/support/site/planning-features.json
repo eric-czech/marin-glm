@@ -14,8 +14,8 @@
     }
   ],
   "tasks": {
-    "evo-gen-completion": "gene-completion",
     "pgb-promoter-strength": "promoter-strength",
-    "pgb-lncrna": "lncrna"
+    "pgb-lncrna": "lncrna",
+    "evo-gen-completion": "gene-completion"
   }
 }

@@ -11,7 +11,7 @@ import json
 ROOT = Path(__file__).resolve().parents[2]
 DATE = '2026-11-27'
 
-INSPECTIONS = json.loads((ROOT / 'data/existing-benchmark-inspections.json').read_text())
+INSPECTIONS = json.loads((ROOT / 'data/support/research/catalog/existing-benchmark-inspections.json').read_text())
 DGEB_FILES = INSPECTIONS['facts']['DGEB_FILES']
 GUANINE_FILES = INSPECTIONS['facts']['GUANINE_FILES']
 DGEB_OVERLAPS = INSPECTIONS['facts']['DGEB_OVERLAPS']
@@ -80,7 +80,7 @@ class Audit:
     def data(self, id, spec, statement):
         url=f'https://huggingface.co/datasets/{spec["repo"]}/blob/{spec["revision"]}/{spec["file"]}'
         source='final-'+id+'-file'
-        path='research/artifacts/final-audit/existing-hf/'+spec['repo'].replace('/','--')+'/'+spec['file']
+        path='data/support/local/archives/final-audit/existing-hf/'+spec['repo'].replace('/','--')+'/'+spec['file']
         self.put('sources', dict(id=source,title=spec['repo']+' / '+spec['file'],kind='dataset-file',url=url,
             version=spec['revision'],retrieved=DATE,sha256=spec['sha256'],local_path=path,
             availability='available',notes='Complete released file scanned; row counts are not independent biological observations.'))
@@ -121,7 +121,7 @@ class Audit:
                 self.review('tasks',t['id'],scope,[t['evidence_id']]+eids,limitations)
 
     def dgeb(self):
-        repo='TattaBio/DGEB'; rev='1b187e607e278a34ba7338b8b43747c57add4134'; local='research/artifacts/final-audit/existing-dgeb'
+        repo='TattaBio/DGEB'; rev='1b187e607e278a34ba7338b8b43747c57add4134'; local='data/support/local/archives/final-audit/existing-dgeb'
         scorer=self.code('dgeb-scorers',repo,rev,'dgeb/evaluators.py',
             'Classification: LogisticRegression(max_iter=1000, random_state=42), macro-F1. MIBiG: five-neighbour cosine KNN over binarized comma-separated classes, macro-F1. Clustering: MiniBatchKMeans with cluster count equal to number of reference labels, V-measure on the same cohort. EDS: Pearson correlation with cosine, Manhattan and Euclidean distances; top_corr is the maximum on the evaluation cohort. Pair classification top_ap maximizes AP over the compared distances; it is not validation-selected.',75,590,local)
         utils=self.code('dgeb-pairing',repo,rev,'dgeb/eval_utils.py',
@@ -192,7 +192,7 @@ class Audit:
             'Complete rank distributions are absent from several tables; retrieval qrels loader mismatch and exact sequence recurrence are documented, not treated as validated executions.')
 
     def guanine(self):
-        repo='ni-lab/guanine';rev='c0a2e6b3dc88f8e2197083efb021d55f8a37befa';local='research/artifacts/final-audit/existing-guanine'
+        repo='ni-lab/guanine';rev='c0a2e6b3dc88f8e2197083efb021d55f8a37befa';local='data/support/local/archives/final-audit/existing-guanine'
         scorer=self.code('guanine-scoring',repo,rev,'docs/scoring.rst',
             'Benchmark scoring uses signed Spearman correlation; most test labels are withheld, development results accompany submissions, tied predictions are checked by jitter. This differs from AUROC even on binary labels.',1,100,local)
         probe=self.ev('final-guanine-probe','project-guanine-update','Methods / feature extraction and linear evaluation',
@@ -246,7 +246,7 @@ class Audit:
         rev=self.row('sources','src-dart-definition')['version']
         filters=self.code('dart-counterfactual-filters','kundajelab/DART-Eval',rev,
             'src/dnalm_bench/task_2_5_single/experiments/task_5_variant_effect_prediction/variant_tasks.py',
-            'African zero-shot filters IsUsed and in_peaks; Yoruba uses var.isused with positive 1/control −1. Probed African counts filter IsUsed plus pval thresholds, with allele2−allele1 for quantitative logFC. Cohort identity differs by scoring path; effect sign and filtering must be declared per protocol.',73,170,'research/artifacts/final-audit/existing-dart')
+            'African zero-shot filters IsUsed and in_peaks; Yoruba uses var.isused with positive 1/control −1. Probed African counts filter IsUsed plus pval thresholds, with allele2−allele1 for quantitative logFC. Cohort identity differs by scoring path; effect sign and filtering must be declared per protocol.',73,170,'data/support/local/archives/final-audit/existing-dart')
         shared='Trained readout: validation chr 6/21, test chr 5/10/14/18/20/22, remaining chromosomes train; checkpoint minimizing validation loss. This partitions reference sequence-to-activity/classifier training; fixed zero-shot motif/QTL cohorts do not inherit those training partitions.'
         for tid in ['dart-ccre','dart-celltype','dart-accessibility']:
             t=self.row('tasks',tid);base=self.row('protocols',tid+'-supervised')
@@ -286,7 +286,7 @@ class Audit:
         self.family('dart','Full paper task construction, adaptation and split methods plus pinned task scorers reviewed; original Evo 2 protocol associations retained without expanding them to all DART settings.',[methods,targets,filters],'Synapse processed HDF5 and model score tables were not downloaded; every count remains labeled reported or measured.')
 
     def bacbench(self):
-        repo='macwiatrak/BacBench';rev='64b7d45823b2ff2ef88458e3aa235caa461a12aa';local='research/artifacts/final-audit/existing-bacbench'
+        repo='macwiatrak/BacBench';rev='64b7d45823b2ff2ef88458e3aa235caa461a12aa';local='data/support/local/archives/final-audit/existing-bacbench'
         ess=self.code('bacbench-essential-scorer',repo,rev,'bacbench/tasks/essential_genes/run_train_cls.py',
             'Frozen gene embeddings feed LayerNorm, dropout and a single linear logit. Train on embedded split labels, select checkpoint/early stop by validation per-genome median AUROC. Final table reports each genome AUROC/AP and printed macro mean/median. Test=False default returns validation predictions; a test flag is required for final test.',49,354,local)
         op=self.code('bacbench-operondb-scorer',repo,rev,'bacbench/tasks/operon/run_evaluation_operondb.py',
@@ -326,7 +326,7 @@ class Audit:
         self.family('loam-evals','All three native target families and fixed last-layer/test-selected layer-sweep readouts checked against pinned docs; previous measured essential/DNA EC and RNAGym artifacts retained.',
             [ess,'loam-essential','loam-ec'],'LOAM test-selected maximum layers must remain separate from fixed last-layer results; it does not validate a BacBench-wide claim.')
     def bend2(self):
-        repo='machinelearninglifescience/BEND2';rev='3ab8ae98109a1f37e1ea5091cff1006eead7ebbf';local='research/artifacts/final-audit/existing-bend2'
+        repo='machinelearninglifescience/BEND2';rev='3ab8ae98109a1f37e1ea5091cff1006eead7ebbf';local='data/support/local/archives/final-audit/existing-bend2'
         readout=self.code('bend2-fixed-ridge',repo,rev,'src/bend2/readouts.py',
             'Intervention readout uses alternate-minus-reference embedding differences, length change and training-fitted one-hot context/intervention indicators. Five GroupKFold folds hold out whole genes/elements. Ridge alpha=10, LSQR tolerance1e−4; no label-driven hyperparameter search. Report mean within-group Spearman, with whole-group bootstrap.',62,173,local)
         atlas=self.code('bend2-atlas-selection',repo,rev,'src/bend2/_tasks/atlas_profile.py',
@@ -358,11 +358,11 @@ class Audit:
     def bgc(self):
         repo='Nugkta/BGC-Bench';rev='17a7f8e7dd35c0ceb99943189d17c1bc3cdaaf9f'
         fine=self.code('bgc-fine-scorer',repo,rev,'src/bgcbench/tasks/fine.py',
-            'Fine classification uses 48 NP Classifier labels, all products unioned within a BGC. The random column holds out fold 4 of the supplied five-fold split, rather than averaging all five folds. Primary AUROC averages classes weighted by positive test examples, excluding classes without both test outcomes. The scorer aligns embeddings and labels before counting train/test.',1,76,'research/sources/Nugkta--BGC-Bench')
+            'Fine classification uses 48 NP Classifier labels, all products unioned within a BGC. The random column holds out fold 4 of the supplied five-fold split, rather than averaging all five folds. Primary AUROC averages classes weighted by positive test examples, excluding classes without both test outcomes. The scorer aligns embeddings and labels before counting train/test.',1,76,'data/support/cache/sources/Nugkta--BGC-Bench')
         chem=self.code('bgc-chem-scorer',repo,rev,'src/bgcbench/tasks/chem.py',
-            'Chemical regression inner-joins split BGCs with 13 first-product RDKit descriptors, drops incomplete descriptor rows and aligns supplied embeddings. Standardized multi-output ridge alpha 1 predicts descriptors; primary mean Spearman across 13 targets. Raw split-file counts therefore exceed the eligible chemical cohort.',1,67,'research/sources/Nugkta--BGC-Bench')
+            'Chemical regression inner-joins split BGCs with 13 first-product RDKit descriptors, drops incomplete descriptor rows and aligns supplied embeddings. Standardized multi-output ridge alpha 1 predicts descriptors; primary mean Spearman across 13 targets. Raw split-file counts therefore exceed the eligible chemical cohort.',1,67,'data/support/cache/sources/Nugkta--BGC-Bench')
         substrate=self.code('bgc-substrate-scorer',repo,rev,'src/bgcbench/tasks/substrate.py',
-            'A-domain scoring retains level_b and nonmissing substrate, giving 2,027 domains in 28 classes, not all 2,315 split rows or 2,504 raw domain instances. All five parent-BGC-grouped folds are scored out of fold; GCF holdout has 292 test domains. Every required domain must have an embedding. Primary top 1 accuracy; label tiers are retained rather than equated to experimental validation.',1,78,'research/sources/Nugkta--BGC-Bench')
+            'A-domain scoring retains level_b and nonmissing substrate, giving 2,027 domains in 28 classes, not all 2,315 split rows or 2,504 raw domain instances. All five parent-BGC-grouped folds are scored out of fold; GCF holdout has 292 test domains. Every required domain must have an embedding. Primary top 1 accuracy; label tiers are retained rather than equated to experimental validation.',1,78,'data/support/cache/sources/Nugkta--BGC-Bench')
         card=self.ev('final-bgc-release','src-bgc-card','Dataset card / Files, split axes and limitations',
             'MIBiG 4.0 active-entry cohort 2,437; random 80/20 seed 42, 20%first-product scaffold groups, 20%BiG-SCAPE c 0.7 GCF groups; each axis holds out its own grouping only. Coarse six-label classification, fine 48-label classification, chemical 13 descriptors, retrieval class-macro Recall@10 with expected credit for ties, and A-domain 28-class specificity are separate tasks. Retrieval scores any associated test product among top 10; four splits include seven class/Hybrid holdouts. Three contrastive-head seeds. Source notes 755 active entries from Streptomyces, not balanced taxa.')
         # Add scorer-filtered counts while preserving the previous complete raw CSV recount.
@@ -390,13 +390,13 @@ class Audit:
         self.bgcs()
 
     def bgcs(self):
-        repo='GenAIBio/BGCs-Bench';rev='2337f657f815aa2f41117b70e79d62b192c7f6fe';base='research/artifacts/final-audit/existing-bgcs'
+        repo='GenAIBio/BGCs-Bench';rev='2337f657f815aa2f41117b70e79d62b192c7f6fe';base='data/support/local/archives/final-audit/existing-bgcs'
         dataurl=f'https://github.com/{repo}/blob/{rev}/data.zip'
         self.put('sources',dict(id='final-bgcs-data-file',title='BGCs-Bench complete data.zip',kind='dataset-archive',url=dataurl,version=rev,retrieved=DATE,sha256=BGCS_STATS['archive_sha256'],local_path=base+'/data.zip',availability='available',notes='All metadata, FASTA and 80 CDS label arrays inspected; original MIBiG annotation truth not independently validated.'))
         eid=self.ev('final-bgcs-data','final-bgcs-data-file','Complete data.zip inspection',
             'The 131-kb cohort has 2386 BGCs and the 66-kb cohort has 2044 BGCs, each with five nearly equal folds. The annotation cohort has 80 BGCs, 16 per fold; all 80 FASTA lengths equal their label-array lengths. There are 2,098,355 positions: 1,685,856 CDS and 412,499 intergenic; sequence lengths are 5068–65044 bp. Annotation metadata uses column split, while pinned CDS probing code expects fold. Arabidopsis TaxID 3702 supplies two annotation BGCs; sequence cohorts also contain Arabidopsis, one Methanosarcina BGC and red algae, so Bacteria/Fungi alone is not the full source taxonomy.','data')
         code=self.code('bgcs-cds-interface',repo,rev,'src/probing/cds_annotation.py',
-            'Per-base standard scaling uses training BGCs only; class-balanced logistic regression predicts every nucleotide and reports binary F1, balanced accuracy, MCC and AUROC. The default maximum iterations is 100, overridable by CLI. Code reads metadata[fold], but released annotation metadata has split rather than fold; intended five accession folds are available but require field harmonization before this pinned script can execute.',21,85,'research/sources/GenAIBio--BGCs-Bench')
+            'Per-base standard scaling uses training BGCs only; class-balanced logistic regression predicts every nucleotide and reports binary F1, balanced accuracy, MCC and AUROC. The default maximum iterations is 100, overridable by CLI. Code reads metadata[fold], but released annotation metadata has split rather than fold; intended five accession folds are available but require field harmonization before this pinned script can execute.',21,85,'data/support/cache/sources/GenAIBio--BGCs-Bench')
         for tid in ['bgcs-biosynthetic','bgcs-taxonomy','bgcs-cds']:
             t=self.row('tasks',tid);t['status']='artifact-audited'
             t['limitations']='Complete release archive, task labels, fold metadata and source scorers reviewed. Five folds balance labels and do not establish species/family/homology exclusion. The CDS probing script has a fold/split column mismatch with the released metadata; published model training was not rerun.'
@@ -426,7 +426,7 @@ class Audit:
 
     def sequence_benchmarks(self):
         repo='InstaDeepAI/nucleotide_transformer_downstream_tasks';rev='96d86d567d4cd33536e49b429dc7983121619a08'
-        path='research/artifacts/final-audit/existing-hf/'+repo.replace('/','--')+'/README.md'
+        path='data/support/local/archives/final-audit/existing-hf/'+repo.replace('/','--')+'/README.md'
         self.put('sources',dict(id='final-nt-original-card-source',title='Original NT dataset card',kind='dataset-card',url=f'https://huggingface.co/datasets/{repo}/blob/{rev}/README.md',version=rev,retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][path],local_path=path,availability='available',notes='Publisher explicitly distinguishes the original data through 2023 preprint v3 from the revised peer-reviewed benchmark.'))
         card=self.ev('final-nt-original-card','final-nt-original-card-source','Dataset summary, source attribution and structure table',
             'Original NT data are the 18 configurations used through bioRxiv 10.1101/2023.01.11.523679 v3, superseded during review. Original histones are yeast ChIP-chip; promoter negatives are sampled from source sequences; original enhancers combine strong/weak biological annotations with 6,000 synthetic enhancers and 6,000 synthetic nonenhancers in training. Enhancer types are strong, weak, none. Separate donor/acceptor tasks derive from multi-species Spliceator; splice sites all derives from SpliceFinder. Revised human chromosome holdouts do not establish the original biological split.', 'documentation')
@@ -458,7 +458,7 @@ class Audit:
             self.dataset_resource(tid,s['repo'],s['revision'],eid,'nt-original' if tid.startswith('nt-original') else 'gue')
             self.review('tasks',tid,'Native released row/label/length data and benchmark version/source semantics inspected. Original, revised and GENEB protocols remain linked but distinct.',[card,eid,t['evidence_id']],t['limitations'])
         # The actual original splice inputs contain diverse eukaryotic organisms.
-        taxpath=ROOT/'research/artifacts/final-audit/existing-hf/InstaDeepAI--nucleotide_transformer_downstream_tasks/splice-organism-taxonomy.json'
+        taxpath=ROOT/'data/support/local/archives/final-audit/existing-hf/InstaDeepAI--nucleotide_transformer_downstream_tasks/splice-organism-taxonomy.json'
         self.put('sources',dict(id='final-nt-splice-taxonomy-source',title='UniProt taxonomy / original NT organism mnemonics',kind='taxonomy',url='https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APANTR&format=json',version='Live taxonomy retrieved 2026-11-27; snapshot SHA256 recorded',retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][str(taxpath.relative_to(ROOT))],local_path=str(taxpath.relative_to(ROOT)),availability='available',notes='Taxonomy search can include descendants; only exact existing NCBItaxid matches used, with dataset mnemonic presence checked separately.'))
         taxa=self.ev('final-nt-splice-organisms','final-nt-splice-taxonomy-source','Pinned original donor/acceptor name fields and official UniProt taxonomy',
             'Original donor/acceptor sample identifiers contain 126 organism mnemonics across train/test. Exact official mappings confirm named model organisms, including human, mouse, rat, chimpanzee, chicken, zebrafish, fly, worm, Chlamydomonas, cattle, pig, marmoset, silkworm and Tribolium. Presence and per-organism rows are read from each pinned split; this is not human-only or a held-out-species split.','data')
@@ -564,7 +564,7 @@ class Audit:
         repo='OATML-Markslab/ProteinGym';rev='144fe22b07dfaeec2b366f2346203a9838a55b4c'
         for fname in ['DMS_substitutions.csv','DMS_indels.csv']:
             self.code('proteingym-'+fname.split('.')[0],repo,rev,'reference_files/'+fname,
-                'Official assay manifest identifies source_organism, molecule, experimental selection_assay, raw phenotype column, direction and processed mutant count. This is assay metadata, not the nucleotide RNAGym release or an Evo-specific filtered cohort.',1,None,'research/artifacts/final-audit/existing-proteingym-reference')
+                'Official assay manifest identifies source_organism, molecule, experimental selection_assay, raw phenotype column, direction and processed mutant count. This is assay metadata, not the nucleotide RNAGym release or an Evo-specific filtered cohort.',1,None,'data/support/local/archives/final-audit/existing-proteingym-reference')
         for assay in PROTEINGYM_RNAGYM:
             tid='rnagym-'+assay['id'].lower().replace('_','-');t=self.row('tasks',tid)
             source='final-proteingym-'+assay['file'].split('.')[0]+'-source'
@@ -627,7 +627,7 @@ class Audit:
             tid='bend-'+('prior' if s['file'].startswith('prior') else 'atlas' if s['file'].startswith('atlas') else 'tissue' if s['file'].startswith('gtex') else 'cell-selective' if s['file'].startswith('siraj_selective') else 'context')
             file='src/bend2/_data/'+s['file'];repo='machinelearninglifescience/BEND2';rev='3ab8ae98109a1f37e1ea5091cff1006eead7ebbf'
             statement='Complete bundled file inspected: '+json.dumps({k:v for k,v in s.items() if k not in ['file','sha256']},ensure_ascii=False)+'.'
-            eid=self.code('bend2-file-'+s['file'].replace('.','-'),repo,rev,file,statement,local='research/artifacts/final-audit/existing-bend2',kind='dataset-file')
+            eid=self.code('bend2-file-'+s['file'].replace('.','-'),repo,rev,file,statement,local='data/support/local/archives/final-audit/existing-bend2',kind='dataset-file')
             self.row('evidence',eid)['basis']='data'
             self.dataset_resource(tid,repo,rev,eid,'bend',file=file,host='github',note='Actual bundled evaluation inputs, labels or fixed preparation references; model weights are not included.')
         self.dataset_resource('bgcs-cds','GenAIBio/BGCs-Bench','2337f657f815aa2f41117b70e79d62b192c7f6fe','final-bgcs-data','bgcs',file='data.zip',host='github',note='Actual 87-member dataset archive with sequence/metadata and dense CDS labels; released code has a separately documented fold-column mismatch.')
@@ -642,7 +642,7 @@ class Audit:
 
     def final_details(self):
         # Source reviews distinguish publication denominators from raw-file measurements.
-        plantbase = ROOT / 'research/artifacts/final-audit/existing-plantcad'
+        plantbase = ROOT / 'data/support/local/archives/final-audit/existing-plantcad'
         for sid, title, file, url, version, kind in [
             ('final-plantcad-supplement', 'PlantCAD2 supplemental figures S1–S17', 'supplementary/mmc1.pdf', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13576720/#supplementary-material', 'Cell Genomics journal supplement', 'paper-supplement'),
             ('final-plantcad-expression-table', 'PlantCAD2 Table S9: gene expression performance', 'supplementary/mmc10.xlsx', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13576720/#supplementary-material', 'Cell Genomics Table S9', 'dataset-file'),
@@ -696,7 +696,7 @@ class Audit:
             self.dataset_resource('guanine-'+slug,spec['repo'],spec['revision'],eid,'guanine',note='Native GUANinE release; few-shot/development/test schemas were scanned. Most test targets are withheld.')
         self.final_taxonomy()
         # CENO repository explicitly distributes code, not full task cohorts.
-        cpath=ROOT/'research/artifacts/final-audit/existing-ceno/README.md'
+        cpath=ROOT/'data/support/local/archives/final-audit/existing-ceno/README.md'
         rev='eec2158eaed3c4d116072da73f99d7be030b3ffb'
         self.put('sources',dict(id='final-ceno-code-release-source',title='CENO released code and data availability',kind='repository-file',url=f'https://github.com/CladeTeam/CENO/blob/{rev}/README.md',version=rev,retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][str(cpath.relative_to(ROOT))],local_path=str(cpath.relative_to(ROOT)),availability='available',notes='README and full repository tree inspected.'))
         ce=self.ev('final-ceno-code-release','final-ceno-code-release-source','README / code-only scope; generation, finetune and vep directories',
@@ -707,7 +707,7 @@ class Audit:
     def final_taxonomy(self):
         import copy
         for tax in [345632,483547,200940,945030,860625,269797,2763]:
-            path=ROOT/f'research/artifacts/final-audit/existing-taxonomy/{tax}.json'
+            path=ROOT/f'data/support/local/archives/final-audit/existing-taxonomy/{tax}.json'
             self.put('sources',dict(id=f'final-taxonomy-{tax}-source',title=f'Official UniProt taxonomy record {tax}',kind='taxonomy',url=f'https://rest.uniprot.org/taxonomy/{tax}',version='Live primary taxonomy snapshot 2026-11-27',retrieved=DATE,sha256=INSPECTIONS['source_file_sha256'][str(path.relative_to(ROOT))],local_path=str(path.relative_to(ROOT)),availability='available',notes='Exact taxon and full lineage inspected; scientific task membership is supplied separately by released label metadata.'))
         taxev=self.ev('final-geneb-geobacter-taxonomy','final-taxonomy-345632-source','Exact species and lineage; companion Geoalkalibacter record 483547',
             'Geobacter pickeringii (345632) and Geoalkalibacter subterraneus (483547) are bacterial species in current Thermodesulfobacteriota (200940). The upstream Deep4mC/DeepTorrent task source names these species explicitly; G. abbreviations are not interpreted as Archaea. Pseudomonadati is a kingdom in the primary lineage; it is distinct from the phylum Pseudomonadota.', 'data')

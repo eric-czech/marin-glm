@@ -7,7 +7,7 @@ import re
 ROOT=Path(__file__).resolve().parents[2]
 
 def hf(c,id,repo,statement,needle=None):
-    folder=ROOT/'research/sources/huggingface'/repo.replace('/','--')
+    folder=ROOT/'data/support/cache/sources/huggingface'/repo.replace('/','--')
     api=json.loads((folder/'api.json').read_text())
     sid='src-'+id
     url=f'https://huggingface.co/datasets/{repo}/blob/{api["sha"]}/README.md'
@@ -55,7 +55,7 @@ def dgeb(c):
     repo='TattaBio/DGEB'
     e=c.code('dgeb-definition',repo,'dgeb/tasks/classification_tasks.py','Classification tasks','DGEB provides multiple DNA, RNA and protein tasks; task metadata pins each HF dataset revision.')
     c.suite('dgeb','DGEB','Embedding-based classification, pair comparison, clustering, phylogenetic distance, retrieval and orthology/mining.',e,'dgeb',notes='Protein-only entries are comparison tasks, not direct nucleotide-model requirements. An HF split called train is sometimes the complete zero-shot evaluation collection.')
-    files=list((ROOT/'research/sources/TattaBio--DGEB/dgeb/tasks').glob('*_tasks.py'))
+    files=list((ROOT/'data/support/cache/sources/TattaBio--DGEB/dgeb/tasks').glob('*_tasks.py'))
     for file in sorted(files):
         tree=ast.parse(file.read_text())
         for cls in (x for x in tree.body if isinstance(x,ast.ClassDef)):
@@ -67,7 +67,7 @@ def dgeb(c):
                 return x.value if isinstance(x,ast.Constant) else (x.attr if isinstance(x,ast.Attribute) else '')
             slug=val('id'); modality=val('modality'); typ=val('type'); name=val('display_name'); desc=val('description')
             if not slug:continue
-            path=str(file.relative_to(ROOT/'research/sources/TattaBio--DGEB'))
+            path=str(file.relative_to(ROOT/'data/support/cache/sources/TattaBio--DGEB'))
             ev=c.code('dgeb-'+slug,repo,path,'class '+cls.name,desc)
             datasets=[]
             for call in ast.walk(kw['datasets']):
@@ -102,7 +102,7 @@ def dgeb(c):
 
 def geneb(c):
     path='benchmark/benchmark_spec.json';repo='darlednik/GENEB'
-    spec=json.loads((ROOT/'research/sources/darlednik--GENEB'/path).read_text())
+    spec=json.loads((ROOT/'data/support/cache/sources/darlednik--GENEB'/path).read_text())
     e=c.code('geneb-spec',repo,path,'"schema_version"','GENEB declares 100 task configurations, frozen mean embeddings, logistic regression, five seeds and full/one-shot/ten-shot training.')
     c.suite('geneb','GENEB','Manifest of 100 classification configurations from existing datasets, evaluated under a common embedding readout.',e,'geneb',notes='Overlaps other suites. Revised NT entries reuse their task records. Other manifest-only entries remain registered until target/sequence/source audits are complete.')
     regions={'Histone Mod.':('genome',),'Promoters':('promoter',),'Enhancers':('enhancer',),'DNA Methyl.':('genome',),'Splice Sites':('splice',),'lncRNA':('lncrna',),'Mouse Enh.':('enhancer',),'TF Binding':('tfbs',),'Species Clf.':('genome',),'Regulatory':('regulatory',),'Virus/Phage':('genome',),'Coding/NC':('gene',),'Chromatin Acc.':('regulatory',)}
@@ -125,10 +125,10 @@ def rna(c):
     e=c.code('rnagym-definition','MarksLab-DasLab/RNAGym','README.md','RNAGym is','RNAGym includes fitness and secondary/tertiary structure benchmarks; structure tasks are separate from protein-coding RNA fitness.',basis='documentation')
     c.suite('rnagym','RNAGym','RNA fitness and structure evaluation source. The pinned fitness manifest has 70 assay entries.',e,'rna',notes='Fitness metadata audited; most individual assay rows and structure split files are not yet checked. LOAM uses only 11 protein-coding bacterial assays.')
     repo='MarksLab-DasLab/RNAGym';path='fitness/reference_sheet_final.csv'
-    rows=list(csv.DictReader((ROOT/'research/sources/MarksLab-DasLab--RNAGym'/path).read_text(encoding='utf-8-sig').splitlines()))
+    rows=list(csv.DictReader((ROOT/'data/support/cache/sources/MarksLab-DasLab--RNAGym'/path).read_text(encoding='utf-8-sig').splitlines()))
     em=c.code('rnagym-manifest',repo,path,'DMS_ID','Pinned 70-assay fitness reference sheet; assay descriptions identify constructs and measured targets.',basis='data')
     # LOAM’s explicit assay IDs provide source evidence for bacterial assignment.
-    loam_manifest=(ROOT/'research/sources/Soilytix--gLMBench/src/glmbench/tasks/data/rnagym/prok_coding_manifest.yaml').read_text()
+    loam_manifest=(ROOT/'data/support/cache/sources/Soilytix--gLMBench/src/glmbench/tasks/data/rnagym/prok_coding_manifest.yaml').read_text()
     selected=dict(re.findall(r'dms_id: (\S+).*?n_rows: (\d+)',loam_manifest,re.S))
     el=c.code('loam-rna','Soilytix/gLMBench','docs/task_rnagym_dms.md','#','LOAM scores 11 prokaryotic protein-coding RNAGym assays; causal mean-token likelihood or masked marginal LLR; absolute Spearman.',basis='documentation')
     for row in rows:
@@ -179,7 +179,7 @@ def plant(c):
         for pop in ('tobacco','maize'):
             c.add('task_populations',task_id=t,population_id=pop,variant_id=None,relation='assay-host',coverage='STARR-seq assay host; distinct from sequence origin.',evidence_id=pe)
     # Reported counts are not an independent row recount.
-    card=(ROOT/'research/sources/huggingface/InstaDeepAI--plant-genomic-benchmark/README.md').read_text()
+    card=(ROOT/'data/support/cache/sources/huggingface/InstaDeepAI--plant-genomic-benchmark/README.md').read_text()
     families={'poly_a':'pgb-polya','splicing':'pgb-splice-donor','lncrna':'pgb-lncrna','promoter_strength':'pgb-promoter-strength','terminator_strength':'pgb-terminator-strength','gene_exp':'pgb-gene-expression','chromatin_access':'pgb-chromatin','pro_seq':'pgb-enhancer'}
     for line in card.splitlines():
         cells=[x.strip() for x in line.strip().strip('|').split('|')]

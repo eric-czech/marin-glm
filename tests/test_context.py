@@ -10,7 +10,7 @@ FEATURE='context-retrieval'
 class ContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data=json.loads((ROOT/'data/site-data.json').read_text())
+        cls.data=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         cls.tasks={t['id']:t for t in cls.data['coverage']['tasks']}
         cls.protocols={p['id']:p for p in cls.data['protocols']}
         cls.assignments=cls.data['protocol_categories']

@@ -27,7 +27,7 @@ def populate(c):
 def aido(c):
     url='https://genbio.ai/aido-dna2-multi-species-genomic-pretraining-model/'
     c.source('aido2-report','AIDO.DNA2 technical report',url,'technical-web-report','2025-10-06; inspected 2026-11-25',
-             'research/papers/aido2-web.txt',notes='Cached web-tool text representation. Direct HTTP retrieval from this VM returned 403; report text was accessible through web retrieval. No separate AIDO.DNA2 paper or public tokenizer artifact established in this audit.')
+             'data/support/cache/papers/aido2-web.txt',notes='Cached web-tool text representation. Direct HTTP retrieval from this VM returned 403; report text was accessible through web retrieval. No separate AIDO.DNA2 paper or public tokenizer artifact established in this audit.')
     c.paper('aido2','AIDO.DNA2: Scalable and Efficient Multi-Species Genomic Pretraining Model with Mixture-of-Experts',
             'aido2-report',2025,status='technical web report',scope='primary-model',date='2025-10-06',
             notes='Official GenBio AI report. A source registration does not imply public weights or evaluation data.')
@@ -99,11 +99,11 @@ def genos(c):
     property(c,'genosm','optimizer','training','Optimization','AdamW, cosine decay, 5% warmup, peak LR 1e-4, gradient clip 1, weight decay 0.1, global batch 1,024, microbatch 1; load-balancing and z-loss coefficients 1e-3; BF16 with FP32 sensitive operations; Megatron parallelism.',arch,notes='The released 8K launch script specifies microbatch 4 and no validation iterations; it is a separate artifact from the paper recipe.')
     inf=pe('inference','Methods: Inference hardware and performance; Discussion','Report claims 1-Mbp inference on an 80-GB GPU and ~200 kb on a 24-GB GPU. Genome readouts average 1-Mbp chunks; this loses cross-chunk dependencies. Hardware feasibility is not a distal-dependency evaluation.')
     property(c,'genosm','inference','context','Inference and genome pooling','Reported 1-Mbp input on one 80-GB GPU; approximately 200 kb on a 24-GB GPU. Whole bacterial genomes are split into 1-Mbp chunks; token embeddings are averaged within chunks and chunk embeddings averaged per genome.',inf,notes='No direct same-checkpoint context ablation or retrieval benchmark established. Genome size can exceed a single model context.')
-    sha=json.loads((ROOT/'research/sources/new-models/Genos-m-api.json').read_text())['sha']
+    sha=json.loads((ROOT/'data/support/cache/sources/new-models/Genos-m-api.json').read_text())['sha']
     def hf(file,slug,statement,basis='code'):
         source='genosm-hf-'+slug
         url=f'https://huggingface.co/{GENOS}/blob/{sha}/{file}'
-        c.source(source,'Genos-m '+file,url,'model-artifact',sha,'research/sources/new-models/genosm-'+file)
+        c.source(source,'Genos-m '+file,url,'model-artifact',sha,'data/support/cache/sources/new-models/genosm-'+file)
         return c.ev('genosm-hf-'+slug+'-evidence',source,file,statement,basis)
     config=hf('config.json','config','Pinned HF config: MixtralForCausalLM; max_position_embeddings=1048576, sliding_window=null, vocab_size=256, router_aux_loss_coef=0.01, num_local_experts=32, num_experts_per_tok=2.')
     tok=hf('tokenizer.json','tokenizer','Pinned tokenizer is Unigram with 17 entries: single-character nucleotide symbols C,G,T,A,N,U and #,@ plus special symbols. No multi-base k-mer/BPE pieces occur in this vocabulary. Paper/card 128 vocabulary differs from config 256 and tokenizer 17.')
@@ -120,7 +120,7 @@ def genos(c):
     doc=c.code('genosm-inventory',GENOS,DOC,'**Table 1. Dataset inventory','Task sources, reported sizes and split descriptions; paper/released-data differences require explicit variants.',end_needle='### Unified Supervised Evaluation Protocol',basis='documentation')
     c.suite('genosm-evals','Genos-m evaluations','Microbial local/regional tasks, BacBench subsets, 13 RNAGym assays, SAE features and microbiome sample applications.',unified,'genosm','genosm-paper',notes='Paper and pinned protocol documentation audited; no task dataset/split artifact audit for the new cohorts. Comparator architecture/checkpoint labels must not be conflated with current model families.')
     def de(slug,needle,text):
-        lines=(ROOT/'research/sources/new-models/genosm'/DOC).read_text().splitlines()
+        lines=(ROOT/'data/support/cache/sources/new-models/genosm'/DOC).read_text().splitlines()
         start=next(i for i,line in enumerate(lines) if needle in line)
         end=next((line for line in lines[start+1:] if line.startswith('##')),lines[start])
         return c.code('genosm-doc-'+slug,GENOS,DOC,needle,text,end_needle=end,basis='documentation')

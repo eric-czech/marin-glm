@@ -34,9 +34,9 @@ RNA = {
 
 def populate(d):
     c = Catalogue(d)
-    review = json.loads((ROOT/'data/evo-public-release-inspections.json').read_text())
+    review = json.loads((ROOT/'data/support/research/catalog/evo-public-release-inspections.json').read_text())
     predictions = {r['member'].split('/')[-1][:-4]: r for r in
-        json.loads((ROOT/'data/rnagym-evo2-prediction-inspections.json').read_text())}
+        json.loads((ROOT/'data/support/research/catalog/rnagym-evo2-prediction-inspections.json').read_text())}
     archive = 'https://marks.hms.harvard.edu/rnagym/fitness_prediction/model_predictions.zip'
 
     def variant(task, suffix, name, ev, notes, revision=None):
@@ -65,7 +65,7 @@ def populate(d):
         vid = variant(task, 'rnagym', 'RNAGym released nucleotide inputs', ev, notes)
         rid = c.resource(sid+'-resource', sid, 'RNAGym nucleotide CSVs: '+', '.join(members),
             'dataset', 'other', archive, ev,
-            notes=locator+'; sequence = nucleotide input; DMS_score = assay label. Archive member hashes and counts are retained in data/rnagym-evo2-prediction-inspections.json.')
+            notes=locator+'; sequence = nucleotide input; DMS_score = assay label. Archive member hashes and counts are retained in data/support/research/catalog/rnagym-evo2-prediction-inspections.json.')
         c.task_resource(task, rid, ev, variant=vid, note=notes)
         c.count(task, n, 'released nucleotide rows', ev, variant=vid, method='measured', qualifier=notes)
 

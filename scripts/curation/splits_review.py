@@ -23,7 +23,7 @@ class Splits:
         for name in ['split-inspections','geneb-artifact-inspections','dnafoundation-artifact-inspections','rnagym-artifact-inspections','existing-benchmark-inspections','plantcad-cell-artifact-inspections','plantcad-translation-artifact-inspections']:
             path='data/'+name+'.json';self.c.source('splits-'+name,name.replace('-',' '),OWN+path,'inspection-report',REPORT_REV,path=path,
                 notes='Inspection evidence, not a new input dataset. Methods, source revisions and per-file hashes are retained in this committed report.')
-        self.report=json.loads((ROOT/'data/split-inspections.json').read_text())
+        self.report=json.loads((ROOT/'data/support/research/splits/split-inspections.json').read_text())
 
     def evidence_for(self,report,key,text):
         eid='split-evidence-'+short(report+'|'+key)
@@ -153,7 +153,7 @@ class Splits:
             self.file(id,f['url'],f['sha256'],f['bytes'],split=f.get('split'),revision=r.get('revision'),scope='Read scope: '+r['method']+' Inspected path/member: '+f['path']+(' Archive member pattern: '+r['archive_member_pattern'] if r.get('archive_member_pattern') else ''))
 
     def geneb(self):
-        rows=json.loads((ROOT/'data/geneb-artifact-inspections.json').read_text());groups=collections.defaultdict(dict)
+        rows=json.loads((ROOT/'data/support/research/catalog/geneb-artifact-inspections.json').read_text());groups=collections.defaultdict(dict)
         for r in rows:groups[r['task']][r['split']]=r
         for cfg,fs in groups.items():
             id='split-geneb-'+slug(cfg);extra=self.report['cases'].get('selected-'+cfg)
@@ -183,7 +183,7 @@ class Splits:
                 self.comparison(id,'train','test','exact-sequence',fs['test']['train_test_exact_sequence_overlap'])
 
     def dnafoundation(self):
-        m=json.loads((ROOT/'data/dnafoundation-artifact-inspections.json').read_text());files={f['path']:f for f in m['files']}
+        m=json.loads((ROOT/'data/support/research/catalog/dnafoundation-artifact-inspections.json').read_text());files={f['path']:f for f in m['files']}
         for directory,n in m['exact_sequence_overlap'].items():
             name=directory.removeprefix('data/');id='split-dnafoundation-'+slug(name)
             variants=[v for v in self.d['variants'] if v['name']=='DNA Foundation / '+name];assert variants,name
@@ -201,7 +201,7 @@ class Splits:
             self.comparison(id,'train','test','exact-sequence',n)
 
     def rnagym(self):
-        rows=json.loads((ROOT/'data/rnagym-artifact-inspections.json').read_text());groups=collections.defaultdict(dict)
+        rows=json.loads((ROOT/'data/support/research/catalog/rnagym-artifact-inspections.json').read_text());groups=collections.defaultdict(dict)
         for f in rows:
             if f['archive']!='fitness_CV_splits':continue
             _,mode,split,filename=f['member'].split('/');assay=filename.removesuffix('_'+split+'.csv')
@@ -229,7 +229,7 @@ class Splits:
                 self.comparison(id,'train','val','exact-sequence',fs['val']['train_validation_exact_sequence_overlap'])
 
     def prior_releases(self):
-        m=json.loads((ROOT/'data/existing-benchmark-inspections.json').read_text())
+        m=json.loads((ROOT/'data/support/research/catalog/existing-benchmark-inspections.json').read_text())
         # PGB: whole held-out FASTAs are available even when oversized training
         # is excluded. Never impute an unmeasured train/test intersection.
         pg=m['residual']['pgb']
@@ -295,7 +295,7 @@ class Splits:
             for pair,n in r['exact_intersection'].items():self.comparison(id,*pair.split(' / '),'exact-sequence' if dna else 'input-key',n,'distinct exact DNA strings' if dna else 'distinct supplied coordinate/variant keys')
 
     def translation(self):
-        m=json.loads((ROOT/'data/plantcad-translation-artifact-inspections.json').read_text())
+        m=json.loads((ROOT/'data/support/research/catalog/plantcad-translation-artifact-inspections.json').read_text())
         for cfg,pairs in m['intersections'].items():
             id='split-plantcad-'+slug(cfg);ev=self.evidence_for('plantcad-translation-artifact-inspections',cfg,'Complete train/validation/test gene identifiers and 500-bp sequences have no pairwise intersections.')
             self.audit(id,'PlantCAD2: '+cfg.replace('cross_species_leaf_','').replace('_',' '),'PlantCAD2 fine-tuning release',ev,
@@ -458,7 +458,7 @@ class Splits:
             if kind=='reverse-complement-only':note+=' DNA strings differ but are reverse complements; SHA-256 refers to the uppercase canonical orientation.'
             if 'labels_equal' in x:note+=' This pair’s supplied labels are '+('equal.' if x['labels_equal'] else 'different.')
             self.c.put('split_examples',dict(id=x['example_id'],comparison_id=r['id'],sequence_sha256=x.get('sequence_sha256'),sequence_length=x.get('sequence_length'),
-                left_json=json.dumps(left,ensure_ascii=False),right_json=json.dumps(right,ensure_ascii=False),example_url=OWN+'data/split-examples.jsonl#L'+str(i),note=note,evidence_id=self.evidence[aid]))
+                left_json=json.dumps(left,ensure_ascii=False),right_json=json.dumps(right,ensure_ascii=False),example_url=OWN+'data/support/research/splits/split-examples.jsonl#L'+str(i),note=note,evidence_id=self.evidence[aid]))
         grouped=collections.defaultdict(list)
         for r in comparisons:grouped[r['audit_id']].append(r)
         for a in self.d['split_audits']:

@@ -13,8 +13,8 @@ from common import Catalogue, ROOT, DATE
 REV = '53f195997257c56c00e5ef8d33a54f5baad143a6'
 PG = '144fe22b07dfaeec2b366f2346203a9838a55b4c'
 VORTEX = '8b00afebeac745d1f31e7e2788f0e0e39fa47637'
-CACHE = 'research/artifacts/final-audit/evo2-review/'
-REPO = 'research/artifacts/final-audit/evo2-diagnostics/ArcInstitute-evo2-53f1959/'
+CACHE = 'data/support/local/archives/final-audit/evo2-review/'
+REPO = 'data/support/local/archives/final-audit/evo2-diagnostics/ArcInstitute-evo2-53f1959/'
 PAPER = 'https://www.nature.com/articles/s41586-026-10176-5'
 SUPP = 'https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10176-5/MediaObjects/41586_2026_10176_MOESM1_ESM.pdf'
 SD_BASE = SUPP.rsplit('/', 1)[0] + '/'
@@ -22,7 +22,7 @@ SD_BASE = SUPP.rsplit('/', 1)[0] + '/'
 
 def populate(d):
     c = Catalogue(d)
-    manifest = ROOT / 'data/evo2-artifact-inspections.json'
+    manifest = ROOT / 'data/support/research/catalog/evo2-artifact-inspections.json'
     if not manifest.exists():
         manifest = ROOT / CACHE / 'artifact-inspections.json'
     audit = json.loads(manifest.read_text())
@@ -81,7 +81,7 @@ def populate(d):
         url = SD_BASE + fname
         c.source(sid, 'Evo 2 Supplementary Data ' + ('1' if num == 3 else '3') + ': ' + title,
             url, 'spreadsheet', 'Nature 2026 published supplement', CACHE + fname,
-            notes='Complete workbook read; worksheet dimensions, content and SHA-256 recorded in data/evo2-artifact-inspections.json.')
+            notes='Complete workbook read; worksheet dimensions, content and SHA-256 recorded in data/support/research/catalog/evo2-artifact-inspections.json.')
         w = audit['workbooks'][fname]
         c.get('sources', sid)['sha256'] = w['sha256']
         if num == 3:
@@ -565,7 +565,7 @@ def viral_review(c, d, method, variant, release, audit):
     upstream = c.evidence('evo2-review-viral-upstream-inspection', 'evo2-review-viral-upstream',
         'All rows of 23 candidate assay CSVs plus pinned ProteinGym reference metadata',
         'Complete candidate CSVs have mutant protein sequences and processed DMS_score labels with finite scores. '
-        'Exact member names, measured row counts, hashes, raw phenotype names and assay definitions are preserved in data/evo2-artifact-inspections.json. '
+        'Exact member names, measured row counts, hashes, raw phenotype names and assay definitions are preserved in data/support/research/catalog/evo2-artifact-inspections.json. '
         'These are upstream protein-assay data, not proof of the final Evo 2 assay selection or human-codon encoding.', 'data')
     rid = c.resource('evo2-viral-upstream-resource', 'evo2-review-viral-upstream',
         'ProteinGym v1.3 upstream viral DMS tables', 'dataset', 'zenodo',
@@ -653,7 +653,7 @@ def viral_review(c, d, method, variant, release, audit):
             sid = 'evo2-review-viral-ref-' + aid.lower().replace('_', '-')
             url = f'https://github.com/OATML-Markslab/ProteinGym/blob/{PG}/reference_files/DMS_substitutions.csv'
             c.source(sid, 'ProteinGym reference entry: ' + aid, url, 'assay-manifest', PG,
-                'research/artifacts/final-audit/existing-proteingym-reference/reference_files/DMS_substitutions.csv')
+                'data/support/local/archives/final-audit/existing-proteingym-reference/reference_files/DMS_substitutions.csv')
             er = c.evidence(sid + '-entry', sid, 'DMS_id=' + aid,
                 f"{aid}: {a['molecule_name']}; processed label DMS_score derives from {a['raw_DMS_phenotype_name']}. "
                 f"Complete upstream archive has {a['rows']:,} finite labelled mutants. Selection assay: {a['selection_assay'] or 'not populated in reference entry'}.", 'data')
@@ -743,7 +743,7 @@ def model_review(c, d, method, code, release, available):
         'CharLevelTokenizer encodes UTF-8 text bytes as integer IDs, with eos/eod 0 and pad 1; configured padded vocabulary is 512. '
         'Nucleotide text therefore has one token per nucleotide, while phylogenetic tags are multi-character token strings.',
         129, 192, repo='Zymrael/vortex', rev=VORTEX,
-        path='research/artifacts/final-audit/evo2-diagnostics/Zymrael-vortex-8b00afe/vortex/model/tokenizer.py')
+        path='data/support/local/archives/final-audit/evo2-diagnostics/Zymrael-vortex-8b00afe/vortex/model/tokenizer.py')
     props = [
         ('architecture', 'Architecture and paper model sizes', 'Original 1B/7B/40B paper family',
             'StripedHyena 2 Hyena-SE/MR/LI + RoPE attention; tied input/output weights. Paper sizes 1.1B/6.5B/40.3B parameters with 25/32/50 layers.', architecture),

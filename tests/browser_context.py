@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-DATA=json.loads((ROOT/'data/site-data.json').read_text())
+DATA=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
 tasks={t['id']:t for t in DATA['coverage']['tasks']}
 errors=[]
 with sync_playwright() as p:

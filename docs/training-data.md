@@ -89,7 +89,7 @@ additions do not change the selected evaluation policy.
 The UTR/mature-transcript review reuses the pinned
 [Sample construction code](https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/mrl_sample.py)
 and [TraitGym transcript adapter](https://github.com/morrislab/mRNABench/blob/778d691ab91c51c03addeb9219229f2ec81d195c/mrna_bench/datasets/vep_traitgym.py).
-[Input inspection metadata](../data/rna-column-inspections.json) records complete
+[Input inspection metadata](../data/support/research/catalog/rna-column-inspections.json) records complete
 bounded reads of the four UTR-variant tables; source sequences were not retained.
 `scripts/curation/rna_column_review.py` updates these assignments without modifying
 policy choices, organism mappings or protocol/source participation.
@@ -115,7 +115,7 @@ inherited as CENO-P denominators.
 
 ## Planning and release eligibility
 
-Planning uses the [functional class registry](../data/genomic-classes.json) and the [published test selections](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
+Planning uses the [functional class registry](../data/support/site/genomic-classes.json) and the [published test selections](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
 
 Database tables: `training_stages`, `training_groups`, `training_components`,
 `protocol_training_components`, `protocol_collections`, and `policy_selections`.

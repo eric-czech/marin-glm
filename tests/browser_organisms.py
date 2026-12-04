@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-D=json.loads((ROOT/'data/site-data.json').read_text());C=D['coverage']
+D=json.loads((ROOT/'data/support/cache/site-data.json').read_text());C=D['coverage']
 with sync_playwright() as p:
     browser=p.chromium.launch();page=browser.new_page(viewport={'width':1920,'height':1080});errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

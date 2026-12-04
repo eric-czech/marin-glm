@@ -32,7 +32,7 @@ def populate(c):
       ('vep-traitgym-complex','vep_traitgym.py','UTR complex-trait variant class','classification',('utr5','utr3'),'human','default'),
       ('vep-traitgym-mendelian','vep_traitgym.py','UTR Mendelian variant class','classification',('utr5','utr3'),'human','default'),
     ]
-    root=Path(__file__).resolve().parents[2]/'research/sources/morrislab--mRNABench/mrna_bench/datasets'
+    root=Path(__file__).resolve().parents[2]/'data/support/cache/sources/morrislab--mRNABench/mrna_bench/datasets'
     for slug,file,target,typ,regions,pop,split_type in records:
         source=(root/file).read_text()
         ev=c.code('mrna-'+slug+'-data',repo,'mrna_bench/datasets/'+file,'class ',target+' sequence construction/source dataset class; combine with the catalogue for task type and default split.')

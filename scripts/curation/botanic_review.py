@@ -9,7 +9,7 @@ SPACE='https://huggingface.co/spaces/living-models/botanic1-report'
 
 def populate(d):
     c=Catalogue(d);layout=TaxonomyLayout(d)
-    inventory=json.loads((ROOT/'data/botanic-artifact-inspections.json').read_text())
+    inventory=json.loads((ROOT/'data/support/research/catalog/botanic-artifact-inspections.json').read_text())
     def paper(slug,locator,page,statement):
         return c.evidence('botanic-final-'+slug,'botanic-paper',locator,statement,
             url=SPACE+'/resolve/'+REV+'/botanic1-report-v3.pdf#page='+str(page))

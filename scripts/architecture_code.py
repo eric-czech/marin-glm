@@ -95,7 +95,7 @@ def coverage_table(source):
 
 
 def class_key(source):
-    registry = json.loads((SOURCE.parents[1] / "data/genomic-classes.json").read_text())
+    registry = json.loads((SOURCE.parents[1] / "data/support/site/genomic-classes.json").read_text())
     rows = registry["classes"]
     types = next(ast.literal_eval(n.value) for n in ast.parse(source).body
                  if isinstance(n, ast.Assign) and n.targets[0].id == "TYPES")

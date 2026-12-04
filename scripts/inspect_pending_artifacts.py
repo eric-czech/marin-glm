@@ -16,7 +16,7 @@ import struct
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / 'research/artifacts/audit-followup'
+CACHE = ROOT / 'data/support/local/archives/audit-followup'
 CACHE.mkdir(parents=True, exist_ok=True)
 
 def download(url, path):
@@ -62,7 +62,7 @@ def measure_csv(path, sequence, label):
                 scored_mutant_rows_before_model_missingness=eligible if label=='DMS_score' else None), seqs
 
 def geneb():
-    spec=json.loads((ROOT/'research/sources/darlednik--GENEB/benchmark/benchmark_spec.json').read_text())
+    spec=json.loads((ROOT/'data/support/cache/sources/darlednik--GENEB/benchmark/benchmark_spec.json').read_text())
     repo=spec['dataset']['repo_id']; rev=spec['dataset']['revision']
     base=f'https://huggingface.co/datasets/{repo}/resolve/{rev}/'
     download(base+'README.md',CACHE/'geneb/README.md')
@@ -82,7 +82,7 @@ def geneb():
             except Exception as e:print('GENEB ERROR',repr(e),flush=True);raise
     for row in rows:
         row['train_test_exact_sequence_overlap']=len(hashes[(row['task'],'train')] & hashes[(row['task'],'test')])
-    (ROOT/'data/geneb-artifact-inspections.json').write_text(json.dumps(sorted(rows,key=lambda x:(x['task'],x['split'])),indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/geneb-artifact-inspections.json').write_text(json.dumps(sorted(rows,key=lambda x:(x['task'],x['split'])),indent=2)+'\n')
 
 def rnagym():
     rows=[]; sequence_hashes={}
@@ -109,7 +109,7 @@ def rnagym():
         if stat['archive']=='fitness_CV_splits':
             member=stat['member'];other=member.replace('/train/','/val/').replace('_train.csv','_val.csv') if '/train/' in member else member.replace('/val/','/train/').replace('_val.csv','_train.csv')
             stat['train_validation_exact_sequence_overlap']=len(sequence_hashes[member] & sequence_hashes[other])
-    (ROOT/'data/rnagym-artifact-inspections.json').write_text(json.dumps(rows,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/rnagym-artifact-inspections.json').write_text(json.dumps(rows,indent=2)+'\n')
 
 def rnagym_evo2_predictions():
     # Range reads avoid downloading unrelated model predictions. Each selected
@@ -151,7 +151,7 @@ def rnagym_evo2_predictions():
         counts={col:sum(bool(r.get('mutant')) and finite(r.get('DMS_score')) and finite(r.get(col)) for r in records) for col in scores}
         return dict(member=info.filename,rows=len(records),columns=columns,score_columns=scores,scored_rows=counts,sha256=hashlib.sha256(payload).hexdigest(),zip_crc32=format(info.CRC,'08x'),archive_url=url)
     with ThreadPoolExecutor(max_workers=6) as pool:rows=list(pool.map(one,infos))
-    (ROOT/'data/rnagym-evo2-prediction-inspections.json').write_text(json.dumps(rows,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/rnagym-evo2-prediction-inspections.json').write_text(json.dumps(rows,indent=2)+'\n')
     print('RNAGym Evo 2 prediction files',len(rows),flush=True)
 
 if __name__=='__main__':

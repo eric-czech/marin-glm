@@ -87,7 +87,7 @@ export function createRegistry(definition, tsv, atlas) {
           selectUnits, examples, counts};
 }
 
-export async function loadRegistry(base = new URL('../data/', import.meta.url)) {
+export async function loadRegistry(base = new URL('../data/support/site/', import.meta.url)) {
   async function get(name) {
     const response = await fetch(new URL(name, base));
     if (!response.ok) throw new Error(name + ' returned ' + response.status);
@@ -96,7 +96,7 @@ export async function loadRegistry(base = new URL('../data/', import.meta.url)) 
   const [definition, bytes, atlas] = await Promise.all([
     get('project-taxonomy.json').then(r => r.json()),
     get('project-species.tsv.gz').then(r => r.arrayBuffer()),
-    get('annotation-atlas.json').then(r => r.json())
+    get('reviewed-species.json').then(r => r.json())
   ]);
   // A server can decompress .gz files before the browser receives them.
   const tsv = new Uint8Array(bytes)[0] === 31

@@ -15,7 +15,7 @@ def populate(data):
     protocols={r['id']:r for r in data['protocols']}
     original_nulls={field:[p['id'] for p in data['protocols'] if p[field] is None]
                     for field in ('requires_embeddings','fitted_component','selection')}
-    previous_report=ROOT/'data/completion-review.json'
+    previous_report=ROOT/'data/support/research/catalog/completion-review.json'
     baseline=json.loads(previous_report.read_text())['initial_nulls'] if previous_report.exists() else {f:len(v) for f,v in original_nulls.items()}
 
     def e(id,source,locator,statement,url=None,basis='paper'):
@@ -335,13 +335,13 @@ def populate(data):
     # A finite numerical and allele/coordinate match resolves the target that
     # the benchmark paper/filename did not identify. Do not retain the old
     # phenotype ambiguity alongside this measured adjudication.
-    findlay=json.loads((ROOT/'data/nabench-findlay-target-review.json').read_text())
+    findlay=json.loads((ROOT/'data/support/research/catalog/nabench-findlay-target-review.json').read_text())
     assert findlay['matched_rows']==findlay['transcript_strand_allele_matches']==287
     c.source('completion-findlay-table','Findlay et al.2018 Supplementary Table1: BRCA1 SGE scores',
         findlay['source_url'],kind='dataset',notes='Sheet1 header row3; 3,893 source variants. SHA-256 '+findlay['source_sha256'])
     c.source('completion-findlay-comparison','NABench Gregory_2018_mRNA target adjudication',
-        'https://github.com/eric-czech/marin-glm/blob/main/data/nabench-findlay-target-review.json',
-        kind='inspection-report',path='data/nabench-findlay-target-review.json')
+        'https://github.com/eric-czech/marin-glm/blob/main/data/support/research/catalog/nabench-findlay-target-review.json',
+        kind='inspection-report',path='data/support/research/catalog/nabench-findlay-target-review.json')
     fe=e('completion-findlay-target','completion-findlay-comparison','All287 released rows; unique scores, coordinate offset, reference/alternate alleles; source columnAI',
         'All287 NABench scores match uniquely to d11/lib.loess.r1 in Findlay Supplementary Table1, maximum absolute error8.9e-16. Every row also matches transcript-strand alleles and one genomic coordinate offset. All are experimentX20. No other numeric column matches all287; neither mean.rna.score nor function.score.mean does. This data comparison identifies the released target; the NABench paper/filename did not name the column.',basis='data')
     e('completion-findlay-table-definition','completion-findlay-table','Sheet1 row3, columnAI; Supplementary Informationp.5 table legend',
@@ -407,11 +407,11 @@ def populate(data):
 
     # Small, identified source rechecks: preserve response status and hashes, not
     # copies of model weights or benchmark payloads.
-    receipts=ROOT/'data/completion-source-checks.json'
+    receipts=ROOT/'data/support/research/catalog/completion-source-checks.json'
     if receipts.is_file():
         c.source('completion-source-checks','Primary release and access rechecks, 27 November 2026',
-            'https://github.com/eric-czech/marin-glm/blob/main/data/completion-source-checks.json',
-            kind='audit-report',path='data/completion-source-checks.json')
+            'https://github.com/eric-czech/marin-glm/blob/main/data/support/research/catalog/completion-source-checks.json',
+            kind='audit-report',path='data/support/research/catalog/completion-source-checks.json')
         e('completion-access-review','completion-source-checks','Per-URL status, revision, SHA-256 and inspection scope',
             'DeepD DC2, Cerberus/LOAM XML and AlphaGenome2 supplements returned429; Carbon dataset APIs returned401. BaseSpace redirects to Illumina login. Public Synapse entity metadata succeeds, but tested task5 version2 file-handle endpoints return403 anonymously. Five DOI-specific Dataverse requests return403. Official GenBio model index/search expose no AIDO.DNA2 checkpoint in the inspected responses; model repositories retain their inspected revisions. Cerberus release documentation says processed training data are pending.',basis='documentation')
         c.field('model_properties','aido2-tokenizer','availability','completion-access-review')
@@ -489,10 +489,10 @@ def populate(data):
     # Complete-pool identity, rather than matching task names, supports these
     # two additional consolidations. Partition membership is NOT equated.
     from task_identity_review import IdentityReview
-    identity=json.loads((ROOT/'data/nt-gue-identity-review.json').read_text())
+    identity=json.loads((ROOT/'data/support/research/catalog/nt-gue-identity-review.json').read_text())
     c.source('completion-nt-gue-comparison','Original NT / GUE H3 and H4 complete-pool comparison',
-        'https://github.com/eric-czech/marin-glm/blob/main/data/nt-gue-identity-review.json',
-        kind='inspection-report',path='data/nt-gue-identity-review.json')
+        'https://github.com/eric-czech/marin-glm/blob/main/data/support/research/catalog/nt-gue-identity-review.json',
+        kind='inspection-report',path='data/support/research/catalog/nt-gue-identity-review.json')
     merger=IdentityReview(data)
     for mark in ('H3','H4'):
         facts=identity['comparisons'][mark];assert facts['identical_multisets']
@@ -583,4 +583,4 @@ def populate(data):
         original_evo2_inventory=83,
         consolidated_task_ids={'gue-H3':'nt-original-H3','gue-H4':'nt-original-H4'},
         field_reviews=data['protocol_field_reviews'])
-    (ROOT/'data/completion-review.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/completion-review.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')

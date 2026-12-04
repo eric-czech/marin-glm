@@ -6,7 +6,7 @@ files are written; populate(d) is an explicit authoring operation.
 import json
 from common import Catalogue, ROOT
 
-INSPECTIONS = json.loads((ROOT / 'data/structure-artifact-inspections.json').read_text())
+INSPECTIONS = json.loads((ROOT / 'data/support/research/catalog/structure-artifact-inspections.json').read_text())
 
 
 def populate(d):
@@ -71,7 +71,7 @@ def populate(d):
         if st['task'].startswith('variant_effects'):
             statement += 'Every row is stored with split=train; the native zero-shot scorer evaluates all supplied rows, so this field is not supervised benchmark training. '
         eid = c.evidence(sid + '-review', sid,
-            'Complete BED scan; data/structure-artifact-inspections.json', statement, 'data')
+            'Complete BED scan; data/support/research/catalog/structure-artifact-inspections.json', statement, 'data')
         bend_evidence.append(eid)
         rid = c.resource(sid + '-resource', sid, 'Original BEND ' + st['task'] + ' data',
             'dataset', 'other', st['url'], eid, revision='SHA-256 ' + st['sha256'],
@@ -235,7 +235,7 @@ def populate(d):
         INSPECTIONS['repositories']['SpliceAI']['revision'] + '/spliceai/models')
     c.source('final-structure-spliceai-weight-inventory', 'SpliceAI bundled model artifacts',
         weight_url, 'model-file-inventory', INSPECTIONS['repositories']['SpliceAI']['revision'],
-        notes='All five local HDF5 model files opened; hashes and architecture/weight-array metadata are in data/structure-artifact-inspections.json. Inference was not rerun.')
+        notes='All five local HDF5 model files opened; hashes and architecture/weight-array metadata are in data/support/research/catalog/structure-artifact-inspections.json. Inference was not rerun.')
     weights = c.evidence('final-structure-spliceai-weight-review', 'final-structure-spliceai-weight-inventory',
         'Five complete bundled HDF5 model/configuration inspections',
         'The pinned package contains five distinct 3,131,720-byte Keras HDF5 model files. Each has an embedded model configuration and 206 weight arrays. '

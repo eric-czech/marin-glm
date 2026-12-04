@@ -7,7 +7,7 @@ from common import ROOT, Catalogue
 class TaxonomyLayout:
     def __init__(self,d):
         self.d=d;self.c=Catalogue(d)
-        self.records=json.loads((ROOT/'data/taxonomy-inspections.json').read_text())
+        self.records=json.loads((ROOT/'data/support/research/catalog/taxonomy-inspections.json').read_text())
 
     def node(self,id,parent,label,scientific,taxid,rank='clade'):
         if any(n['id']==id for n in self.d['coverage_nodes']):return

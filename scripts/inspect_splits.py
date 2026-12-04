@@ -17,8 +17,8 @@ import numpy as np
 import pyarrow.parquet as pq
 
 ROOT=Path(__file__).resolve().parents[1]
-CACHE=ROOT/'research/artifacts/final-audit'
-OUT=ROOT/'data/split-inspections.json'
+CACHE=ROOT/'data/support/local/archives/final-audit'
+OUT=ROOT/'data/support/research/splits/split-inspections.json'
 DATE='2026-11-27'
 MAX_NEW_SEQUENCE_ROWS=1_500_000
 COMPLEMENT=str.maketrans('ACGTRYMKBDHVNacgtrymkbdhvn','TGCAYRKMVHDBNtgcayrkmvhdbn')
@@ -46,7 +46,7 @@ def hf_row(repo,config,split,index):return f'https://huggingface.co/datasets/{re
 def plantcad(d):
     repo='plantcad/PlantCAD2_fine_tuning_tasks';rev='de8bd9b67bb413b1502c4bf9e369ddc46180cb10';config='cell_type_specific_acr'
     root=CACHE/'plantcad-ft'/config
-    prior=json.loads((ROOT/'data/plantcad-cell-artifact-inspections.json').read_text())
+    prior=json.loads((ROOT/'data/support/research/catalog/plantcad-cell-artifact-inspections.json').read_text())
     files=sorted(root.glob('*.parquet'));assert len(files)==6
     coords=collections.defaultdict(lambda:collections.defaultdict(list));example_coords={}
     # Only the compact genomic coordinate columns are read for all 3.39M rows.
@@ -117,7 +117,7 @@ def plantcad(d):
                     if split in found:break
                 if split in found:break
         examples.append(dict(case='plantcad-cell',kind='interval',left=found[left],right=found[right],overlap_bp=min(a+600,b+600)-max(a,b)))
-    d['cases']['plantcad-cell']=dict(repo=repo,revision=rev,full_exact_inspection='data/plantcad-cell-artifact-inspections.json',
+    d['cases']['plantcad-cell']=dict(repo=repo,revision=rev,full_exact_inspection='data/support/research/catalog/plantcad-cell-artifact-inspections.json',
         exact_sequence_intersections=prior['exact_sequence_intersections'],coordinate_id_intersections=prior['coordinate_intersections'],
         partition_rows=prior['distinct_coordinates'],interval_intersections=intersections,
         new_sequence_rows_read=newrows,new_sequence_row_cap=MAX_NEW_SEQUENCE_ROWS,
@@ -189,11 +189,11 @@ def selected(d):
             'leannmlindsey_GUE_prom_core_all','katarinagresova_Genomic_Benchmarks_human_enhancers_ensembl']:
         specs=[]
         for split in ['train','test']:
-            rel='tasks/'+config+'/'+split+'.csv';path=ROOT/'research/artifacts/audit-followup/geneb'/rel
+            rel='tasks/'+config+'/'+split+'.csv';path=ROOT/'data/support/local/archives/audit-followup/geneb'/rel
             if path.exists():specs.append(dict(path=str(path.relative_to(ROOT)),split=split,column='text',url=f'https://huggingface.co/datasets/{repo}/blob/{rev}/{rel}'))
         if len(specs)==2:sequence_case(d,'selected-'+config,specs,extra=dict(repo=repo,revision=rev,config=config))
     # MIBiG contains DNA examples and protein examples; RC is meaningful only DNA.
-    manifest=json.loads((ROOT/'data/existing-benchmark-inspections.json').read_text())['facts']['DGEB_FILES']
+    manifest=json.loads((ROOT/'data/support/research/catalog/existing-benchmark-inspections.json').read_text())['facts']['DGEB_FILES']
     for suffix,alphabet in [('dna','DNA'),('prot','protein')]:
         repo='tattabio/mibig_classification_'+suffix;specs=[]
         for r in manifest:
@@ -208,7 +208,7 @@ def selected(d):
 
 
 def rna_and_mrna(d):
-    root=ROOT/'research/artifacts/audit-followup/rnagym'
+    root=ROOT/'data/support/local/archives/audit-followup/rnagym'
     for mode in ['random','min_similarity']:
         for assay in ['Ke_2017_mRNA','Pitt_2010_ribozyme']:
             specs=[]
@@ -306,7 +306,7 @@ def intervals(d):
     interval_case(d,'bend-enhancer',CACHE/'structure-bend-enhancer_annotation.bed','https://sid.erda.dk/share_redirect/aNQa0Oz2lY/data/enhancer_annotation/enhancer_annotation.bed')
     # The pinned revision is recorded by the existing source registry; do not
     # assign a guessed release to the local BEDs.
-    registry=json.loads((ROOT/'data/catalogue.json').read_text())
+    registry=json.loads((ROOT/'data/support/cache/catalogue.json').read_text())
     for path in sorted((CACHE/'root-residual/ntv3-benchmark').glob('*/splits.bed')):
         source=next(s for s in registry['sources'] if s['id']=='ntv3-benchmark-split-'+path.parent.name+'-source')
         interval_case(d,'ntv3-intervals-'+path.parent.name,path,source['url'],header=False)
@@ -320,7 +320,7 @@ def microbial(d):
     ns={};exec(compile(ast.Module(body=[fn],type_ignores=[]),str(code),'exec'),ns)
     maps={};rclasses={};stats={};files=[];comparisons=[];examples=[]
     for split in ['train','validation','test']:
-        file='data/'+split+'-00000-of-00001.parquet';path=ROOT/'research/artifacts'/repo.replace('/','--')/file
+        file='data/'+split+'-00000-of-00001.parquet';path=ROOT/'data/support/local/archives'/repo.replace('/','--')/file
         url=f'https://huggingface.co/datasets/{repo}/blob/{rev}/{file}'
         seqs={};canonical={};genera=set();genomes=set();n=0
         for row_index,row in enumerate(pq.ParquetFile(path).read().to_pylist()):
@@ -352,13 +352,13 @@ def microbial(d):
     repo='biomap-research/DeepD';rev='2896082aa1b7483d3c4062e125050ebc815aea25'
     specs=[]
     for split,stem in [('train','train'),('validation','valid'),('test','test')]:
-        file=f'fine_tune/H3/H3_{stem}.csv';path=ROOT/'research/artifacts/biomap-research--DeepD'/file
+        file=f'fine_tune/H3/H3_{stem}.csv';path=ROOT/'data/support/local/archives/biomap-research--DeepD'/file
         if path.exists():specs.append(dict(path=str(path.relative_to(ROOT)),split=split,column='nt_seq',url=f'https://github.com/{repo}/blob/{rev}/{file}'))
     sequence_case(d,'deepd-h3-demonstration',specs,extra=dict(repo=repo,revision=rev,scope='Released example, not proof of the paper-specific H3/H4 scored partitions.'))
     # BGC family- and BGC-group split manifests are compact independent artifacts.
     repo='Nugkta/bgc-bench';rev='f64c7f6eb6d3910cc7b4434cdc114dc7501305b1'
     for filename,column in [('t5_bgc_grouped_5fold.csv','fold'),('t5_gcf_holdout_c07.csv','split')]:
-        path=ROOT/'research/artifacts/Nugkta--bgc-bench/splits'/filename
+        path=ROOT/'data/support/local/archives/Nugkta--bgc-bench/splits'/filename
         rows=list(csv.DictReader(path.open()));labels=sorted({r[column] for r in rows});parts={s:[r for r in rows if r[column]==s] for s in labels}
         comps=[]
         for a,b in pairs(labels):

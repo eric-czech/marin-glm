@@ -8,12 +8,13 @@ import collections
 import csv
 import hashlib
 import json
+import gzip
 import math
 import pyarrow.parquet as pq
 import openpyxl
 
 ROOT=Path(__file__).resolve().parents[1]
-CACHE=ROOT/'research/artifacts/final-audit/root-residual'
+CACHE=ROOT/'data/support/local/archives/final-audit/root-residual'
 
 
 def digest(path):
@@ -61,7 +62,7 @@ def scan_carbon():
                 bytes=path.stat().st_size,sha256=digest(path),columns=p.schema_arrow.names,
                 categories={k:dict(v) for k,v in cs.items()},lengths={k:dict(v) for k,v in lengths.items()},checks=dict(checks)))
             print(dataset,path.name,p.metadata.num_rows,dict(checks),flush=True)
-    (ROOT/'data/carbon-artifact-inspections.json').write_text(json.dumps(out,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/carbon-artifact-inspections.json').write_text(json.dumps(out,indent=2)+'\n')
 
 
 def scan_ntv3():
@@ -94,7 +95,7 @@ def scan_ntv3():
             sha256=digest(path),intervals=records))
     out=dict(workbook_sha256=digest(CACHE/'ntv3-complete-media-1.xlsx'),sheets=sheets,
         benchmark_metadata=metadata,benchmark_metadata_sha256=digest(CACHE/'ntv3-benchmark/benchmark_metadata.tsv'),splits=splits)
-    (ROOT/'data/ntv3-artifact-inspections.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/ntv3-artifact-inspections.json.gz').write_bytes(gzip.compress((json.dumps(out,ensure_ascii=False,indent=2)+'\n').encode(),mtime=0))
     print('NTv3',[(s['name'],len(s['rows'])) for s in sheets],flush=True)
 
 

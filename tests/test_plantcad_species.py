@@ -12,9 +12,9 @@ LEAF=['plantcad2-ft-cross_species_leaf_on_off_expression',
 class PlantCADSpecies(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.d=json.loads((ROOT/'data/site-data.json').read_text())
+        cls.d=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         cls.tasks={t['id']:t for t in cls.d['coverage']['tasks']}
-        cls.inspection=json.loads((ROOT/'data/plantcad-organism-inspections.json').read_text())
+        cls.inspection=json.loads((ROOT/'data/support/research/catalog/plantcad-organism-inspections.json').read_text())
 
     def test_mlm_species_are_test_members_not_just_pretraining_members(self):
         task=self.tasks[MLM]
