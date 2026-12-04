@@ -1,4 +1,4 @@
-"""Rebuild the SQLite catalogue and self-contained GitHub Pages document, offline."""
+"""Build the self-contained site offline from the reviewed project snapshot."""
 from pathlib import Path
 import json
 import sqlite3
@@ -23,7 +23,7 @@ INSERT_ORDER=['metadata','sources','papers','evidence','models','model_propertie
 def load_catalogue(data, db):
     """Insert and validate an authoring document in a supplied SQLite connection."""
     db.row_factory=sqlite3.Row
-    db.executescript((ROOT/'data/schema.sql').read_text())
+    db.executescript((ROOT/'scripts/catalog_validation.sql').read_text())
     with db:
         for table in INSERT_ORDER:
             for row in data.get(table,[]):
@@ -199,27 +199,38 @@ def load_catalogue(data, db):
                     if not db.execute('SELECT 1 FROM evidence WHERE id=?',(eid,)).fetchone():raise ValueError('Unknown review evidence: '+eid)
 
 
-def build():
-    data=json.loads((ROOT/'data/catalogue.json').read_text())
-    temporary=ROOT/'data/catalogue.sqlite.tmp'
-    temporary.unlink(missing_ok=True)
-    db=sqlite3.connect(temporary)
+import project
+
+def validate_project(snapshot, test_data=False):
+    project.validate(snapshot)
+    data=project.catalog(snapshot,tracks=test_data)
+    db=sqlite3.connect(':memory:')
     load_catalogue(data,db)
-    # The web payload is queried from SQLite, not independently maintained content.
+    if test_data:
+        project.CACHE.mkdir(parents=True,exist_ok=True)
+        project.write(project.CACHE/'catalogue.json',data)
+        with sqlite3.connect(project.CACHE/'catalogue.sqlite') as fixture:
+            db.backup(fixture)
+    return db
+
+def build(test_data=False):
+    snapshot=project.connect()
+    db=validate_project(snapshot,test_data)
     payload={table:[dict(r) for r in db.execute('SELECT * FROM '+table)] for table in INSERT_ORDER}
     payload['evaluation_summary']=[dict(r) for r in db.execute('SELECT * FROM evaluation_summary')]
     payload['project_summary']=[dict(r) for r in db.execute('SELECT * FROM project_summary')]
-    payload['task_track_counts']=[dict(r) for r in db.execute('SELECT task_id, COUNT(*) AS tracks FROM task_tracks GROUP BY task_id')]
-    # SQLite and the authoring JSON retain individual track contexts.
-    # Do not embed thousands of unused track rows in every browser session.
+    payload['task_track_counts']=[dict(r) for r in snapshot.execute(
+        'SELECT id AS task_id,track_count AS tracks FROM tasks WHERE track_count>0 ORDER BY id')]
     payload.pop('assay_tracks')
     payload.pop('task_tracks')
     payload['coverage']=export_coverage(payload)
-    atlas=json.loads((ROOT/'data/annotation-atlas.json').read_text())
+    atlas=project.atlas(snapshot)
+    project.export_registries(snapshot,atlas)
+    if test_data:project.write(project.CACHE/'annotation-atlas.json',atlas)
     payload['coverage']['projectIndex']=build_index(payload['coverage'],atlas)
     check_slices(payload,atlas)
-    atlas["registry"]=json.loads((ROOT/"data/genomic-classes.json").read_text())
-    atlas["planning"]=json.loads((ROOT/"data/planning-features.json").read_text())
+    atlas["registry"]=project.classes(snapshot)
+    atlas["planning"]=project.planning(snapshot)
     if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
         raise ValueError("Annotation columns must be in classifier order.")
     mapping=atlas["planning"]["tasks"]
@@ -228,24 +239,26 @@ def build():
         or any(c["after"] not in atlas["features"] for c in extra)
         or set(mapping.values())-set(atlas["features"])-{c["id"]for c in extra}):
         raise ValueError("Planning columns and published selections disagree.")
-    # Layout and mapping tables are normalized in SQLite/catalogue.json. The
+    # Layout and mapping records are expanded for compatibility. The
     # page receives only their compiled form, without embedding both copies.
     for table in INSERT_ORDER:
         if table.startswith('coverage_'):payload.pop(table)
-    db.execute('VACUUM')
     db.close()
-    temporary.replace(ROOT/'data/catalogue.sqlite')
+    snapshot.close()
     compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
-    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/annotations.js','site/sidebar.js','site/app.js'])
+    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/sidebar.js','site/app.js'])
     style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css'])
-    annotation_data=json.dumps(atlas,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    annotation_data=json.dumps(project.compact_atlas(atlas),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     (ROOT/'index.html').write_text(html)
-    (ROOT/'data/site-data.json').write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
-    print(f'Built {len(payload["tasks"])} task records, {len(payload["evaluations"])} collections, {len(payload["evidence"])} evidence records.')
-    print('data/catalogue.sqlite → index.html (self-contained; no network dependency)')
+    if test_data:project.write(project.CACHE/'site-data.json',payload)
+    print(f'Built {len(payload["tasks"])} tasks and {len(atlas["species"])} reviewed species.')
 
-if __name__=='__main__':build()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--test-data',action='store_true',help='Also expand validation fixtures under data/support/cache (needs pyarrow)')
+    build(parser.parse_args().test_data)

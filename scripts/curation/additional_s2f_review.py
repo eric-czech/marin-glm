@@ -3,7 +3,7 @@ import json
 import csv
 from common import Catalogue, ROOT, DATE
 
-CACHE = 'research/artifacts/final-audit/other-models/'
+CACHE = 'data/support/local/archives/final-audit/other-models/'
 API = '67d9080d70283173f6060a1d9850942736350547'
 RESEARCH = '3eecf48e58d7babbbc53525a8a0cf29a179e20a6'
 BASK = '4330a9281e8d3b060c03249a05047a4fb37d2576'
@@ -34,7 +34,7 @@ def populate(d, inspected=None):
         if old is None:d['task_tracks'].append(row);task_track_index[key]=row
         else:old.update(row)
     if inspected is None:
-        p = ROOT / 'data/additional-s2f-artifact-inspections.json'
+        p = ROOT / 'data/support/research/catalog/additional-s2f-artifact-inspections.json'
         if not p.exists(): p = ROOT / CACHE / 'artifact-inspections.json'
         inspected = json.loads(p.read_text())
     c.source('alphagenome2-paper', 'AlphaGenome 2 complete author report', AG2PDF, 'paper',

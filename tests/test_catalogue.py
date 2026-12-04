@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from collections import Counter
 import json
+import gzip
 import re
 import sqlite3
 import unittest
@@ -15,9 +16,9 @@ ROOT=Path(__file__).resolve().parents[1]
 class CatalogueTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.db=sqlite3.connect(ROOT/'data/catalogue.sqlite')
+        cls.db=sqlite3.connect(ROOT/'data/support/cache/catalogue.sqlite')
         cls.db.row_factory=sqlite3.Row
-        cls.payload=json.loads((ROOT/'data/site-data.json').read_text())
+        cls.payload=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
     @classmethod
     def tearDownClass(cls):cls.db.close()
     def test_foreign_keys(self):
@@ -99,7 +100,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT population_id FROM task_populations WHERE task_id='rnagym-janzen-2022-fam21-ribozyme' AND relation='sequence-origin'").fetchone()[0],'synthetic')
         self.assertIsNone(self.db.execute("SELECT id FROM categories WHERE id='output-unresolved'").fetchone())
     def test_nabench_findlay_target_is_directly_adjudicated(self):
-        r=json.loads((ROOT/'data/nabench-findlay-target-review.json').read_text())
+        r=json.loads((ROOT/'data/support/research/catalog/nabench-findlay-target-review.json').read_text())
         self.assertEqual(r['matched_rows'],287)
         self.assertEqual(r['transcript_strand_allele_matches'],287)
         self.assertLess(r['max_absolute_error'],1e-12)
@@ -111,7 +112,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertIsNone(self.db.execute("SELECT id FROM source_limits WHERE entity_id='nabench-findlay-readout' AND field='target'").fetchone())
         self.assertIsNone(self.db.execute("SELECT task_id FROM task_categories WHERE task_id='nabench-findlay-readout' AND category_id='rna-engineering'").fetchone())
     def test_nt_gue_pool_identity_preserves_distinct_partitions(self):
-        r=json.loads((ROOT/'data/nt-gue-identity-review.json').read_text())
+        r=json.loads((ROOT/'data/support/research/catalog/nt-gue-identity-review.json').read_text())
         for mark,n in [('H3',14965),('H4',14601)]:
             x=r['comparisons'][mark]
             self.assertTrue(x['identical_multisets'])
@@ -153,7 +154,7 @@ class CatalogueTests(unittest.TestCase):
         region=self.db.execute("SELECT category_id FROM task_categories WHERE task_id='plantcad2-tis_recovery' AND category_id='translation-start'").fetchone()
         self.assertIsNotNone(region)
         self.assertIn('1 +',label)
-        rows=json.loads((ROOT/'data/plantcad-artifact-inspections.json').read_text())
+        rows=json.loads((ROOT/'data/support/research/catalog/plantcad-artifact-inspections.json').read_text())
         regressions=[r for r in rows if r['path'].startswith('cross_species_leaf_absolute_translation/')]
         self.assertEqual(len(regressions),3)
         self.assertTrue(all(r['label_transform_checks']['log10_1_plus_tpm_max_abs_error']<1e-12 for r in regressions))
@@ -198,14 +199,14 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tasks WHERE id LIKE 'deepd-human-routing-%'").fetchone()[0],6)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tasks WHERE id='deepd-annotation-human'").fetchone()[0],0)
         self.assertEqual(self.db.execute("SELECT id FROM tasks WHERE status='panel-pending'").fetchall(),[])
-        summaries=json.loads((ROOT/'data/geneb-artifact-inspections.json').read_text())
+        summaries=json.loads((ROOT/'data/support/research/catalog/geneb-artifact-inspections.json').read_text())
         self.assertEqual(len(summaries),200)
         self.assertEqual(sum(x['rows'] for x in summaries),3393004)
         self.assertEqual(sum(x['split']=='test' and x['train_test_exact_sequence_overlap']>0 for x in summaries),25)
         self.assertIn('401',self.db.execute("SELECT limitations FROM tasks WHERE id='carbonx-frontier'").fetchone()[0])
     def test_rnagym_metric_semantics_and_split_counts(self):
         self.assertEqual({r[0] for r in self.db.execute("SELECT metric_id FROM protocol_metrics WHERE protocol_id='rnagym-andreasson-2020-ribozyme-rnagym'")},{'abs-spearman','symmetric-auroc','abs-mcc'})
-        rows=json.loads((ROOT/'data/rnagym-artifact-inspections.json').read_text())
+        rows=json.loads((ROOT/'data/support/research/catalog/rnagym-artifact-inspections.json').read_text())
         assays=[x for x in rows if x['archive']=='fitness_processed_assays']
         self.assertEqual(len(assays),70)
         self.assertEqual(sum(x['rows'] for x in assays),1117406)
@@ -227,7 +228,7 @@ class CatalogueTests(unittest.TestCase):
           WHERE r.relation='successor-release' AND r.evidence_id!=e.evidence_id''').fetchall(),[])
 
     def test_coverage_uses_canonical_tasks_and_preserves_every_view(self):
-        payload=json.loads((ROOT/'data/site-data.json').read_text())
+        payload=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         coverage=payload['coverage']
         tasks={r['id'] for r in payload['tasks']}
         self.assertEqual({t['id'] for t in coverage['tasks']},tasks)
@@ -302,7 +303,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tasks WHERE id LIKE 'spliceai2-opensplice%'").fetchone()[0],0)
 
     def test_grouped_features_require_joint_structure_evidence(self):
-        c=json.loads((ROOT/'data/site-data.json').read_text())['coverage']
+        c=json.loads((ROOT/'data/support/cache/site-data.json').read_text())['coverage']
         tasks={t['id']:t for t in c['tasks']}
         feature_ids={f['id'] for f in c['groupedFeatures']}
         self.assertEqual(len(feature_ids),len(c['groupedFeatures']))
@@ -317,7 +318,7 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(len(t['groupedFeatures']),len(set(t['groupedFeatures'])))
 
     def test_cds_specific_targets_survive_compaction_without_mixed_panels(self):
-        data=json.loads((ROOT/'data/site-data.json').read_text())
+        data=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
         tasks={t['id']:t for t in data['coverage']['tasks']}
         for tid in ['evo-dms-blat-firnberg','carbon-clinvar-coding','genosm-amr','bgcs-cds','genecad-cds-base','genecad-cds-exon']:
             self.assertIn('coding-sequence',tasks[tid]['groupedFeatures'],tid)
@@ -329,7 +330,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_bend_original_artifact_counts_and_scoring_units_remain_distinct(self):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM evaluation_tasks WHERE evaluation_id='bend-original'").fetchone()[0],7)
-        s=json.loads((ROOT/'data/bend-output-artifact-inspections.json').read_text())
+        s=json.loads((ROOT/'data/support/research/catalog/bend-output-artifact-inspections.json').read_text())
         self.assertEqual((s[0]['rows'],s[0]['unique_ids']),(5977,5974))
         self.assertEqual(s[0]['split_counts'],{'train':4783,'test':597,'valid':597})
         self.assertTrue(s[0]['duplicates_within_train_only'])
@@ -494,13 +495,13 @@ class CatalogueTests(unittest.TestCase):
             self.assertGreaterEqual(self.db.execute('SELECT COUNT(*) FROM evaluation_tasks WHERE task_id=?',(new,)).fetchone()[0],2)
             self.assertGreaterEqual(self.db.execute('SELECT COUNT(*) FROM protocols WHERE task_id=?',(new,)).fetchone()[0],2)
             self.assertIsNotNone(self.db.execute("SELECT 1 FROM field_evidence WHERE entity_table='tasks' AND entity_id=? AND field='dataset_identity'",(new,)).fetchone())
-        inspection=json.loads((ROOT/'data/existing-benchmark-inspections.json').read_text())['identity_comparisons']
+        inspection=json.loads((ROOT/'data/support/research/catalog/existing-benchmark-inspections.json').read_text())['identity_comparisons']
         self.assertEqual({r['dataset'] for r in inspection['GB_GENEB']},names)
         self.assertTrue(all(r['geneb_rows_all_present_with_same_label'] for r in inspection['GB_GENEB']))
         self.assertTrue(all(r['rowwise_sequence_label_equal'] for arm in inspection['GUE_GENEB'].values() for r in arm.values()))
 
     def test_coverage_export_is_reproducible_across_hash_seeds(self):
-        code='import hashlib,json,sys;sys.path.insert(0,"scripts");from coverage_data import export_coverage;d=json.load(open("data/catalogue.json"));print(hashlib.sha256(json.dumps(export_coverage(d),ensure_ascii=False).encode()).hexdigest())'
+        code='import hashlib,json,sys;sys.path.insert(0,"scripts");from coverage_data import export_coverage;d=json.load(open("data/support/cache/catalogue.json"));print(hashlib.sha256(json.dumps(export_coverage(d),ensure_ascii=False).encode()).hexdigest())'
         hashes=[subprocess.check_output([sys.executable,'-c',code],cwd=ROOT,
             env={**os.environ,'PYTHONHASHSEED':seed},text=True).strip() for seed in ['1','42']]
         self.assertEqual(hashes[0],hashes[1])
@@ -522,7 +523,7 @@ class CatalogueTests(unittest.TestCase):
         tasks={r['id']:r for r in self.payload['coverage']['tasks']}
         self.assertNotIn('coding-sequence',tasks['carbon-triplet']['groupedFeatures'])
         self.assertIn('coding-sequence',tasks['carbon-synonymous']['groupedFeatures'])
-        rows=json.loads((ROOT/'data/carbon-artifact-inspections.json').read_text())
+        rows=json.loads((ROOT/'data/support/research/catalog/carbon-artifact-inspections.json').read_text())
         cag=next(r for r in rows if r['path']=='motif_human/test-00000-of-00001.parquet')
         self.assertEqual(cag['checks']['patch_exceeds_annotated_cds'],3669)
         synonymous=[r for r in rows if r['path'].startswith(('syn_human/','syn_mouse/'))]
@@ -531,7 +532,7 @@ class CatalogueTests(unittest.TestCase):
             r['checks']['same_amino_acids_in_any_frame']==r['rows'] for r in synonymous))
 
     def test_plantcad_cell_task_preserves_full_scan_and_real_overlap(self):
-        m=json.loads((ROOT/'data/plantcad-cell-artifact-inspections.json').read_text())
+        m=json.loads((ROOT/'data/support/research/catalog/plantcad-cell-artifact-inspections.json').read_text())
         self.assertEqual(len(m['files']),6)
         self.assertEqual(m['distinct_coordinates'],{'train':2517259,'validation':629315,'test':243845})
         self.assertTrue(all(v==0 for v in m['coordinate_intersections'].values()))
@@ -578,7 +579,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn('task_tracks',self.payload)
 
     def test_ntv3_track_inventories_and_missing_result_rows(self):
-        m=json.loads((ROOT/'data/ntv3-artifact-inspections.json').read_text())
+        m=json.loads(gzip.decompress((ROOT/'data/support/research/catalog/ntv3-artifact-inspections.json.gz').read_bytes()))
         def sheet(n):return next(s['rows'] for s in m['sheets'] if s['name'].startswith(f'Supp Table {n} '))
         for prefix,key,rows,source in [('ntv3-native-','file_id',sheet(1),'ntv3-complete-workbook'),
             ('ntv3-benchmark-','file_id',m['benchmark_metadata'],'ntv3-benchmark-metadata'),

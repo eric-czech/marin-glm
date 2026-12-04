@@ -20,7 +20,7 @@ def populate(d):
     def code(slug,file,statement):
         id='bend1-'+slug
         url=f'https://github.com/frederikkemarin/BEND/blob/{REV}/{file}'
-        path='research/artifacts/splice-audit/BEND/'+file
+        path='data/support/local/archives/splice-audit/BEND/'+file
         put('sources',dict(id=id+'-source',title='Original BEND / '+file,kind='repository-file',url=url,version=REV,
             retrieved='2026-11-27',sha256=hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),local_path=path,availability='available',notes='Selected release interface inspected; dataset labels not independently validated.'))
         return evidence(id,file,statement,id+'-source',url+'#L1','code')
@@ -79,12 +79,12 @@ def populate(d):
     suite=next(r for r in d['evaluations'] if r['id']=='bend-original')
     suite.update(status='paper-audited',scope_note='Seven dataset × target tasks decomposed from the original paper. Reported counts and selected code inspection do not certify data/split artifacts.',
         notes='Gene finding is dense mixed gene-element labeling scored byMCC, not whole-chain exact matching. Enhancer annotation is a binary positional track, not continuous assay-signal regression. Assay-label vectors are window-level.',evidence_id=gene)
-    stats=json.loads((ROOT/'data/bend-output-artifact-inspections.json').read_text())
+    stats=json.loads((ROOT/'data/support/research/catalog/bend-output-artifact-inspections.json').read_text())
     for st in stats:
         tid='bend1-'+('gene-finding' if st['task']=='gene_finding' else 'enhancer-annotation')
-        sid=tid+'-released-bed';path='research/artifacts/splice-audit/'+st['file']
+        sid=tid+'-released-bed';path='data/support/local/archives/splice-audit/'+st['file']
         put('sources',dict(id=sid,title='Original BEND released '+st['file'],kind='dataset-file',url=st['url'],version='ERDA public share; retrieved2026-11-27; byte SHA-256 recorded',retrieved='2026-11-27',sha256=st['sha256'],local_path=path,availability='available',notes='Complete BED scanned. Mutable share is identified by recorded byte hash; not an immutable release claim.'))
-        eid=evidence(sid+'-inspection','Complete BED scan; data/bend-output-artifact-inspections.json',
+        eid=evidence(sid+'-inspection','Complete BED scan; data/support/research/catalog/bend-output-artifact-inspections.json',
             f"{st['rows']:,} rows; split counts {st['split_counts']}; {st['unique_ids']:,} unique identifiers; coordinate spans {st['coordinate_span_min']:,}–{st['coordinate_span_max']:,} bp. Duplicate IDs: {st['duplicate_ids']}. Cross-split identifier overlap: {st['row_id_overlap_between_splits']}. Does not verify protein homology, nucleotide overlap or label truth.",sid,basis='data')
         task=next(r for r in d['tasks'] if r['id']==tid)
         task.update(status='artifact-audited',limitations=task['limitations']+' Complete released BED scanned; reported and measured counts differ for gene finding. The gene-label HDF5 was not downloaded; coordinate and protein-homology overlap are not certified.')
@@ -97,7 +97,7 @@ def populate(d):
                 description='Paper Table 1 reports 5,976 instances and 4,780/597/597 train/validation/test (sum 5,974). Released BED has 5,977 rows: 4,783 train, 597 valid, 597 test, with 5,974 distinct transcript IDs. Three duplicate IDs are within train only; no cross-split transcript IDs overlap. BED spans 1,433–13,000 bp; paper reports up to 14,000 bp and BED also carries flank metadata. Actual historical precomputed-input lengths and the gene-label HDF5 remain unverified. Counts are retained by source/stage, not silently replaced.',evidence_id=eid))
         else:
             h=st['label_hdf5'];url=st['url'].replace('.bed','.hdf5');hsid=tid+'-label-file'
-            put('sources',dict(id=hsid,title='Original BEND enhancer label HDF5',kind='dataset-file',url=url,version='ERDA share; retrieved2026-11-27',retrieved='2026-11-27',sha256=h['sha256'],local_path='research/artifacts/splice-audit/enhancer_annotation.hdf5',availability='available',notes='Complete label dataset scanned; does not independently validate the underlying CRISPRi experiments.'))
+            put('sources',dict(id=hsid,title='Original BEND enhancer label HDF5',kind='dataset-file',url=url,version='ERDA share; retrieved2026-11-27',retrieved='2026-11-27',sha256=h['sha256'],local_path='data/support/local/archives/splice-audit/enhancer_annotation.hdf5',availability='available',notes='Complete label dataset scanned; does not independently validate the underlying CRISPRi experiments.'))
             he=evidence(hsid+'-inspection','HDF5 labels; complete285-vector scan',
                 '285 vectors, each with 782 entries; values 0.0/1.0 only; 220,185 negative and 2,685 positive bins, 222,870 total. BED windows all span 100,096 bp and partition chromosomes match the paper. This is dense binary annotation, not a quantitative assay profile.',hsid,basis='data')
             task['limitations']='Complete BED and enhancer-label HDF5 inspected; shapes, binary values, counts and chromosome groups verified. Underlying CRISPRi label validity and full historical inference/scoring were not independently reproduced.'
@@ -108,4 +108,4 @@ def populate(d):
 
 
 if __name__=='__main__':
-    p=ROOT/'data/catalogue.json';p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')
+    p=ROOT/'data/support/cache/catalogue.json';p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')

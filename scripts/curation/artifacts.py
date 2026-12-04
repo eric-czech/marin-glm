@@ -4,7 +4,7 @@ import json
 
 def populate(c):
     root=Path(__file__).resolve().parents[2]
-    inspections=json.loads((root/'data/artifact-inspections.json').read_text())
+    inspections=json.loads((root/'data/support/research/catalog/artifact-inspections.json').read_text())
     c.source('encode-glossary','ENCODE glossary: cCRE subtypes','https://www.encodeproject.org/glossary/','documentation','Inspected 2026-11-25')
     ontology=c.ev('encode-ccre-ontology','encode-glossary','candidate Cis-Regulatory Element subtypes: PLS, pELS, dELS','PLS is promoter-like; pELS/dELS are enhancer-like signatures. These are biochemical annotation classes, not universal experimental validation.','documentation')
     for i,row in enumerate(inspections):
@@ -12,7 +12,7 @@ def populate(c):
         repo,path=row['repo'],row['path']
         sid='artifact-'+str(i+1).zfill(3)
         url=f'https://huggingface.co/datasets/{repo}/blob/{row["revision"]}/{path}'
-        c.source(sid,repo+': '+path,url,'dataset-file',row['revision'],notes='Inspected without model execution. SHA-256 and derived statistics in data/artifact-inspections.json; raw files are not redistributed.')
+        c.source(sid,repo+': '+path,url,'dataset-file',row['revision'],notes='Inspected without model execution. SHA-256 and derived statistics in data/support/research/catalog/artifact-inspections.json; raw files are not redistributed.')
         source=c.rows['sources'][-1];source['sha256']=row['sha256']
         ev=c.ev(sid+'-inspection',sid,'Pinned file; row count, column schema, labels and sequence length where available',f'{row["rows"]:,} rows; columns: '+', '.join(row['columns'])+'.','data',url)
         tasks=[];protocol=None;variant=None;split=path.split('/')[-1].split('.')[0].split('-')[0]

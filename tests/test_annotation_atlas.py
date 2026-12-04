@@ -11,9 +11,9 @@ DATA = Path(__file__).resolve().parents[1] / 'data'
 class AtlasTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.atlas = json.loads((DATA / 'annotation-atlas.json').read_text())
+        cls.atlas = json.loads((DATA / 'support/cache/annotation-atlas.json').read_text())
         cls.rec = {s['tax']: s for s in cls.atlas['species'].values()}
-        cls.cov = json.loads((DATA / 'site-data.json').read_text())['coverage']
+        cls.cov = json.loads((DATA / 'support/cache/site-data.json').read_text())['coverage']
         cls.index = cls.cov['projectIndex']
 
     def test_index_partitions_and_exact_task_contributors(self):
@@ -33,8 +33,8 @@ class AtlasTests(unittest.TestCase):
         for t in (9606,10090,4577,4530,3702,3847,4081,562):
             self.assertEqual(where[t],'focus-'+str(t))
         self.assertEqual(sum(bool(s.get('ref')) for s in self.rec.values()),231)
-        self.assertTrue(any(e.get('n',0)>20000 and e['s']=='native' for e in self.rec[10090]['features']['cds']))
-        self.assertFalse(any(e['s']=='native' for e in self.rec[60711]['features']['enhancer'] if e['k']=='Villar'))
+        self.assertTrue(any(e.get('n',0)>20000 and e['cat']!='Other' for e in self.rec[10090]['features']['cds']))
+        self.assertFalse(any(e['cat']!='Other' for e in self.rec[60711]['features']['enhancer'] if e['provider']=='Villar liver atlas'))
 
     def test_unresolved_records_form_two_contiguous_blocks(self):
         for key in ('rows', 'units'):
@@ -61,18 +61,24 @@ class AtlasTests(unittest.TestCase):
                     self.assertEqual((self.rec[q]['owner'],self.rec[q]['role']),(t,role))
                     self.assertTrue(self.rec[q]['placed'])
                     held[q]=(t,role)
-        with (DATA/'species-reservations.tsv').open() as stream:
+        with (DATA/'support/site/species-reservations.tsv').open() as stream:
             manifest=list(csv.DictReader(stream,delimiter='\t'))
         self.assertEqual(len(manifest),len(held))
+        for row in manifest:
+            t=int(row['taxid'])
+            case=('relative' if held[t][0]!=t else
+                  'distance-only' if held[t][1]=='OD' and not self.rec[t]['active'] else 'focal')
+            self.assertEqual(row['case'],case)
         self.assertEqual(held,{int(r['taxid']):(int(r['focal_taxid']),r['role']) for r in manifest})
         self.assertEqual(set(held),{t for t,r in self.rec.items() if r.get('role')})
 
     def test_feature_and_genome_comparisons(self):
         def native(s,f):
-            return {e['k'] for e in s['features'].get(f,[]) if e['s']=='native'}
+            cats={e['cat'] for e in s['features'].get(f,[])}
+            return ({'Usable'} if cats-{'Other'} else set()) | (cats&{'Curated'})
         for t,s in self.rec.items():
             for f,links in s.get('near',{}).items():
-                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else native(s,f))
+                self.assertEqual({x['k'] for x in links}, {'Genome'} if f=='Genome' else {'Curated','Usable'})
                 for x in links:
                     self.assertLessEqual(set(x),{'k','before','donor','reference','id','matched','genomeMatched','widened'})
                     for key in ('donor','reference','before'):

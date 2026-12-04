@@ -1,8 +1,13 @@
-research/sources/
-research/papers/
-research/artifacts/
 .venv/
 __pycache__/
 *.pyc
 .DS_Store
 site/screenshots/
+
+/data/support/cache/
+/data/support/local/
+/data/project.sqlite*
+!/data/project.sqlite.gz
+
+# Legacy local files are never eligible for publication.
+/research/artifacts/

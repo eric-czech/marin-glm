@@ -113,7 +113,7 @@ def populate(d):
 
     # Source review includes complete immutable repository trees, not just the
     # demonstration README cached in the earlier catalogue pass.
-    cache = 'research/artifacts/final-audit/'
+    cache = 'data/support/local/archives/final-audit/'
     deep_tree = source('model-final-deepd-tree', 'DeepD complete official code release',
         f'https://github.com/biomap-research/DeepD/tree/{DEEPD}', DEEPD,
         cache + 'model-gaps-releases/DeepD-tree.json', 'repository-tree',
@@ -667,8 +667,8 @@ def populate(d):
 
 def gpn_artifacts(d, put, row, source, ev, field, limit, review, finding, count, resource):
     """Whole-file measurements of official HF benchmark releases and scores."""
-    p = ROOT / 'research/artifacts/final-audit/model-gaps-gpn'
-    manifest=ROOT/'data/gpnstar-artifact-inspections.json'
+    p = ROOT / 'data/support/local/archives/final-audit/model-gaps-gpn'
+    manifest=ROOT/'data/support/research/catalog/gpnstar-artifact-inspections.json'
     if manifest.exists():
         measured=json.loads(manifest.read_text())
         scans=measured['files']
@@ -690,7 +690,7 @@ def gpn_artifacts(d, put, row, source, ev, field, limit, review, finding, count,
         revision = s['revision']; sid = 'model-final-gpn-' + repo
         u = f'https://huggingface.co/datasets/songlab/{repo}/blob/{revision}/test.parquet'
         source(sid, 'GPN-Star released benchmark / ' + repo, u, revision,
-            f'research/artifacts/final-audit/model-gaps-gpn/{repo}/test.parquet', 'dataset-file',
+            f'data/support/local/archives/final-audit/model-gaps-gpn/{repo}/test.parquet', 'dataset-file',
             'Complete Parquet read; row counts, labels, coordinates and score-table lengths inspected. Dataset test is a storage split, not a pretraining chromosome holdout.')
         labels = s.get('label_counts', {})
         statement = (f'Complete pinned test.parquet scan: {s["rows"]:,} rows; labels {labels}; columns ' + ', '.join(s['columns']) + '. '
@@ -749,7 +749,7 @@ def gpn_artifacts(d, put, row, source, ev, field, limit, review, finding, count,
     # archive; the 31-item GPN-MSA list is not silently promoted to GPN-Star data.
     sid = source('model-final-gpn-releases', 'GPN current release and scientific archive inventory',
         f'https://github.com/songlab-cal/gpn/blob/{GPN_CURRENT}/release/analysis-archive.md', GPN_CURRENT,
-        'research/artifacts/final-audit/model-gaps-releases/songlab-cal-gpn-dc5fd28/release/analysis-archive.md',
+        'data/support/local/archives/final-audit/model-gaps-releases/songlab-cal-gpn-dc5fd28/release/analysis-archive.md',
         'repository-file', 'Complete current repository and full archived research snapshot 30dee6cf downloaded; official songlab HF dataset registry and GPN-Star collection inspected.')
     eid = ev('model-final-gpn-panel-source-review', sid,
         'Historical archive manifest; GPN-Star Snakefile_hg38 lines 74–88; upstream GPN-MSA dms.smk',

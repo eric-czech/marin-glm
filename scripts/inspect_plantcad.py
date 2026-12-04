@@ -13,8 +13,8 @@ import pyarrow.compute as pc
 import requests
 import pyarrow.parquet as pq
 ROOT=Path(__file__).resolve().parents[1]
-CACHE=ROOT/'research/sources/plantcad'
-OUT=ROOT/'data/plantcad-artifact-inspections.json'
+CACHE=ROOT/'data/support/cache/sources/plantcad'
+OUT=ROOT/'data/support/research/catalog/plantcad-artifact-inspections.json'
 
 class Remote(io.RawIOBase):
     def __init__(self,url):

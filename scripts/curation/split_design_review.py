@@ -46,7 +46,7 @@ def populate(d):
         'Methods: Dataset splits and performance evaluation; Fine-tuning / Probing',
         'The final 18-task human benchmark reserves chromosomes 20 and 21 for test. Training-only tenfold validation selects checkpoints and repeats evaluation on the same test set; ten reported runs are not ten independent biological test cohorts.', 'paper')
 
-    notebook_review=json.loads((ROOT/'data/split-construction-review.json').read_text())
+    notebook_review=json.loads((ROOT/'data/support/research/splits/split-construction-review.json').read_text())
     gb_evidence={}
     for r in notebook_review['notebooks']:
         if not r['first_split_line']:continue

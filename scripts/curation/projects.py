@@ -7,7 +7,7 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / 'research/sources/projects'
+BASE = ROOT / 'data/support/cache/sources/projects'
 DATE = '2026-11-26'
 POLICY = (
     'A project must primarily develop a substantial, reusable, standardized evaluation '

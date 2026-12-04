@@ -10,7 +10,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/build.py
+      - run: python -m pip install pyarrow numpy
+      - run: python scripts/build.py --test-data
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Verify committed generated files
-        run: git diff --exit-code -- index.html data/site-data.json
+        run: git diff --exit-code -- index.html data/support/site

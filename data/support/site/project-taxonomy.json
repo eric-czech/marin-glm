@@ -1,1325 +1,6 @@
 {
   "schemaVersion": 1,
   "snapshot": "2026-12-03",
-  "branches": {
-    "mammals": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Mammals"
-      ],
-      "leads": [
-        9606,
-        10090
-      ]
-    },
-    "birds": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Birds"
-      ],
-      "leads": [
-        9031,
-        59729
-      ]
-    },
-    "fishes": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Fish"
-      ],
-      "leads": [
-        7955,
-        8030
-      ]
-    },
-    "amphibians-reptiles": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Amphibians & non-avian reptiles"
-      ],
-      "leads": [
-        8364,
-        28377
-      ]
-    },
-    "arthropods": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Invertebrates",
-        "Arthropods"
-      ],
-      "leads": [
-        7227,
-        7460
-      ]
-    },
-    "other-invertebrates": {
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Invertebrates",
-        "Other invertebrates"
-      ],
-      "leads": [
-        6239,
-        6100
-      ]
-    },
-    "green-algae": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Green algae"
-      ],
-      "leads": [
-        3055,
-        70448
-      ]
-    },
-    "bryophytes": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Land plants",
-        "Mosses & relatives"
-      ],
-      "leads": [
-        3218,
-        3197
-      ]
-    },
-    "ferns-lycophytes": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Land plants",
-        "Ferns & lycophytes"
-      ],
-      "leads": [
-        88036,
-        49495
-      ]
-    },
-    "gymnosperms": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Land plants",
-        "Gymnosperms"
-      ],
-      "leads": [
-        3329,
-        3352
-      ]
-    },
-    "monocots": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Monocots"
-      ],
-      "leads": [
-        4577,
-        4530
-      ]
-    },
-    "rosids": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Eudicots",
-        "Rosids"
-      ],
-      "leads": [
-        3702,
-        3847
-      ]
-    },
-    "asterids": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Eudicots",
-        "Asterids"
-      ],
-      "leads": [
-        4081,
-        4097
-      ]
-    },
-    "other-eudicots": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Eudicots",
-        "Other eudicots"
-      ],
-      "leads": [
-        3562,
-        3467
-      ]
-    },
-    "other-angiosperms": {
-      "path": [
-        "Eukaryotes",
-        "Green plants",
-        "Flowering plants",
-        "Other flowering plants"
-      ],
-      "leads": [
-        210225,
-        13333
-      ]
-    },
-    "fungi": {
-      "path": [
-        "Eukaryotes",
-        "Fungi"
-      ],
-      "leads": [
-        4932,
-        4896
-      ]
-    },
-    "other-eukaryotes": {
-      "path": [
-        "Eukaryotes",
-        "Other lineages"
-      ],
-      "leads": [
-        5911,
-        44689
-      ]
-    },
-    "proteobacteria": {
-      "path": [
-        "Bacteria",
-        "Proteobacteria (Pseudomonadota)"
-      ],
-      "leads": [
-        562,
-        303
-      ]
-    },
-    "actinobacteria": {
-      "path": [
-        "Bacteria",
-        "Actinobacteria (Actinomycetota)"
-      ],
-      "leads": [
-        1902,
-        1718
-      ]
-    },
-    "firmicutes": {
-      "path": [
-        "Bacteria",
-        "Firmicutes (Bacillota)"
-      ],
-      "leads": [
-        1423,
-        1358
-      ]
-    },
-    "bacteroidota": {
-      "path": [
-        "Bacteria",
-        "Bacteroidetes (Bacteroidota)"
-      ],
-      "leads": [
-        818,
-        986
-      ]
-    },
-    "other-bacteria": {
-      "path": [
-        "Bacteria",
-        "Other phyla"
-      ],
-      "leads": [
-        1148,
-        1299
-      ]
-    },
-    "archaea": {
-      "path": [
-        "Archaea"
-      ],
-      "leads": [
-        2246,
-        311400
-      ]
-    }
-  },
-  "groups": {
-    "primates-rodents": "Primates, rodents & relatives",
-    "ungulates-cetaceans": "Hoofed mammals & whales",
-    "carnivora": "Carnivorans",
-    "bats": "Bats",
-    "other-mammals": "Other mammals",
-    "fowl": "Landfowl & waterfowl",
-    "perching-birds": "Perching birds",
-    "other-birds": "Other birds",
-    "otomorpha": "Carp, catfish, herring & relatives",
-    "percomorphs": "Percomorph fish",
-    "salmon-relatives": "Salmon, trout, pike & relatives",
-    "other-ray-finned": "Other ray-finned fish",
-    "reptiles": "Non-avian reptiles",
-    "amphibians": "Amphibians",
-    "other-fishes": "Other fish",
-    "lepidoptera": "Butterflies & moths",
-    "diptera": "Flies & mosquitoes",
-    "hymenoptera": "Bees, wasps & ants",
-    "coleoptera": "Beetles",
-    "hemiptera": "True bugs & relatives",
-    "other-hexapods": "Other hexapods",
-    "crustaceans": "Crustaceans",
-    "other-arthropods": "Other arthropods",
-    "mollusks": "Mollusks",
-    "nematodes": "Roundworms",
-    "flatworms": "Flatworms",
-    "cnidarians": "Cnidarians",
-    "other-invertebrates": "Other invertebrates",
-    "grasses": "Monocots / Grasses",
-    "other-monocots": "Other monocots",
-    "legumes": "Rosids / Legumes",
-    "mustards": "Rosids / Mustard family",
-    "roses": "Rosids / Rose family",
-    "other-rosids": "Other rosids",
-    "nightshades": "Asterids / Nightshades",
-    "daisies": "Asterids / Daisy family",
-    "other-asterids": "Other asterids",
-    "remaining-flowering-plants": "Other flowering plant lineages",
-    "non-flowering-land-plants": "Non-flowering land plants",
-    "green-algae": "Green algae",
-    "budding-yeasts": "Ascomycetes / Budding yeasts",
-    "sordariomycetes": "Ascomycetes / Sordariomycetes",
-    "eurotiomycetes": "Ascomycetes / Eurotiomycetes",
-    "dothideomycetes": "Ascomycetes / Dothideomycetes",
-    "other-ascomycetes": "Other ascomycetes",
-    "agaricomycotina": "Basidiomycetes / Agaricomycotina",
-    "other-basidiomycetes": "Other basidiomycetes",
-    "other-fungi": "Other fungi",
-    "stramenopiles": "Stramenopiles",
-    "alveolates": "Alveolates",
-    "discoba": "Discoba",
-    "other-eukaryotes": "Other eukaryotes",
-    "hyphomicrobiales": "Alpha / Hyphomicrobiales",
-    "other-alpha": "Other Alphaproteobacteria",
-    "enterobacterales": "Gamma / Enterobacterales",
-    "pseudomonadales": "Gamma / Pseudomonadales",
-    "vibrionales": "Gamma / Vibrionales",
-    "alteromonadales": "Gamma / Alteromonadales",
-    "other-gamma": "Other Gammaproteobacteria",
-    "other-proteobacteria": "Other Proteobacteria",
-    "micrococcales": "Micrococcales",
-    "kitasatosporales": "Kitasatosporales",
-    "mycobacteriales": "Mycobacteriales",
-    "other-actinobacteria": "Other Actinomycetota",
-    "caryophanales": "Caryophanales",
-    "lactic-acid-bacteria": "Lactobacillales",
-    "clostridia": "Clostridia",
-    "other-firmicutes": "Other Bacillota",
-    "flavobacteriia": "Flavobacteriia",
-    "bacteroidia": "Bacteroidia",
-    "other-bacteroidota": "Other Bacteroidota",
-    "cyanobacteria": "Cyanobacteria",
-    "thermodesulfobacteriota": "Thermodesulfobacteriota",
-    "mycoplasmas": "Mycoplasmatota",
-    "campylobacterota": "Campylobacterota",
-    "spirochetes": "Spirochetes",
-    "other-bacteria": "Other bacteria",
-    "halobacteria": "Halobacteria",
-    "other-methanobacteriota": "Other Methanobacteriota",
-    "other-archaea": "Other archaea"
-  },
-  "units": {
-    "primates": {
-      "branch": "mammals",
-      "group": "primates-rodents",
-      "label": "Primates",
-      "description": "Apes, monkeys, lemurs, lorises and tarsiers.",
-      "include": [
-        9443
-      ],
-      "exclude": []
-    },
-    "glires": {
-      "branch": "mammals",
-      "group": "primates-rodents",
-      "label": "Rodents & rabbits",
-      "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
-      "include": [
-        314147
-      ],
-      "exclude": []
-    },
-    "tree-shrews-colugos": {
-      "branch": "mammals",
-      "group": "primates-rodents",
-      "label": "Tree shrews & colugos",
-      "description": "Two small mammal orders closely related to primates.",
-      "include": [
-        9392,
-        30656
-      ],
-      "exclude": []
-    },
-    "ungulates-cetaceans": {
-      "branch": "mammals",
-      "group": "ungulates-cetaceans",
-      "label": "Hoofed mammals & whales",
-      "description": "Includes cattle, pigs, horses, deer and their relatives, plus whales, dolphins and porpoises.",
-      "include": [
-        91561,
-        9787
-      ],
-      "exclude": []
-    },
-    "carnivora": {
-      "branch": "mammals",
-      "group": "carnivora",
-      "label": "Carnivorans",
-      "description": "The dog and cat families, bears, weasels, seals and relatives.",
-      "include": [
-        33554
-      ],
-      "exclude": []
-    },
-    "bats": {
-      "branch": "mammals",
-      "group": "bats",
-      "label": "Bats",
-      "description": "Fruit bats, insect-eating bats and their relatives.",
-      "include": [
-        9397
-      ],
-      "exclude": []
-    },
-    "other-mammals": {
-      "branch": "mammals",
-      "group": "other-mammals",
-      "label": "Other mammals",
-      "description": "Marsupials, egg-laying mammals and remaining placental lineages.",
-      "include": [
-        40674
-      ],
-      "exclude": [
-        314146,
-        91561,
-        9787,
-        33554,
-        9397
-      ]
-    },
-    "fowl": {
-      "branch": "birds",
-      "group": "fowl",
-      "label": "Landfowl & waterfowl",
-      "description": "Landfowl and waterfowl include many domesticated birds.",
-      "include": [
-        1549675
-      ],
-      "exclude": []
-    },
-    "perching-birds": {
-      "branch": "birds",
-      "group": "perching-birds",
-      "label": "Perching birds",
-      "description": "Songbirds and other perching birds.",
-      "include": [
-        9126
-      ],
-      "exclude": []
-    },
-    "other-birds": {
-      "branch": "birds",
-      "group": "other-birds",
-      "label": "Other birds",
-      "description": "Parrots, pigeons, birds of prey, seabirds and flightless birds.",
-      "include": [
-        8782
-      ],
-      "exclude": [
-        1549675,
-        9126
-      ]
-    },
-    "otomorpha": {
-      "branch": "fishes",
-      "group": "otomorpha",
-      "label": "Carp, catfish, herring & relatives",
-      "description": "Carp, minnows, catfish, tetras, herring and relatives.",
-      "include": [
-        186634
-      ],
-      "exclude": []
-    },
-    "percomorphs": {
-      "branch": "fishes",
-      "group": "percomorphs",
-      "label": "Percomorph fish",
-      "description": "Perch relatives span cichlids, killifish, tuna, seahorses and flatfish.",
-      "include": [
-        1489872
-      ],
-      "exclude": []
-    },
-    "salmon-relatives": {
-      "branch": "fishes",
-      "group": "salmon-relatives",
-      "label": "Salmon, trout, pike & relatives",
-      "description": "Salmonids, pikes and a few smaller fish lineages.",
-      "include": [
-        41705
-      ],
-      "exclude": []
-    },
-    "other-ray-finned": {
-      "branch": "fishes",
-      "group": "other-ray-finned",
-      "label": "Other ray-finned fish",
-      "description": "Includes cods, eels, sturgeons, gars and bonytongues.",
-      "include": [
-        7898
-      ],
-      "exclude": [
-        186634,
-        1489872,
-        41705
-      ]
-    },
-    "other-fishes": {
-      "branch": "fishes",
-      "group": "other-fishes",
-      "label": "Other fish",
-      "description": "Cartilaginous, jawless and lobe-finned fish.",
-      "include": [
-        7742
-      ],
-      "exclude": [
-        40674,
-        7898,
-        8457,
-        8292
-      ]
-    },
-    "amphibians": {
-      "branch": "amphibians-reptiles",
-      "group": "amphibians",
-      "label": "Amphibians",
-      "description": "Frogs, toads, salamanders and caecilians.",
-      "include": [
-        8292
-      ],
-      "exclude": []
-    },
-    "reptiles": {
-      "branch": "amphibians-reptiles",
-      "group": "reptiles",
-      "label": "Non-avian reptiles",
-      "description": "Lizards, snakes, turtles, crocodilians and tuatara.",
-      "include": [
-        8457
-      ],
-      "exclude": [
-        8782
-      ]
-    },
-    "lepidoptera": {
-      "branch": "arthropods",
-      "group": "lepidoptera",
-      "label": "Butterflies & moths",
-      "description": "Butterflies and moths, including silk producers and crop pests.",
-      "include": [
-        7088
-      ],
-      "exclude": []
-    },
-    "diptera": {
-      "branch": "arthropods",
-      "group": "diptera",
-      "label": "Flies & mosquitoes",
-      "description": "True flies, including fruit flies, mosquitoes and midges.",
-      "include": [
-        7147
-      ],
-      "exclude": []
-    },
-    "hymenoptera": {
-      "branch": "arthropods",
-      "group": "hymenoptera",
-      "label": "Bees, wasps & ants",
-      "description": "Bees, wasps, ants and sawflies.",
-      "include": [
-        7399
-      ],
-      "exclude": []
-    },
-    "coleoptera": {
-      "branch": "arthropods",
-      "group": "coleoptera",
-      "label": "Beetles",
-      "description": "Beetles and weevils.",
-      "include": [
-        7041
-      ],
-      "exclude": []
-    },
-    "hemiptera": {
-      "branch": "arthropods",
-      "group": "hemiptera",
-      "label": "True bugs & relatives",
-      "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
-      "include": [
-        7524
-      ],
-      "exclude": []
-    },
-    "other-hexapods": {
-      "branch": "arthropods",
-      "group": "other-hexapods",
-      "label": "Other hexapods",
-      "description": "Other insects and their six-legged relatives.",
-      "include": [
-        6960
-      ],
-      "exclude": [
-        7088,
-        7147,
-        7399,
-        7041,
-        7524
-      ]
-    },
-    "crustaceans": {
-      "branch": "arthropods",
-      "group": "crustaceans",
-      "label": "Crustaceans",
-      "description": "Aquatic and terrestrial crustaceans, from plankton to shellfish.",
-      "include": [
-        197562
-      ],
-      "exclude": [
-        6960
-      ]
-    },
-    "other-arthropods": {
-      "branch": "arthropods",
-      "group": "other-arthropods",
-      "label": "Other arthropods",
-      "description": "Arachnids, horseshoe crabs, centipedes and millipedes.",
-      "include": [
-        6656
-      ],
-      "exclude": [
-        197562
-      ]
-    },
-    "mollusks": {
-      "branch": "other-invertebrates",
-      "group": "mollusks",
-      "label": "Mollusks",
-      "description": "Bivalves, snails and cephalopods.",
-      "include": [
-        6447
-      ],
-      "exclude": []
-    },
-    "nematodes": {
-      "branch": "other-invertebrates",
-      "group": "nematodes",
-      "label": "Roundworms",
-      "description": "Roundworms, including soil models and plant-associated species.",
-      "include": [
-        6231
-      ],
-      "exclude": []
-    },
-    "flatworms": {
-      "branch": "other-invertebrates",
-      "group": "flatworms",
-      "label": "Flatworms",
-      "description": "Planarians and related flatworms, including flukes and tapeworms.",
-      "include": [
-        6157
-      ],
-      "exclude": []
-    },
-    "cnidarians": {
-      "branch": "other-invertebrates",
-      "group": "cnidarians",
-      "label": "Cnidarians",
-      "description": "Sea anemones, corals, hydras and jellyfish.",
-      "include": [
-        6073
-      ],
-      "exclude": []
-    },
-    "other-invertebrates": {
-      "branch": "other-invertebrates",
-      "group": "other-invertebrates",
-      "label": "Other invertebrates",
-      "description": "Includes sea urchins, segmented worms, sea squirts and sponges.",
-      "include": [
-        33208
-      ],
-      "exclude": [
-        7742,
-        6656,
-        6447,
-        6231,
-        6157,
-        6073
-      ]
-    },
-    "green-algae": {
-      "branch": "green-algae",
-      "group": "green-algae",
-      "label": "Green algae",
-      "description": "Green algal lineages outside land plants, from plankton to seaweeds.",
-      "include": [
-        33090
-      ],
-      "exclude": [
-        3193
-      ]
-    },
-    "bryophytes": {
-      "branch": "bryophytes",
-      "group": "non-flowering-land-plants",
-      "label": "Mosses & relatives",
-      "description": "Mosses, liverworts and hornworts.",
-      "include": [
-        3193
-      ],
-      "exclude": [
-        58023
-      ]
-    },
-    "ferns-lycophytes": {
-      "branch": "ferns-lycophytes",
-      "group": "non-flowering-land-plants",
-      "label": "Ferns & lycophytes",
-      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
-      "include": [
-        58023
-      ],
-      "exclude": [
-        58024
-      ]
-    },
-    "gymnosperms": {
-      "branch": "gymnosperms",
-      "group": "non-flowering-land-plants",
-      "label": "Gymnosperms",
-      "description": "Seed plants including conifers, ginkgo and cycads.",
-      "include": [
-        58024
-      ],
-      "exclude": [
-        3398
-      ]
-    },
-    "grasses": {
-      "branch": "monocots",
-      "group": "grasses",
-      "label": "Grasses",
-      "description": "The grass family includes cereals, cane, bamboo and pasture grasses.",
-      "include": [
-        4479
-      ],
-      "exclude": []
-    },
-    "other-monocots": {
-      "branch": "monocots",
-      "group": "other-monocots",
-      "label": "Other monocots",
-      "description": "Palms, bananas, orchids, lilies, onions and other monocots.",
-      "include": [
-        4447
-      ],
-      "exclude": [
-        4479
-      ]
-    },
-    "mustards": {
-      "branch": "rosids",
-      "group": "mustards",
-      "label": "Mustard family",
-      "description": "Mustards, cabbage crops and relatives of Arabidopsis.",
-      "include": [
-        3700
-      ],
-      "exclude": []
-    },
-    "legumes": {
-      "branch": "rosids",
-      "group": "legumes",
-      "label": "Legumes",
-      "description": "Peas, beans, lentils and forage legumes.",
-      "include": [
-        3803
-      ],
-      "exclude": []
-    },
-    "roses": {
-      "branch": "rosids",
-      "group": "roses",
-      "label": "Rose family",
-      "description": "The rose family includes many orchard and berry crops.",
-      "include": [
-        3745
-      ],
-      "exclude": []
-    },
-    "other-rosids": {
-      "branch": "rosids",
-      "group": "other-rosids",
-      "label": "Other rosids",
-      "description": "Includes grapes, citrus, cotton, oaks, poplars and cucurbits.",
-      "include": [
-        71275
-      ],
-      "exclude": [
-        3803,
-        3700,
-        3745
-      ]
-    },
-    "nightshades": {
-      "branch": "asterids",
-      "group": "nightshades",
-      "label": "Nightshades",
-      "description": "The tomato, potato, pepper and tobacco family.",
-      "include": [
-        4070
-      ],
-      "exclude": []
-    },
-    "daisies": {
-      "branch": "asterids",
-      "group": "daisies",
-      "label": "Daisy family",
-      "description": "Sunflowers, lettuces, thistles and other composites.",
-      "include": [
-        4210
-      ],
-      "exclude": []
-    },
-    "other-asterids": {
-      "branch": "asterids",
-      "group": "other-asterids",
-      "label": "Other asterids",
-      "description": "Includes coffee, olive, mint, carrot, blueberry and relatives.",
-      "include": [
-        71274
-      ],
-      "exclude": [
-        4070,
-        4210
-      ]
-    },
-    "other-eudicots": {
-      "branch": "other-eudicots",
-      "group": "remaining-flowering-plants",
-      "label": "Other eudicots",
-      "description": "Includes poppies, columbines, the beet family and lotus.",
-      "include": [
-        71240,
-        41768,
-        232378,
-        280577,
-        400839
-      ],
-      "exclude": [
-        71275,
-        71274
-      ]
-    },
-    "other-angiosperms": {
-      "branch": "other-angiosperms",
-      "group": "remaining-flowering-plants",
-      "label": "Other flowering plants",
-      "description": "Magnoliids, water lilies and other early flowering lineages.",
-      "include": [
-        3398
-      ],
-      "exclude": [
-        4447,
-        71240,
-        41768,
-        232378,
-        280577,
-        400839
-      ]
-    },
-    "budding-yeasts": {
-      "branch": "fungi",
-      "group": "budding-yeasts",
-      "label": "Ascomycetes / Budding yeasts",
-      "description": "Budding yeasts used in cell biology, food and fermentation.",
-      "include": [
-        147537
-      ],
-      "exclude": []
-    },
-    "sordariomycetes": {
-      "branch": "fungi",
-      "group": "sordariomycetes",
-      "label": "Ascomycetes / Sordariomycetes",
-      "description": "Filamentous fungi including bread molds and many crop-associated fungi.",
-      "include": [
-        147550
-      ],
-      "exclude": []
-    },
-    "eurotiomycetes": {
-      "branch": "fungi",
-      "group": "eurotiomycetes",
-      "label": "Ascomycetes / Eurotiomycetes",
-      "description": "Includes the Aspergillus and Penicillium molds.",
-      "include": [
-        147545
-      ],
-      "exclude": []
-    },
-    "dothideomycetes": {
-      "branch": "fungi",
-      "group": "dothideomycetes",
-      "label": "Ascomycetes / Dothideomycetes",
-      "description": "Includes leaf blotch, scab and other plant-associated fungi.",
-      "include": [
-        147541
-      ],
-      "exclude": []
-    },
-    "other-ascomycetes": {
-      "branch": "fungi",
-      "group": "other-ascomycetes",
-      "label": "Other ascomycetes",
-      "description": "Fission yeasts, truffles, morels and many lichen-forming fungi.",
-      "include": [
-        4890
-      ],
-      "exclude": [
-        147537,
-        147550,
-        147545,
-        147541
-      ]
-    },
-    "agaricomycotina": {
-      "branch": "fungi",
-      "group": "agaricomycotina",
-      "label": "Basidiomycetes / Agaricomycotina",
-      "description": "Many mushrooms, wood-decay fungi and related yeasts.",
-      "include": [
-        5302
-      ],
-      "exclude": []
-    },
-    "other-basidiomycetes": {
-      "branch": "fungi",
-      "group": "other-basidiomycetes",
-      "label": "Other basidiomycetes",
-      "description": "Rusts, smuts and red yeasts.",
-      "include": [
-        5204
-      ],
-      "exclude": [
-        5302
-      ]
-    },
-    "other-fungi": {
-      "branch": "fungi",
-      "group": "other-fungi",
-      "label": "Other fungi",
-      "description": "Includes pin molds, root symbionts, chytrids and microsporidia.",
-      "include": [
-        4751
-      ],
-      "exclude": [
-        4890,
-        5204
-      ]
-    },
-    "stramenopiles": {
-      "branch": "other-eukaryotes",
-      "group": "stramenopiles",
-      "label": "Stramenopiles",
-      "description": "Diatoms, brown seaweeds and oomycetes.",
-      "include": [
-        33634
-      ],
-      "exclude": []
-    },
-    "alveolates": {
-      "branch": "other-eukaryotes",
-      "group": "alveolates",
-      "label": "Alveolates",
-      "description": "Ciliates, dinoflagellates and apicomplexans.",
-      "include": [
-        33630
-      ],
-      "exclude": []
-    },
-    "discoba": {
-      "branch": "other-eukaryotes",
-      "group": "discoba",
-      "label": "Discoba",
-      "description": "Euglenids, kinetoplastids and related single-celled organisms.",
-      "include": [
-        2611352
-      ],
-      "exclude": []
-    },
-    "other-eukaryotes": {
-      "branch": "other-eukaryotes",
-      "group": "other-eukaryotes",
-      "label": "Other eukaryotes",
-      "description": "Red algae, amoebozoans, rhizarians and other eukaryotic lineages.",
-      "include": [
-        2759
-      ],
-      "exclude": [
-        33208,
-        33090,
-        4751,
-        33634,
-        33630,
-        2611352
-      ]
-    },
-    "hyphomicrobiales": {
-      "branch": "proteobacteria",
-      "group": "hyphomicrobiales",
-      "label": "Alpha / Hyphomicrobiales",
-      "description": "Includes root-nodule bacteria of legumes and other plant associates.",
-      "include": [
-        356
-      ],
-      "exclude": []
-    },
-    "other-alpha": {
-      "branch": "proteobacteria",
-      "group": "other-alpha",
-      "label": "Other Alphaproteobacteria",
-      "description": "Includes photosynthetic bacteria, vinegar bacteria and insect symbionts.",
-      "include": [
-        28211
-      ],
-      "exclude": [
-        356
-      ]
-    },
-    "enterobacterales": {
-      "branch": "proteobacteria",
-      "group": "enterobacterales",
-      "label": "Gamma / Enterobacterales",
-      "description": "Includes E. coli, other gut bacteria and plant-associated bacteria.",
-      "include": [
-        91347
-      ],
-      "exclude": []
-    },
-    "pseudomonadales": {
-      "branch": "proteobacteria",
-      "group": "pseudomonadales",
-      "label": "Gamma / Pseudomonadales",
-      "description": "Includes Pseudomonas species found in soil, water and plant roots.",
-      "include": [
-        72274
-      ],
-      "exclude": []
-    },
-    "vibrionales": {
-      "branch": "proteobacteria",
-      "group": "vibrionales",
-      "label": "Gamma / Vibrionales",
-      "description": "Aquatic bacteria including light-producing symbionts of marine animals.",
-      "include": [
-        135623
-      ],
-      "exclude": []
-    },
-    "alteromonadales": {
-      "branch": "proteobacteria",
-      "group": "alteromonadales",
-      "label": "Gamma / Alteromonadales",
-      "description": "Aquatic bacteria including Shewanella and many marine decomposers.",
-      "include": [
-        135622
-      ],
-      "exclude": []
-    },
-    "other-gamma": {
-      "branch": "proteobacteria",
-      "group": "other-gamma",
-      "label": "Other Gammaproteobacteria",
-      "description": "Includes leaf-associated bacteria, animal associates and marine microbes.",
-      "include": [
-        1236
-      ],
-      "exclude": [
-        91347,
-        72274,
-        135623,
-        135622
-      ]
-    },
-    "other-proteobacteria": {
-      "branch": "proteobacteria",
-      "group": "other-proteobacteria",
-      "label": "Other Proteobacteria",
-      "description": "Includes Betaproteobacteria and smaller related classes.",
-      "include": [
-        1224
-      ],
-      "exclude": [
-        28211,
-        1236
-      ]
-    },
-    "micrococcales": {
-      "branch": "actinobacteria",
-      "group": "micrococcales",
-      "label": "Micrococcales",
-      "description": "Includes environmental, skin-associated and cheese-ripening bacteria.",
-      "include": [
-        85006
-      ],
-      "exclude": []
-    },
-    "kitasatosporales": {
-      "branch": "actinobacteria",
-      "group": "kitasatosporales",
-      "label": "Kitasatosporales",
-      "description": "Includes Streptomyces, a large group of filamentous soil bacteria.",
-      "include": [
-        85011
-      ],
-      "exclude": []
-    },
-    "mycobacteriales": {
-      "branch": "actinobacteria",
-      "group": "mycobacteriales",
-      "label": "Mycobacteriales",
-      "description": "Includes corynebacteria, mycobacteria and relatives such as Gordonia.",
-      "include": [
-        85007
-      ],
-      "exclude": []
-    },
-    "other-actinobacteria": {
-      "branch": "actinobacteria",
-      "group": "other-actinobacteria",
-      "label": "Other Actinomycetota",
-      "description": "Includes gut bifidobacteria, skin bacteria and microbes of fermented foods.",
-      "include": [
-        201174
-      ],
-      "exclude": [
-        85006,
-        85011,
-        85007
-      ]
-    },
-    "caryophanales": {
-      "branch": "firmicutes",
-      "group": "caryophanales",
-      "label": "Caryophanales",
-      "description": "Includes Bacillus, staphylococci and their relatives.",
-      "include": [
-        1385
-      ],
-      "exclude": []
-    },
-    "lactic-acid-bacteria": {
-      "branch": "firmicutes",
-      "group": "lactic-acid-bacteria",
-      "label": "Lactobacillales",
-      "description": "Includes many cheese, yogurt and vegetable fermentation bacteria.",
-      "include": [
-        186826
-      ],
-      "exclude": []
-    },
-    "clostridia": {
-      "branch": "firmicutes",
-      "group": "clostridia",
-      "label": "Clostridia",
-      "description": "Includes gut and soil bacteria, many adapted to life without oxygen.",
-      "include": [
-        186801
-      ],
-      "exclude": []
-    },
-    "other-firmicutes": {
-      "branch": "firmicutes",
-      "group": "other-firmicutes",
-      "label": "Other Bacillota",
-      "description": "Includes Veillonella and other mouth, gut and environmental bacteria.",
-      "include": [
-        1239
-      ],
-      "exclude": [
-        1385,
-        186826,
-        186801
-      ]
-    },
-    "flavobacteriia": {
-      "branch": "bacteroidota",
-      "group": "flavobacteriia",
-      "label": "Flavobacteriia",
-      "description": "Includes aquatic bacteria that break down organic material or live with fish.",
-      "include": [
-        117743
-      ],
-      "exclude": []
-    },
-    "bacteroidia": {
-      "branch": "bacteroidota",
-      "group": "bacteroidia",
-      "label": "Bacteroidia",
-      "description": "Includes many gut bacteria that metabolize complex carbohydrates.",
-      "include": [
-        200643
-      ],
-      "exclude": []
-    },
-    "other-bacteroidota": {
-      "branch": "bacteroidota",
-      "group": "other-bacteroidota",
-      "label": "Other Bacteroidota",
-      "description": "Includes soil and freshwater groups such as Cytophagia and Sphingobacteriia.",
-      "include": [
-        976
-      ],
-      "exclude": [
-        117743,
-        200643
-      ]
-    },
-    "cyanobacteria": {
-      "branch": "other-bacteria",
-      "group": "cyanobacteria",
-      "label": "Cyanobacteria",
-      "description": "Photosynthetic bacteria, including freshwater and marine plankton.",
-      "include": [
-        1117
-      ],
-      "exclude": []
-    },
-    "thermodesulfobacteriota": {
-      "branch": "other-bacteria",
-      "group": "thermodesulfobacteriota",
-      "label": "Thermodesulfobacteriota",
-      "description": "Includes sediment bacteria involved in sulfur and iron cycling.",
-      "include": [
-        200940
-      ],
-      "exclude": []
-    },
-    "mycoplasmas": {
-      "branch": "other-bacteria",
-      "group": "mycoplasmas",
-      "label": "Mycoplasmatota",
-      "description": "Includes mycoplasmas and related bacteria with small genomes.",
-      "include": [
-        544448
-      ],
-      "exclude": []
-    },
-    "campylobacterota": {
-      "branch": "other-bacteria",
-      "group": "campylobacterota",
-      "label": "Campylobacterota",
-      "description": "Includes Helicobacter, Campylobacter and sulfur-cycling marine bacteria.",
-      "include": [
-        29547
-      ],
-      "exclude": []
-    },
-    "spirochetes": {
-      "branch": "other-bacteria",
-      "group": "spirochetes",
-      "label": "Spirochetes",
-      "description": "Spiral-shaped bacteria found in animals, soils and water.",
-      "include": [
-        203691
-      ],
-      "exclude": []
-    },
-    "other-bacteria": {
-      "branch": "other-bacteria",
-      "group": "other-bacteria",
-      "label": "Other bacteria",
-      "description": "Includes green sulfur bacteria, Deinococcus, myxobacteria and other phyla.",
-      "include": [
-        2
-      ],
-      "exclude": [
-        1224,
-        201174,
-        1239,
-        976,
-        1117,
-        200940,
-        544448,
-        29547,
-        203691
-      ]
-    },
-    "halobacteria": {
-      "branch": "archaea",
-      "group": "halobacteria",
-      "label": "Halobacteria",
-      "description": "Salt-loving archaea, including microbes of salt lakes and brines.",
-      "include": [
-        183963
-      ],
-      "exclude": []
-    },
-    "other-methanobacteriota": {
-      "branch": "archaea",
-      "group": "other-methanobacteriota",
-      "label": "Other Methanobacteriota",
-      "description": "Includes methane producers and heat-loving archaea.",
-      "include": [
-        28890
-      ],
-      "exclude": [
-        183963
-      ]
-    },
-    "other-archaea": {
-      "branch": "archaea",
-      "group": "other-archaea",
-      "label": "Other archaea",
-      "description": "Includes marine ammonia oxidizers, hot-spring archaea and symbionts.",
-      "include": [
-        2157
-      ],
-      "exclude": [
-        28890
-      ]
-    }
-  },
   "anchors": {
     "2": "Bacteria",
     "356": "Hyphomicrobiales",
@@ -4213,6 +2894,1325 @@
       "bacteroidota": "Bacteroidetes (Bacteroidota)",
       "other-bacteria": "Other bacteria",
       "archaea": "Archaea"
+    }
+  },
+  "branches": {
+    "mammals": {
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Mammals"
+      ],
+      "leads": [
+        9606,
+        10090
+      ]
+    },
+    "birds": {
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Birds"
+      ],
+      "leads": [
+        9031,
+        59729
+      ]
+    },
+    "fishes": {
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Fish"
+      ],
+      "leads": [
+        7955,
+        8030
+      ]
+    },
+    "amphibians-reptiles": {
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Vertebrates",
+        "Amphibians & non-avian reptiles"
+      ],
+      "leads": [
+        8364,
+        28377
+      ]
+    },
+    "arthropods": {
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Invertebrates",
+        "Arthropods"
+      ],
+      "leads": [
+        7227,
+        7460
+      ]
+    },
+    "other-invertebrates": {
+      "path": [
+        "Eukaryotes",
+        "Animals",
+        "Invertebrates",
+        "Other invertebrates"
+      ],
+      "leads": [
+        6239,
+        6100
+      ]
+    },
+    "green-algae": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Green algae"
+      ],
+      "leads": [
+        3055,
+        70448
+      ]
+    },
+    "bryophytes": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Mosses & relatives"
+      ],
+      "leads": [
+        3218,
+        3197
+      ]
+    },
+    "ferns-lycophytes": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Ferns & lycophytes"
+      ],
+      "leads": [
+        88036,
+        49495
+      ]
+    },
+    "gymnosperms": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Land plants",
+        "Gymnosperms"
+      ],
+      "leads": [
+        3329,
+        3352
+      ]
+    },
+    "monocots": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Flowering plants",
+        "Monocots"
+      ],
+      "leads": [
+        4577,
+        4530
+      ]
+    },
+    "rosids": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Flowering plants",
+        "Eudicots",
+        "Rosids"
+      ],
+      "leads": [
+        3702,
+        3847
+      ]
+    },
+    "asterids": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Flowering plants",
+        "Eudicots",
+        "Asterids"
+      ],
+      "leads": [
+        4081,
+        4097
+      ]
+    },
+    "other-eudicots": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Flowering plants",
+        "Eudicots",
+        "Other eudicots"
+      ],
+      "leads": [
+        3562,
+        3467
+      ]
+    },
+    "other-angiosperms": {
+      "path": [
+        "Eukaryotes",
+        "Green plants",
+        "Flowering plants",
+        "Other flowering plants"
+      ],
+      "leads": [
+        210225,
+        13333
+      ]
+    },
+    "fungi": {
+      "path": [
+        "Eukaryotes",
+        "Fungi"
+      ],
+      "leads": [
+        4932,
+        4896
+      ]
+    },
+    "other-eukaryotes": {
+      "path": [
+        "Eukaryotes",
+        "Other lineages"
+      ],
+      "leads": [
+        5911,
+        44689
+      ]
+    },
+    "proteobacteria": {
+      "path": [
+        "Bacteria",
+        "Proteobacteria (Pseudomonadota)"
+      ],
+      "leads": [
+        562,
+        303
+      ]
+    },
+    "actinobacteria": {
+      "path": [
+        "Bacteria",
+        "Actinobacteria (Actinomycetota)"
+      ],
+      "leads": [
+        1902,
+        1718
+      ]
+    },
+    "firmicutes": {
+      "path": [
+        "Bacteria",
+        "Firmicutes (Bacillota)"
+      ],
+      "leads": [
+        1423,
+        1358
+      ]
+    },
+    "bacteroidota": {
+      "path": [
+        "Bacteria",
+        "Bacteroidetes (Bacteroidota)"
+      ],
+      "leads": [
+        818,
+        986
+      ]
+    },
+    "other-bacteria": {
+      "path": [
+        "Bacteria",
+        "Other phyla"
+      ],
+      "leads": [
+        1148,
+        1299
+      ]
+    },
+    "archaea": {
+      "path": [
+        "Archaea"
+      ],
+      "leads": [
+        2246,
+        311400
+      ]
+    }
+  },
+  "groups": {
+    "primates-rodents": "Primates, rodents & relatives",
+    "ungulates-cetaceans": "Hoofed mammals & whales",
+    "carnivora": "Carnivorans",
+    "bats": "Bats",
+    "other-mammals": "Other mammals",
+    "fowl": "Landfowl & waterfowl",
+    "perching-birds": "Perching birds",
+    "other-birds": "Other birds",
+    "otomorpha": "Carp, catfish, herring & relatives",
+    "percomorphs": "Percomorph fish",
+    "salmon-relatives": "Salmon, trout, pike & relatives",
+    "other-ray-finned": "Other ray-finned fish",
+    "reptiles": "Non-avian reptiles",
+    "amphibians": "Amphibians",
+    "other-fishes": "Other fish",
+    "lepidoptera": "Butterflies & moths",
+    "diptera": "Flies & mosquitoes",
+    "hymenoptera": "Bees, wasps & ants",
+    "coleoptera": "Beetles",
+    "hemiptera": "True bugs & relatives",
+    "other-hexapods": "Other hexapods",
+    "crustaceans": "Crustaceans",
+    "other-arthropods": "Other arthropods",
+    "mollusks": "Mollusks",
+    "nematodes": "Roundworms",
+    "flatworms": "Flatworms",
+    "cnidarians": "Cnidarians",
+    "other-invertebrates": "Other invertebrates",
+    "grasses": "Monocots / Grasses",
+    "other-monocots": "Other monocots",
+    "legumes": "Rosids / Legumes",
+    "mustards": "Rosids / Mustard family",
+    "roses": "Rosids / Rose family",
+    "other-rosids": "Other rosids",
+    "nightshades": "Asterids / Nightshades",
+    "daisies": "Asterids / Daisy family",
+    "other-asterids": "Other asterids",
+    "remaining-flowering-plants": "Other flowering plant lineages",
+    "non-flowering-land-plants": "Non-flowering land plants",
+    "green-algae": "Green algae",
+    "budding-yeasts": "Ascomycetes / Budding yeasts",
+    "sordariomycetes": "Ascomycetes / Sordariomycetes",
+    "eurotiomycetes": "Ascomycetes / Eurotiomycetes",
+    "dothideomycetes": "Ascomycetes / Dothideomycetes",
+    "other-ascomycetes": "Other ascomycetes",
+    "agaricomycotina": "Basidiomycetes / Agaricomycotina",
+    "other-basidiomycetes": "Other basidiomycetes",
+    "other-fungi": "Other fungi",
+    "stramenopiles": "Stramenopiles",
+    "alveolates": "Alveolates",
+    "discoba": "Discoba",
+    "other-eukaryotes": "Other eukaryotes",
+    "hyphomicrobiales": "Alpha / Hyphomicrobiales",
+    "other-alpha": "Other Alphaproteobacteria",
+    "enterobacterales": "Gamma / Enterobacterales",
+    "pseudomonadales": "Gamma / Pseudomonadales",
+    "vibrionales": "Gamma / Vibrionales",
+    "alteromonadales": "Gamma / Alteromonadales",
+    "other-gamma": "Other Gammaproteobacteria",
+    "other-proteobacteria": "Other Proteobacteria",
+    "micrococcales": "Micrococcales",
+    "kitasatosporales": "Kitasatosporales",
+    "mycobacteriales": "Mycobacteriales",
+    "other-actinobacteria": "Other Actinomycetota",
+    "caryophanales": "Caryophanales",
+    "lactic-acid-bacteria": "Lactobacillales",
+    "clostridia": "Clostridia",
+    "other-firmicutes": "Other Bacillota",
+    "flavobacteriia": "Flavobacteriia",
+    "bacteroidia": "Bacteroidia",
+    "other-bacteroidota": "Other Bacteroidota",
+    "cyanobacteria": "Cyanobacteria",
+    "thermodesulfobacteriota": "Thermodesulfobacteriota",
+    "mycoplasmas": "Mycoplasmatota",
+    "campylobacterota": "Campylobacterota",
+    "spirochetes": "Spirochetes",
+    "other-bacteria": "Other bacteria",
+    "halobacteria": "Halobacteria",
+    "other-methanobacteriota": "Other Methanobacteriota",
+    "other-archaea": "Other archaea"
+  },
+  "units": {
+    "primates": {
+      "branch": "mammals",
+      "group": "primates-rodents",
+      "label": "Primates",
+      "description": "Apes, monkeys, lemurs, lorises and tarsiers.",
+      "include": [
+        9443
+      ],
+      "exclude": []
+    },
+    "glires": {
+      "branch": "mammals",
+      "group": "primates-rodents",
+      "label": "Rodents & rabbits",
+      "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
+      "include": [
+        314147
+      ],
+      "exclude": []
+    },
+    "tree-shrews-colugos": {
+      "branch": "mammals",
+      "group": "primates-rodents",
+      "label": "Tree shrews & colugos",
+      "description": "Two small mammal orders closely related to primates.",
+      "include": [
+        9392,
+        30656
+      ],
+      "exclude": []
+    },
+    "ungulates-cetaceans": {
+      "branch": "mammals",
+      "group": "ungulates-cetaceans",
+      "label": "Hoofed mammals & whales",
+      "description": "Includes cattle, pigs, horses, deer and their relatives, plus whales, dolphins and porpoises.",
+      "include": [
+        91561,
+        9787
+      ],
+      "exclude": []
+    },
+    "carnivora": {
+      "branch": "mammals",
+      "group": "carnivora",
+      "label": "Carnivorans",
+      "description": "The dog and cat families, bears, weasels, seals and relatives.",
+      "include": [
+        33554
+      ],
+      "exclude": []
+    },
+    "bats": {
+      "branch": "mammals",
+      "group": "bats",
+      "label": "Bats",
+      "description": "Fruit bats, insect-eating bats and their relatives.",
+      "include": [
+        9397
+      ],
+      "exclude": []
+    },
+    "other-mammals": {
+      "branch": "mammals",
+      "group": "other-mammals",
+      "label": "Other mammals",
+      "description": "Marsupials, egg-laying mammals and remaining placental lineages.",
+      "include": [
+        40674
+      ],
+      "exclude": [
+        314146,
+        91561,
+        9787,
+        33554,
+        9397
+      ]
+    },
+    "fowl": {
+      "branch": "birds",
+      "group": "fowl",
+      "label": "Landfowl & waterfowl",
+      "description": "Landfowl and waterfowl include many domesticated birds.",
+      "include": [
+        1549675
+      ],
+      "exclude": []
+    },
+    "perching-birds": {
+      "branch": "birds",
+      "group": "perching-birds",
+      "label": "Perching birds",
+      "description": "Songbirds and other perching birds.",
+      "include": [
+        9126
+      ],
+      "exclude": []
+    },
+    "other-birds": {
+      "branch": "birds",
+      "group": "other-birds",
+      "label": "Other birds",
+      "description": "Parrots, pigeons, birds of prey, seabirds and flightless birds.",
+      "include": [
+        8782
+      ],
+      "exclude": [
+        1549675,
+        9126
+      ]
+    },
+    "otomorpha": {
+      "branch": "fishes",
+      "group": "otomorpha",
+      "label": "Carp, catfish, herring & relatives",
+      "description": "Carp, minnows, catfish, tetras, herring and relatives.",
+      "include": [
+        186634
+      ],
+      "exclude": []
+    },
+    "percomorphs": {
+      "branch": "fishes",
+      "group": "percomorphs",
+      "label": "Percomorph fish",
+      "description": "Perch relatives span cichlids, killifish, tuna, seahorses and flatfish.",
+      "include": [
+        1489872
+      ],
+      "exclude": []
+    },
+    "salmon-relatives": {
+      "branch": "fishes",
+      "group": "salmon-relatives",
+      "label": "Salmon, trout, pike & relatives",
+      "description": "Salmonids, pikes and a few smaller fish lineages.",
+      "include": [
+        41705
+      ],
+      "exclude": []
+    },
+    "other-ray-finned": {
+      "branch": "fishes",
+      "group": "other-ray-finned",
+      "label": "Other ray-finned fish",
+      "description": "Includes cods, eels, sturgeons, gars and bonytongues.",
+      "include": [
+        7898
+      ],
+      "exclude": [
+        186634,
+        1489872,
+        41705
+      ]
+    },
+    "other-fishes": {
+      "branch": "fishes",
+      "group": "other-fishes",
+      "label": "Other fish",
+      "description": "Cartilaginous, jawless and lobe-finned fish.",
+      "include": [
+        7742
+      ],
+      "exclude": [
+        40674,
+        7898,
+        8457,
+        8292
+      ]
+    },
+    "amphibians": {
+      "branch": "amphibians-reptiles",
+      "group": "amphibians",
+      "label": "Amphibians",
+      "description": "Frogs, toads, salamanders and caecilians.",
+      "include": [
+        8292
+      ],
+      "exclude": []
+    },
+    "reptiles": {
+      "branch": "amphibians-reptiles",
+      "group": "reptiles",
+      "label": "Non-avian reptiles",
+      "description": "Lizards, snakes, turtles, crocodilians and tuatara.",
+      "include": [
+        8457
+      ],
+      "exclude": [
+        8782
+      ]
+    },
+    "lepidoptera": {
+      "branch": "arthropods",
+      "group": "lepidoptera",
+      "label": "Butterflies & moths",
+      "description": "Butterflies and moths, including silk producers and crop pests.",
+      "include": [
+        7088
+      ],
+      "exclude": []
+    },
+    "diptera": {
+      "branch": "arthropods",
+      "group": "diptera",
+      "label": "Flies & mosquitoes",
+      "description": "True flies, including fruit flies, mosquitoes and midges.",
+      "include": [
+        7147
+      ],
+      "exclude": []
+    },
+    "hymenoptera": {
+      "branch": "arthropods",
+      "group": "hymenoptera",
+      "label": "Bees, wasps & ants",
+      "description": "Bees, wasps, ants and sawflies.",
+      "include": [
+        7399
+      ],
+      "exclude": []
+    },
+    "coleoptera": {
+      "branch": "arthropods",
+      "group": "coleoptera",
+      "label": "Beetles",
+      "description": "Beetles and weevils.",
+      "include": [
+        7041
+      ],
+      "exclude": []
+    },
+    "hemiptera": {
+      "branch": "arthropods",
+      "group": "hemiptera",
+      "label": "True bugs & relatives",
+      "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
+      "include": [
+        7524
+      ],
+      "exclude": []
+    },
+    "other-hexapods": {
+      "branch": "arthropods",
+      "group": "other-hexapods",
+      "label": "Other hexapods",
+      "description": "Other insects and their six-legged relatives.",
+      "include": [
+        6960
+      ],
+      "exclude": [
+        7088,
+        7147,
+        7399,
+        7041,
+        7524
+      ]
+    },
+    "crustaceans": {
+      "branch": "arthropods",
+      "group": "crustaceans",
+      "label": "Crustaceans",
+      "description": "Aquatic and terrestrial crustaceans, from plankton to shellfish.",
+      "include": [
+        197562
+      ],
+      "exclude": [
+        6960
+      ]
+    },
+    "other-arthropods": {
+      "branch": "arthropods",
+      "group": "other-arthropods",
+      "label": "Other arthropods",
+      "description": "Arachnids, horseshoe crabs, centipedes and millipedes.",
+      "include": [
+        6656
+      ],
+      "exclude": [
+        197562
+      ]
+    },
+    "mollusks": {
+      "branch": "other-invertebrates",
+      "group": "mollusks",
+      "label": "Mollusks",
+      "description": "Bivalves, snails and cephalopods.",
+      "include": [
+        6447
+      ],
+      "exclude": []
+    },
+    "nematodes": {
+      "branch": "other-invertebrates",
+      "group": "nematodes",
+      "label": "Roundworms",
+      "description": "Roundworms, including soil models and plant-associated species.",
+      "include": [
+        6231
+      ],
+      "exclude": []
+    },
+    "flatworms": {
+      "branch": "other-invertebrates",
+      "group": "flatworms",
+      "label": "Flatworms",
+      "description": "Planarians and related flatworms, including flukes and tapeworms.",
+      "include": [
+        6157
+      ],
+      "exclude": []
+    },
+    "cnidarians": {
+      "branch": "other-invertebrates",
+      "group": "cnidarians",
+      "label": "Cnidarians",
+      "description": "Sea anemones, corals, hydras and jellyfish.",
+      "include": [
+        6073
+      ],
+      "exclude": []
+    },
+    "other-invertebrates": {
+      "branch": "other-invertebrates",
+      "group": "other-invertebrates",
+      "label": "Other invertebrates",
+      "description": "Includes sea urchins, segmented worms, sea squirts and sponges.",
+      "include": [
+        33208
+      ],
+      "exclude": [
+        7742,
+        6656,
+        6447,
+        6231,
+        6157,
+        6073
+      ]
+    },
+    "green-algae": {
+      "branch": "green-algae",
+      "group": "green-algae",
+      "label": "Green algae",
+      "description": "Green algal lineages outside land plants, from plankton to seaweeds.",
+      "include": [
+        33090
+      ],
+      "exclude": [
+        3193
+      ]
+    },
+    "bryophytes": {
+      "branch": "bryophytes",
+      "group": "non-flowering-land-plants",
+      "label": "Mosses & relatives",
+      "description": "Mosses, liverworts and hornworts.",
+      "include": [
+        3193
+      ],
+      "exclude": [
+        58023
+      ]
+    },
+    "ferns-lycophytes": {
+      "branch": "ferns-lycophytes",
+      "group": "non-flowering-land-plants",
+      "label": "Ferns & lycophytes",
+      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
+      "include": [
+        58023
+      ],
+      "exclude": [
+        58024
+      ]
+    },
+    "gymnosperms": {
+      "branch": "gymnosperms",
+      "group": "non-flowering-land-plants",
+      "label": "Gymnosperms",
+      "description": "Seed plants including conifers, ginkgo and cycads.",
+      "include": [
+        58024
+      ],
+      "exclude": [
+        3398
+      ]
+    },
+    "grasses": {
+      "branch": "monocots",
+      "group": "grasses",
+      "label": "Grasses",
+      "description": "The grass family includes cereals, cane, bamboo and pasture grasses.",
+      "include": [
+        4479
+      ],
+      "exclude": []
+    },
+    "other-monocots": {
+      "branch": "monocots",
+      "group": "other-monocots",
+      "label": "Other monocots",
+      "description": "Palms, bananas, orchids, lilies, onions and other monocots.",
+      "include": [
+        4447
+      ],
+      "exclude": [
+        4479
+      ]
+    },
+    "mustards": {
+      "branch": "rosids",
+      "group": "mustards",
+      "label": "Mustard family",
+      "description": "Mustards, cabbage crops and relatives of Arabidopsis.",
+      "include": [
+        3700
+      ],
+      "exclude": []
+    },
+    "legumes": {
+      "branch": "rosids",
+      "group": "legumes",
+      "label": "Legumes",
+      "description": "Peas, beans, lentils and forage legumes.",
+      "include": [
+        3803
+      ],
+      "exclude": []
+    },
+    "roses": {
+      "branch": "rosids",
+      "group": "roses",
+      "label": "Rose family",
+      "description": "The rose family includes many orchard and berry crops.",
+      "include": [
+        3745
+      ],
+      "exclude": []
+    },
+    "other-rosids": {
+      "branch": "rosids",
+      "group": "other-rosids",
+      "label": "Other rosids",
+      "description": "Includes grapes, citrus, cotton, oaks, poplars and cucurbits.",
+      "include": [
+        71275
+      ],
+      "exclude": [
+        3803,
+        3700,
+        3745
+      ]
+    },
+    "nightshades": {
+      "branch": "asterids",
+      "group": "nightshades",
+      "label": "Nightshades",
+      "description": "The tomato, potato, pepper and tobacco family.",
+      "include": [
+        4070
+      ],
+      "exclude": []
+    },
+    "daisies": {
+      "branch": "asterids",
+      "group": "daisies",
+      "label": "Daisy family",
+      "description": "Sunflowers, lettuces, thistles and other composites.",
+      "include": [
+        4210
+      ],
+      "exclude": []
+    },
+    "other-asterids": {
+      "branch": "asterids",
+      "group": "other-asterids",
+      "label": "Other asterids",
+      "description": "Includes coffee, olive, mint, carrot, blueberry and relatives.",
+      "include": [
+        71274
+      ],
+      "exclude": [
+        4070,
+        4210
+      ]
+    },
+    "other-eudicots": {
+      "branch": "other-eudicots",
+      "group": "remaining-flowering-plants",
+      "label": "Other eudicots",
+      "description": "Includes poppies, columbines, the beet family and lotus.",
+      "include": [
+        71240,
+        41768,
+        232378,
+        280577,
+        400839
+      ],
+      "exclude": [
+        71275,
+        71274
+      ]
+    },
+    "other-angiosperms": {
+      "branch": "other-angiosperms",
+      "group": "remaining-flowering-plants",
+      "label": "Other flowering plants",
+      "description": "Magnoliids, water lilies and other early flowering lineages.",
+      "include": [
+        3398
+      ],
+      "exclude": [
+        4447,
+        71240,
+        41768,
+        232378,
+        280577,
+        400839
+      ]
+    },
+    "budding-yeasts": {
+      "branch": "fungi",
+      "group": "budding-yeasts",
+      "label": "Ascomycetes / Budding yeasts",
+      "description": "Budding yeasts used in cell biology, food and fermentation.",
+      "include": [
+        147537
+      ],
+      "exclude": []
+    },
+    "sordariomycetes": {
+      "branch": "fungi",
+      "group": "sordariomycetes",
+      "label": "Ascomycetes / Sordariomycetes",
+      "description": "Filamentous fungi including bread molds and many crop-associated fungi.",
+      "include": [
+        147550
+      ],
+      "exclude": []
+    },
+    "eurotiomycetes": {
+      "branch": "fungi",
+      "group": "eurotiomycetes",
+      "label": "Ascomycetes / Eurotiomycetes",
+      "description": "Includes the Aspergillus and Penicillium molds.",
+      "include": [
+        147545
+      ],
+      "exclude": []
+    },
+    "dothideomycetes": {
+      "branch": "fungi",
+      "group": "dothideomycetes",
+      "label": "Ascomycetes / Dothideomycetes",
+      "description": "Includes leaf blotch, scab and other plant-associated fungi.",
+      "include": [
+        147541
+      ],
+      "exclude": []
+    },
+    "other-ascomycetes": {
+      "branch": "fungi",
+      "group": "other-ascomycetes",
+      "label": "Other ascomycetes",
+      "description": "Fission yeasts, truffles, morels and many lichen-forming fungi.",
+      "include": [
+        4890
+      ],
+      "exclude": [
+        147537,
+        147550,
+        147545,
+        147541
+      ]
+    },
+    "agaricomycotina": {
+      "branch": "fungi",
+      "group": "agaricomycotina",
+      "label": "Basidiomycetes / Agaricomycotina",
+      "description": "Many mushrooms, wood-decay fungi and related yeasts.",
+      "include": [
+        5302
+      ],
+      "exclude": []
+    },
+    "other-basidiomycetes": {
+      "branch": "fungi",
+      "group": "other-basidiomycetes",
+      "label": "Other basidiomycetes",
+      "description": "Rusts, smuts and red yeasts.",
+      "include": [
+        5204
+      ],
+      "exclude": [
+        5302
+      ]
+    },
+    "other-fungi": {
+      "branch": "fungi",
+      "group": "other-fungi",
+      "label": "Other fungi",
+      "description": "Includes pin molds, root symbionts, chytrids and microsporidia.",
+      "include": [
+        4751
+      ],
+      "exclude": [
+        4890,
+        5204
+      ]
+    },
+    "stramenopiles": {
+      "branch": "other-eukaryotes",
+      "group": "stramenopiles",
+      "label": "Stramenopiles",
+      "description": "Diatoms, brown seaweeds and oomycetes.",
+      "include": [
+        33634
+      ],
+      "exclude": []
+    },
+    "alveolates": {
+      "branch": "other-eukaryotes",
+      "group": "alveolates",
+      "label": "Alveolates",
+      "description": "Ciliates, dinoflagellates and apicomplexans.",
+      "include": [
+        33630
+      ],
+      "exclude": []
+    },
+    "discoba": {
+      "branch": "other-eukaryotes",
+      "group": "discoba",
+      "label": "Discoba",
+      "description": "Euglenids, kinetoplastids and related single-celled organisms.",
+      "include": [
+        2611352
+      ],
+      "exclude": []
+    },
+    "other-eukaryotes": {
+      "branch": "other-eukaryotes",
+      "group": "other-eukaryotes",
+      "label": "Other eukaryotes",
+      "description": "Red algae, amoebozoans, rhizarians and other eukaryotic lineages.",
+      "include": [
+        2759
+      ],
+      "exclude": [
+        33208,
+        33090,
+        4751,
+        33634,
+        33630,
+        2611352
+      ]
+    },
+    "hyphomicrobiales": {
+      "branch": "proteobacteria",
+      "group": "hyphomicrobiales",
+      "label": "Alpha / Hyphomicrobiales",
+      "description": "Includes root-nodule bacteria of legumes and other plant associates.",
+      "include": [
+        356
+      ],
+      "exclude": []
+    },
+    "other-alpha": {
+      "branch": "proteobacteria",
+      "group": "other-alpha",
+      "label": "Other Alphaproteobacteria",
+      "description": "Includes photosynthetic bacteria, vinegar bacteria and insect symbionts.",
+      "include": [
+        28211
+      ],
+      "exclude": [
+        356
+      ]
+    },
+    "enterobacterales": {
+      "branch": "proteobacteria",
+      "group": "enterobacterales",
+      "label": "Gamma / Enterobacterales",
+      "description": "Includes E. coli, other gut bacteria and plant-associated bacteria.",
+      "include": [
+        91347
+      ],
+      "exclude": []
+    },
+    "pseudomonadales": {
+      "branch": "proteobacteria",
+      "group": "pseudomonadales",
+      "label": "Gamma / Pseudomonadales",
+      "description": "Includes Pseudomonas species found in soil, water and plant roots.",
+      "include": [
+        72274
+      ],
+      "exclude": []
+    },
+    "vibrionales": {
+      "branch": "proteobacteria",
+      "group": "vibrionales",
+      "label": "Gamma / Vibrionales",
+      "description": "Aquatic bacteria including light-producing symbionts of marine animals.",
+      "include": [
+        135623
+      ],
+      "exclude": []
+    },
+    "alteromonadales": {
+      "branch": "proteobacteria",
+      "group": "alteromonadales",
+      "label": "Gamma / Alteromonadales",
+      "description": "Aquatic bacteria including Shewanella and many marine decomposers.",
+      "include": [
+        135622
+      ],
+      "exclude": []
+    },
+    "other-gamma": {
+      "branch": "proteobacteria",
+      "group": "other-gamma",
+      "label": "Other Gammaproteobacteria",
+      "description": "Includes leaf-associated bacteria, animal associates and marine microbes.",
+      "include": [
+        1236
+      ],
+      "exclude": [
+        91347,
+        72274,
+        135623,
+        135622
+      ]
+    },
+    "other-proteobacteria": {
+      "branch": "proteobacteria",
+      "group": "other-proteobacteria",
+      "label": "Other Proteobacteria",
+      "description": "Includes Betaproteobacteria and smaller related classes.",
+      "include": [
+        1224
+      ],
+      "exclude": [
+        28211,
+        1236
+      ]
+    },
+    "micrococcales": {
+      "branch": "actinobacteria",
+      "group": "micrococcales",
+      "label": "Micrococcales",
+      "description": "Includes environmental, skin-associated and cheese-ripening bacteria.",
+      "include": [
+        85006
+      ],
+      "exclude": []
+    },
+    "kitasatosporales": {
+      "branch": "actinobacteria",
+      "group": "kitasatosporales",
+      "label": "Kitasatosporales",
+      "description": "Includes Streptomyces, a large group of filamentous soil bacteria.",
+      "include": [
+        85011
+      ],
+      "exclude": []
+    },
+    "mycobacteriales": {
+      "branch": "actinobacteria",
+      "group": "mycobacteriales",
+      "label": "Mycobacteriales",
+      "description": "Includes corynebacteria, mycobacteria and relatives such as Gordonia.",
+      "include": [
+        85007
+      ],
+      "exclude": []
+    },
+    "other-actinobacteria": {
+      "branch": "actinobacteria",
+      "group": "other-actinobacteria",
+      "label": "Other Actinomycetota",
+      "description": "Includes gut bifidobacteria, skin bacteria and microbes of fermented foods.",
+      "include": [
+        201174
+      ],
+      "exclude": [
+        85006,
+        85011,
+        85007
+      ]
+    },
+    "caryophanales": {
+      "branch": "firmicutes",
+      "group": "caryophanales",
+      "label": "Caryophanales",
+      "description": "Includes Bacillus, staphylococci and their relatives.",
+      "include": [
+        1385
+      ],
+      "exclude": []
+    },
+    "lactic-acid-bacteria": {
+      "branch": "firmicutes",
+      "group": "lactic-acid-bacteria",
+      "label": "Lactobacillales",
+      "description": "Includes many cheese, yogurt and vegetable fermentation bacteria.",
+      "include": [
+        186826
+      ],
+      "exclude": []
+    },
+    "clostridia": {
+      "branch": "firmicutes",
+      "group": "clostridia",
+      "label": "Clostridia",
+      "description": "Includes gut and soil bacteria, many adapted to life without oxygen.",
+      "include": [
+        186801
+      ],
+      "exclude": []
+    },
+    "other-firmicutes": {
+      "branch": "firmicutes",
+      "group": "other-firmicutes",
+      "label": "Other Bacillota",
+      "description": "Includes Veillonella and other mouth, gut and environmental bacteria.",
+      "include": [
+        1239
+      ],
+      "exclude": [
+        1385,
+        186826,
+        186801
+      ]
+    },
+    "flavobacteriia": {
+      "branch": "bacteroidota",
+      "group": "flavobacteriia",
+      "label": "Flavobacteriia",
+      "description": "Includes aquatic bacteria that break down organic material or live with fish.",
+      "include": [
+        117743
+      ],
+      "exclude": []
+    },
+    "bacteroidia": {
+      "branch": "bacteroidota",
+      "group": "bacteroidia",
+      "label": "Bacteroidia",
+      "description": "Includes many gut bacteria that metabolize complex carbohydrates.",
+      "include": [
+        200643
+      ],
+      "exclude": []
+    },
+    "other-bacteroidota": {
+      "branch": "bacteroidota",
+      "group": "other-bacteroidota",
+      "label": "Other Bacteroidota",
+      "description": "Includes soil and freshwater groups such as Cytophagia and Sphingobacteriia.",
+      "include": [
+        976
+      ],
+      "exclude": [
+        117743,
+        200643
+      ]
+    },
+    "cyanobacteria": {
+      "branch": "other-bacteria",
+      "group": "cyanobacteria",
+      "label": "Cyanobacteria",
+      "description": "Photosynthetic bacteria, including freshwater and marine plankton.",
+      "include": [
+        1117
+      ],
+      "exclude": []
+    },
+    "thermodesulfobacteriota": {
+      "branch": "other-bacteria",
+      "group": "thermodesulfobacteriota",
+      "label": "Thermodesulfobacteriota",
+      "description": "Includes sediment bacteria involved in sulfur and iron cycling.",
+      "include": [
+        200940
+      ],
+      "exclude": []
+    },
+    "mycoplasmas": {
+      "branch": "other-bacteria",
+      "group": "mycoplasmas",
+      "label": "Mycoplasmatota",
+      "description": "Includes mycoplasmas and related bacteria with small genomes.",
+      "include": [
+        544448
+      ],
+      "exclude": []
+    },
+    "campylobacterota": {
+      "branch": "other-bacteria",
+      "group": "campylobacterota",
+      "label": "Campylobacterota",
+      "description": "Includes Helicobacter, Campylobacter and sulfur-cycling marine bacteria.",
+      "include": [
+        29547
+      ],
+      "exclude": []
+    },
+    "spirochetes": {
+      "branch": "other-bacteria",
+      "group": "spirochetes",
+      "label": "Spirochetes",
+      "description": "Spiral-shaped bacteria found in animals, soils and water.",
+      "include": [
+        203691
+      ],
+      "exclude": []
+    },
+    "other-bacteria": {
+      "branch": "other-bacteria",
+      "group": "other-bacteria",
+      "label": "Other bacteria",
+      "description": "Includes green sulfur bacteria, Deinococcus, myxobacteria and other phyla.",
+      "include": [
+        2
+      ],
+      "exclude": [
+        1224,
+        201174,
+        1239,
+        976,
+        1117,
+        200940,
+        544448,
+        29547,
+        203691
+      ]
+    },
+    "halobacteria": {
+      "branch": "archaea",
+      "group": "halobacteria",
+      "label": "Halobacteria",
+      "description": "Salt-loving archaea, including microbes of salt lakes and brines.",
+      "include": [
+        183963
+      ],
+      "exclude": []
+    },
+    "other-methanobacteriota": {
+      "branch": "archaea",
+      "group": "other-methanobacteriota",
+      "label": "Other Methanobacteriota",
+      "description": "Includes methane producers and heat-loving archaea.",
+      "include": [
+        28890
+      ],
+      "exclude": [
+        183963
+      ]
+    },
+    "other-archaea": {
+      "branch": "archaea",
+      "group": "other-archaea",
+      "label": "Other archaea",
+      "description": "Includes marine ammonia oxidizers, hot-spring archaea and symbionts.",
+      "include": [
+        2157
+      ],
+      "exclude": [
+        28890
+      ]
     }
   }
 }

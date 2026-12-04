@@ -20,10 +20,10 @@ def populate(d):
 class Residual(Audit):
     def __init__(self,d):
         super().__init__(d)
-        self.facts=json.loads((ROOT/'data/existing-benchmark-inspections.json').read_text())['residual']
+        self.facts=json.loads((ROOT/'data/support/research/catalog/existing-benchmark-inspections.json').read_text())['residual']
 
     def mrna(self):
-        repo='morrislab/mRNABench';rev='778d691ab91c51c03addeb9219229f2ec81d195c';local='research/artifacts/final-audit/existing-mrnabench'
+        repo='morrislab/mRNABench';rev='778d691ab91c51c03addeb9219229f2ec81d195c';local='data/support/local/archives/final-audit/existing-mrnabench'
         split=self.code('mrna-split-semantics',repo,rev,'mrna_bench/data_splitter/data_splitter.py',
             'Default ratios are 70/15/15. A first split separates 70% training from 30% validation/test; a second halves the latter, reusing the seed. Registered default means SklearnSplitter (unstratified train_test_split), not a preserved source split column. HomologySplitter groups mapped gene names; unmapped names are treated as individual rows. No predefined test column is read by these splitters.',1,100,local)
         probe=self.code('mrna-probe-semantics',repo,rev,'mrna_bench/linear_probe/linear_probe.py',
@@ -38,7 +38,7 @@ class Residual(Audit):
             spec={k:s[k] for k in ['repo','revision','file','sha256']}
             desc=f"Complete public processed file has {s['rows']:,} rows, {s['unique_sequences']:,} distinct exact sequence strings, sequence lengths {s['sequence_lengths'][0]}–{s['sequence_lengths'][1]} nt, and target columns {', '.join(s['targets'])}. CDS/splice columns supply optional input annotations; they are not output labels."
             eid=self.data('mrna-file-'+s['file'].replace('.','-'),spec,desc)
-            self.row('sources',self.row('evidence',eid)['source_id'])['local_path']='research/artifacts/final-audit/existing-residual/'+s['repo'].replace('/','--')+'/'+s['file']
+            self.row('sources',self.row('evidence',eid)['source_id'])['local_path']='data/support/local/archives/final-audit/existing-residual/'+s['repo'].replace('/','--')+'/'+s['file']
             for ds in s['dataset_names']:
                 tids=['mrna-mrl-hl-lbkwk-hl','mrna-mrl-hl-lbkwk-mrl'] if ds=='mrl-hl-lbkwk' else ['mrna-'+ds]
                 for tid in tids:
@@ -93,7 +93,7 @@ class Residual(Audit):
         repo='InstaDeepAI/plant-genomic-benchmark';rev='78ec8156c2ffb3e5475277fdb7eb603294224e53'
         loader=self.code('pgb-native-loader',repo,rev,'plant-genomic-benchmark.py',
             'The native loader declares 31 species/context configurations, reads FASTA header fields separated by | as labels, and preserves train/test plus validation where defined. Targets are binary, scalar regression, multi-label accessibility or multi-output expression. No genomic-position output axis is produced by this loader.',30,232,kind='repository-file')
-        src=self.row('sources','final-pgb-native-loader-source');src['url']=f'https://huggingface.co/datasets/{repo}/blob/{rev}/plant-genomic-benchmark.py';src['local_path']='research/artifacts/final-audit/existing-residual/InstaDeepAI--plant-genomic-benchmark/plant-genomic-benchmark.py';src['sha256']=self.facts['pgb_loader_sha256'];self.row('evidence',loader)['url']=src['url']+'#L30'
+        src=self.row('sources','final-pgb-native-loader-source');src['url']=f'https://huggingface.co/datasets/{repo}/blob/{rev}/plant-genomic-benchmark.py';src['local_path']='data/support/local/archives/final-audit/existing-residual/InstaDeepAI--plant-genomic-benchmark/plant-genomic-benchmark.py';src['sha256']=self.facts['pgb_loader_sha256'];self.row('evidence',loader)['url']=src['url']+'#L30'
         methods=self.ev('final-pgb-primary-methods','pgb-paper','Methods / Polyadenylation, splicing, lncRNA, promoter/terminator strength, chromatin and tissue expression; In silico mutagenesis',
             'PGB poly(A) windows are 400 nt with site at 301 and shifted ±1–50 nt negatives (2:1 negatives: positives), testing a sampled chromosome. Splicing uses 398 nt Arabidopsis windows with chr5 test. lncRNA/mRNA sequences under 6000 nt are length/GC matched, with chromosome holdout (wheat 1A/1B/1D). Reporter promoter/terminator strength uses 170 nt constructs in tobacco leaf/maize protoplast assays. Accessibility is ATAC-seq, labels based on central 200 bp overlap in 1000 bp context; whole species-specific chromosomes are held out. Expression uses log2(normalized count+1) and 6000 bp TSS-proximal windows, with BLAST gene-family group splits. Cassava PRO-seq enhancer test is chr 17 and validation chr9.')
         info={
@@ -112,7 +112,7 @@ class Residual(Audit):
             key='splicing-donor' if family=='splicing' and '_donor_' in s['file'] else 'splicing-acceptor' if family=='splicing' else family
             tid,rule=info[key];part=s['file'].rsplit('_',1)[1].removesuffix('.fa');config=s['file'].rsplit('_',1)[0];vid=tid+'-native-'+config.replace('/','-').replace('_','-')
             url=f'https://huggingface.co/datasets/{repo}/blob/{rev}/{s["file"]}';sid='final-pgb-file-'+s['file'].replace('/','-')
-            self.put('sources',dict(id=sid,title='PGB native '+s['file'],kind='dataset-file',url=url,version=rev,retrieved=DATE,sha256=s['sha256'],local_path='research/artifacts/final-audit/existing-residual/'+repo.replace('/','--')+'/'+s['file'],availability='available',notes='Complete FASTA file scanned; header target vectors and sequence strings inspected.'))
+            self.put('sources',dict(id=sid,title='PGB native '+s['file'],kind='dataset-file',url=url,version=rev,retrieved=DATE,sha256=s['sha256'],local_path='data/support/local/archives/final-audit/existing-residual/'+repo.replace('/','--')+'/'+s['file'],availability='available',notes='Complete FASTA file scanned; header target vectors and sequence strings inspected.'))
             statement=f"Complete native file has {s['rows']:,} rows, {s['unique_sequences']:,} exact unique sequence strings and {s['target_width']} scalar target values per example. Sequence-length frequencies: {json.dumps(s['lengths'])}."
             if s['header_chromosomes']:statement+=' Header chromosomes: '+', '.join(s['header_chromosomes'])+'.'
             eid=self.ev('final-pgb-scan-'+s['file'].replace('/','-'),sid,'Complete FASTA headers, labels and sequence scan',statement,'data');bytask.setdefault(tid,[]).append(eid)
@@ -166,7 +166,7 @@ class Residual(Audit):
         self.family('mage','Full Appendix D.2 personal-sequence baseline, donor/region holdouts and genotype-shuffle controls reviewed.',[mage],self.row('tasks','mage-expression')['limitations'])
 
     def deepstarr(self):
-        facts=self.facts['deepstarr'];base='research/artifacts/final-audit/existing-deepstarr'
+        facts=self.facts['deepstarr'];base='data/support/local/archives/final-audit/existing-deepstarr'
         self.put('sources',dict(id='final-deepstarr-zenodo-source',title='DeepSTARR original manuscript data',kind='dataset-release',url='https://zenodo.org/records/5502060',version='Zenodo 5502060 / 2021-09-20',retrieved=DATE,sha256=self.facts['deepstarr_metadata_sha256'],local_path=base+'/zenodo.json',availability='available',notes='Complete original six FASTA/activity files downloaded and compared with pinned GenerTeam re-release.'))
         eid=self.ev('final-deepstarr-native-inspection','final-deepstarr-zenodo-source','All six original FASTA/activity files and three pinned GenerTeam Parquets',
             'Original data contain 402296 train, 40570 validation and 41186 test rows; all are 249 nt and reverse complements are included explicitly (one row per strand). Every GenerTeam HF sequence/ID matches its original split rowwise; all six activity columns agree to floating-point parsing precision. Validation is first chr2R half (starts 4329–10573201), test second half (10574436–21146201); train excludes chr2R. GenerTeam generic label equals [Dev_log2_enrichment_scaled, Hk_log2_enrichment_scaled], while original raw log2-enrichment and quantile-normalized columns remain available. GenBench’s loader explicitly uses raw log2-enrichment.', 'data')
@@ -206,7 +206,7 @@ class Residual(Audit):
                 eid='final-mrna-file-'+s['file'].replace('.','-')
                 self.count(tid,s['gene_rows_mapped_to_homology'][species],'transcript rows with gene in supplied HomoloGene map','source mapping coverage',eid,suffix='homology-map-coverage',qualifier='Measured exact gene-name membership in the primary distributed map; unmapped genes are split individually. This is not an all-pairs sequence similarity audit.')
         # Original source data remain useful even when BEND-specific derivatives are absent.
-        sid='final-mage-original-source';path='research/artifacts/final-audit/existing-scalars/mage.xml'
+        sid='final-mage-original-source';path='data/support/local/archives/final-audit/existing-scalars/mage.xml'
         self.put('sources',dict(id=sid,title='Sources of gene expression variation in a globally diverse human cohort',kind='paper',url='https://doi.org/10.1038/s41586-024-07708-2',version='Nature2024',retrieved=DATE,sha256=self.facts['mage_xml_sha256'],local_path=path,availability='available',notes='Full primary XML, data availability and released archive metadata inspected.'))
         eid=self.ev('final-mage-upstream-availability',sid,'Data availability; Zenodo 10535719 file inventory','Original MAGE releases RNA-seq for 731 individuals, processed expression/QTL data on Zenodo 10535719, and public 1KGP phased genome resources. The data archive is 59,477,326,151 bytes. These are upstream source data, not the BEND-specific 729-person/557-gene matrix or fixed split indices.','paper')
         self.put('papers',dict(id='mage-original',title='Sources of gene expression variation in a globally diverse human cohort',source_id=sid,year=2024,status='peer-reviewed',scope='dataset',doi='10.1038/s41586-024-07708-2',publication_date=None,notes='Original MAGE dataset source; BEND-specific derived cohort remains distinct.'))
@@ -248,7 +248,7 @@ class Residual(Audit):
         for fact in self.facts['promoterai']:
             ds=fact['dataset'];tid=task_ids[ds];file=fact['file'];sid='final-promoterai-'+ds+'-file'
             url=f'https://github.com/{repo}/blob/{rev}/{file}'
-            self.put('sources',dict(id=sid,title='Official PromoterAI '+ds+' evaluation variants',kind='dataset-file',url=url,version=rev,retrieved=DATE,sha256=fact['sha256'],local_path='research/artifacts/final-audit/existing-promoterai/'+file,availability='available',notes='Complete official variant/label table scanned; no model score/weight licensing gate is needed to read these TSVs.'))
+            self.put('sources',dict(id=sid,title='Official PromoterAI '+ds+' evaluation variants',kind='dataset-file',url=url,version=rev,retrieved=DATE,sha256=fact['sha256'],local_path='data/support/local/archives/final-audit/existing-promoterai/'+file,availability='available',notes='Complete official variant/label table scanned; no model score/weight licensing gate is needed to read these TSVs.'))
             eid=self.ev('final-promoterai-'+ds+'-inspection',sid,'Complete released TSV scan: variant coordinates, gene, strand and consequence',
                 f"Official table has {fact['rows']:,} rows with consequence labels {json.dumps(fact['labels'])}; {fact['unique_variant_rows']:,} unique chromosome/position/ref/alt tuples. Rows retain gene/strand context, so repeated genomic SNVs are not silently deduplicated. No train/validation/test column is present. Total matches CENO Table S5, but matching historical CENO filtered rows and binary label mapping is not independently established.",'data')
             vid=tid+'-promoterai-native';self.put('variants',dict(id=vid,task_id=tid,name='Official PromoterAI '+ds+' source categories',dataset_revision=rev,context='Human promoter variant manifest with under/over/none consequences; not a sequence-to-expression dense output.',input_length='Genomic SNV coordinates; CENO uses matched 8k ref/alternate context.',target_count=3,target_unit='native consequence categories',notes='Native raw source categories and counts are measured; the CENO-specific binary comparison is not defined by this three-category file alone.',evidence_id=eid))
@@ -332,7 +332,7 @@ class Residual(Audit):
             'Exact CENO historical scored manifests are not in the inspected code release. Public upstream label files are directly linked; unsupported binary reductions, source-label recipes and frozen prompt/cohort identities are explicit limitations rather than inferred facts.')
 
     def haplotypes(self):
-        repo='machinelearninglifescience/BEND2';rev='3ab8ae98109a1f37e1ea5091cff1006eead7ebbf';base='research/artifacts/final-audit/existing-bend2'
+        repo='machinelearninglifescience/BEND2';rev='3ab8ae98109a1f37e1ea5091cff1006eead7ebbf';base='data/support/local/archives/final-audit/existing-bend2'
         inventory=self.code('bend2-haplotype-inventory',repo,rev,'src/bend2/assets.json',
             'The complete packaged asset manifest includes prior,Atlas,Siraj,GTEx,OpenSplice and hg38 resources. It contains no natural-haplotype 512 SNP cohort, carrier sample IDs, phased variant subset, retained carrier sequence file or per-site prediction table. The task registry separately lists eight public tasks; natural-haplotype paper Appendix B.3 is not one of those executable tasks.',1,184,base)
         paper=self.ev('final-bend-haplotype-methods','bend-paper','Appendix B.3; Figure 9',

@@ -14,7 +14,7 @@ REV='6856bba48bd0b212fb10919bdafc34795338e154'
 def populate(d):
     c=Catalogue(d)
     c.source('evo1-paper','Evo 1: complete Science article and methods',PDF,
-        version='Science 386 eado9336, 2024-11-15',path='research/artifacts/final-audit/evo1-main.pdf',
+        version='Science 386 eado9336, 2024-11-15',path='data/support/local/archives/final-audit/evo1-main.pdf',
         notes='22-page author-hosted version of record. The cover precedes the 21 article pages; PDF page anchors account for it.')
     c.put('papers',dict(id='evo1',title='Sequence modeling and design from molecular to genome scale with Evo',
         year=2024,publication_date='2024-11-15',doi='10.1126/science.ado9336',source_id='evo1-paper',
@@ -48,10 +48,10 @@ def populate(d):
         c.put('model_properties',dict(id='evo1-'+slug,model_id='evo1',category=category,name=name,variant=None,value=value,status='reported / source-audited',evidence_id=eid,notes=None))
     code_url=f'https://github.com/evo-design/evo/blob/{REV}/evo/scoring.py'
     c.source('evo1-score-code','Evo 1 sequence scoring implementation',code_url,'repository-file',REV,
-        'research/artifacts/final-audit/evo1/evo/scoring.py')
+        'data/support/local/archives/final-audit/evo1/evo/scoring.py')
     score=c.evidence('evo1-score-code-review','evo1-score-code','prepare_batch and score_sequences, lines 9–98',
         'Prepends tokenizer.eod_id, removes padding and allows mean/sum loglikelihood reduction. This generic release code is not the released filtered assay table or a full reproduction of each paper protocol.','code',code_url+'#L9-L98')
-    c.source('evo1-release-readme','Evo releases and inference correction',f'https://github.com/evo-design/evo/blob/{REV}/README.md','repository-file',REV,'research/artifacts/final-audit/evo1/README.md')
+    c.source('evo1-release-readme','Evo releases and inference correction',f'https://github.com/evo-design/evo/blob/{REV}/README.md','repository-file',REV,'data/support/local/archives/final-audit/evo1/README.md')
     release=c.evidence('evo1-release-review','evo1-release-readme','Checkpoint table and News: 2024-12-17',
         'README distinguishes original Evo 1 checkpoints from Evo 1.5 and later phage work, and documents the Nov 15–Dec 16, 2024 inference bug fixed in release 0.3.','documentation')
     c.get('model_properties','evo1-release')['evidence_id']=release
@@ -147,4 +147,4 @@ def populate(d):
 
 
 if __name__=='__main__':
-    p=ROOT/'data/catalogue.json';p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')
+    p=ROOT/'data/support/cache/catalogue.json';p.write_text(json.dumps(populate(json.loads(p.read_text())),ensure_ascii=False,indent=2)+'\n')

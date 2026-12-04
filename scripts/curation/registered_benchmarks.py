@@ -4,9 +4,9 @@ import copy
 import json
 
 ROOT = Path(__file__).resolve().parents[2]
-ART = ROOT / 'research/artifacts/final-audit'
+ART = ROOT / 'data/support/local/archives/final-audit'
 # Compact, committed artifact measurements allow repeatable curation without raw GB files.
-INSPECTIONS = json.loads((ROOT / 'data/registered-benchmark-inspections.json').read_text())
+INSPECTIONS = json.loads((ROOT / 'data/support/research/catalog/registered-benchmark-inspections.json').read_text())
 DATE = '2026-11-27'
 REVISIONS = {
     'lrb': ('InstaDeepAI/genomics-long-range-benchmark', 'b56f68ee30c01daf8f80a8d0b8a47f84199de08e'),
@@ -237,7 +237,7 @@ def populate(d):
         url=f'https://huggingface.co/datasets/metagene-ai/{dataset}/blob/{rev}/{file}'
         sid='final-gene-data-'+dataset+'-'+file.replace('/','-').replace('.parquet','')
         put('sources',dict(id=sid,title='Gene-MTEB released '+dataset+'/'+file,kind='dataset-file',url=url,
-            version=rev,retrieved=DATE,sha256=st['sha256'],local_path='research/artifacts/final-audit/'+st['file'],
+            version=rev,retrieved=DATE,sha256=st['sha256'],local_path='data/support/local/archives/final-audit/'+st['file'],
             availability='available',notes='Complete Parquet read: row counts, sequence lengths and label columns scanned. No biological-label or donor identity certification.'))
         summary={k:v for k,v in st.items() if k not in ['sha256','file','virus_name','organism']}
         eid=evidence(sid+'-inspection',sid,'Complete released Parquet scan',json.dumps(summary,ensure_ascii=False),basis='data')
@@ -419,7 +419,7 @@ def populate(d):
     lurl='https://zenodo.org/records/19236553'
     put('sources',dict(id=lsid,title='LAMBDA fixed Zenodo dataset record 19236553',kind='dataset-file',url=lurl,
         version='10.5281/zenodo.19236553; '+lfile['checksum'],retrieved=DATE,sha256=lfile['sha256'],
-        local_path='research/artifacts/final-audit/registered-lambda-data.tar.gz',availability='available',
+        local_path='data/support/local/archives/final-audit/registered-lambda-data.tar.gz',availability='available',
         notes='Complete 1,006,852,286-byte archive downloaded. All 266 CSV files scanned; sequence lengths, row counts and labels measured. Archive paths differ from current README examples.'))
     lae=evidence('final-lambda-archive-scan',lsid,'All 266 CSV members of LAMBDA.tar.gz',
         'Main segment rows: 2 kb train 54,659/dev 7,100/test 6,827; 4 kb 54,658/7,100/6,827; 8 kb 51,624/6,689/6,453. Bacterial CDS controls 5,000/3,000/2,000 rows for 2/4/8 kb settings, with measured lengths 501–1,998, 1,002–3,993, 2,001–7,767 bp. Phage window controls 36,176/17,891/8,774 rows. PHROG-annotated 2 kb fragments: 64,237 rows, lengths 1–2,000 bp. Genome-wide folders have 82/81/81 CSV files but 80 distinct assembly/accession filename identifiers at each setting; duplicate variants must not become extra genomes.',basis='data')
@@ -491,7 +491,7 @@ def populate(d):
     gbssha=INSPECTIONS['genbench_splice']['sha256']
     put('sources',dict(id='final-genbench-splice-data',title='GenBench linked splicing_prediction.zip',kind='dataset-file',url=gbsurl,
         version='Google Drive file ID; retrieved 2026-11-27; byte SHA-256 recorded',retrieved=DATE,sha256=gbssha,
-        local_path='research/artifacts/final-audit/registered-genbench-splicing.zip',availability='available',
+        local_path='data/support/local/archives/final-audit/registered-genbench-splicing.zip',availability='available',
         notes='Complete 299,209,797-byte ZIP inspected; all 149 sequence/target shard pairs scanned. No genomic coordinates are included in the text shards.'))
     gbse=evidence('final-genbench-splice-scan','final-genbench-splice-data','Complete train/test text shard scan and bundled split scripts',
         '133 training shards contain 162,706 sequence/target pairs; 16 test shards contain 16,505 pairs. Every sequence is 15,000 bp; every target line is 5,000 space-separated labels from 0/1/2. Bundled splitter removes floor(10% of training rows)=16,270 validation rows at seed 42, leaving 146,436 training rows. Current repository loader still aliases validation to test. ZIP contains text shards and conversion/split scripts, not final NPY arrays.',basis='data')
@@ -559,7 +559,7 @@ def populate(d):
     cagestats=INSPECTIONS['lrb_cage']
     cagemeta='https://huggingface.co/datasets/'+REVISIONS['lrb'][0]+'/tree/'+REVISIONS['lrb'][1]+'/cage_prediction/targets_subset'
     put('sources',dict(id='final-lrb-cage-tensors',title='LRB complete fifty-track CAGE target tensors',kind='dataset-file',url=cagemeta,
-        version=REVISIONS['lrb'][1],retrieved=DATE,sha256=None,local_path='research/artifacts/final-audit/registered-lrb/cage_prediction/targets_subset',
+        version=REVISIONS['lrb'][1],retrieved=DATE,sha256=None,local_path='data/support/local/archives/final-audit/registered-lrb/cage_prediction/targets_subset',
         availability='available',notes='All 39 NPZ files downloaded and every 38,008 target array scanned; individual byte hashes retained in the source audit manifest.'))
     cagetensor_e=evidence('final-lrb-cage-tensor-scan','final-lrb-cage-tensors','All 39 NPZ files/38,008 array scan and coordinate-key reconciliation',
         'Every target array has shape (1, 896, 50) and dtype float32. All values are finite and nonnegative, observed range 0–456.5. There are 33,891 training/2,195 validation/1,922 test arrays, and all coordinate-row target keys match exactly with no missing/extra arrays. Stored labels are quantitative profiles, not binary promoter labels or pre-log1p targets.',basis='data')

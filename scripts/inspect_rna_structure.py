@@ -127,5 +127,5 @@ def inspect(directory):
 
 if __name__ == '__main__':
     result=inspect(sys.argv[1])
-    (ROOT/'data/rna-structure-inspections.json').write_text(json.dumps(result, indent=2)+'\n')
+    (ROOT/'data/support/research/catalog/rna-structure-inspections.json').write_text(json.dumps(result, indent=2)+'\n')
     print('Inspected BEACON CSVs and AIDO sequence/split metadata; no tensor archive downloaded.')

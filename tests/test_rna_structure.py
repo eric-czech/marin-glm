@@ -13,8 +13,8 @@ from rna_structure_review import curate, POLICY_TABLES
 class RNAStructureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.d=json.loads((ROOT/'data/site-data.json').read_text())
-        cls.receipt=json.loads((ROOT/'data/rna-structure-inspections.json').read_text())
+        cls.d=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
+        cls.receipt=json.loads((ROOT/'data/support/research/catalog/rna-structure-inspections.json').read_text())
 
     def test_structural_inputs_populate_both_catalogue_tasks_without_policy_selection(self):
         tasks={t['id']:t for t in self.d['coverage']['tasks']}
@@ -63,7 +63,7 @@ class RNAStructureTests(unittest.TestCase):
             self.assertTrue(any(r['kind']=='evaluation-code' and r['host']=='github'for r in linked))
 
     def test_import_is_idempotent_and_cannot_reselect_policy(self):
-        d=json.loads((ROOT/'data/catalogue.json').read_text())
+        d=json.loads((ROOT/'data/support/cache/catalogue.json').read_text())
         reviewed=curate(copy.deepcopy(d))
         self.assertEqual(reviewed,d)
         for table in POLICY_TABLES:self.assertEqual(reviewed[table],d[table])

@@ -39,7 +39,7 @@ def curate(d):
     transcript_ev=c.evidence('rna-column-traitgym-transcripts','src-mrna-vep-traitgym-complex-data',
         '_generate_dataset_from_scratch; _generate_sequence_context; _convert_zero_shot_to_lp',
         'The mRNABench TraitGym adapter restricts variants to 5′/3′ UTRs but supplies assembled reference/variant transcript sequences and CDS/splice input annotations. This is UTR-target evaluation in mature-transcript context; it is distinct from the genomic-window TraitGym protocols.',basis='code')
-    inspection=json.loads((ROOT/'data/rna-column-inspections.json').read_text())
+    inspection=json.loads((ROOT/'data/support/research/catalog/rna-column-inspections.json').read_text())
     input_evidence={}
     for f in inspection['files']:
         assert all(f[k]==f['rows'] for k in ['cds_length_matches','splice_length_matches',
@@ -47,7 +47,7 @@ def curate(d):
         eid='rna-column-input-'+f['file'].replace('.parquet','')
         sid=eid+'-source'
         url=f'https://huggingface.co/datasets/{f["repo"]}/blob/{f["revision"]}/{f["file"]}'
-        c.source(sid,'mRNABench transcript input annotations: '+f['file'],url,'inspection',f['revision'],'data/rna-column-inspections.json')
+        c.source(sid,'mRNABench transcript input annotations: '+f['file'],url,'inspection',f['revision'],'data/support/research/catalog/rna-column-inspections.json')
         c.evidence(eid,sid,'Complete pinned sequence/cds/splice/transcript_id columns',
             f'All {f["rows"]:,} released rows have transcript IDs, CDS and splice annotations, with both input-track lengths equal to sequence length. The target remains UTR-specific; transcript context and auxiliary annotations are supplied inputs, not gene/splice reconstruction outputs.',basis='data')
         for slug in f['dataset_names']:input_evidence['mrna-'+slug]=eid
@@ -103,6 +103,6 @@ def curate(d):
 
 
 if __name__=='__main__':
-    path=ROOT/'data/catalogue.json'
+    path=ROOT/'data/support/cache/catalogue.json'
     path.write_text(json.dumps(curate(json.loads(path.read_text())),ensure_ascii=False,indent=2)+'\n')
     print('Updated 22 shared columns and reviewed RNA input assignments; policy choices preserved.')

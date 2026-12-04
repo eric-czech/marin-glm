@@ -16,8 +16,8 @@ def selected_tasks(d):
 class MicrobialPolicy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.d=json.loads((ROOT/'data/site-data.json').read_text())
-        cls.inspection=json.loads((ROOT/'data/microbial-public-eval-inspections.json').read_text())
+        cls.d=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
+        cls.inspection=json.loads((ROOT/'data/support/research/catalog/microbial-public-eval-inspections.json').read_text())
         cls.protocols={p['id']:p for p in cls.d['protocols']}
 
     def test_reviewed_microbial_targets_remain_catalogued_outside_current_policy(self):

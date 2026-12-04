@@ -9,7 +9,7 @@ import csv
 import json
 ROOT=Path(__file__).resolve().parents[1]
 config='katarinagresova_Genomic_Benchmarks_human_enhancers_ensembl'
-root=ROOT/'research/artifacts/audit-followup/geneb/tasks'/config
+root=ROOT/'data/support/local/archives/audit-followup/geneb/tasks'/config
 maps={};row_counts={}
 for split in ['train','test']:
     labels=collections.defaultdict(set);rows=collections.Counter()
@@ -29,6 +29,6 @@ audit=dict(method='Complete same pinned train/test CSVs, exact case-sensitive st
     shared_strings_with_single_conflicting_labels=sum(len(maps['train'][s])==len(maps['test'][s])==1 and maps['train'][s]!=maps['test'][s] for s in shared),
     train_rows_with_shared_string=sum(row_counts['train'][s] for s in shared),
     test_rows_with_shared_string=sum(row_counts['test'][s] for s in shared))
-p=ROOT/'data/split-inspections.json';d=json.loads(p.read_text());d['cases']['selected-'+config]['sequence_length_audit']=audit
+p=ROOT/'data/support/research/splits/split-inspections.json';d=json.loads(p.read_text());d['cases']['selected-'+config]['sequence_length_audit']=audit
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(audit,indent=2))

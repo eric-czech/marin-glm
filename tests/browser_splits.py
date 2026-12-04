@@ -5,7 +5,7 @@ import io
 import json
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
-D=json.loads((ROOT/'data/site-data.json').read_text());C={r['id']:r for r in D['split_comparisons']};P={r['id']:r for r in D['split_partitions']}
+D=json.loads((ROOT/'data/support/cache/site-data.json').read_text());C={r['id']:r for r in D['split_comparisons']};P={r['id']:r for r in D['split_partitions']}
 with sync_playwright() as p:
     b=p.chromium.launch();page=b.new_page(viewport={'width':1600,'height':1200});errors=[];network=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

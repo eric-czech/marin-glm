@@ -252,7 +252,7 @@ def populate(data):
             values=json.loads(row['value_json'])
             values[0]['note']='Original Evo1/Evo2 paper or release use takes priority in shape assignment. Original-paper use and later benchmark participation remain separate source associations.'
             row['value_json']=json.dumps(values,ensure_ascii=False)
-    path=ROOT/'data/rna-reference-review.json'
+    path=ROOT/'data/support/research/catalog/rna-reference-review.json'
     report=json.loads(path.read_text())
     report.update(reviewed=DATE,decisions=decisions)
     path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')

@@ -13,14 +13,14 @@ GENER='6c682a709c8bc801e942a8c410dca165d8f4c199'
 GENER_CODE='29a93db37ec8b9a44e41502de5dbb4e5cf630830'
 BAC_CODE='64b7d45823b2ff2ef88458e3aa235caa461a12aa'
 LABELS='84c24cb24c19fb795fa0be96fa68cbaf4a19e3f0'
-INSPECTION='data/microbial-public-eval-inspections.json'
+INSPECTION='data/support/research/catalog/microbial-public-eval-inspections.json'
 PROMOTER='genosm-promoter'
 TRAITS=['genosm-phenotype-'+x for x in ['gram','anaerobe','motile','spores','hemolysis']]
 
 
 def curate(d):
     c=Catalogue(d);inspection=json.loads((ROOT/INSPECTION).read_text())
-    taxonomy=json.loads((ROOT/'data/taxonomy-inspections.json').read_text())
+    taxonomy=json.loads((ROOT/'data/support/research/catalog/taxonomy-inspections.json').read_text())
 
     def evidence(id,title,url,locator,statement,basis='data',version=None):
         sid=id+'-source';c.source(sid,title,url,'inspection' if basis=='data' else 'code' if basis=='code' else 'documentation',version,INSPECTION if basis=='data' else None)
@@ -275,13 +275,13 @@ def curate(d):
 
     for s in d['sources']:
         if s['id'].startswith('microbial-policy-'):s['retrieved']=DATE
-        if s['local_path']=='data/taxonomy-inspections.json':s['sha256']=hashlib.sha256((ROOT/'data/taxonomy-inspections.json').read_bytes()).hexdigest()
+        if s['local_path']=='data/support/research/catalog/taxonomy-inspections.json':s['sha256']=hashlib.sha256((ROOT/'data/support/research/catalog/taxonomy-inspections.json').read_bytes()).hexdigest()
     for e in d['evidence']:
         if e['id'].startswith('microbial-policy-'):e['inspected']=DATE
     return organism_views(d)
 
 
 if __name__=='__main__':
-    file=ROOT/'data/catalogue.json';data=curate(json.loads(file.read_text()))
+    file=ROOT/'data/support/cache/catalogue.json';data=curate(json.loads(file.read_text()))
     file.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
     print('Selected public microbial targets; Genos-m collection remains unselected.')

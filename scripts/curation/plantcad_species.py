@@ -18,16 +18,16 @@ LEAF = ['plantcad2-ft-cross_species_leaf_on_off_expression',
 MAX = 'plantcad2-ft-maximum-expression'
 CONSERVATION = ['plantcad2-conservation_within_poaceae_non_tis',
                 'plantcad2-conservation_within_poaceae_tis']
-MANIFEST = 'data/plantcad-organism-inspections.json'
+MANIFEST = 'data/support/research/catalog/plantcad-organism-inspections.json'
 
 
 def curate(d):
     c = Catalogue(d)
-    taxonomy = json.loads((ROOT/'data/taxonomy-inspections.json').read_text())
+    taxonomy = json.loads((ROOT/'data/support/research/catalog/taxonomy-inspections.json').read_text())
     inspection = json.loads((ROOT/MANIFEST).read_text())
     rows = inspection['mlm_species']
     assert len(rows) == inspection['cross_check']['rows_matched'] == 65
-    paper_cache = ROOT/'research/papers/plantcad2-supp-tables.json'
+    paper_cache = ROOT/'data/support/cache/papers/plantcad2-supp-tables.json'
     if paper_cache.is_file():
         table=json.loads(paper_cache.read_text())['plantcad2-mmc3.xlsx']['Table S2']
         paper_rows={r[0]:r[:11] for r in table[2:] if r[0]}
@@ -40,7 +40,7 @@ def curate(d):
         assert int(r['Test Nucleotides (bp)']) > 0
 
     def source(id, title, path, locator, statement, kind='code', url=None):
-        local = 'research/sources/plantcad/plantcad2-analysis--' + path.replace('/', '--')
+        local = 'data/support/cache/sources/plantcad/plantcad2-analysis--' + path.replace('/', '--')
         c.source(id, title, url or BASE+path, kind, REV,
                  local if (ROOT/local).is_file() else None)
         return c.evidence(id+'-evidence', id, locator, statement,
@@ -71,7 +71,7 @@ def curate(d):
         'Evaluation contexts originate from ASM1935983.cds5K.unique.fa matched to Poaceae phyloP records. NCBI assembly GCA_019359835.1 identifies ASM1935983v1 as Pharus latifolius, taxid 38686. The alignment taxa used to derive labels are not additional input species.')
     c.source('plantcad2-pharus-assembly', 'NCBI assembly ASM1935983v1: Pharus latifolius',
         'https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_019359835.1/', 'genome',
-        'GCA_019359835.1', 'research/sources/plantcad/Pharus-GCA_019359835.1-report.json')
+        'GCA_019359835.1', 'data/support/cache/sources/plantcad/Pharus-GCA_019359835.1-report.json')
     assembly_ev = c.evidence('plantcad2-pharus-assembly-identity', 'plantcad2-pharus-assembly',
         'Assembly report: accession, organism and assembly_info.assembly_name',
         'GCA_019359835.1 / ASM1935983v1 is Pharus latifolius (taxid 38686), isolate CRB341.', 'data')
@@ -134,7 +134,7 @@ def curate(d):
         url='https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+str(tid)
         sid='plantcad2-organism-taxonomy-'+str(tid)
         c.source(sid, 'NCBI taxonomy: '+name, url, 'taxonomy', 'NCBI Datasets taxonomy, '+DATE,
-                 'data/taxonomy-inspections.json')
+                 'data/support/research/catalog/taxonomy-inspections.json')
         tev=c.evidence(sid+'-identity', sid, name+': tax_id, parents and classification',
             f'NCBI taxid {tid} identifies {name}; taxonomy records establish placement, not evaluation participation.', 'documentation')
         c.put('task_populations', dict(task_id=task, population_id=pid, variant_id=variant,
@@ -307,14 +307,14 @@ def curate(d):
                 r['retrieved' if table=='sources' else 'inspected' if table=='evidence' else 'reviewed']=DATE
             if table=='source_reviews' and (r['entity_id'] in target or any(r['entity_id'].startswith(t+'-') for t in target)):
                 r['reviewed']=DATE
-    taxonomy_hash=hashlib.sha256((ROOT/'data/taxonomy-inspections.json').read_bytes()).hexdigest()
+    taxonomy_hash=hashlib.sha256((ROOT/'data/support/research/catalog/taxonomy-inspections.json').read_bytes()).hexdigest()
     for s in d['sources']:
-        if s['local_path']=='data/taxonomy-inspections.json':s['sha256']=taxonomy_hash
+        if s['local_path']=='data/support/research/catalog/taxonomy-inspections.json':s['sha256']=taxonomy_hash
     return organism_views(d)
 
 
 if __name__=='__main__':
-    file=ROOT/'data/catalogue.json'
+    file=ROOT/'data/support/cache/catalogue.json'
     data=curate(json.loads(file.read_text()))
     file.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('Resolved PlantCAD2 species; coverage mappings:',len(data['coverage_mappings']))
