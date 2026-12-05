@@ -53,7 +53,10 @@ function projectRows(index,view,expanded,visible){
 }
 const indexRailWidth=18;
 const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
-const indexCorner=(view,extra="")=>'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">'+matrixViews.find(v=>v.id===view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
+// The rail and organism stay frozen on narrow screens. Only the two branch lanes scroll away.
+const indexCorner=(view,extra="")=>'<th class="matrix-rail-head" rowspan="__ROWSPAN__" scope="col" aria-label="Domain"></th>'+
+  '<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th>'+
+  '<th class="matrix-organism" rowspan="__ROWSPAN__" scope="col">'+matrixViews.find(v=>v.id===view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
 function matrixIndex(entry,{esc,count=""}){
   const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
   const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';

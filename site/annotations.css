@@ -57,7 +57,8 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .feature-grid thead th[data-col="gene-completion"]{font-size:10px;line-height:1.12;padding-inline:1px}
 .feature-grid thead th:is([data-col="promoter"],[data-col="promoter-strength"]){line-height:1.12;padding-inline:1px}
 @media(max-width:640px){
-  .at-matrix.feature-grid{--lane:0px;--group-width:0px;--leaf:148px}
+  /* WebKit distributes spare table width to zero-width columns. Keep each hidden lane fixed. */
+  .at-matrix.feature-grid{--lane:1px;--group-width:1px;--leaf:148px}
   .feature-grid :is(thead,tbody) :is(th.matrix-division,th.matrix-group){padding:0;max-width:0;overflow:hidden;font-size:0;border:0}
   .feature-grid .matrix-index-sticky{visibility:hidden;padding:0;height:0}
   .feature-grid tbody th.matrix-organism{overflow-wrap:anywhere}
