@@ -38,16 +38,55 @@ class EvaluationPolicy(unittest.TestCase):
         self.addCleanup(db.close)
         plan = project.planning(db)
         groups = {g["members"][0]: g for g in plan["tests"]}
-        counts = [(t,k) for k,g in groups.items() if not g.get("reference") for t in g["species"]]
-        self.assertEqual((len(counts), len({t for t,k in counts}), len({k for t,k in counts})), (81,28,32))
-        self.assertEqual(sum(len(g["species"]) for g in groups.values() if g.get("reference")), 7)
-        self.assertEqual(len(groups["pgb-lncrna"]["species"]["4081"]), 2)
-        self.assertEqual(len(groups["genecad-cds-base"]["species"]["4577"]), 10)
-        self.assertNotIn("rnagym-guy-2014-trna", plan["tasks"])
+        counts = [(t,k) for k,g in groups.items() for t in g["species"]]
+        self.assertEqual((len(counts),len({t for t,k in counts}),len(groups)),(80,28,31))
+        self.assertEqual(len(plan["featureMap"]),36)
+        self.assertEqual(plan["featureMap"]["gene"],plan["featureMap"]["transcript"])
+        self.assertEqual(set(plan["featureMap"]["gene"]["classes"]),{"cds","intron","5utr","3utr"})
+        catalog = {t["id"]: t for t in self.d["coverage"]["tasks"]}
+        for group in groups.values():
+            for taxid, entry in group["species"].items():
+                self.assertIn(group["members"][0], entry["members"])
+                if "testSlices" in group:
+                    self.assertIn(taxid, group["testSlices"])
+                    continue
+                source = {f for k in entry["members"] for m in catalog[k]["mappings"]
+                          if str(m.get("speciesId")) == taxid for f in m["features"]}
+                for mapped in entry["features"].values():
+                    self.assertTrue(set(mapped) <= source)
+        self.assertEqual(len(groups["pgb-lncrna"]["species"]["4081"]["members"]), 2)
+        self.assertEqual(len(groups["genecad-cds-base"]["species"]["4577"]["members"]), 10)
+        for key,labels in {
+            "genecad-cds-base":{"cds","intron"},
+            "genecad-legacy-nucleotide":{"cds","intron","5utr","3utr"},
+            "deepd-maize-routing-utr":{"5utr","3utr"},
+            "botanic1-regions":{"cds","intron","5utr","3utr"},
+            "ceno-mouse-accessibility":{"enhancer"},
+        }.items():
+            for entry in groups[key]["species"].values():
+                self.assertEqual(set(entry["features"]),labels)
+        for key in ("rnagym-guy-2014-trna","deepd-maize-routing-cre","ntv3-design-plant-enhancer"):
+            self.assertNotIn(key, groups)
         self.assertNotIn("7029", groups["nt-original-splice_sites_donors"]["species"])
         self.assertIn("7029", groups["nt-original-splice_sites_acceptors"]["species"])
         db.execute("DELETE FROM evaluation_selections")
-        self.assertEqual(plan, project.planning(db))
+        self.assertEqual(plan["tests"],project.planning(db)["tests"])
+
+    def test_broad_labels_require_explicit_support(self):
+        import project
+        db = project.connect()
+        self.addCleanup(db.close)
+        reviews = project.config(db,"planning_tests")
+        review = next(g for g in reviews if g["members"][0]=="genecad-legacy-nucleotide")
+        for via in ("gene","transcript"):
+            for confirmed in ([],["cds"]):
+                review.update(via=[via],confirmed=confirmed)
+                db.execute("UPDATE detail_settings SET value=? WHERE key='planning_tests'",(json.dumps(reviews),))
+                groups = [g for g in project.planning(db)["tests"] if g["title"]==review["title"]]
+                if confirmed:
+                    self.assertEqual(groups[0]["species"]["4577"]["features"],{"cds":[via]})
+                else:
+                    self.assertFalse(groups)
 
     def test_scoped_species_and_sources(self):
         from project_index import check_slices
