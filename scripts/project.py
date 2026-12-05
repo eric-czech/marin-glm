@@ -347,14 +347,44 @@ def classes(db):
 
 
 def planning(db):
-    return dict(
-        columns=config(db, "planning_columns"),
-        tasks=dict(
-            db.execute(
-                "SELECT task_id,planning_feature FROM evaluation_selections ORDER BY rowid"
-            )
-        ),
-    )
+    """Intersect reviewed published outcomes with the selected species, independent of the run list."""
+    selected = {str(t) for t, in db.execute(
+        "SELECT ncbi_taxid FROM holdouts WHERE ncbi_taxid=focal_ncbi_taxid OR supplemental_features<>'{}'"
+    )}
+    targets = {task: set() for task, in db.execute("SELECT id FROM tasks")}
+    for task, taxid in db.execute("SELECT DISTINCT task_id,species_ncbi_taxid FROM task_targets"):
+        if str(taxid) in selected:
+            targets[task].add(str(taxid))
+
+    tests = config(db, "planning_tests")
+    mapping, eligible = {}, set()
+    for test in tests:
+        members = test["members"]
+        if not members:
+            raise ValueError(f"Missing task in {test['title']}")
+        species = {}
+        for task in members:
+            if task in mapping or task not in targets:
+                raise ValueError(f"Duplicate or unknown Planning task: {task}")
+            mapping[task] = test["column"]
+            ids = targets[task]
+            # Audited test rows take precedence over a catalogue-wide population.
+            if "testSlices" in test:
+                slices = test["testSlices"]
+                if len(members) != 1 or not test.get("release") or any(
+                    not s["tag"] or min(s["positive"], s["negative"]) <= 0 for s in slices.values()
+                ):
+                    raise ValueError(f"Invalid binary test slices: {task}")
+                ids = selected.intersection(slices)
+            for t in sorted(ids, key=int):
+                species.setdefault(t, []).append(task)
+                if not test.get("reference"):
+                    eligible.add((task, int(t), test["column"]))
+        test["species"] = species
+    for row in db.execute("SELECT task_id,species_ncbi_taxid,planning_feature FROM evaluation_selections"):
+        if tuple(row) not in eligible:
+            raise ValueError(f"Run list entry lacks published task coverage: {tuple(row)}")
+    return dict(columns=config(db, "planning_columns"), tasks=mapping, tests=tests)
 
 
 def atlas(db):

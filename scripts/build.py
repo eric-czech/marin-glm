@@ -235,7 +235,7 @@ def build(test_data=False):
         raise ValueError("Annotation columns must be in classifier order.")
     mapping=atlas["planning"]["tasks"]
     extra=atlas["planning"]["columns"]
-    if (set(mapping) != {s["task_id"] for s in payload["policy_selections"]}
+    if (not {s["task_id"] for s in payload["policy_selections"]} <= set(mapping)
         or any(c["related_feature"] not in atlas["features"] for c in extra)
         or len({c["id"] for c in extra}) != len(extra)
         or set(atlas["features"]) & {c["id"] for c in extra}

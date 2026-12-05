@@ -63,7 +63,7 @@ with sync_playwright() as p:
     button('2025').click()
     expect(current).to_have_text('2025')
     visit('plan')
-    button('Published species selections and protocols').click()
+    button('Published run list and protocols').click()
     assert page.locator('.policy-selection-details').evaluate('e => e.open')
     visit('splits')
     button('Genomic span overlap').click()
