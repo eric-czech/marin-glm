@@ -1,10 +1,10 @@
 # Taxonomy
 
-[Explore the taxonomy](https://eric-czech.github.io/marin-glm/taxonomy/). **Clade** means the fixed level immediately above species. Every species belongs to exactly one clade. Branches can contain clades and other branches. Project clades can combine NCBI subtrees or exclude descendants assigned elsewhere. TimeTree supplies evolutionary distances.
+[Explore the taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy). **Clade** means the fixed level immediately above species. Every species belongs to exactly one clade. Branches can contain clades and other branches. Project clades can combine NCBI subtrees or exclude descendants assigned elsewhere. TimeTree supplies evolutionary distances.
 
 ## Identities and joins
 
-[The database](data.md) stores 30 branches, 87 clades and 51,578 species. Stable string IDs join branches to their parents, clades to their branches and species to their clades. Paths in the [export](../data/support/site/project-taxonomy.json) are generated from those links. The [species registry](../data/support/site/project-species.tsv.gz) includes the NCBI TaxID, scientific and display names, clade ID, screen flags and optional atlas key.
+[The database](data.md) stores 30 branches, 87 clades and 51,578 species. Stable string IDs join branches to their parents, clades to their branches and species to their clades. Paths in the [export](../data/support/site/project-taxonomy.json) are generated from those links. The [species registry](../data/support/site/project-species.tsv.gz) includes the NCBI TaxID, scientific and display names, clade ID, screen flags, dated genome pool membership before exclusions and optional atlas key.
 
 For example, count species with a measured T1 or T2 CDS window in every clade beneath Land plants.
 
@@ -31,6 +31,10 @@ ORDER BY c.sort_order;
 
 ## Presentation
 
+The tree shows Root → Group → Clade → Species. Groups are the four branches immediately beneath Eukaryotes, plus Bacteria, Archaea and Viruses. The colored rail identifies the top branch. Clade details retain the full path. This layout leaves the underlying taxonomy and assignments unchanged.
+
+Holdout bars divide reserved members of the selected pool by the size of that pool before exclusions. Hatching isolates the added cost of excluding relatives. The tree can expand to every reviewed or reserved species. Search also covers the wider genome registry. The full dated pool counts the entire registry with `in_dated_pool=1`. The default restricts it to reviewed species. Two narrower options require counted T1 or T1–2 windows on a named assembly. The tiles and clade coverage totals always use the same evidence and species as the default Annotations matrix.
+
 `detail_settings` holds optional collections, representative rankings, branch examples and matrix breakouts. The 80 collections preserve older comparisons, including two that cross branch boundaries. They have no effect on membership. Human and the mixed-view remainder Non-human primates both belong to Primates. Other monocots is a permanent clade.
 
 Representative tiers order familiar examples. Lead examples prioritize published tests, research models and economically important species. This ranking is independent of annotation quality. A display NCBI TaxID can identify a subspecies such as the domestic dog while evidence and counts stay with the species.
@@ -43,7 +47,7 @@ const familiar = registry.examples({clade: maize.clade}, 6)
 const totals = registry.counts({branch: 'land-plants'})
 ```
 
-The explorer accepts [species](https://eric-czech.github.io/marin-glm/taxonomy/#ncbi_taxid=4577), [clade](https://eric-czech.github.io/marin-glm/taxonomy/#clade=grasses) and [branch](https://eric-czech.github.io/marin-glm/taxonomy/#branch=land-plants) links.
+The explorer accepts [species](https://eric-czech.github.io/marin-glm/#view=taxonomy&ncbi_taxid=4577), [clade](https://eric-czech.github.io/marin-glm/#view=taxonomy&clade=grasses) and [branch](https://eric-czech.github.io/marin-glm/#view=taxonomy&branch=land-plants) links.
 
 ## Species snapshot
 

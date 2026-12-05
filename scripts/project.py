@@ -549,11 +549,11 @@ def export_registries(db, a, plan):
     output = io.StringIO()
     fields = ["ncbi_taxid", "scientific_name", "display_name", "clade_id", "evidence", "atlas_key"]
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
-    writer.writerow(fields)
+    writer.writerow([*fields, "in_dated_pool"])
     for r in db.execute(
         "SELECT "
         + ",".join(fields)
-        + " FROM species ORDER BY ncbi_taxid"
+        + ", json_extract(context,'$.genome') FROM species ORDER BY ncbi_taxid"
     ):
         writer.writerow(r)
     # Stable gzip header across supported Python versions and OSes.

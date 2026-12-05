@@ -294,7 +294,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         const e=labelOptions(items,k)[0];
         return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+e.provider+' · '+(e.assembly||e.m)):'No evidence')+'</small>';
       };
-      dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="taxonomy/#clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
+      dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="#view=taxonomy&clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
         ${s.supplement&&planned(s,c.id)?`<p>Reserved with <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>. This relative adds spatial support for ${esc(c.display_name)} at ${s.supplement[c.id]===1?'T1':'T1 + T2'} without excluding another species.</p>`:''}
         <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):planned(s,c.id)?'No qualifying annotation at this tier':'Outside this relative’s derived selection'}</p>

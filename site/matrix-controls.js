@@ -38,7 +38,7 @@ function matrixNotes(container,items){
     item.append(heading,' ',description);
     if(name==='Rows'){
       const link=document.createElement('a');
-      link.href='taxonomy/';link.textContent='Taxonomy ↗';link.target='_blank';link.rel='noopener';
+      link.href='#view=taxonomy';link.textContent='Taxonomy ↗';link.target='_blank';link.rel='noopener';
       item.append(' ',link);
     }
     return item;
