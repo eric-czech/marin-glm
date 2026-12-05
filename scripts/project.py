@@ -346,8 +346,23 @@ def classes(db):
     return reg
 
 
-def planning(db):
-    """Map reviewed outcomes through the Evaluations features present for each selected species."""
+def map_features(features, rules, confirmed):
+    """Return all destination classes and contributing columns for one species and task."""
+    named = {c for f in features if rules[f]["kind"] == "direct" for c in rules[f]["classes"]}
+    named.update(confirmed)
+    mapped = {}
+    for f, rule in rules.items():
+        if f not in features:
+            continue
+        for c in rule["classes"]:
+            if rule["kind"] in {"combined", "conditional"} and c not in named:
+                continue
+            mapped.setdefault(c, []).append(f)
+    return mapped
+
+
+def planning(db, coverage):
+    """Project the same species × feature assignments used by the Evaluations matrix."""
     rules = config(db, "evaluation_feature_map")
     classes = {c for c, in db.execute('SELECT id FROM functional_classes WHERE "index">0')}
     for feature, rule in rules.items():
@@ -359,64 +374,43 @@ def planning(db):
     selected = {str(t) for t, in db.execute(
         "SELECT ncbi_taxid FROM holdouts WHERE ncbi_taxid=focal_ncbi_taxid OR supplemental_features<>'{}'"
     )}
-    targets = {task: defaultdict(set) for task, in db.execute("SELECT id FROM tasks")}
-    for task, taxid, features in db.execute(
-        "SELECT DISTINCT task_id,species_ncbi_taxid,feature_ids FROM task_targets"
-    ):
-        if str(taxid) in selected:
-            targets[task][str(taxid)].update(json.loads(features or "[]"))
+    if set(rules) != {f["id"] for f in coverage["features"]}:
+        raise ValueError("Every Evaluations feature must have a Planning rule.")
+    notes = config(db, "planning_task_notes")
+    if notes.keys() - {task["id"] for task in coverage["tasks"]}:
+        raise ValueError("Planning notes refer to an unknown task.")
 
-    tests, seen, eligible = [], set(), set()
-    for test in config(db, "planning_tests"):
-        members, via = test["members"], test["via"]
-        if not members or not set(via) <= rules.keys():
-            raise ValueError(f"Missing task or unknown feature in {test['title']}")
-        confirmed = set(test.get("confirmed", []))
-        candidates = {c for f in via if rules[f]["kind"] in {"combined", "conditional"}
-                      for c in rules[f]["classes"]}
-        if not confirmed <= candidates or (test.get("reference") and via):
-            raise ValueError(f"Invalid feature qualification in {test['title']}")
-
+    tasks = {}
+    for task in coverage["tasks"]:
+        key = task["id"]
+        details = notes.get(key, {})
+        confirmed = details.get("confirmed", [])
+        scoped = defaultdict(set)
+        for m in task["mappings"]:
+            taxid = str(m.get("speciesId"))
+            if taxid in selected:
+                scoped[taxid].update(m["features"])
+        if confirmed:
+            candidates = {c for m in task["mappings"] for f in m["features"]
+                          if rules[f]["kind"] in {"conditional", "combined"}
+                          for c in rules[f]["classes"]}
+            if not details.get("note") or not set(confirmed) <= candidates:
+                raise ValueError(f"Invalid subtype evidence: {key}")
         species = {}
-        for task in members:
-            if task in seen or task not in targets:
-                raise ValueError(f"Duplicate or unknown Planning task: {task}")
-            seen.add(task)
-            scoped = targets[task]
-            # The test-file audit replaces broader population tags for these binary tasks.
-            if "testSlices" in test:
-                slices = test["testSlices"]
-                if len(members) != 1 or len(via) != 1 or not test.get("release") or any(
-                    not s["tag"] or min(s["positive"], s["negative"]) <= 0 for s in slices.values()
-                ):
-                    raise ValueError(f"Invalid binary test slices: {task}")
-                scoped = {t: via for t in selected.intersection(slices)}
-            for t in sorted(scoped, key=int):
-                entry = species.setdefault(t, {"members": [], "features": {}})
-                entry["members"].append(task)
-                for f in via:
-                    if f not in scoped[t]:
-                        continue
-                    rule = rules[f]
-                    for c in rule["classes"]:
-                        if rule["kind"] in {"combined", "conditional"} and c not in confirmed:
-                            continue
-                        sources = entry["features"].setdefault(c, [])
-                        if f not in sources:
-                            sources.append(f)
-                        eligible.add((task, int(t), c))
-
-        test["species"] = {t: entry for t, entry in species.items() if entry["features"]}
-        if test["species"]:
-            tests.append(test)
+        for t, features in scoped.items():
+            matches = map_features(features, rules, confirmed)
+            if matches:
+                species[t] = matches
+        if species:
+            tasks[key] = dict(id=key, species=species, **details)
     run = {}
     for id_, task, t, c in db.execute(
         "SELECT id,task_id,species_ncbi_taxid,planning_feature FROM evaluation_selections"
     ):
-        if (task, t, c) not in eligible:
+        if task not in tasks or c not in tasks[task]["species"].get(str(t), {}):
             raise ValueError(f"Run list entry lacks published feature coverage: {id_}")
         run[id_] = c
-    return dict(featureMap=rules, tests=tests, runFeatures=run)
+    return dict(featureMap=rules, tasks=list(tasks.values()), runFeatures=run)
 
 
 def atlas(db):
@@ -544,12 +538,12 @@ def compact_atlas(a):
     return a
 
 
-def export_registries(db, a):
+def export_registries(db, a, plan):
     SITE.mkdir(parents=True, exist_ok=True)
     for name, value in [
         ("project-taxonomy", taxonomy(db)),
         ("genomic-classes", classes(db)),
-        ("planning-features", planning(db)),
+        ("planning-features", plan),
     ]:
         write(SITE / (name + ".json"), value)
     output = io.StringIO()

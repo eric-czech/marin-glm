@@ -1,6 +1,7 @@
 """Check the focal-species union, both annotation measures and scoped published tasks."""
 
 import json
+from collections import defaultdict
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -32,13 +33,39 @@ def sticky(page, element):
     assert metrics == [2, True, True, True], metrics
 
 
+def projected_markers(page):
+    """Use rendered Evaluations cells as the independent source of task IDs."""
+    page.goto((ROOT / "index.html").as_uri()+"#view=evaluations&taxonDetail=allSpecies&featureDetail=individual")
+    page.wait_for_selector("[data-coverage-task]")
+    source = page.locator(".coverage-matrix [data-coverage-task]").evaluate_all(
+        "bs=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])")
+    index = catalog["coverage"]["projectIndex"]["species"]
+    taxids = {index[str(t)]["id"]:str(t) for t in held}
+    rules = plan["featureMap"]
+    confirmed = {task["id"]:task.get("confirmed",[]) for task in plan["tasks"]}
+    expected = defaultdict(set)
+    for row, feature, task in source:
+        if row not in taxids:
+            continue
+        rule = rules[feature]
+        for dest in rule["classes"]:
+            # Direct labels already contribute their own marker. A broad label
+            # can add another only when a task explicitly identifies that part.
+            if rule["kind"] in ("direct","related") or dest in confirmed.get(task,[]):
+                expected[taxids[row],dest].add(task)
+    return sorted([t,f,k] for (t,f),keys in expected.items() for k in keys)
+
+
 with sync_playwright() as driver:
     b = driver.chromium.launch()
     page = b.new_page(viewport={"width": 1280, "height": 920})
     page.set_default_timeout(5000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    expected = projected_markers(page)
+    page.goto("about:blank")  # Unmount the Evaluations table before checking Planning.
     page.goto((ROOT / "index.html").as_uri() + "#view=plan")
+    page.wait_for_selector(".plan-matrix")
     rows = page.locator("tr[data-taxid]")
     assert sorted(rows.evaluate_all("rr=>rr.map(r=>+r.dataset.taxid)")) == sorted(held)
     assert page.locator(".pl-on-run").count() == len(choices) == 6
@@ -50,9 +77,11 @@ with sync_playwright() as driver:
         })"""))
 
     initial = markers()
-    assert initial == sorted([t,f,g["members"][0]] for g in plan["tests"]
-                             for t,entry in g["species"].items() for f in entry["features"])
-    assert len(initial) == 119
+    assert initial == expected
+    assert len(initial) == 381
+    assert {k for t,f,k in initial if t=="10090" and f=="cds"} == {
+        "rnagym-dock1-mouse-tsuboyama-2023-2m0y", "carbon-synonymous",
+        "gpn-mmrdb", "evo-euk-mutation-preferences", "evo-boundary-likelihood"}
     coverage = catalog["coverage"]
     facets = {t["id"]: [t["mode"], coverage["sources"][t["source"]]["shape"]]
               for t in coverage["tasks"]}
@@ -62,19 +91,19 @@ with sync_playwright() as driver:
         expected.innerHTML=coverageSymbolSVG(shape);
         return dot.classList.contains("mode-"+mode) && dot.firstElementChild.isEqualNode(expected.firstElementChild);
     })""",facets)
-    assert page.locator(".pl-cell:has([data-plan-test])").count()==57
-    expect(page.locator(".pl-summary")).to_contain_text("31 published tests across 28 species")
-    expect(page.locator(".pl-summary")).to_contain_text("80 species × test combinations")
+    assert page.locator(".pl-cell:has([data-plan-test])").count()==114
+    expect(page.locator(".pl-summary")).to_contain_text("104 published tasks across 28 species")
+    expect(page.locator(".pl-summary")).to_contain_text("248 species × task combinations")
     assert page.locator(".pl-map tbody tr").count()==36
     for t,feature,detail in [
-        (9685,"intron","FELCA"),
+        (10090,"intron","MOUSE"),
         (10090,"enhancer","242 test sequences"),
         (10090,"enhancer","Mouse cell types"),
         (4577,"5utr","5′ and 3′ UTRs scored together"),
         (4577,"3utr","5′ and 3′ UTRs scored together"),
-        (4577,"cds","10 catalog entries counted together"),
+        (4577,"cds","Coding nucleotide versus background"),
         (3702,"cds","Broad ncRNA"),
-        (4081,"lncrna","2 catalog entries counted together"),
+        (4081,"lncrna","separate task IDs"),
     ]:
         cell=page.locator(f'.pl-cell[data-ncbi-taxid="{t}"][data-plan-feature="{feature}"]')
         cell.click()
@@ -115,12 +144,12 @@ with sync_playwright() as driver:
     ]
     assert page.locator('[data-block="Published"],[data-group="published"]').count()==0
     assert page.locator(".pl-legend .coverage-swatch").count()==3
-    assert page.locator(".pl-legend svg").count()==5
+    assert page.locator(".pl-legend svg").count()==6
     page.select_option(".pl-tier","T1")
     assert markers()==initial
     assert page.locator('.pl-cell:not(.pl-anno):has([data-plan-test])').count()>0
     page.select_option(".pl-tier","T12")
-    page.locator(".pl-search").fill("9685")
+    page.locator(".pl-search").fill("1718")
     assert page.locator(".pl-legend .coverage-swatch").count()==1
     assert page.locator(".pl-legend svg").count()==1
     assert "Generation" not in page.locator(".pl-legend").inner_text()

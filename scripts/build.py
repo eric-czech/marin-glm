@@ -225,16 +225,15 @@ def build(test_data=False):
     payload.pop('task_tracks')
     payload['coverage']=export_coverage(payload)
     atlas=project.atlas(snapshot)
-    project.export_registries(snapshot,atlas)
+    plan=project.planning(snapshot,payload['coverage'])
+    project.export_registries(snapshot,atlas,plan)
     if test_data:project.write(project.CACHE/'annotation-atlas.json',atlas)
     payload['coverage']['projectIndex']=build_index(payload['coverage'],atlas)
     check_slices(payload,atlas)
     atlas["registry"]=project.classes(snapshot)
-    atlas["planning"]=project.planning(snapshot)
+    atlas["planning"]=plan
     if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
         raise ValueError("Annotation columns must be in classifier order.")
-    if set(atlas["planning"]["featureMap"]) != {c["id"] for c in payload["coverage"]["features"]}:
-        raise ValueError("Every Evaluations feature must have a Planning rule.")
     # Layout and mapping records are expanded for compatibility. The
     # page receives only their compiled form, without embedding both copies.
     for table in INSERT_ORDER:
