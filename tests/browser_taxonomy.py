@@ -26,7 +26,7 @@ with sync_playwright() as driver:
     expect(page.locator(".tx-clade")).to_have_count(14)
     page.locator(".tx-title[data-inspect=grasses]").click()
     expect(page.locator("dialog[open]")).to_contain_text("Rice")
-    page.locator("dialog[open] summary").click()
+    page.locator("dialog[open] .tx-mapping summary").click()
     expect(page.locator("dialog[open]")).to_contain_text("Poaceae")
     page.keyboard.press("Escape")
 
@@ -37,12 +37,26 @@ with sync_playwright() as driver:
     expect(page.locator("[data-species='9606']")).to_be_visible()
     page.locator("[data-home]").click()
     expect(page.locator(".tx-group")).to_have_count(7)
-    expect(page.locator(".tx-kingdom")).to_have_count(4)
+    assert page.locator(".tx-group").evaluate_all("els=>new Set(els.map(e=>e.dataset.domain)).size") == 4
     expect(page.locator(".tx-clade")).to_have_count(87)
     expect(page.locator("[data-focal=true]")).to_have_count(170)
-    page.locator("[data-rel]").first.click()
-    expect(page.locator("[data-rel]").first).to_have_attribute("aria-expanded","true")
-    page.locator(".tx-all").click()
+    expect(page.locator(".tx-leaf")).to_have_count(1711)
+    assert page.evaluate("""()=>{
+        const marks=[...document.querySelectorAll('.tx-leaf')];
+        return new Set(marks.map(b=>b.dataset.species)).size===Object.keys(annotationRecords).length &&
+          marks.every(b=>!b.textContent && b.getAttribute('aria-label') &&
+            annotationRecords[b.dataset.species].clade_id===b.closest('.tx-clade').dataset.clade);
+    }""")
+    mouse=page.locator("[data-species='10090']")
+    mouse.hover()
+    expect(page.locator(".tx-tip")).to_contain_text("House mouse")
+    expect(page.locator(".tx-tip")).to_contain_text("10 Myr")
+    expect(page.locator(".tx-tip [data-swatch]")).to_have_count(12)
+    mouse.focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator(".tx-tip")).to_contain_text("relative")
+    page.keyboard.press("Escape")
+    expect(page.locator(".tx-tip")).to_be_hidden()
     expect(page.locator(".tx-leaf[data-role]:not([data-role=''])")).to_have_count(399)
     assert page.evaluate("""()=>{
         const s=annotationRecords, ids=Array.from(document.querySelectorAll('.tx-leaf[data-role]:not([data-role=""])'),
@@ -75,14 +89,23 @@ with sync_playwright() as driver:
         const pct=Array.from(g.querySelectorAll('.tx-impact b'),b=>parseFloat(b.textContent));
         return pct.every((v,i)=>!i||v<=pct[i-1]);
     })""")
-    for width in (1440,930,730,390,320):
+    for width in (1440,1280,1242,1241,930,830,730,390,320):
         page.set_viewport_size({"width":width,"height":844})
         assert page.evaluate("""()=>{
           const frame=document.querySelector('.tx-frame');
-          frame.scrollTop=700;
+          frame.scrollIntoView();
+          const groups=[...document.querySelectorAll('.tx-group')];
           return document.documentElement.scrollWidth<=innerWidth && frame.scrollWidth<=frame.clientWidth+1 &&
-            Math.abs(document.querySelector('.tx-head').getBoundingClientRect().top-frame.getBoundingClientRect().top)<2;
+            groups.every(el=>el.getClientRects().length===1);
         }"""),width
+        if width==1440:
+            assert page.locator(".tx-frame").bounding_box()["height"] < 900
+    # A named list provides larger tap targets for the same species on phones.
+    page.locator(".tx-title[data-inspect=primates]").click()
+    page.locator(".tx-list summary").click()
+    page.locator(".tx-list [data-spec='9606']").click()
+    expect(page.locator("#tx-title")).to_have_text("Human")
+    page.keyboard.press("Escape")
 
     page.locator(".tx-branch").select_option("viruses")
     expect(page.locator(".tx-clade")).to_have_count(2)
@@ -98,7 +121,8 @@ with sync_playwright() as driver:
       d.close();
       return ['clade-'+b.dataset.inspect,v];
     }))""")
-    page.locator("[data-species='10090'] [data-class='3utr']").click()
+    mouse.click()
+    page.locator(".tx-links [data-class='3utr']").click()
     expect(page.locator(".at-species")).to_have_value("10090")
     expect(page.locator(".at-feature")).to_have_value("3utr")
     page.locator(".at-view").select_option("clades")
