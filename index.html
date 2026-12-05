@@ -555,7 +555,9 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   .matrix-notes{gap:5px}
 }
 
-.tx{container-type:inline-size;--id:#087981;--od:#b55024;--rest:#d7dfd9;--twig:#adc2b9;--chalk:#f4f7f5;font-size:13px;font-variant-numeric:tabular-nums}
+#content:has(#other-view:not([hidden]) .tx){display:block}
+#content:has(#other-view:not([hidden]) .tx) #section-sidebar{display:none}
+.tx{position:relative;container-type:inline-size;--id:#087981;--od:#b55024;--rest:#d7dfd9;--twig:#adc2b9;--chalk:#f4f7f5;font-size:13px;font-variant-numeric:tabular-nums}
 .tx button{background:none;color:inherit;border:0;padding:0;font:inherit;text-align:left}
 .tx button:hover{text-decoration:underline;text-underline-offset:3px}
 .tx small{display:block;font-size:12px;color:var(--muted);font-weight:400}
@@ -566,7 +568,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 .tx-results{position:absolute;z-index:10;right:0;width:min(370px,92cqw);max-height:42dvh;overflow:auto;padding:8px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #18282320}
 .tx-results button{display:block;width:100%;padding:5px 9px}
 .tx-results button:is(:hover,:focus){background:var(--chalk)}
-.tx-overview{margin-top:13px;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:13px 16px;background:#eff4f1;border-block:1px solid var(--line)}
+.tx-overview{margin-top:9px;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:8px 12px;background:#eff4f1;border-block:1px solid var(--line)}
 .tx-overview>div:first-child{min-width:132px}
 .tx-overview strong{font-size:16px;letter-spacing:-.3px}
 .tx b,.tx strong{font-weight:620}
@@ -575,71 +577,59 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 .tx-part-2,.tx-part-3{background:var(--od)}
 .tx-part-4{background:var(--rest)}
 :is(.tx-part-1,.tx-part-3){background-image:repeating-linear-gradient(125deg,#ffffff96 0 2px,transparent 2px 5px)}
-.tx-legend{display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;font-size:12px;color:var(--muted)}
-.tx-legend span{display:inline-flex;align-items:center;gap:5px}
-.tx-legend i{width:15px;height:10px;border-radius:2px}
-.tx .tx-key i,.tx-heat a{background:color-mix(in srgb,var(--mark,#e4ebe7) 76%,white);border-radius:2px}
-.tx-guide{margin:4px 0 9px;font-size:12px;color:var(--muted)}
-.tx-guide p{max-width:90ch}
-.tx-frame{--head:72px;--rail-w:38px;--node-w:clamp(185px,22cqw,274px);--rad:120px;--heat:clamp(190px,21cqw,286px);--bend:22px;
-  /* Use the same fixed tracks for the nested levels and their sticky header. */
-  --group-w:clamp(122px,14cqw,175px);
-  overflow:auto;max-height:min(76dvh,820px);scroll-padding-top:var(--head);border:1px solid var(--line);border-radius:10px;position:relative;background:white}
-.tx-head,.tx-group,.tx-kingdom,.tx-clade,.tx-leaf,.tx-head>div{display:grid;min-width:0}
-.tx-head{position:sticky;top:0;z-index:4;height:var(--head);align-items:end;grid-template-columns:var(--rail-w) var(--group-w) var(--node-w) minmax(0,1fr);padding-bottom:10px;background:var(--chalk);border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
-.tx-head>button{background:var(--ink);color:white;justify-self:center;border-radius:4px;padding:1px 4px}
-.tx-head>b{padding-left:var(--bend)}
-.tx-head>div,.tx-leaf{grid-template-columns:minmax(0,1fr) var(--rad) var(--heat);padding:0 13px 0 var(--bend);align-items:center}
-.tx-heat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:center}
-.tx-heat>:is(:nth-child(5),:nth-child(8)){margin-left:3px}
-.tx-heat b{white-space:nowrap;transform:rotate(-78deg);transform-origin:50% 50%;font-size:11px}
-.tx-heat a{height:11px}
-.tx-heat a:is(:focus,:hover){outline:2px solid var(--ink);outline-offset:1px}
-.tx-kingdom{grid-template-columns:var(--rail-w) minmax(0,1fr)}
-.tx-kingdom+.tx-kingdom{border-top:2px solid var(--rail)}
-.tx-rail{color:var(--rail-ink);background:var(--rail-bg);border-right:4px solid var(--rail);text-align:center}
-.tx-rail>span{display:inline-block;position:sticky;top:var(--head);padding:12px 0;writing-mode:vertical-rl;font-size:12px;font-weight:650;letter-spacing:.04em}
-.tx-group{grid-template-columns:var(--group-w) minmax(0,1fr)}
-.tx-group+.tx-group{border-top:1px solid var(--line)}
-.tx-parent,.tx-node{padding:9px calc(var(--bend) * .6) 9px var(--bend)}
-.tx-parent>button,.tx-node>div{position:sticky;top:calc(var(--head) + 9px)}
-.tx-parent>button{display:block;width:100%;color:var(--rail-ink);font-weight:700;line-height:1.35}
-.tx-parent small{margin:3px 0 6px}
-.tx-parent .tx-gap{height:5px}
-.tx-clade{grid-template-columns:var(--node-w) minmax(0,1fr);position:relative}
-.tx-clade+.tx-clade{background:linear-gradient(var(--chalk),var(--chalk)) right top / calc(100% - var(--bend)) 2px no-repeat}
-.tx-parent>button::before,.tx-node>div::before,.tx-leaf::before,.tx-parent>button::after,.tx-node>div::after{
-  content:"";position:absolute;width:calc(var(--bend) - 5px);left:calc(-1 * var(--bend));top:10px;height:1px;background:var(--twig)}
-.tx-parent>button::after,.tx-node>div::after{width:calc(.6 * var(--bend));left:100%}
-.tx-children,.tx-leaves{position:relative}
-.tx-children::before,.tx-leaves::before{content:"";position:absolute;left:0;top:19px;bottom:19px;border-left:1px solid var(--twig)}
-.tx-node>div{line-height:1.32;overflow-wrap:anywhere}
-.tx .tx-title{font-weight:640}
-.tx-impact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;margin:4px 0}
-.tx-impact .tx-gap{flex:1 1 48px}
-.tx-nodefoot,.tx .tx-node [data-more]{font-size:11px;color:var(--muted)}
-.tx-impact b{font-size:12px;width:41px;text-align:right}
-.tx-nodefoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 4px}
-.tx-nodefoot button{line-height:1.45}
-.tx-node .tx-gap{height:11px;border-radius:3px}
-.tx-leaf[data-buffered=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 9%,transparent),transparent 75%);box-shadow:inset 2px 0 var(--hue)}
-.tx-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-.tx-actions button{background:var(--chalk);padding:4px 10px;color:var(--accent);font-weight:600}
-.tx-mobile-key{display:none}
-.tx-leaves{display:flex;flex-direction:column;padding:2px 0}
-.tx-leaf{--hue:#697e72;position:relative;min-height:34px;flex:1}
-.tx-leaf[data-role=ID]{--hue:var(--id)}
-.tx-leaf[data-role=OD]{--hue:var(--od)}
-.tx-leaf::before{left:0;top:50%;width:var(--bend)}
-.tx-leaf:hover{background:#f5f8f67d}
-.tx .tx-name{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 7px 3px 0;line-height:1.26}
-.tx-name span{overflow-wrap:anywhere}
-.tx-name i{flex:0 0 9px;height:9px;border:1px solid var(--hue);border-radius:50%}
-.tx-leaf[data-focal=true] i{background:var(--hue)}
-.tx-leaf[data-inside=false] i{outline:1px dashed var(--hue);outline-offset:2px}
-.tx-name b{color:var(--hue);font-size:11px}
-.tx-radius,.tx-unreviewed{color:var(--muted);font-size:11.5px}
-.tx-radius button{font-weight:650;color:var(--hue);margin-left:4px;min-width:28px;min-height:23px;text-align:center;background:color-mix(in srgb,var(--hue) 10%,white);border-radius:5px}
+.tx-guide{margin:5px 0;font-size:12px;color:var(--muted)}
+.tx-guide p{max-width:95ch}
+.tx-legend{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:4px 13px;
+  color:var(--muted);background:var(--paper);font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tx-legend button{background:var(--ink);color:white;padding:1px 8px;border-radius:5px}
+.tx-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot)}
+.tx [data-role=ID]{--dot:var(--id);--tint:#dcf0ef}
+.tx [data-role=OD]{--dot:var(--od);--tint:#fae5d6}
+.tx-frame{--dot:#96a99f}
+.tx-band{font-weight:600;color:var(--dot);background:var(--tint);border-radius:5px;padding:1px 6px}
+.tx-pct{margin-left:auto}
+.tx-tree{padding-top:9px;column-gap:20px}
+.tx-group{border-left:3px solid var(--rail);break-inside:avoid;margin:0 0 9px;background:white}
+.tx .tx-parent{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--rail-bg);
+  color:var(--rail-ink);border-radius:0 5px 0 0;padding:3px 7px 3px 10px}
+.tx-parent{position:sticky;top:var(--key-height);z-index:2}
+.tx-parent small{font-size:11px;color:inherit}
+.tx-clade{position:relative;display:grid;grid-template-columns:min(35%,180px) minmax(0,1fr) 45px;
+  align-items:center;gap:5px;min-height:19px;padding:1px 5px 2px 14px;line-height:1.18}
+.tx-clade::before{content:"";position:absolute;top:0;left:0;width:10px;height:50%;border-bottom:1px solid var(--twig)}
+.tx-clade:nth-child(odd){background:#f7f9f8}
+.tx-clade:is(:hover,:focus-within){background:var(--rail-bg)}
+.tx .tx-title{font-size:12px;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.tx-title::after{content:"";flex:1;height:1px;background:#dbe4de}
+.tx .tx-impact{font-size:10px;color:var(--muted);text-align:right;line-height:1.15}
+.tx-impact b{font-weight:540}
+.tx-impact .tx-gap{height:4px;margin-bottom:1px}
+.tx-leaves{display:flex;flex-wrap:wrap;align-content:center;row-gap:1px}
+.tx .tx-leaf{display:grid;place-items:center;position:relative;width:9px;height:12px;min-width:0;
+  border-radius:0;background:var(--tint,transparent)}
+.tx .tx-leaf.start{border-top-left-radius:4px;border-bottom-left-radius:4px}
+.tx .tx-leaf.end{border-top-right-radius:4px;border-bottom-right-radius:4px}
+.tx-leaf+.tx-leaf.start{margin-left:4px}
+.tx-leaf::before{content:"";display:block;width:6px;height:6px;border-radius:50%;
+  box-sizing:border-box;border:1px solid var(--dot);background:var(--dot)}
+.tx .tx-leaf[data-focal=true]{width:14px}
+.tx-leaf[data-focal=true]::before{border-radius:1px;transform:rotate(45deg);width:8px;height:8px}
+.tx-leaf[data-inside=false]::before{background:white}
+.tx-leaves:has([data-role=ID][aria-describedby]) [data-role=ID],
+.tx-leaves:has([data-role=OD][aria-describedby]) [data-role=OD]{box-shadow:inset 0 -2px var(--dot)}
+.tx-leaf:is(:hover,:focus-visible){outline:2px solid var(--ink);outline-offset:0;z-index:1}
+#section-body .tx :is(.tx-title,.tx-parent,.tx-leaf){scroll-margin-top:calc(var(--key-height,94px) + 32px)}
+.tx-tree:not(.tx-wide) .tx-leaf{width:14px;height:15px}
+.tx-tree:not(.tx-wide) .tx-leaf::before{width:8px;height:8px}
+.tx-tip{position:absolute;z-index:12;pointer-events:none;padding:11px 14px;width:min(338px,94vw);
+  background:white;border:1px solid var(--line);box-shadow:0 4px 22px #193a2c26;border-radius:8px}
+.tx-tip strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.tx-tip em{color:var(--muted)}
+.tx-tip>span{display:block;color:var(--dot,var(--ink));font-weight:550}
+.tx-tip>div{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px;margin-top:5px}
+.tx-tip>div span{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px}
+.tx-tip b{color:var(--mark,#bcc8c0)}
+.tx-list{margin:10px 0}
 .tx-dialog{width:min(620px,95vw);border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);padding:20px;max-height:85dvh}
 .tx-dialog::backdrop{background:#183d3873}
 .tx-dialog form{position:sticky;top:0;float:right}
@@ -654,36 +644,33 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 .tx-links a{display:flex;justify-content:space-between;padding:6px 10px;background:var(--chalk);border-radius:5px;text-decoration:none}
 .tx-links a:hover{text-decoration:underline}
 .tx-links b{color:var(--mark,var(--muted))}
-@container (max-width:890px){
- .tx-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tx-frame{--rail-w:29px;--group-w:101px;--bend:12px;--rad:90px;--heat:166px;--node-w:22cqw;font-size:12px}
- .tx-heat{gap:2px}
- .tx-rhead{font-size:10px}
- .tx-name span{font-size:12px}
+/* Each group stays intact. Balance the overview by clade count. */
+@container (min-width:800px) and (max-width:1169px){
+ .tx-wide{column-count:2}
+ .tx-wide:has([data-branch=bacteria]) [data-branch=fungi]{break-before:column}
 }
-@container (max-width:705px){
- .tx-frame{--rail-w:25px;--group-w:34px;--node-w:34cqw;--head:58px;--bend:10px}
- .tx-head{align-items:center;padding:0;font-size:11px}
- .tx-head>b:first-of-type{font-size:10px;padding:0}
- .tx-head>div,.tx-leaf{grid-template-columns:minmax(0,1fr);padding-right:6px}
- .tx-leaf{padding-block:4px;align-content:center}
- .tx-head .tx-rhead,.tx-parent :is(small,.tx-gap){display:none}
- .tx-parent>button{writing-mode:vertical-rl;white-space:nowrap}
- .tx .tx-name{gap:4px}
- .tx-leaf::before{top:16px}
- .tx-radius{margin-left:14px}
- .tx-impact{gap:3px 6px}
- .tx-impact .tx-gap{flex-basis:32px}
- .tx-mobile-key{display:block}
- .tx-head .tx-heat b{font-size:0;transform:rotate(-88deg)}
- .tx-heat b::before{content:attr(data-short);font-size:8px}
- .tx-head .tx-heat{align-self:end;height:15px}
- .tx-head>div{height:100%;align-items:start}
- .tx .tx-heat{margin:4px 0 3px 14px;max-width:220px}
- .tx-heat a{height:9px}
- .tx-overview{gap:6px;padding:10px}
+@container (min-width:1170px){
+ .tx-wide{column-count:2}
+ .tx-wide:has([data-branch=bacteria]){column-count:3}
+ .tx-wide :is([data-branch=green-plants],[data-branch=bacteria]){break-before:column}
+}
+@container (max-width:799px){
+ .tx-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .tx-overview{gap:6px 14px}
+ .tx-legend{gap:3px 8px;font-size:11px}
+ .tx .tx-leaf{width:10px;height:14px}
+ .tx-clade{min-height:23px}
  .tx-dialog{padding:12px}
  .tx-dialog table{font-size:10.5px}
+ .tx-chips button{min-height:32px}
+}
+@container (max-width:525px){
+ .tx-legend button+span{display:none}
+ .tx-clade{padding-left:10px;grid-template-columns:34% minmax(0,1fr) 34px}
+ .tx-clade::before{width:6px}
+ .tx .tx-parent{font-size:12px}
+ .tx-overview>div:first-child{display:none}
+ .tx-pct{margin-left:0}
 }
 </style>
 </head>
@@ -2688,7 +2675,7 @@ let taxonomySearch;
 function renderTaxonomy(root,{db,esc,state}) {
   const atlas=annotationAtlas, def=atlas.taxonomy, fields=atlas.features;
   const idx=db.coverage.projectIndex, records=annotationRecords, num=matrixNumber;
-  const branches=def.branches, folds=new Set(), expanded=new Set();
+  const branches=def.branches;
   const species=t=>idx.species[t], label=t=>species(t).label;
   const focal=t=>records[t].owner===t;
   const groupName=k=>k==='other-eukaryotes'?'Other eukaryotes':branches[k].label;
@@ -2709,7 +2696,7 @@ function renderTaxonomy(root,{db,esc,state}) {
   };
   const tips={
     reviewed:'Reviewed species in the dated genome pool before exclusions.',
-    dated:'All dated genome candidates before exclusions, including those without an annotation review.',
+    dated:'Includes unreviewed, unreserved genomes beyond the species drawn here.',
     head:'Reviewed genome candidates with counted T1 windows on a named assembly for at least one class.',
     headPlus:'Reviewed genome candidates with counted T1 or T2 windows on a named assembly for at least one class.'
   };
@@ -2729,10 +2716,6 @@ function renderTaxonomy(root,{db,esc,state}) {
   const breakdown=({counts:a})=>'ID '+num(a[0])+' focal + '+num(a[1])+' relatives · OD '+num(a[2])+' focal + '+num(a[3])+' relatives';
   const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}" title="${esc(summary(v)+' · '+breakdown(v))}">${v.counts.map((n,i)=>n?
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
-  const heat=t=>fields.map(f=>{
-    const cat=best(t,f),desc=className(f)+' · '+(cat||'No T1–3 evidence');
-    return `<a href="${annot(t,f)}" data-class="${f}" data-swatch="${cat||''}" title="${esc(desc)}" aria-label="${esc(label(t)+' · '+desc)}"></a>`;
-  }).join('');
   function status(t){
     const s=records[t];
     if(s.supplement)return s.role+'+ · selected relative';
@@ -2740,7 +2723,6 @@ function renderTaxonomy(root,{db,esc,state}) {
     if(s.role)return s.role+' · relative';
     return s.genome?'Retained':s.placed?'Outside pool':'Unplaced';
   }
-  const role=s=>s.role+(s.supplement?'+':s.role==='OD'&&focal(s.ncbi_taxid)&&!s.active?'*':'');
   const branchOptions=Object.entries(branches).map(([b,path])=>`<option value="${b}">${esc(path.path.join(' › '))}</option>`).join('');
   root.innerHTML=`<section class="tx">
     <div class="tx-controls">
@@ -2750,98 +2732,96 @@ function renderTaxonomy(root,{db,esc,state}) {
       <div class="tx-search"><label>Find in taxonomy<input type="search" placeholder="Clade, species or NCBI ID" autocomplete="off"></label><div class="tx-results" hidden></div></div>
     </div>
     <div class="tx-overview" aria-live="polite"></div>
-    <div class="tx-legend">
-      <span><i class="tx-part-4"></i> Retained</span><span><i class="tx-part-0"></i> ID · development</span><span><i class="tx-part-2"></i> OD · final</span><span><i class="tx-part-1"></i><i class="tx-part-3"></i> Relatives</span>
-      <span class="tx-key">Best annotation <i data-swatch="T1"></i> T1 <i data-swatch="T2"></i> T2 <i data-swatch="T3"></i> T3 <i></i> none</span>
-    </div>
-    <div class="tx-actions"><span>Bars count the chosen pool. Expand a radius for all relatives or a clade for unreserved reviewed species.</span><button class="tx-all"></button></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
-      <p>The bar is the share of each clade held out of the selected pool. Solid ID and OD segments are focal species. Hatching shows the extra species excluded by their radii. The rest remain training candidates. Branch lengths carry no time scale.</p>
-      <p>Radii are policy thresholds in millions of years (Myr), applied to TimeTree 6 divergence. OD* has no additional genome inside the radius. ID+ and OD+ add a feature from an already excluded relative. Relative counts include every reservation, even outside the selected pool. Dashed rings mark species outside that pool.</p>
-      <p>Choose a group to narrow the tree or a clade to see examples and class totals. Expand unreserved species to see the rest of the annotation inventory. Search also covers the wider species registry.</p>
-      <p>Tiles show the strongest reported evidence by functional class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. A blank tile means no T1–3 evidence. Counts of training candidates with windows also require coordinates and a named assembly. No training mixture is fixed.</p>
-      <p class="tx-mobile-key">Tile order from left to right · ${fields.map(className).join(' · ')}</p>
+      <p>Each mark is one reviewed or reserved species. Within a clade, each colored band groups a focal diamond with the relatives excluded by its radius. Unreserved species follow in gray. Hollow marks fall outside the chosen pool. The tree and the reservations stay the same across pools.</p>
+      <p>The bars show the share of the chosen pool held out. Solid ID and OD segments count focal species, hatching counts their relatives and gray counts retained species. All dated genomes includes many unreviewed candidates beyond the species drawn here. No training mixture is fixed.</p>
+      <p>Radii are thresholds in millions of years (Myr), applied to TimeTree 6 divergence. Branch lengths carry no time scale. A distance-only OD species has no extra genome inside the radius. Selected relatives contribute specific features without extending the radius.</p>
+      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree. Search also covers the wider species registry.</p>
     </details>
-    <div class="tx-frame" role="region" aria-label="Taxonomy tree" tabindex="0">
-      <div class="tx-head"><button data-home title="All species · return to all branches" aria-label="Root · all species">All</button><b>Group</b><b>Clade · gap</b><div><b>Species</b><b class="tx-rhead">Radius · relatives</b><span class="tx-heat">${fields.map(f=>`<b title="${esc(className(f))}" data-short="${({promoter:"Prom.",enhancer:"Enh.",silencer:"Sil.",lncrna:"lnc",snrna:"sn",snorna:"sno"})[f]||esc(className(f))}">${esc(className(f))}</b>`).join('')}</span></div></div>
+    <div class="tx-frame" role="region" aria-label="Taxonomy tree">
+      <div class="tx-legend">
+        <button data-home title="Show all branches">All</button>
+        <span>Group › Clade › Species</span>
+        <span class="tx-band" data-role="ID">◆ ● ID · development</span>
+        <span class="tx-band" data-role="OD">◆ ● OD · final</span>
+        <span>◆ Focal</span><span>● Relative</span><span><i></i> Unreserved</span><span>○ Outside pool</span>
+        <span class="tx-pct">Bars · % held out</span>
+      </div>
       <div class="tx-tree"></div>
     </div>
+    <div class="tx-tip" id="tx-tip" role="tooltip" hidden></div>
     <dialog class="tx-dialog" aria-labelledby="tx-title"><form method="dialog"><button aria-label="Close">×</button></form><article></article></dialog>
   </section>`;
   const tx=root.querySelector('.tx'),q=sel=>tx.querySelector(sel);
-  const pane=q('.tx-frame'),tree=q('.tx-tree'),pool=q('.tx-pool'),branch=q('.tx-branch'),sort=q('.tx-sort');
+  const tip=q('.tx-tip'),tree=q('.tx-tree'),pool=q('.tx-pool'),branch=q('.tx-branch'),sort=q('.tx-sort');
   const dialog=q('dialog'),search=q('input'),results=q('.tx-results');
+  // The key wraps on phones. Keep the current group immediately below it while scrolling.
+  const key=q('.tx-legend');
+  new ResizeObserver((_,observer)=>{
+    if(!key.isConnected)observer.disconnect();
+    else tree.style.setProperty('--key-height',key.offsetHeight+'px');
+  }).observe(key);
   let registry;
-  function speciesRow(t,open){
-    const s=records[t],primary=focal(t),inside=qualifies(s,pool.value);
-    const size=s.buffer?.length||0;
-    const hint=status(t)+(inside?'':' · outside selected pool')+(s.screenOnly?' · genome screen only':'');
-    const r=primary?(s.radius?s.radius+' Myr':'Species only'):s.role?(s.supplement?'Selected relative':'Relative'):status(t);
-    return `<div class="tx-leaf" data-buffered="${!!open||!!s.owner&&!primary}" data-species="${t}" data-role="${s.role||''}" data-focal="${primary}" data-inside="${!!inside}">
-      <button class="tx-name" data-spec="${t}" title="${esc(species(t).name+' · '+hint)}">
-        <i aria-hidden="true"></i>${s.role?`<b>${role(s)}</b>`:''}<span>${esc(label(t))}</span>
-      </button>
-      <div class="tx-radius">${r}${primary&&size?`<button data-rel="${t}" aria-expanded="${open}" aria-label="${esc((open?'Hide':'Show')+' '+size+' relatives of '+label(t))}">${open?'−':'+'}${size}</button>`:primary&&s.radius?' · 0':''}</div>
-      ${s.screenOnly?'<span class="tx-unreviewed">Genome screen only</span>':`<span class="tx-heat">${heat(t)}</span>`}
-    </div>`;
+  // Keep every reservation together even when some members are outside the selected pool.
+  function clusters(c){
+    const rest=c.ids.filter(t=>!records[t].owner);
+    const sets=c.decision?['ID','OD'].map(r=>{
+      const t=c.decision[r];
+      return [t,...records[t].buffer];
+    }):[];
+    if(rest.length)sets.push(rest);
+    return sets;
   }
   function cladeRow(c,v){
-    const {k,ids}=c,show=expanded.has(k);
-    const extra=ids.filter(t=>!records[t].owner);
-    const leaves=c.decision?['ID','OD'].map(r=>{
-      const t=c.decision[r],open=folds.has(t);
-      return speciesRow(t,open)+(open?records[t].buffer.map(q=>speciesRow(q,false)).join(''):'');
-    }).join(''):'';
-    const more=c.decision?extra:ids;
-    const path=branches[c.branch].path;
-    return `<div class="tx-clade" data-clade="${k}">
-      <div class="tx-node"><div>
-        <button class="tx-title" data-inspect="${k}" title="${esc(path.join(' › ')+' › '+c.label)}">${esc(c.label)}</button>
-        ${v.total?`<button class="tx-impact" data-inspect="${k}">${gap(v)}<b>${esc(percent(v.held,v.total))}</b></button>`:
-          `<small>${c.decision?'No candidates in pool':'Outside holdout policy'}</small>`}
-        <div class="tx-nodefoot">${v.total?`<span>${num(v.held)} / ${num(v.total)}</span>`:''}
-        ${c.decision&&more.length?`<button title="Unreserved species reviewed for Annotations" data-more="${k}" aria-expanded="${show}">${show?'−':'+'} ${num(more.length)} unreserved</button>`:''}</div>
-      </div></div>
-      <div class="tx-leaves">${leaves}${show||!c.decision?more.map(t=>speciesRow(t,false)).join(''):''}</div>
+    const title=path(c)+' · '+summary(v);
+    const marks=clusters(c).map((set,j)=>set.map((t,i)=>{
+      const s=records[t],inside=!!qualifies(s,pool.value);
+      const hint=label(t)+' · '+status(t)+(inside?'':' · outside selected pool');
+      return `<button class="tx-leaf${i===0?' start':''}${i===set.length-1?' end':''}" data-species="${t}" data-spec="${t}"
+        data-role="${s.role||''}" data-focal="${focal(t)}" data-inside="${inside}"
+        tabindex="${i||j?-1:0}" aria-label="${esc(hint)}"></button>`;
+    }).join('')).join('');
+    return `<div class="tx-clade" data-clade="${c.k}">
+      <button class="tx-title" data-inspect="${c.k}" title="${esc(title)}">${esc(c.label)}</button>
+      <div class="tx-leaves" role="group" aria-label="${esc(c.label)} species">${marks}</div>
+      <button class="tx-impact" tabindex="-1" data-inspect="${c.k}" title="${esc(title)}" aria-label="${esc(title)}">
+        ${v.total?gap(v)+'<b>'+esc(percent(v.held,v.total))+'</b>':'—'}</button>
     </div>`;
   }
-  function draw(reset=true){
+  function draw(){
+    hideTip();
     const p=pool.value,nodes=clades.filter(c=>!branch.value||c.ancestry.includes(branch.value));
     const ids=nodes.flatMap(c=>c.ids),held=ids.filter(t=>records[t].owner),v=tally(nodes,p);
     const n=held.filter(focal).length,reviewed=ids.filter(t=>!records[t].screenOnly).length;
     q('.tx-overview').innerHTML=`<div>${gap(v)}<strong>${v.total?esc(percent(v.held,v.total))+' held out':'Empty pool'}</strong></div>
       <div><b>${esc(summary(v))}</b><small>${tips[p]}</small></div>
       <div><b>${num(held.length)} reserved · ${num(n)} focal · ${num(held.length-n)} relatives</b>
-      <small>${num(nodes.length)} clades · ${num(reviewed)} reviewed · ${num(held.length-v.held)} reserved outside this pool</small></div>`;
-    const owners=held.filter(t=>focal(t)&&records[t].buffer.length);
-    const all=q('.tx-all'),open=owners.every(t=>folds.has(t));
-    all.hidden=!owners.length;
-    all.textContent=open?'Collapse relatives':'Expand all relatives';
-    all.onclick=()=>{for(const t of owners)open?folds.delete(t):folds.add(t);draw();};
-    const kingdoms=new Map();
+      <small>${num(nodes.length)} clades · ${num(ids.length)} marks · ${num(reviewed)} reviewed · ${num(held.length-v.held)} reserved outside pool</small></div>`;
+    const groups=new Map();
     for(const c of nodes){
-      if(!kingdoms.has(c.kingdom))kingdoms.set(c.kingdom,new Map());
-      const groups=kingdoms.get(c.kingdom);
       if(!groups.has(c.group))groups.set(c.group,[]);
       groups.get(c.group).push(c);
     }
-    tree.innerHTML=[...kingdoms].map(([k,groups])=>`<div class="tx-kingdom domain-name" data-domain="${esc(groupName(k))}">
-      <div class="tx-rail"><span>${esc(groupName(k))}</span></div>
-      <div>${[...groups].map(([g,list])=>{
-        const totals=tally(list,p);
-        const rows=list.map(c=>[c,tally([c],p)]);
-        const fraction=v=>v.total?v.held/v.total:-1;
-        if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
-        return `<div class="tx-group"><div class="tx-parent"><button data-group="${g}" title="${esc(summary(totals))}">${esc(groupName(g))}
+    tree.classList.toggle('tx-wide',groups.size>1);
+    tree.innerHTML=[...groups].map(([g,list])=>{
+      const totals=tally(list,p),domain=groupName(list[0].kingdom);
+      const rows=list.map(c=>[c,tally([c],p)]);
+      const fraction=v=>v.total?v.held/v.total:-1;
+      if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
+      return `<div class="tx-group domain-name" data-domain="${esc(domain)}" data-branch="${g}">
+        <button class="tx-parent" data-group="${g}" title="${esc(summary(totals))}">
+          <span>${domain!==groupName(g)?esc(domain)+' › ':''}<b>${esc(groupName(g))}</b></span>
           <small>${matrixQuantity(rows.length,'clades')}${totals.total?' · '+esc(percent(totals.held,totals.total)):''}</small>
-          ${totals.total?gap(totals):''}</button></div><div class="tx-children">${rows.map(([c,v])=>cladeRow(c,v)).join('')}</div></div>`;
-      }).join('')}</div></div>`).join('');
-    if(reset)pane.scrollTop=0;
+        </button>
+        ${rows.map(([c,v])=>cladeRow(c,v)).join('')}
+      </div>`;
+    }).join('');
   }
   const path=c=>branches[c.branch].path.concat(c.label).join(' › ');
   const entry=t=>species(t)||registry?.byTaxid.get(t);
   const chip=t=>`<button data-spec="${t}">${esc(entry(t).label)}</button>`;
   function detail(title,body) {
+    hideTip();
     q('article').innerHTML=`<h3 id="tx-title">${esc(title)}</h3>${body}`;
     dialog.showModal();
     dialog.scrollTop=0;
@@ -2852,8 +2832,15 @@ function renderTaxonomy(root,{db,esc,state}) {
     const mapping=ids=>ids.map(id=>ncbi(id,def.ncbi_taxa[id])).join(' · ');
     detail(c.label,`<small>${esc(path(c))}</small><p>${esc(data.description)}</p>
       <b>${pools[pool.value]}</b><p>${summary(v)}${v.total?`<small>${breakdown(v)}</small>`:''}</p>
+      <details class="tx-list"><summary>Species in the tree · ${c.ids.length}</summary>
+        ${clusters(c).map(set=>{
+          const s=records[set[0]];
+          return `<h4>${s.role?s.role+' · '+(s.radius?s.radius+' Myr':'species only'):'Unreserved'}</h4>
+          <div class="tx-chips">${set.map(chip).join('')}</div>`;
+        }).join('')}
+      </details>
       <b>Representative species</b><div class="tx-chips">${def.representatives[k].map(e=>chip(e.ncbi_taxid)).join('')}</div>
-      <details><summary>NCBI mapping</summary><p>${data.ncbi_include.length?mapping(data.ncbi_include):'Explicit species assignments.'}</p>
+      <details class="tx-mapping"><summary>NCBI mapping</summary><p>${data.ncbi_include.length?mapping(data.ncbi_include):'Explicit species assignments.'}</p>
         ${data.ncbi_exclude.length?'<p>Excluding '+mapping(data.ncbi_exclude)+'</p>':''}</details>
       <h4>Annotation coverage · ${num(review.length)} reviewed species</h4>
       <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include relatives. Outside counts unreserved species outside the dated pool. These counts cover the entire clade regardless of the gap setting.</small>
@@ -2881,20 +2868,64 @@ function renderTaxonomy(root,{db,esc,state}) {
       ${s?.buffer?.length?`<details><summary>Relatives excluded with this species</summary><div class="tx-chips">${s.buffer.map(chip).join('')}</div></details>`:''}
       ${s?.supplement?'<p>Additional evaluation for '+Object.keys(s.supplement).map(className).join(', ')+'.</p>':''}
       ${s&&!s.screenOnly?`<h4>Strongest annotation evidence</h4><small>Choose a class to see its providers and assemblies in Annotations.</small>
-        <div class="tx-links">${fields.map(f=>`<a href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`:
+        <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`:
         '<p>No annotation review in this project.</p>'}`);
   }
-  const jump=(el)=>{
-    if(el)pane.scrollTop+=el.getBoundingClientRect().top-q('.tx-head').getBoundingClientRect().bottom-5;
-  };
   function reveal(c,t){
-    if(branch.value&&!c.ancestry.includes(branch.value))branch.value='';
-    const s=records[t];
-    if(s&&!s.owner)expanded.add(c.k);
-    if(s?.owner&&!focal(t))folds.add(s.owner);
-    draw(false);
-    jump(s?q('[data-species="'+t+'"]'):q('[data-clade="'+c.k+'"]'));
+    if(branch.value&&!c.ancestry.includes(branch.value)){
+      branch.value='';
+      draw();
+    }
+    const el=q('[data-species="'+t+'"]')||q('.tx-title[data-inspect="'+c.k+'"]');
+    if(el){
+      el.scrollIntoView({block:'center'});
+      el.focus({preventScroll:true});
+    }
   }
+  let preview;
+  function hideTip(){
+    tip.hidden=true;
+    preview?.removeAttribute('aria-describedby');
+    preview=null;
+  }
+  function peek(b){
+    if(!b||dialog.open)return;
+    hideTip();
+    const t=Number(b.dataset.species),s=records[t],origin=records[s.owner];
+    const radius=origin?.radius?origin.radius+' Myr':'Species only';
+    const note=origin?(focal(t)?radius+' · '+matrixQuantity(s.buffer.length,'relatives'):
+      radius+' · '+label(s.owner)):'';
+    tip.innerHTML=`<strong>${esc(label(t))}</strong>
+      ${label(t)!==species(t).name?'<em>'+esc(species(t).name)+'</em>':''}
+      <span data-role="${s.role||''}">${status(t)}${note?' · '+esc(note):''}</span>
+      ${b.dataset.inside==='false'?'<small>Outside the chosen pool</small>':''}
+      ${s.screenOnly?'<small>Genome screen only · no annotation review</small>':
+        '<div>'+fields.map(f=>`<span>${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></span>`).join('')+'</div>'}`;
+    preview=b;
+    b.setAttribute('aria-describedby','tx-tip');
+    tip.hidden=false;
+    const a=b.getBoundingClientRect(),area=tx.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(6,Math.min(a.left-w/2,document.documentElement.clientWidth-w-6))-area.left+'px';
+    tip.style.top=(a.top>=h+14?a.top-h-10:Math.max(4,Math.min(a.bottom+10,innerHeight-h-6)))-area.top+'px';
+  }
+  tree.onpointerover=e=>{if(e.pointerType!=='touch')peek(e.target.closest('.tx-leaf'));};
+  tree.onpointerout=hideTip;
+  tree.addEventListener('focusin',e=>{
+    const b=e.target.closest('.tx-leaf');
+    if(!b)return;
+    b.parentElement.querySelector('[tabindex="0"]').tabIndex=-1;
+    b.tabIndex=0;
+    if(b.matches(':focus-visible'))peek(b);
+  });
+  tree.addEventListener('focusout',hideTip);
+  tree.onkeydown=e=>{
+    if(e.key==='Escape')hideTip();
+    const b=e.target.closest('.tx-leaf');
+    if(!b)return;
+    const next={ArrowLeft:b.previousElementSibling,ArrowRight:b.nextElementSibling,
+      Home:b.parentElement.firstChild,End:b.parentElement.lastChild}[e.key];
+    if(next){e.preventDefault();next.focus();}
+  };
   async function fullRegistry(){
     if(!registry&&location.protocol!=='file:'){
       taxonomySearch??=import('./taxonomy/registry.mjs?pool=1').then(m=>m.loadRegistry()).catch(()=>{taxonomySearch=null;});
@@ -2947,16 +2978,11 @@ function renderTaxonomy(root,{db,esc,state}) {
     if(dialog.open&&e.target.closest('a[href^="#"]'))dialog.close();
     const b=e.target.closest('button');
     if(!b)return;
-    const {group,home,inspect:k,spec,more,rel}=b.dataset;
+    const {group,home,inspect:k,spec}=b.dataset;
     if(group||home!=null){
       branch.value=group||'';
-      if(!group){expanded.clear();folds.clear();}
       draw();
-    }else if(more||rel){
-      const set=more?expanded:folds,key=more||Number(rel);
-      if(set.has(key))set.delete(key);else set.add(key);
-      draw(false);
-      q(more?'[data-more="'+more+'"]':'[data-rel="'+rel+'"]').focus({preventScroll:true});
+      q('.tx-frame').scrollIntoView({block:'nearest'});
     }else if(k||spec){
       if(results.contains(b)){
         search.value='';results.hidden=true;
@@ -3341,7 +3367,7 @@ function createSectionSidebar() {
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={taxonomy:"Follow the ID and OD selections from each clade to the species they exclude from training.",annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
+    const descriptions={taxonomy:"Each mark is a species. Colored bands group ID and OD selections with their excluded relatives. Hover or tap for names, radii and annotations.",annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations","taxonomy"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
