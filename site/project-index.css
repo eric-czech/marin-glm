@@ -25,13 +25,13 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   font:600 10px/15px system-ui,sans-serif;letter-spacing:.035em
 }
 .matrix-index-sticky .domain-name{color:var(--rail-ink);font-weight:600}
-tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
+:is(.coverage-matrix,.at-matrix) thead .matrix-rail-head{position:sticky;left:0;z-index:10;padding:0}
+.matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
 @media(max-width:780px){
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody :is(.matrix-division,.matrix-group){position:static}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:var(--rail-width)}
-}
-@media(max-width:490px){
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
+  /* A row without a subgroup spans two columns. Freeze only its trailing organism width. */
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
 }

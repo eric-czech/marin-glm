@@ -209,7 +209,8 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .feature-grid thead th[data-col="gene-completion"]{font-size:10px;line-height:1.12;padding-inline:1px}
 .feature-grid thead th:is([data-col="promoter"],[data-col="promoter-strength"]){line-height:1.12;padding-inline:1px}
 @media(max-width:640px){
-  .at-matrix.feature-grid{--lane:0px;--group-width:0px;--leaf:148px}
+  /* WebKit distributes spare table width to zero-width columns. Keep each hidden lane fixed. */
+  .at-matrix.feature-grid{--lane:1px;--group-width:1px;--leaf:148px}
   .feature-grid :is(thead,tbody) :is(th.matrix-division,th.matrix-group){padding:0;max-width:0;overflow:hidden;font-size:0;border:0}
   .feature-grid .matrix-index-sticky{visibility:hidden;padding:0;height:0}
   .feature-grid tbody th.matrix-organism{overflow-wrap:anywhere}
@@ -477,14 +478,14 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   font:600 10px/15px system-ui,sans-serif;letter-spacing:.035em
 }
 .matrix-index-sticky .domain-name{color:var(--rail-ink);font-weight:600}
-tbody .matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
+:is(.coverage-matrix,.at-matrix) thead .matrix-rail-head{position:sticky;left:0;z-index:10;padding:0}
+.matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
 @media(max-width:780px){
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody :is(.matrix-division,.matrix-group){position:static}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:var(--rail-width)}
-}
-@media(max-width:490px){
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
+  /* A row without a subgroup spans two columns. Freeze only its trailing organism width. */
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
 }
 
@@ -1279,7 +1280,10 @@ function projectRows(index,view,expanded,visible){
 }
 const indexRailWidth=18;
 const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
-const indexCorner=(view,extra="")=>'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th><th class="matrix-organism wide" colspan="2" rowspan="__ROWSPAN__" scope="col">'+matrixViews.find(v=>v.id===view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
+// The rail and organism stay frozen on narrow screens. Only the two branch lanes scroll away.
+const indexCorner=(view,extra="")=>'<th class="matrix-rail-head" rowspan="__ROWSPAN__" scope="col" aria-label="Domain"></th>'+
+  '<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th>'+
+  '<th class="matrix-organism" rowspan="__ROWSPAN__" scope="col">'+matrixViews.find(v=>v.id===view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
 function matrixIndex(entry,{esc,count=""}){
   const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
   const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
