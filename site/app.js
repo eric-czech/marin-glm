@@ -94,7 +94,7 @@
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
     state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
-    if(!["evaluations","annotations","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
+    if(!["evaluations","annotations","taxonomy","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
     if(state.taxonDetail==='units')state.taxonDetail='clades';
@@ -174,14 +174,17 @@
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
-    const titles={annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
+    const titles={taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
+    const descriptions={taxonomy:"Follow the ID and OD selections from each clade to the species they exclude from training.",annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
-    $("coverage").hidden=["plan","architecture","annotations"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
+    $("coverage").hidden=["plan","architecture","annotations","taxonomy"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
       subpages=[['models','Models'],['papers','Papers'],['projects','Projects'],['providers','Annotation providers']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
+    }else if(state.view==='taxonomy'){
+      current='tree';label='Taxonomy';
+      subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
     }else if(state.view==='annotations'){
       current='atlas';label='Annotations pages';
       subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
@@ -422,6 +425,7 @@
     if(state.paper)$('other-view').querySelector(`[data-paper-id="${CSS.escape(state.paper)}"]`)?.scrollIntoView({block:'nearest'});
   }
   function renderOther(){
+    if(state.view==='taxonomy'){renderTaxonomy($('other-view'),{db,esc,state});return;}
     if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc});return;}
     if(state.view==="architecture"){
       const id=state.archView==='base'?'base':'classifier';

@@ -232,6 +232,7 @@ def build(test_data=False):
     check_slices(payload,atlas)
     atlas["registry"]=project.classes(snapshot)
     atlas["planning"]=plan
+    atlas["taxonomy"]=project.taxonomy(snapshot)
     if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
         raise ValueError("Annotation columns must be in classifier order.")
     # Layout and mapping records are expanded for compatibility. The
@@ -251,8 +252,8 @@ def build(test_data=False):
     compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
-    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/sidebar.js','site/app.js'])
-    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css'])
+    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/sidebar.js','site/app.js'])
+    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css','site/taxonomy.css'])
     annotation_data=json.dumps(project.compact_atlas(atlas),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)

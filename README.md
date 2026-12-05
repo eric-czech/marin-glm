@@ -58,7 +58,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 Original Evo attribution takes precedence over collection membership in the shape assignment. Hover or keyboard focus identifies the task, evaluated output, associated collections, papers and models. Protein-only references are hollow; source-limited definitions are faint.
 
-The [Taxonomy](https://eric-czech.github.io/marin-glm/taxonomy/) defines branches, clades and species. Annotations and Evaluations default to **Species + Clade**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their clade. **Clade** shows one row per represented clade. Planning defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
+The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) defines branches, clades and species. Annotations and Evaluations default to **Species + Clade**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their clade. **Clade** shows one row per represented clade. Planning defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 

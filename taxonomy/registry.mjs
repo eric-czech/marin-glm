@@ -16,7 +16,7 @@ export function createRegistry(definition, tsv, atlas) {
   const byTaxid = new Map(), byAtlasName = new Map();
   const members = new Map(Object.keys(clades).map(key => [key, []]));
   const [header, ...lines] = tsv.split(/\r?\n/);
-  if (header !== 'ncbi_taxid\tscientific_name\tdisplay_name\tclade_id\tevidence\tatlas_key') throw new Error('Unknown species columns');
+  if (header !== 'ncbi_taxid\tscientific_name\tdisplay_name\tclade_id\tevidence\tatlas_key\tin_dated_pool') throw new Error('Unknown species columns');
   const records = [];
   function add(record) {
     if (byTaxid.has(record.ncbi_taxid)) throw new Error('Duplicate taxon ' + record.ncbi_taxid);
@@ -32,11 +32,11 @@ export function createRegistry(definition, tsv, atlas) {
   }
   for (const line of lines) {
     if (!line) continue;
-    const [id, name, display, clade, evidence, atlasKey] = line.split('\t');
+    const [id, name, display, clade, evidence, atlasKey, dated] = line.split('\t');
     const {branch} = clades[clade];
     const record = {
       ncbi_taxid:Number(id), label:display, name, clade, branch, evidence, atlasKey,
-      genome:evidence.includes('G'), geneSet:/[CEPA]/.test(evidence),
+      genome:evidence.includes('G'), dated:dated==='1', geneSet:/[CEPA]/.test(evidence),
       eval:false, tasks:0, tier:3
     };
     add(record);
@@ -100,7 +100,7 @@ export async function loadRegistry(base = new URL('../data/support/site/', impor
   }
   const [definition, bytes, atlas] = await Promise.all([
     get('project-taxonomy.json').then(r => r.json()),
-    get('project-species.tsv.gz').then(r => r.arrayBuffer()),
+    get('project-species.tsv.gz?pool=1').then(r => r.arrayBuffer()),
     get('reviewed-species.json').then(r => r.json())
   ]);
   // A server can decompress .gz files before the browser receives them.
