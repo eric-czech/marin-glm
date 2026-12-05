@@ -1,6 +1,6 @@
 # Organism views
 
-Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and selected tests separately for ID above OD. ID+ and OD+ identify already-reserved relatives selected for specific features. Their other Planning cells stay blank. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
+Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and related published tests separately for ID above OD. ID+ and OD+ identify already-reserved relatives selected for specific features. Their other Derived cells stay blank. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
 
 | Row layout | Resolution |
 |---|---|

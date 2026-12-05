@@ -77,7 +77,7 @@ with sync_playwright() as p:
         )
         assert len(got) == total
         assert not set(got) & {"Carbon-A", "TOGA"}
-        expect(page.locator(".pl-test")).to_have_count(6)
+        expect(page.locator(".pl-on-run")).to_have_count(6)
     page.goto(
         (ROOT / "index.html").as_uri()
         + "#view=sources&sourceView=providers&provider=SpudDB"

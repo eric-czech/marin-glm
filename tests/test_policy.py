@@ -32,6 +32,23 @@ class EvaluationPolicy(unittest.TestCase):
         self.assertNotIn('mrna-mrl-sample-designed',self.selections)
         self.assertNotIn('dnafoundation-tad',self.selections)
 
+    def test_published_coverage_and_run_list(self):
+        import project
+        db = project.connect()
+        self.addCleanup(db.close)
+        plan = project.planning(db)
+        groups = {g["members"][0]: g for g in plan["tests"]}
+        counts = [(t,k) for k,g in groups.items() if not g.get("reference") for t in g["species"]]
+        self.assertEqual((len(counts), len({t for t,k in counts}), len({k for t,k in counts})), (81,28,32))
+        self.assertEqual(sum(len(g["species"]) for g in groups.values() if g.get("reference")), 7)
+        self.assertEqual(len(groups["pgb-lncrna"]["species"]["4081"]), 2)
+        self.assertEqual(len(groups["genecad-cds-base"]["species"]["4577"]), 10)
+        self.assertNotIn("rnagym-guy-2014-trna", plan["tasks"])
+        self.assertNotIn("7029", groups["nt-original-splice_sites_donors"]["species"])
+        self.assertIn("7029", groups["nt-original-splice_sites_acceptors"]["species"])
+        db.execute("DELETE FROM evaluation_selections")
+        self.assertEqual(plan, project.planning(db))
+
     def test_scoped_species_and_sources(self):
         from project_index import check_slices
         atlas=json.loads((ROOT/'data/support/cache/annotation-atlas.json').read_text())

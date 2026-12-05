@@ -1,6 +1,24 @@
 # Published tests on reserved species
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) highlights six species slices of three tasks. Each inherits its focal ID or buffered OD role from [Annotations](annotation-policy.md). The Derived evals block reports annotation coverage at the selected tier. The Published evals block counts selected tests for each species and links to the protocol and collection. Its [three outcomes](../data/support/site/planning-features.json) are gene completion, promoter strength and lncRNA versus mRNA transcript classification. Genomic lncRNA overlap has its own derived column. Published columns appear when at least one visible species has a selected test. Checkboxes change the visible plan without changing the holdouts.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) uses the ID and OD species selected in [Annotations](annotation-policy.md). Derived evals show label coverage at the chosen evidence tier. Published evals show related tests in the [Evaluations catalog](https://eric-czech.github.io/marin-glm/#view=evaluations), including one-sided cases. A checkmark means at least one test in the cell is on the run list. The tier and protocol checkboxes leave each species’ published counts unchanged.
+
+## Published coverage
+
+The [outcome and task mapping](../data/support/site/planning-features.json) covers **32 tests on 28 species**. There are 31 species × test combinations on 16 ID species and 50 on 12 OD species. Two pooled design tasks supply seven additional native-reference entries. These carry **R** and contribute zero to the numeric counts. Select a cell to see the underlying tasks, scope and limitations. Columns with no entries among the visible species drop out.
+
+- Include recognition, localization, generation and activity prediction for a primary element or its boundaries. Name the outcome actually scored. Splice sites, poly(A) sites, promoter strength and spliced lncRNA classification each have their own column. A broader ncRNA label cannot establish subtype coverage.
+- Count a shared benchmark, multiclass prediction or set of linked scores once per species. Keep separately defined tests, such as donor and acceptor classification, distinct. The two GeneCAD releases use different targets. Model reuse and GENEB copies of the plant lncRNA sets add no tests.
+- Require an identified sequence origin or explicit species-specific design target. Ordinary expression, accessibility, motif reconstruction at known sites, variant fitness and host-only reporter assays fall outside scope. Some included studies lack complete public splits or require adapting a pooled protocol. Coverage alone does not establish that a test can be run independently or used during ID development.
+
+### Species attribution
+
+- [Original Nucleotide Transformer test files](https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08). Count each label by the organism tag in the sample name, match tags to [UniProt taxonomy](https://www.uniprot.org/taxonomy), then group subspecies under their species. Require both labels in the test split and omit ambiguous or unresolved tags. Eleven selected species qualify for donors and twelve for acceptors. The cells give the tag and both counts. For example, the ferret tag MUSPF maps to the European polecat species. These extra test-file assignments apply to Planning only.
+- [NTv3 plant design](https://pmc.ncbi.nlm.nih.gov/articles/PMC13733737/). Promoters and enhancers have identifiable native references. Generated sequences are pooled by activity and assay context. **R** records reference membership without assigning the generated sequences to a species.
+- [CENO, §§2.6 and 4.15](https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf). Mouse cortical cells are explicit enhancer design targets. The same scorer guides and evaluates designs. A separate retrospective activity test includes mouse-origin and mapped human enhancers. Only mouse-origin examples qualify here. Their exact count and separate scores are unavailable.
+
+## Run list
+
+Six species-specific protocols across three tests remain selected. The **On the run list** filter keeps species with a checked protocol and shows all their published coverage.
 
 | Task | ID for development | OD for final reporting | Readout |
 |---|---|---|---|
@@ -18,6 +36,6 @@ These pairs match the task and readout. They need not match the evolutionary gap
 
 The overlap check normalized case, treated U as T and counted whole-sequence equality in either orientation. Neither plant task had an exact cross-role match across its splits. Homology and overlap with the eventual training corpus are separate questions.
 
-## Why so few
+## Why the run list is small
 
-The panel covers coding, noncoding and promoter use cases. It has no direct UTR or enhancer test. Mammal regulatory comparisons are stronger in the annotation panel. For example, the [Genomic Benchmarks](https://github.com/ML-Bioinfo-CEITEC/genomic_benchmarks) mouse enhancer task has a small dummy test set and no corresponding ID mammal cohort. A pooled multispecies score without per-example species labels cannot inherit a species holdout. Neither can a synthetic design scored in a host be assigned that host’s species role from the assay alone.
+The run list prioritizes paired readouts for coding, noncoding and promoter use cases. For example, [Genomic Benchmarks](https://github.com/ML-Bioinfo-CEITEC/genomic_benchmarks) supplies a small mouse enhancer test with no corresponding ID mammal cohort. It appears under **Enhancer calls** without a checkmark.
