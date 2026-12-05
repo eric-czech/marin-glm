@@ -347,44 +347,76 @@ def classes(db):
 
 
 def planning(db):
-    """Intersect reviewed published outcomes with the selected species, independent of the run list."""
+    """Map reviewed outcomes through the Evaluations features present for each selected species."""
+    rules = config(db, "evaluation_feature_map")
+    classes = {c for c, in db.execute('SELECT id FROM functional_classes WHERE "index">0')}
+    for feature, rule in rules.items():
+        kind, ids = rule["kind"], rule["classes"]
+        if (kind not in {"none", "direct", "related", "conditional", "combined"}
+                or (kind == "none") != (not ids) or not set(ids) <= classes):
+            raise ValueError(f"Invalid Planning feature rule: {feature}")
+
     selected = {str(t) for t, in db.execute(
         "SELECT ncbi_taxid FROM holdouts WHERE ncbi_taxid=focal_ncbi_taxid OR supplemental_features<>'{}'"
     )}
-    targets = {task: set() for task, in db.execute("SELECT id FROM tasks")}
-    for task, taxid in db.execute("SELECT DISTINCT task_id,species_ncbi_taxid FROM task_targets"):
+    targets = {task: defaultdict(set) for task, in db.execute("SELECT id FROM tasks")}
+    for task, taxid, features in db.execute(
+        "SELECT DISTINCT task_id,species_ncbi_taxid,feature_ids FROM task_targets"
+    ):
         if str(taxid) in selected:
-            targets[task].add(str(taxid))
+            targets[task][str(taxid)].update(json.loads(features or "[]"))
 
-    tests = config(db, "planning_tests")
-    mapping, eligible = {}, set()
-    for test in tests:
-        members = test["members"]
-        if not members:
-            raise ValueError(f"Missing task in {test['title']}")
+    tests, seen, eligible = [], set(), set()
+    for test in config(db, "planning_tests"):
+        members, via = test["members"], test["via"]
+        if not members or not set(via) <= rules.keys():
+            raise ValueError(f"Missing task or unknown feature in {test['title']}")
+        confirmed = set(test.get("confirmed", []))
+        candidates = {c for f in via if rules[f]["kind"] in {"combined", "conditional"}
+                      for c in rules[f]["classes"]}
+        if not confirmed <= candidates or (test.get("reference") and via):
+            raise ValueError(f"Invalid feature qualification in {test['title']}")
+
         species = {}
         for task in members:
-            if task in mapping or task not in targets:
+            if task in seen or task not in targets:
                 raise ValueError(f"Duplicate or unknown Planning task: {task}")
-            mapping[task] = test["column"]
-            ids = targets[task]
-            # Audited test rows take precedence over a catalogue-wide population.
+            seen.add(task)
+            scoped = targets[task]
+            # The test-file audit replaces broader population tags for these binary tasks.
             if "testSlices" in test:
                 slices = test["testSlices"]
-                if len(members) != 1 or not test.get("release") or any(
+                if len(members) != 1 or len(via) != 1 or not test.get("release") or any(
                     not s["tag"] or min(s["positive"], s["negative"]) <= 0 for s in slices.values()
                 ):
                     raise ValueError(f"Invalid binary test slices: {task}")
-                ids = selected.intersection(slices)
-            for t in sorted(ids, key=int):
-                species.setdefault(t, []).append(task)
-                if not test.get("reference"):
-                    eligible.add((task, int(t), test["column"]))
-        test["species"] = species
-    for row in db.execute("SELECT task_id,species_ncbi_taxid,planning_feature FROM evaluation_selections"):
-        if tuple(row) not in eligible:
-            raise ValueError(f"Run list entry lacks published task coverage: {tuple(row)}")
-    return dict(columns=config(db, "planning_columns"), tasks=mapping, tests=tests)
+                scoped = {t: via for t in selected.intersection(slices)}
+            for t in sorted(scoped, key=int):
+                entry = species.setdefault(t, {"members": [], "features": {}})
+                entry["members"].append(task)
+                for f in via:
+                    if f not in scoped[t]:
+                        continue
+                    rule = rules[f]
+                    for c in rule["classes"]:
+                        if rule["kind"] in {"combined", "conditional"} and c not in confirmed:
+                            continue
+                        sources = entry["features"].setdefault(c, [])
+                        if f not in sources:
+                            sources.append(f)
+                        eligible.add((task, int(t), c))
+
+        test["species"] = {t: entry for t, entry in species.items() if entry["features"]}
+        if test["species"]:
+            tests.append(test)
+    run = {}
+    for id_, task, t, c in db.execute(
+        "SELECT id,task_id,species_ncbi_taxid,planning_feature FROM evaluation_selections"
+    ):
+        if (task, t, c) not in eligible:
+            raise ValueError(f"Run list entry lacks published feature coverage: {id_}")
+        run[id_] = c
+    return dict(featureMap=rules, tests=tests, runFeatures=run)
 
 
 def atlas(db):

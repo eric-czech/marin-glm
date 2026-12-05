@@ -6,17 +6,48 @@ function createPlanExplorer(root,{db,esc,tasks}){
   let threshold='T12';
   const active=new Set(choices.map(s=>s.id));
   const index=db.coverage.projectIndex, mapping=annotationAtlas.planning;
+  const features=db.coverage.features;
+  const meta=Object.fromEntries(db.coverage.tasks.map(t=>[t.id,t]));
   const coverage=new Map();
   for(const test of mapping.tests){
-    for(const id of Object.keys(test.species)){
-      const t=Number(id);
+    for(const [taxid,entry] of Object.entries(test.species)){
+      const t=Number(taxid);
       if(!coverage.has(t))coverage.set(t,{});
-      (coverage.get(t)[test.column]??=[]).push(test);
+      for(const f of Object.keys(entry.features))(coverage.get(t)[f]??=[]).push(test);
     }
+  }
+  const matches=(t,f)=>coverage.get(t)?.[f]||[];
+  const via=(g,t,f)=>features.filter(src=>g.species[t].features[f].includes(src.id));
+  function provenance(g,t,f){
+    return via(g,t,f).map(src=>src.label).join(' · ')+' → '+classById[f].display_name;
+  }
+  const otherFeatures=(g,t)=>Object.keys(g.species[t].features).map(f=>classById[f].display_name).join(', ');
+  function mapTable(){
+    return `<details><summary>How the ${features.length} Evaluations columns map to Planning</summary>
+      <table class="pl-map"><thead><tr><th>Evaluations</th><th>Planning</th><th>Match rule</th></tr></thead><tbody>${features.map(src=>{
+        const r=mapping.featureMap[src.id];
+        return `<tr><th scope="row">${esc(src.label)}</th><td>${esc(r.classes.map(c=>classById[c].display_name).join(', ')||'–')}</td><td>${r.kind==='none'?'No match':esc(r.note)}</td></tr>`;
+      }).join('')}</tbody></table></details>`;
+  }
+  function legend(groups,run){
+    if(!groups.length)return '';
+    const entries=groups.map(g=>meta[g.members[0]]);
+    const modes=db.coverage.modes.map((m,i)=>entries.some(e=>e.mode===i)?
+      `<span class="coverage-legend mode-${i}"><span class="coverage-swatch"></span>${esc(m)}</span>`:'').join('');
+    const sources=db.coverage.sources.map((s,i)=>{
+      const present=groups.filter(g=>meta[g.members[0]].source===i);
+      if(!present.length)return '';
+      const names=[...new Set(present.map(g=>g.title.split(' · ')[0]))].sort().join(' / ');
+      return `<span class="coverage-legend" title="${esc(s.label)}">${coverageSymbolSVG(s.shape,'neutral')}${esc(names)}</span>`;
+    }).join('');
+    const flags=[run?'✓ On run list':'',entries.some(e=>e.protein)?'Outline · protein inputs':'',
+      entries.some(e=>tasks[e.id].status==='source-limited')?'Faded · incomplete source details':''];
+    return `<div><strong>Published test</strong>${modes}${flags.filter(Boolean).map(x=>'<span class="coverage-legend">'+x+'</span>').join('')}</div>
+      <div><strong>Source</strong>${sources}</div>`;
   }
   const selectedSpecies=Object.values(annotationRecords).filter(s=>s.owner===s.ncbi_taxid||s.supplement);
   const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
-  const anchor=s=>mapping.columns.find(c=>c.id===mapping.tasks[s.task_id]).related_feature;
+  const anchor=s=>mapping.runFeatures[s.id];
   const annotationLink=(t,id)=>'#view=annotations&species='+t+'&element='+id;
   const taskLink=s=>'#view=evaluations&mode=tasks&task='+encodeURIComponent(s.task_id);
   const short=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1});
@@ -59,7 +90,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       {id:'',label:'All selections',note:'Focal species and selected relatives. A plus sign marks a relative used only for the indicated feature.'},
       {id:'focal',label:'Focal species',note:'One ID and one OD species per cellular clade.'},
       {id:'supplement',label:'Selected relatives',note:'Species already inside a focal radius. Only features that fill a gap appear here.'},
-      {id:'yes',label:'With published coverage',note:'Species with a related published test or native reference, including tests outside the run list.'},
+      {id:'yes',label:'With published coverage',note:'Species with a test mapped to at least one feature, including tests outside the run list.'},
       {id:'run',label:'On the run list',note:'Species with at least one checked protocol below. All their published coverage stays visible.'}
     ];
     const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
@@ -67,7 +98,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       .flatMap(c=>[c.branch,...index.ancestors[c.branch]]));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
       <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
-      <p>Derived evals show annotation coverage for building window tests. Published evals show related tests in the catalog, including those available on just one side of the split. OD stays sealed until the final model and protocol are fixed.</p>
+      <p>Numbers show annotation coverage for derived evals. Each symbol is a related published test. Select a cell for both, or hover over a symbol to see what was scored. OD stays sealed until the final model and protocol are fixed.</p>
       <div class="at-controls pl-filters">
         <label>Row layout<select class="pl-view counted" aria-describedby="pl-row-note">${options(matrixViews)}</select></label>
         <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
@@ -78,20 +109,21 @@ function createPlanExplorer(root,{db,esc,tasks}){
       </div>
       <div class="matrix-notes" aria-live="polite"></div>
       <div class="tier-policies"><label>Derived labels <select class="pl-tier"><option value="T1">T1 only</option><option value="T12">T1 + T2</option></select></label><span class="pl-gain" aria-live="polite"></span><a href="#view=sources&sourceView=providers">Tier definitions ↗</a></div>
-      <div class="pl-keys"><span class="cur-key">T1</span><span class="pred-key">Includes T2</span><span class="pl-count-key"></span><span><b>≥</b> lower bound</span><span><b>•</b> source only</span><span><b>–</b> no qualifying coverage</span><span><b>OD*</b> distance only</span><span><b>ID+ / OD+</b> selected relative · blank cells outside scope</span></div>
-      <div class="pl-navigation"><button type="button" class="pl-back">← Derived</button><button type="button" class="pl-next">Published →</button>
-        <span>Published · distinct tests per species</span><span><b>✓</b> includes a run-list test</span><span><b>R</b> native reference in a pooled study, excluded from count</span></div>
+      <div class="pl-keys"></div>
+      <div class="coverage-legends pl-legend"></div>
       <div class="at-caption pl-summary" role="status"></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
         <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
       </div>
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
-          <p>Select a cell for exact counts and sources. Prefer releases with counted T1 windows, then other counted references, then Carbon-A or TOGA. Within each group choose the largest number of windows. Within a release T1 + T2 counts overlapping windows once. The reference can change between thresholds. This is available coverage. Prefer T1 for primary tests and report T2 supplements separately. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. A dot means the source supplies other units or no coordinates. Neutrality cannot be inferred from an empty cell.</p>
-          <p>Published columns name the outcome measured. A multiclass test appears once. Reuse of a benchmark and multiple scores from the same predictions count together. A species must contribute identifiable examples or be a named generation target. R marks a separate case where only native comparison sequences can be assigned to the species. Select a cell for the tasks, their scope and any selected protocol. Some studies have small samples, incomplete releases or splits that would expose OD data. The annotation tier and run-list checkboxes do not change published counts for a species. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Coverage and run-list policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+          <p>Select a cell for exact counts and sources. Prefer releases with counted T1 windows, then other counted references, then Carbon-A or TOGA. Within each group choose the largest number of windows. Within a release T1 + T2 counts overlapping windows once. The reference can change between thresholds. This is available coverage. Prefer T1 for primary tests and report T2 supplements separately. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. “src” indicates a source without a count in the displayed unit. Neutrality cannot be inferred from an empty cell.</p>
+          <p>One published test can appear under several features. Totals count it once per species. Reuse of a benchmark and multiple scores from the same predictions count together. A marker can represent a related outcome such as splice-site recognition, promoter activity or gene completion. Pooled references alone and broad labels with no identifiable subtype receive no marker. Select a cell for the tasks, their scope and any selected protocol. Some studies have small samples, incomplete releases or splits that would expose OD data. The annotation tier and run-list checkboxes do not change published counts for a species. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Coverage and run-list policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+          ${mapTable()}
         </details>
         <details class="policy-selection-details"><summary>Published run list and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore run list</button><p>Checkboxes change the ✓ markers and the run-list filter for this view only.</p></details>
       </div>
+      <div class="coverage-tooltip pl-tip" role="tooltip" hidden></div>
       <dialog class="pl-detail" aria-labelledby="pl-detail-title"><form method="dialog"><button aria-label="Close details">×</button></form><div></div></dialog>
     </section>`;
     const q=x=>root.querySelector(x),table=q('.plan-matrix'),wrap=q('.at-scroll'),dialog=q('dialog');
@@ -100,44 +132,38 @@ function createPlanExplorer(root,{db,esc,tasks}){
     stage.value=filters.stage;branch.value=filters.branch;search.value=filters.query;only.value=filters.published;
     table.style.setProperty('--rail-width',indexRailWidth+'px');
     const all=projectRows(index,'allSpecies',new Set(),new Set(selectedSpecies.map(s=>s.ncbi_taxid))).filter(r=>r.ids.length);
-    let columns,selected;
-    const slices=(t,c)=>selected.filter(s=>s.species_ncbi_taxid===t&&mapping.tasks[s.task_id]===c);
-    function headers(derived,tests){
-      const band=(kind,n)=>n?`<th scope="colgroup" colspan="${n}" data-block="${kind}"><span>${kind} evals</span></th>`:'';
-      const groups=[];
-      for(const c of tests){
-        if(groups.at(-1)?.label!==c.group)groups.push({label:c.group,n:0});
-        groups.at(-1).n++;
-      }
-      const published=groups.map(g=>`<th data-group="published" scope="colgroup" colspan="${g.n}">${esc(g.label)}</th>`).join('');
-      return `<thead><tr>${indexCorner(layout.value).replaceAll('__ROWSPAN__','3')}${band('Derived',derived.length)}${band('Published',tests.length)}</tr>
-        <tr>${featureGroupHeaders(derived,esc)}${published}</tr>
-        <tr>${featureLeafHeaders(columns,esc)}</tr></thead>`;
-    }
+    const columns=annotationAtlas.features.map(id=>classById[id]);
+    let selected;
+    const slices=(t,c)=>selected.filter(s=>s.species_ncbi_taxid===t&&anchor(s)===c);
+    const checked=(g,t,c)=>slices(t,c).some(s=>g.species[t].members.includes(s.task_id));
     const planned=(s,f)=>!s.supplement||Object.hasOwn(s.supplement,f);
+    function symbol(g,onRun){
+      const m=meta[g.members[0]],status=tasks[m.id].status;
+      const cls=`coverage-dot mode-${m.mode}${m.protein?' protein':''}${status==='source-limited'?' panel':''}`;
+      return `<span class="${cls}${onRun?' pl-on-run':''}" data-plan-test="${esc(m.id)}">${coverageSymbolSVG(db.coverage.sources[m.source].shape)}</span>`;
+    }
+    const flags=new Set();
     function button(t,c,paired){
-      const context=[role(record(t)),index.species[t].label,c.display_name];
-      const empty=why=>`<span class="pl-empty" title="${why}" aria-label="${why}">–</span>`;
-      const cell=(cls,cat,description,value)=>{
-        const detail=esc([...context,...description].filter(Boolean).join(' · '));
-        return `<button class="${cls}" data-cat="${cat}" data-ncbi-taxid="${t}" data-plan-feature="${c.id}" title="${detail}" aria-label="${detail}">${value}</button>`;
-      };
-      if(c.parent_id==='published'){
-        const matches=coverage.get(t)?.[c.id];
-        if(!matches)return empty('No related published test identified for this species');
-        const n=matches.filter(g=>!g.reference).length,run=slices(t,c.id).length;
-        const ref=n<matches.length;
-        const label=[n?matrixQuantity(n,'tests'):'',ref?'Native reference in pooled study':'',
-          run?run+' on run list':'',...matches.map(g=>g.title)];
-        return cell('pl-test'+(run?' pl-on-run':'')+(n?'':' pl-reference'),'',label,
-          [n,ref?'R':''].filter(Boolean).join(' · '));
+      const s=record(t),inScope=planned(s,c.id);
+      const groups=matches(t,c.id);
+      const src=inScope?labelOptions(s.features[c.id],threshold)[0]:null;
+      let value=inScope?'–':'',description=inScope?'No qualifying annotation at this tier':'Outside this relative’s derived selection';
+      if(src){
+        flags.add(src.cat);
+        if(src.bound&&src.t!=null)flags.add('bound');
+        const windows=src.t!=null?(src.bound?'≥'+floorShort.format(src.t):short.format(src.t)):null;
+        value=paired?(windows??'src'):`<span>${src.n!=null?short.format(src.n):'src'}</span><small>${windows??'–'}</small>`;
+        if(value.includes('src'))flags.add('src');
+        description=[tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m].join(' · ');
       }
-      if(!planned(record(t),c.id))return '<span class="pl-empty" aria-label="Outside this relative’s selection" title="Outside this relative’s selection"></span>';
-      const src=labelOptions(record(t).features[c.id],threshold)[0];
-      if(!src)return empty('No qualifying annotation at this tier');
-      const windows=src.t!=null?(src.bound?'≥'+floorShort.format(src.t):short.format(src.t)):null;
-      const value=paired?(windows??'•'):`<span>${src.n!=null?short.format(src.n):'•'}</span><small>${windows??'–'}</small>`;
-      return cell('pl-anno',src.cat,[tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m],value);
+      if(value.includes('–'))flags.add('missing');
+      if(!src&&!groups.length)return `<span class="pl-empty" title="${description}" aria-label="${description}">${value}</span>`;
+      const marks=groups.map(g=>symbol(g,checked(g,t,c.id))).join('');
+      const label=esc([role(s),index.species[t].label,c.display_name,description,
+        ...groups.map(g=>g.title+(checked(g,t,c.id)?' (on run list)':''))].join(' · '));
+      return `<button class="pl-cell${src?' pl-anno':''}" data-cat="${src?.cat||''}" data-ncbi-taxid="${t}" data-plan-feature="${c.id}" aria-label="${label}">
+        <span class="pl-value${src?'':' pl-empty'}" title="${esc(description)}">${value}</span>
+        <span class="pl-marks" aria-hidden="true">${marks}</span></button>`;
     }
     function update(resetScroll=true){
       Object.assign(filters,{layout:layout.value,stage:stage.value,branch:branch.value,published:only.value,query:search.value});
@@ -163,57 +189,79 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const layouts=Object.fromEntries(matrixViews.map(v=>[v.id,projectRows(index,v.id,expanded,visible).filter(r=>r.ids.length)]));
       const displayed=layouts[layout.value];
       countOptions(layout,matrixViews,Object.fromEntries(matrixViews.map(v=>[v.id,layouts[v.id].length])),'rows');
-      const entries=[...visible].flatMap(t=>Object.values(coverage.get(t)||{}).flat());
-      const used=new Set(entries.map(g=>g.column));
-      const derived=annotationAtlas.features.map(id=>classById[id]);
-      const outcomes=mapping.columns.filter(c=>used.has(c.id)).map(c=>({...c,parent_id:'published'}));
-      columns=[...derived,...outcomes];
-      const extra=outcomes.length;
+      const groups=mapping.tests.filter(g=>Object.keys(g.species).some(t=>visible.has(+t)));
+      flags.clear();
+      hideTip();
       matrixNotes(q('.matrix-notes'),[
         ['Rows',rowNote(layout.value,displayed),'pl-row-note'],
         ['Selection',stageNote,'pl-stage-note'],
         ['Species',speciesNote,'pl-species-note'],
-        ['Columns',extra?`${columns.length} in total. ${derived.length} derived features and ${extra} published ${extra===1?'outcome':'outcomes'}.`:`${derived.length} derived features. No related published tests identified for these species.`]
+        ['Columns',`${columns.length} functional classes. Tests that span several columns count once per species.`]
       ]);
       table.style.setProperty('--columns',columns.length);
-      table.style.setProperty('--published',extra);
-      q('.pl-navigation').hidden=!extra;
-      table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px"></colgroup><colgroup span="${derived.length}"></colgroup>${extra?`<colgroup class="pl-published-cols" span="${extra}"></colgroup>`:''}${headers(derived,outcomes)}
+      table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col><col><col></colgroup><colgroup span="${columns.length}"></colgroup>${featureHeaders(columns,esc,layout.value)}
         <tbody>${coverageIndexLayout(displayed).map(entry=>{
           const ids=[...entry.row.ids].sort((a,b)=>role(record(a)).localeCompare(role(record(b))));
           const paired=ids.length>1;
           if(paired)entry.row={...entry.row,common:''};
-          const badge=paired?`<span class="pl-members">${ids.map(t=>
-            `<span title="${esc(index.species[t].name)}">${tag(record(t))} ${esc(index.species[t].label)}</span>`).join('')}</span>`:tag(record(ids[0]));
+          // Reserve identical space for a species across every cell in a grouped row.
+          const heights=ids.map(t=>{
+            const largest=Math.max(0,...Object.values(coverage.get(t)||{}).map(gs=>gs.length));
+            return (paired?22:38)+12*Math.ceil(largest/4);
+          });
+          const badge=paired?`<span class="pl-members">${ids.map((t,i)=>
+            `<span style="line-height:${heights[i]}px" title="${esc(index.species[t].name)}">${tag(record(t))} ${esc(index.species[t].label)}</span>`).join('')}</span>`:tag(record(ids[0]));
           const cells=columns.map(c=>{
-            const value=paired?ids.map(t=>`<div class="pl-pair ${record(t).role}">${button(t,c,true)}</div>`).join(''):button(ids[0],c,false);
+            const value=paired?ids.map((t,i)=>`<div class="pl-pair ${record(t).role}" style="height:${heights[i]}px;--mark-space:${heights[i]-22}px">${button(t,c,true)}</div>`).join(''):button(ids[0],c,false);
             return `<td data-group="${c.parent_id}">${value}</td>`;
           }).join('');
-          return `<tr data-plan-row="${esc(entry.row.id)}" ${paired?'':'data-taxid="'+ids[0]+'"'}>${matrixIndex(entry,{esc,count:badge})}${cells}</tr>`;
+          return `<tr style="height:${heights.reduce((a,b)=>a+b,0)+1}px;--mark-space:${paired?0:heights[0]-38}px" data-plan-row="${esc(entry.row.id)}" ${paired?'':'data-taxid="'+ids[0]+'"'}>${matrixIndex(entry,{esc,count:badge})}${cells}</tr>`;
         }).join('')}</tbody>`;
-      q('.pl-count-key').textContent='Derived · regions above positive 2-kb windows'+
-        (displayed.some(r=>r.ids.length>1)?' · Paired rows show ID above OD, with window counts for Derived.':'');
+      const paired=displayed.some(r=>r.ids.length>1);
+      const countKey=displayed.some(r=>r.ids.length===1)?'Regions above positive 2-kb windows. ':'';
+      const keys=[countKey+(paired?'Grouped rows show windows only, ID above OD.':''),
+        flags.has('T1')?'<span class="cur-key">T1</span>':'',
+        flags.has('T2')?'<span class="pred-key">Includes T2</span>':'',
+        flags.has('bound')?'≥ lower bound':'',flags.has('src')?'src · source only':'',
+        flags.has('missing')?'– no derived count':'',
+        [...visible].some(t=>role(record(t))==='OD*')?'OD* distance only':'',
+        [...visible].some(t=>record(t).supplement)?'+ selected relative · blanks outside scope':''];
+      q('.pl-keys').innerHTML=keys.filter(Boolean).map(x=>'<span>'+x+'</span>').join('');
+      q('.pl-legend').innerHTML=legend(groups,shown.length);
       const counted=k=>rows.reduce((n,r)=>n+annotationAtlas.features.filter(f=>planned(record(r.ids[0]),f)&&record(r.ids[0]).features[f]?.some(e=>inTier(e,k)&&e.t>0)).length,0);
       const first=counted('T1'),second=counted('T12');
       q('.pl-gain').textContent=`${matrixNumber(first)} species × feature cells with T1 windows · T2 adds ${matrixNumber(second-first)} · ${matrixNumber(second)} combined`;
       const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
-      const numeric=entries.filter(g=>!g.reference);
-      const covered=[...visible].filter(t=>Object.values(coverage.get(t)||{}).flat().some(g=>!g.reference)).length;
-      q('.pl-summary').textContent=rows.length?`${ids} ID · ${rows.length-ids} OD · ${matrixQuantity(new Set(numeric).size,'published tests')} across ${covered} species · ${numeric.length} species × test combinations · ${shown.length} on run list · ${entries.length-numeric.length} pooled references`:'No selected species match these filters.';
+      const covered=[...visible].filter(t=>coverage.has(t)).length;
+      const combinations=groups.reduce((n,g)=>n+Object.keys(g.species).filter(t=>visible.has(+t)).length,0);
+      q('.pl-summary').textContent=rows.length?`${ids} ID · ${rows.length-ids} OD · ${matrixQuantity(groups.length,'published tests')} across ${covered} species · ${combinations} species × test combinations · ${shown.length} on run list`:'No selected species match these filters.';
       if(resetScroll)wrap.scrollTo(0,0);
       bindMatrixPaths(table,q('.project-trail'),'Point to a row for its lineage. Select a cell to inspect the evidence.');
     }
-    q('.pl-back').onclick=()=>{wrap.scrollLeft=0;};
-    q('.pl-next').onclick=()=>{
-      const start=table.querySelector('[data-block=Published]').getBoundingClientRect().left;
-      const edge=table.querySelector('thead .matrix-organism').getBoundingClientRect().right;
-      wrap.scrollLeft+=start-edge;
-    };
-    function testDetails(t,g,selected){
-      const members=g.species[t],sample=g.testSlices?.[t];
-      const status=g.reference?'R · Native reference only':selected.some(s=>members.includes(s.task_id))?'✓ On run list':'Outside run list';
+    const tip=q('.pl-tip');
+    function hideTip(){tip.hidden=true;}
+    table.addEventListener('pointermove',e=>{
+      const dot=e.target.closest('[data-plan-test]');
+      if(!dot)return hideTip();
+      const b=dot.closest('button'),t=+b.dataset.ncbiTaxid,f=b.dataset.planFeature;
+      const g=matches(t,f).find(g=>g.members[0]===dot.dataset.planTest),m=meta[dot.dataset.planTest];
+      tip.innerHTML=`<strong>${esc(g.title)}</strong><br>${esc(index.species[t].label)} · ${esc(db.coverage.modes[m.mode])}
+        ${checked(g,t,f)?' · ✓ On run list':''}<p>${esc(provenance(g,t,f))}</p><p>${esc(g.note)}</p>
+        ${Object.keys(g.species[t].features).length>1?`<p>One test across ${esc(otherFeatures(g,t))}.</p>`:''}`;
+      tip.hidden=false;
+      tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';
+      tip.style.top=Math.max(8,Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8))+'px';
+    });
+    table.onpointerleave=hideTip;
+    wrap.onscroll=hideTip;
+    function testDetails(t,g,f){
+      const {members}=g.species[t],sample=g.testSlices?.[t];
+      const status=checked(g,t,f)?'✓ On run list':'Outside run list';
       const links=members.map(id=>`<a href="${taskLink({task_id:id})}">${esc(tasks[id].name)}</a>`);
-      return `<h4>${esc(g.title)}</h4><small>${status}</small><p>${esc(g.note)}</p>
+      return `<h4>${symbol(g,false)} ${esc(g.title)}</h4>
+        <small>${esc(db.coverage.modes[meta[g.members[0]].mode])} · ${status} · ${esc(provenance(g,t,f))}</small>
+        <p>${esc(g.note)} ${g.evidence?link(g.evidence,'Source'):''}</p>
+        ${Object.keys(g.species[t].features).length>1?`<p>One test across ${esc(otherFeatures(g,t))}.</p>`:''}
         ${sample?`<p>Test rows · ${sample.positive} positive · ${sample.negative} negative · ${link('https://www.uniprot.org/taxonomy?query=mnemonic%3A'+sample.tag,sample.tag)} · ${link(g.release,'Pinned release')}</p>${sample.note?`<p>${esc(sample.note)}</p>`:''}`:''}
         ${links.length===1?links[0]:`<details><summary>${members.length} catalog entries counted together</summary>${links.join('<br>')}</details>`}`;
     }
@@ -223,16 +271,20 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const b=event.target.closest('button[data-plan-feature]');
       if(!b)return;
       const t=+b.dataset.ncbiTaxid,s=record(t),c=columns.find(x=>x.id===b.dataset.planFeature);
-      const published=c.parent_id==='published';
-      const items=published?[]:s.features[c.id]||[],sources=labelOptions(items,threshold),tests=published?slices(t,c.id):[];
+      hideTip();
+      const items=planned(s,c.id)?s.features[c.id]||[]:[],sources=labelOptions(items,threshold),tests=slices(t,c.id);
+      const focus=event.target.closest('[data-plan-test]')?.dataset.planTest;
+      const groups=[...matches(t,c.id)].sort((a,b)=>(b.members[0]===focus)-(a.members[0]===focus));
       const byPolicy=k=>{
         const e=labelOptions(items,k)[0];
         return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+e.provider+' · '+(e.assembly||e.m)):'No evidence')+'</small>';
       };
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="taxonomy/#clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
-        ${s.supplement&&!published?`<p>Reserved with <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>. This relative adds spatial support for ${esc(c.display_name)} at ${s.supplement[c.id]===1?'T1':'T1 + T2'} without excluding another species.</p>`:''}
-        ${published?coverage.get(t)[c.id].map(g=>testDetails(t,g,tests)).join(''):''}
+        ${s.supplement&&planned(s,c.id)?`<p>Reserved with <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>. This relative adds spatial support for ${esc(c.display_name)} at ${s.supplement[c.id]===1?'T1':'T1 + T2'} without excluding another species.</p>`:''}
+        <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):planned(s,c.id)?'No qualifying annotation at this tier':'Outside this relative’s derived selection'}</p>
+        ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tests')}</p>`:''}
+        ${groups.map(g=>testDetails(t,g,c.id)).join('')}
         ${tests.map(v=>`<h4>Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length?'<h4>Preferred release at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
         ${sources.map((v,i)=>{
@@ -241,7 +293,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
           const delta=v.cat==='T2'&&v.t!=null?' · '+matrixNumber(v.t-base)+' additional counted windows from T2 on this release':'';
           return `<h4>${i?'Alternative annotation':'Displayed annotation'}</h4><p>${esc(sourceCounts(v))}${delta}</p>${tiers.map(e=>evidenceCard(e,esc)).join('')}`;
         }).join('')}
-        <a href="${annotationLink(t,c.related_feature||c.id)}">Open species in Annotations ↗</a>`;
+        <a href="${annotationLink(t,c.id)}">Open species in Annotations ↗</a>`;
       dialog.showModal();dialog.scrollTop=0;
     };
     dialog.onclick=e=>{if(e.target===dialog||e.target.closest('a[href^="#"]'))dialog.close();};

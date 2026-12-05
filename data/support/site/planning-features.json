@@ -1,221 +1,315 @@
 {
-  "columns": [
-    {
-      "id": "region-class",
-      "display_name": "Region class",
-      "group": "Multi-feature",
-      "definition": "One of seven window labels. CDS, intron, 5′ UTR, 3′ UTR, broad ncRNA, repeat and intergenic.",
-      "related_feature": "cds"
+  "featureMap": {
+    "gene": {
+      "kind": "conditional",
+      "classes": [
+        "cds",
+        "5utr",
+        "3utr",
+        "intron"
+      ],
+      "note": "Credit only the scored parts of a protein-coding gene. Outer boundaries alone establish none of these labels."
     },
-    {
-      "id": "gene-annotation",
-      "display_name": "Full gene labels",
-      "group": "Multi-feature",
-      "definition": "Predict CDS, introns and both UTRs in a gene annotation. Scores at several resolutions count once.",
-      "related_feature": "cds"
+    "transcript": {
+      "kind": "conditional",
+      "classes": [
+        "cds",
+        "5utr",
+        "3utr",
+        "intron"
+      ],
+      "note": "Credit only the scored parts of a protein-coding gene. Outer boundaries alone establish none of these labels."
     },
-    {
-      "id": "coding-structure",
-      "display_name": "Coding structure",
-      "group": "Multi-feature",
-      "definition": "Annotate CDS segments and intervening introns. Several scoring levels of the same annotation count once. No UTR scores.",
-      "related_feature": "cds"
+    "cds": {
+      "kind": "direct",
+      "classes": [
+        "cds"
+      ],
+      "note": "Require a task about the element itself."
     },
-    {
-      "id": "region-probes",
-      "display_name": "Label probes",
-      "group": "Multi-feature",
-      "definition": "Position-level probes for gene regions, boundaries and coding phase. These are independent label detectors.",
-      "related_feature": "cds"
+    "exon": {
+      "kind": "conditional",
+      "classes": [
+        "cds",
+        "5utr",
+        "3utr"
+      ],
+      "note": "Require a named coding or untranslated component of a protein-coding exon."
     },
-    {
-      "id": "cds-calls",
-      "display_name": "CDS labels",
-      "group": "Transcript structure",
-      "definition": "Recognize coding bases.",
-      "related_feature": "cds"
+    "intron": {
+      "kind": "direct",
+      "classes": [
+        "intron"
+      ],
+      "note": "Require a task about the element itself."
     },
-    {
-      "id": "utr-calls",
-      "display_name": "UTR labels",
-      "group": "Transcript structure",
-      "definition": "Recognize untranslated positions. This task combines 5′ and 3′ UTRs.",
-      "related_feature": "5utr"
+    "splice": {
+      "kind": "related",
+      "classes": [
+        "intron"
+      ],
+      "note": "Individual splice boundaries are related to introns. Whole-intron recognition is a separate outcome."
     },
-    {
-      "id": "intron-calls",
-      "display_name": "Intron labels",
-      "group": "Transcript structure",
-      "definition": "Identify intronic positions. An exon label can include untranslated sequence.",
-      "related_feature": "intron"
+    "splice-junction": {
+      "kind": "conditional",
+      "classes": [
+        "intron"
+      ],
+      "note": "Require linked genomic donor and acceptor boundaries or an intron chain."
     },
-    {
-      "id": "coding-ends",
-      "display_name": "CDS ends",
-      "group": "Transcript structure",
-      "definition": "Recognize translation initiation or termination sites. Start and stop are separate prediction tasks.",
-      "related_feature": "cds"
+    "utr5": {
+      "kind": "direct",
+      "classes": [
+        "5utr"
+      ],
+      "note": "Require a task about the element itself."
     },
-    {
-      "id": "splice-sites",
-      "display_name": "Splice sites",
-      "group": "Transcript structure",
-      "definition": "Identify splice donors or acceptors at intron boundaries. These tasks do not score whole introns.",
-      "related_feature": "intron"
+    "utr3": {
+      "kind": "direct",
+      "classes": [
+        "3utr"
+      ],
+      "note": "Require a task about the element itself."
     },
-    {
-      "id": "polya-site",
-      "display_name": "Poly(A) sites",
-      "group": "Transcript structure",
-      "definition": "Recognize a polyadenylation site, a transcript-end landmark. This does not label the full 3′ UTR.",
-      "related_feature": "3utr"
+    "utr": {
+      "kind": "combined",
+      "classes": [
+        "5utr",
+        "3utr"
+      ],
+      "note": "Include each confirmed end. Identify combined scores in the task details."
     },
-    {
-      "id": "gene-completion",
-      "display_name": "Gene completion",
-      "group": "Transcript structure",
-      "definition": "Generate the continuation of a supplied coding gene.",
-      "related_feature": "cds"
+    "translation-start": {
+      "kind": "related",
+      "classes": [
+        "cds"
+      ],
+      "note": "Translation initiation marks a coding boundary."
     },
-    {
-      "id": "regulatory-calls",
-      "display_name": "CRE labels",
-      "group": "Regulatory elements",
-      "definition": "Recognize cis-regulatory elements. The label does not distinguish promoters, enhancers or silencers.",
-      "related_feature": "enhancer"
+    "translation-stop": {
+      "kind": "related",
+      "classes": [
+        "cds"
+      ],
+      "note": "Translation termination marks a coding boundary."
     },
-    {
-      "id": "promoter-calls",
-      "display_name": "Promoter calls",
-      "group": "Regulatory elements",
-      "definition": "Classify supplied DNA sequences for promoter presence.",
-      "related_feature": "promoter"
+    "promoter": {
+      "kind": "direct",
+      "classes": [
+        "promoter"
+      ],
+      "note": "Require a task about the element itself."
     },
-    {
-      "id": "promoter-strength",
-      "display_name": "Promoter strength",
-      "group": "Regulatory elements",
-      "definition": "Predict measured activity for a promoter insert. Species refers to the insert’s origin.",
-      "related_feature": "promoter"
+    "enhancer": {
+      "kind": "direct",
+      "classes": [
+        "enhancer"
+      ],
+      "note": "Require a task about the element itself."
     },
-    {
-      "id": "promoter-design",
-      "display_name": "Promoter design",
-      "group": "Regulatory elements",
-      "definition": "Generate promoters with a target activity. R indicates the source of native references in a pooled study.",
-      "related_feature": "promoter"
+    "tfbs": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
     },
-    {
-      "id": "enhancer-calls",
-      "display_name": "Enhancer calls",
-      "group": "Regulatory elements",
-      "definition": "Classify DNA fragments for enhancer presence.",
-      "related_feature": "enhancer"
+    "regulatory": {
+      "kind": "conditional",
+      "classes": [
+        "promoter",
+        "enhancer",
+        "silencer"
+      ],
+      "note": "Require a named element type in the assessed examples."
     },
-    {
-      "id": "enhancer-activity",
-      "display_name": "Enhancer activity",
-      "group": "Regulatory elements",
-      "definition": "Predict cell types with measured enhancer activity.",
-      "related_feature": "enhancer"
+    "polya": {
+      "kind": "related",
+      "classes": [
+        "3utr"
+      ],
+      "note": "Polyadenylation is a transcript-end landmark. It does not identify the full 3′ UTR."
     },
-    {
-      "id": "enhancer-design",
-      "display_name": "Enhancer design",
-      "group": "Regulatory elements",
-      "definition": "Generate enhancers with a target activity. R indicates the source of native references in a pooled study.",
-      "related_feature": "enhancer"
+    "terminator": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
     },
-    {
-      "id": "lncrna-classification",
-      "display_name": "lncRNA vs mRNA",
-      "group": "RNA",
-      "definition": "Classify a spliced transcript as a long noncoding RNA or a protein-coding messenger RNA.",
-      "related_feature": "lncrna"
+    "chromatin-boundary": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "rna": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "mrna": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "lncrna": {
+      "kind": "direct",
+      "classes": [
+        "lncrna"
+      ],
+      "note": "Require a task about the element itself."
+    },
+    "ncrna": {
+      "kind": "conditional",
+      "classes": [
+        "trna",
+        "rrna",
+        "lncrna",
+        "snrna",
+        "snorna"
+      ],
+      "note": "Require an identified RNA subtype among the assessed examples."
+    },
+    "rrna": {
+      "kind": "direct",
+      "classes": [
+        "rrna"
+      ],
+      "note": "Require a task about the element itself."
+    },
+    "trna": {
+      "kind": "direct",
+      "classes": [
+        "trna"
+      ],
+      "note": "Require a task about the element itself."
+    },
+    "ribozyme": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "aptamer": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "bgc": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "operon": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "crispr-array": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "prophage": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "repeat": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "intergenic": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "context-retrieval": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "genome": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
+    },
+    "unspecified": {
+      "kind": "none",
+      "classes": [],
+      "note": "No specific primary class follows from this feature."
     }
-  ],
-  "tasks": {
-    "botanic1-regions": "region-class",
-    "genecad-legacy-nucleotide": "gene-annotation",
-    "genecad-legacy-cds": "gene-annotation",
-    "genecad-legacy-exon": "gene-annotation",
-    "genecad-legacy-transcript": "gene-annotation",
-    "genecad-cds-base": "coding-structure",
-    "genecad-cds-exon": "coding-structure",
-    "genecad-cds-intron": "coding-structure",
-    "genecad-cds-chain": "coding-structure",
-    "genecad-cds-transcript": "coding-structure",
-    "genecad-cds-locus": "coding-structure",
-    "genecad-boundary-start": "coding-structure",
-    "genecad-boundary-stop": "coding-structure",
-    "genecad-boundary-donor": "coding-structure",
-    "genecad-boundary-acceptor": "coding-structure",
-    "ntv3-annotation-gene": "coding-structure",
-    "ntv3-annotation-exon": "coding-structure",
-    "ntv3-annotation-intron-chain": "coding-structure",
-    "ntv3-annotation-protein-identity": "coding-structure",
-    "ntv3-annotation-valid-orf": "coding-structure",
-    "botanic1-sae-region-concepts": "region-probes",
-    "botanic1-sae-site-concepts": "region-probes",
-    "botanic1-sae-codon-phase": "region-probes",
-    "deepd-maize-routing-cds": "cds-calls",
-    "bgcs-cds": "cds-calls",
-    "deepd-maize-routing-utr": "utr-calls",
-    "deepd-maize-routing-intron": "intron-calls",
-    "evo-exon-intron": "intron-calls",
-    "botanic1-tis": "coding-ends",
-    "botanic1-tts": "coding-ends",
-    "nt-original-splice_sites_donors": "splice-sites",
-    "pgb-splice-donor": "splice-sites",
-    "botanic1-cross-donor": "splice-sites",
-    "nt-original-splice_sites_acceptors": "splice-sites",
-    "pgb-splice-acceptor": "splice-sites",
-    "botanic1-cross-acceptor": "splice-sites",
-    "botanic1-sae-splice-usage": "splice-sites",
-    "pgb-polya": "polya-site",
-    "evo-gen-completion": "gene-completion",
-    "ceno-gene-continuation": "gene-completion",
-    "deepd-maize-routing-cre": "regulatory-calls",
-    "genosm-promoter": "promoter-calls",
-    "geneb-ipro-wael-promoter-arabidopsis-tata": "promoter-calls",
-    "geneb-ipro-wael-promoter-arabidopsis-nontata": "promoter-calls",
-    "pgb-promoter-strength": "promoter-strength",
-    "deepd-maize-promoter": "promoter-design",
-    "ntv3-design-plant-promoter": "promoter-design",
-    "gb-dummy_mouse_enhancers_ensembl": "enhancer-calls",
-    "ceno-mouse-accessibility": "enhancer-activity",
-    "ceno-enhancer-design": "enhancer-design",
-    "ntv3-design-plant-enhancer": "enhancer-design",
-    "pgb-lncrna": "lncrna-classification",
-    "geneb-instadeepai-plant-genomic-benchmark-lncrna.g-max": "lncrna-classification",
-    "geneb-instadeepai-plant-genomic-benchmark-lncrna.m-esculenta": "lncrna-classification",
-    "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-bicolor": "lncrna-classification",
-    "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-lycopersicum": "lncrna-classification",
-    "geneb-instadeepai-plant-genomic-benchmark-lncrna.t-aestivum": "lncrna-classification",
-    "geneb-instadeepai-plant-genomic-benchmark-lncrna.z-mays": "lncrna-classification"
   },
   "tests": [
     {
-      "column": "region-class",
       "members": [
         "botanic1-regions"
       ],
       "title": "Botanic1 · seven genomic regions",
-      "note": "One label per supplied window. The ncRNA class has no subtype resolution. The exact window list and chromosome assignments are unavailable.",
+      "note": "Seven window labels include CDS, intron and distinct 5′ and 3′ UTR classes. Broad ncRNA has no subtype resolution. The exact windows and chromosome assignments are unavailable.",
+      "via": [
+        "cds",
+        "intron",
+        "utr5",
+        "utr3"
+      ],
       "species": {
-        "3702": [
-          "botanic1-regions"
-        ],
-        "4081": [
-          "botanic1-regions"
-        ],
-        "4577": [
-          "botanic1-regions"
-        ]
+        "3702": {
+          "members": [
+            "botanic1-regions"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ],
+            "intron": [
+              "intron"
+            ],
+            "5utr": [
+              "utr5"
+            ],
+            "3utr": [
+              "utr3"
+            ]
+          }
+        },
+        "4081": {
+          "members": [
+            "botanic1-regions"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ],
+            "intron": [
+              "intron"
+            ],
+            "5utr": [
+              "utr5"
+            ],
+            "3utr": [
+              "utr3"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "botanic1-regions"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ],
+            "intron": [
+              "intron"
+            ],
+            "5utr": [
+              "utr5"
+            ],
+            "3utr": [
+              "utr3"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "gene-annotation",
       "members": [
         "genecad-legacy-nucleotide",
         "genecad-legacy-cds",
@@ -223,30 +317,99 @@
         "genecad-legacy-transcript"
       ],
       "title": "GeneCAD · 2025 full annotation",
-      "note": "The original gene model includes both UTRs. Its reference denominators and scoring differ from the revised coding-only benchmark.",
+      "note": "The original gene model includes both UTRs. Its reference denominators and scoring differ from the revised coding-only benchmark. Labels cover coding sequence, intervening introns and both UTRs.",
+      "via": [
+        "gene",
+        "transcript"
+      ],
+      "confirmed": [
+        "cds",
+        "intron",
+        "5utr",
+        "3utr"
+      ],
       "species": {
-        "3885": [
-          "genecad-legacy-nucleotide",
-          "genecad-legacy-cds",
-          "genecad-legacy-exon",
-          "genecad-legacy-transcript"
-        ],
-        "4577": [
-          "genecad-legacy-nucleotide",
-          "genecad-legacy-cds",
-          "genecad-legacy-exon",
-          "genecad-legacy-transcript"
-        ],
-        "51240": [
-          "genecad-legacy-nucleotide",
-          "genecad-legacy-cds",
-          "genecad-legacy-exon",
-          "genecad-legacy-transcript"
-        ]
+        "3885": {
+          "members": [
+            "genecad-legacy-nucleotide",
+            "genecad-legacy-cds",
+            "genecad-legacy-exon",
+            "genecad-legacy-transcript"
+          ],
+          "features": {
+            "cds": [
+              "transcript",
+              "gene"
+            ],
+            "5utr": [
+              "transcript",
+              "gene"
+            ],
+            "3utr": [
+              "transcript",
+              "gene"
+            ],
+            "intron": [
+              "transcript",
+              "gene"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "genecad-legacy-nucleotide",
+            "genecad-legacy-cds",
+            "genecad-legacy-exon",
+            "genecad-legacy-transcript"
+          ],
+          "features": {
+            "cds": [
+              "transcript",
+              "gene"
+            ],
+            "5utr": [
+              "transcript",
+              "gene"
+            ],
+            "3utr": [
+              "transcript",
+              "gene"
+            ],
+            "intron": [
+              "transcript",
+              "gene"
+            ]
+          }
+        },
+        "51240": {
+          "members": [
+            "genecad-legacy-nucleotide",
+            "genecad-legacy-cds",
+            "genecad-legacy-exon",
+            "genecad-legacy-transcript"
+          ],
+          "features": {
+            "cds": [
+              "transcript",
+              "gene"
+            ],
+            "5utr": [
+              "transcript",
+              "gene"
+            ],
+            "3utr": [
+              "transcript",
+              "gene"
+            ],
+            "intron": [
+              "transcript",
+              "gene"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "coding-structure",
       "members": [
         "genecad-cds-base",
         "genecad-cds-exon",
@@ -260,76 +423,143 @@
         "genecad-boundary-acceptor"
       ],
       "title": "GeneCAD · coding-only annotation",
-      "note": "Base, exon, intron and linked-structure scores use CDS-only references. Boundary scores appear below where available.",
+      "note": "Base, exon, intron and linked-structure scores use CDS-only references. Boundary scores appear below where available. Coding segments and the introns linking them are assessed as a structure. Both UTRs are outside the target.",
+      "via": [
+        "gene",
+        "transcript"
+      ],
+      "confirmed": [
+        "cds",
+        "intron"
+      ],
       "species": {
-        "3218": [
-          "genecad-cds-base",
-          "genecad-cds-exon",
-          "genecad-cds-intron",
-          "genecad-cds-chain",
-          "genecad-cds-transcript",
-          "genecad-cds-locus"
-        ],
-        "3885": [
-          "genecad-cds-base",
-          "genecad-cds-exon",
-          "genecad-cds-intron",
-          "genecad-cds-chain",
-          "genecad-cds-transcript",
-          "genecad-cds-locus",
-          "genecad-boundary-start",
-          "genecad-boundary-stop",
-          "genecad-boundary-donor",
-          "genecad-boundary-acceptor"
-        ],
-        "4265": [
-          "genecad-cds-base",
-          "genecad-cds-exon",
-          "genecad-cds-intron",
-          "genecad-cds-chain",
-          "genecad-cds-transcript",
-          "genecad-cds-locus",
-          "genecad-boundary-start",
-          "genecad-boundary-stop",
-          "genecad-boundary-donor",
-          "genecad-boundary-acceptor"
-        ],
-        "4577": [
-          "genecad-cds-base",
-          "genecad-cds-exon",
-          "genecad-cds-intron",
-          "genecad-cds-chain",
-          "genecad-cds-transcript",
-          "genecad-cds-locus",
-          "genecad-boundary-start",
-          "genecad-boundary-stop",
-          "genecad-boundary-donor",
-          "genecad-boundary-acceptor"
-        ],
-        "9483": [
-          "genecad-cds-base",
-          "genecad-cds-exon",
-          "genecad-cds-intron",
-          "genecad-cds-chain",
-          "genecad-cds-transcript",
-          "genecad-cds-locus"
-        ],
-        "51240": [
-          "genecad-cds-base",
-          "genecad-cds-exon",
-          "genecad-cds-intron",
-          "genecad-cds-chain",
-          "genecad-cds-transcript",
-          "genecad-cds-locus",
-          "genecad-boundary-start",
-          "genecad-boundary-stop",
-          "genecad-boundary-donor",
-          "genecad-boundary-acceptor"
-        ]
+        "3218": {
+          "members": [
+            "genecad-cds-base",
+            "genecad-cds-exon",
+            "genecad-cds-intron",
+            "genecad-cds-chain",
+            "genecad-cds-transcript",
+            "genecad-cds-locus"
+          ],
+          "features": {
+            "cds": [
+              "transcript"
+            ],
+            "intron": [
+              "transcript"
+            ]
+          }
+        },
+        "3885": {
+          "members": [
+            "genecad-cds-base",
+            "genecad-cds-exon",
+            "genecad-cds-intron",
+            "genecad-cds-chain",
+            "genecad-cds-transcript",
+            "genecad-cds-locus",
+            "genecad-boundary-start",
+            "genecad-boundary-stop",
+            "genecad-boundary-donor",
+            "genecad-boundary-acceptor"
+          ],
+          "features": {
+            "cds": [
+              "transcript"
+            ],
+            "intron": [
+              "transcript"
+            ]
+          }
+        },
+        "4265": {
+          "members": [
+            "genecad-cds-base",
+            "genecad-cds-exon",
+            "genecad-cds-intron",
+            "genecad-cds-chain",
+            "genecad-cds-transcript",
+            "genecad-cds-locus",
+            "genecad-boundary-start",
+            "genecad-boundary-stop",
+            "genecad-boundary-donor",
+            "genecad-boundary-acceptor"
+          ],
+          "features": {
+            "cds": [
+              "transcript"
+            ],
+            "intron": [
+              "transcript"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "genecad-cds-base",
+            "genecad-cds-exon",
+            "genecad-cds-intron",
+            "genecad-cds-chain",
+            "genecad-cds-transcript",
+            "genecad-cds-locus",
+            "genecad-boundary-start",
+            "genecad-boundary-stop",
+            "genecad-boundary-donor",
+            "genecad-boundary-acceptor"
+          ],
+          "features": {
+            "cds": [
+              "transcript"
+            ],
+            "intron": [
+              "transcript"
+            ]
+          }
+        },
+        "9483": {
+          "members": [
+            "genecad-cds-base",
+            "genecad-cds-exon",
+            "genecad-cds-intron",
+            "genecad-cds-chain",
+            "genecad-cds-transcript",
+            "genecad-cds-locus"
+          ],
+          "features": {
+            "cds": [
+              "transcript"
+            ],
+            "intron": [
+              "transcript"
+            ]
+          }
+        },
+        "51240": {
+          "members": [
+            "genecad-cds-base",
+            "genecad-cds-exon",
+            "genecad-cds-intron",
+            "genecad-cds-chain",
+            "genecad-cds-transcript",
+            "genecad-cds-locus",
+            "genecad-boundary-start",
+            "genecad-boundary-stop",
+            "genecad-boundary-donor",
+            "genecad-boundary-acceptor"
+          ],
+          "features": {
+            "cds": [
+              "transcript"
+            ],
+            "intron": [
+              "transcript"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "coding-structure",
       "members": [
         "ntv3-annotation-gene",
         "ntv3-annotation-exon",
@@ -338,153 +568,350 @@
         "ntv3-annotation-valid-orf"
       ],
       "title": "NTv3 · coding structures",
-      "note": "Exact coding structures on a named test assembly. Linked readouts vary by species. Released prediction files are gated.",
+      "note": "Exact coding structures on a named test assembly. Linked readouts vary by species. Released prediction files are gated. Coding segments and the introns linking them are assessed as a structure. Both UTRs are outside the target.",
+      "via": [
+        "gene",
+        "transcript"
+      ],
+      "confirmed": [
+        "cds",
+        "intron"
+      ],
       "species": {
-        "9913": [
-          "ntv3-annotation-gene",
-          "ntv3-annotation-exon",
-          "ntv3-annotation-intron-chain",
-          "ntv3-annotation-protein-identity",
-          "ntv3-annotation-valid-orf"
-        ],
-        "171605": [
-          "ntv3-annotation-gene",
-          "ntv3-annotation-exon"
-        ]
+        "9913": {
+          "members": [
+            "ntv3-annotation-gene",
+            "ntv3-annotation-exon",
+            "ntv3-annotation-intron-chain",
+            "ntv3-annotation-protein-identity",
+            "ntv3-annotation-valid-orf"
+          ],
+          "features": {
+            "cds": [
+              "gene",
+              "transcript"
+            ],
+            "intron": [
+              "gene",
+              "transcript"
+            ]
+          }
+        },
+        "171605": {
+          "members": [
+            "ntv3-annotation-gene",
+            "ntv3-annotation-exon"
+          ],
+          "features": {
+            "cds": [
+              "gene",
+              "transcript"
+            ],
+            "intron": [
+              "gene",
+              "transcript"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "region-probes",
       "members": [
         "botanic1-sae-region-concepts",
         "botanic1-sae-site-concepts",
         "botanic1-sae-codon-phase"
       ],
       "title": "Botanic1 · positional annotation probes",
-      "note": "Thresholded sparse autoencoder activations predict region, site and codon-position labels on chromosome-held-out windows. The complete masks are unavailable.",
+      "note": "Supplementary Table S17 reports separate 5′ UTR and 3′ UTR scores as well as CDS, intron and site scores. Promoter coverage is limited to transcription start sites. The full annotation masks are unavailable.",
+      "via": [
+        "cds",
+        "intron",
+        "utr",
+        "promoter"
+      ],
+      "confirmed": [
+        "5utr",
+        "3utr"
+      ],
+      "evidence": "https://huggingface.co/spaces/living-models/botanic1-report/resolve/1a1826804938e6320e20f037956b3818b9c40700/botanic1-report-v3.pdf",
       "species": {
-        "3702": [
-          "botanic1-sae-region-concepts",
-          "botanic1-sae-site-concepts",
-          "botanic1-sae-codon-phase"
-        ],
-        "4081": [
-          "botanic1-sae-region-concepts",
-          "botanic1-sae-site-concepts",
-          "botanic1-sae-codon-phase"
-        ],
-        "4577": [
-          "botanic1-sae-region-concepts",
-          "botanic1-sae-site-concepts",
-          "botanic1-sae-codon-phase"
-        ]
+        "3702": {
+          "members": [
+            "botanic1-sae-region-concepts",
+            "botanic1-sae-site-concepts",
+            "botanic1-sae-codon-phase"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ],
+            "intron": [
+              "intron"
+            ],
+            "5utr": [
+              "utr"
+            ],
+            "3utr": [
+              "utr"
+            ],
+            "promoter": [
+              "promoter"
+            ]
+          }
+        },
+        "4081": {
+          "members": [
+            "botanic1-sae-region-concepts",
+            "botanic1-sae-site-concepts",
+            "botanic1-sae-codon-phase"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ],
+            "intron": [
+              "intron"
+            ],
+            "5utr": [
+              "utr"
+            ],
+            "3utr": [
+              "utr"
+            ],
+            "promoter": [
+              "promoter"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "botanic1-sae-region-concepts",
+            "botanic1-sae-site-concepts",
+            "botanic1-sae-codon-phase"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ],
+            "intron": [
+              "intron"
+            ],
+            "5utr": [
+              "utr"
+            ],
+            "3utr": [
+              "utr"
+            ],
+            "promoter": [
+              "promoter"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "cds-calls",
       "members": [
         "deepd-maize-routing-cds"
       ],
       "title": "DeepD · coding positions",
       "note": "Position-level probe specific to the model’s expert routing. The publication does not supply the complete test partitions.",
+      "via": [
+        "cds"
+      ],
       "species": {
-        "4577": [
-          "deepd-maize-routing-cds"
-        ]
+        "4577": {
+          "members": [
+            "deepd-maize-routing-cds"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "cds-calls",
       "members": [
         "bgcs-cds"
       ],
       "title": "BGCs-Bench · coding positions",
       "note": "CDS versus intergenic bases in a small set of annotated biosynthetic gene clusters. Arabidopsis contributes two clusters to the dense subset.",
+      "via": [
+        "cds"
+      ],
       "species": {
-        "3702": [
-          "bgcs-cds"
-        ]
+        "3702": {
+          "members": [
+            "bgcs-cds"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "utr-calls",
       "members": [
         "deepd-maize-routing-utr"
       ],
       "title": "DeepD · UTR positions",
-      "note": "Position-level probe specific to the model’s expert routing. The publication does not supply the complete test partitions.",
+      "note": "5′ and 3′ UTRs scored together. The illustrated maize gene has UTR labels on both sides of the CDS. Figure 5D reports one UTR score. The exact test intervals and counts by end are unavailable.",
+      "via": [
+        "utr"
+      ],
+      "confirmed": [
+        "5utr",
+        "3utr"
+      ],
+      "evidence": "https://github.com/biomap-research/DeepD-website/blob/86c4d3d3f0fe9357b2cd64514859464a8848a90d/assets/fig/f5-maize-tb1.webp",
       "species": {
-        "4577": [
-          "deepd-maize-routing-utr"
-        ]
+        "4577": {
+          "members": [
+            "deepd-maize-routing-utr"
+          ],
+          "features": {
+            "5utr": [
+              "utr"
+            ],
+            "3utr": [
+              "utr"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "intron-calls",
       "members": [
         "deepd-maize-routing-intron"
       ],
       "title": "DeepD · intron positions",
       "note": "Position-level probe specific to the model’s expert routing. The publication does not supply the complete test partitions.",
+      "via": [
+        "intron"
+      ],
       "species": {
-        "4577": [
-          "deepd-maize-routing-intron"
-        ]
+        "4577": {
+          "members": [
+            "deepd-maize-routing-intron"
+          ],
+          "features": {
+            "intron": [
+              "intron"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "intron-calls",
       "members": [
         "evo-exon-intron"
       ],
       "title": "Evo 2 · exon versus intron",
       "note": "Predict the label at the window midpoint. The full sampled cohort is unavailable.",
+      "via": [
+        "intron"
+      ],
       "species": {
-        "10090": [
-          "evo-exon-intron"
-        ]
+        "10090": {
+          "members": [
+            "evo-exon-intron"
+          ],
+          "features": {
+            "intron": [
+              "intron"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "coding-ends",
       "members": [
         "botanic1-tis"
       ],
       "title": "Botanic1 · translation initiation",
       "note": "Site recognition. Arabidopsis is the within-species readout. Maize and sorghum use a probe fit on Arabidopsis. That published transfer protocol would expose OD data during ID development.",
+      "via": [
+        "translation-start"
+      ],
       "species": {
-        "3702": [
-          "botanic1-tis"
-        ],
-        "4558": [
-          "botanic1-tis"
-        ],
-        "4577": [
-          "botanic1-tis"
-        ]
+        "3702": {
+          "members": [
+            "botanic1-tis"
+          ],
+          "features": {
+            "cds": [
+              "translation-start"
+            ]
+          }
+        },
+        "4558": {
+          "members": [
+            "botanic1-tis"
+          ],
+          "features": {
+            "cds": [
+              "translation-start"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "botanic1-tis"
+          ],
+          "features": {
+            "cds": [
+              "translation-start"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "coding-ends",
       "members": [
         "botanic1-tts"
       ],
       "title": "Botanic1 · translation termination",
       "note": "Site recognition. Arabidopsis is the within-species readout. Maize and sorghum use a probe fit on Arabidopsis. That published transfer protocol would expose OD data during ID development.",
+      "via": [
+        "translation-stop"
+      ],
       "species": {
-        "3702": [
-          "botanic1-tts"
-        ],
-        "4558": [
-          "botanic1-tts"
-        ],
-        "4577": [
-          "botanic1-tts"
-        ]
+        "3702": {
+          "members": [
+            "botanic1-tts"
+          ],
+          "features": {
+            "cds": [
+              "translation-stop"
+            ]
+          }
+        },
+        "4558": {
+          "members": [
+            "botanic1-tts"
+          ],
+          "features": {
+            "cds": [
+              "translation-stop"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "botanic1-tts"
+          ],
+          "features": {
+            "cds": [
+              "translation-stop"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "nt-original-splice_sites_donors"
       ],
@@ -549,73 +976,177 @@
         }
       },
       "release": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "8090": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9305": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9483": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9544": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9668": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9685": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9823": [
-          "nt-original-splice_sites_donors"
-        ],
-        "9913": [
-          "nt-original-splice_sites_donors"
-        ],
-        "10090": [
-          "nt-original-splice_sites_donors"
-        ],
-        "10116": [
-          "nt-original-splice_sites_donors"
-        ],
-        "13616": [
-          "nt-original-splice_sites_donors"
-        ]
+        "8090": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9305": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9483": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9544": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9668": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9685": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9823": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9913": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "10090": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "10116": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "13616": {
+          "members": [
+            "nt-original-splice_sites_donors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "pgb-splice-donor"
       ],
       "title": "Plant Genomic Benchmark · donor",
       "note": "Arabidopsis site classification. Reuse by other models counts once.",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "3702": [
-          "pgb-splice-donor"
-        ]
+        "3702": {
+          "members": [
+            "pgb-splice-donor"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "botanic1-cross-donor"
       ],
       "title": "Botanic1 · cross-species donor",
       "note": "The published probe fits on Arabidopsis, an OD species here. Its transfer protocol would expose OD during ID development. The report also flags sampling bias.",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "4558": [
-          "botanic1-cross-donor"
-        ],
-        "4577": [
-          "botanic1-cross-donor"
-        ]
+        "4558": {
+          "members": [
+            "botanic1-cross-donor"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "botanic1-cross-donor"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "nt-original-splice_sites_acceptors"
       ],
@@ -685,309 +1216,524 @@
         }
       },
       "release": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "7029": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "8090": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9305": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9483": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9544": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9668": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9685": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9823": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "9913": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "10090": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "10116": [
-          "nt-original-splice_sites_acceptors"
-        ],
-        "13616": [
-          "nt-original-splice_sites_acceptors"
-        ]
+        "7029": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "8090": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9305": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9483": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9544": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9668": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9685": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9823": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "9913": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "10090": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "10116": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "13616": {
+          "members": [
+            "nt-original-splice_sites_acceptors"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "pgb-splice-acceptor"
       ],
       "title": "Plant Genomic Benchmark · acceptor",
       "note": "Arabidopsis site classification. Reuse by other models counts once.",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "3702": [
-          "pgb-splice-acceptor"
-        ]
+        "3702": {
+          "members": [
+            "pgb-splice-acceptor"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "botanic1-cross-acceptor"
       ],
       "title": "Botanic1 · cross-species acceptor",
       "note": "The published probe fits on Arabidopsis, an OD species here. Its transfer protocol would expose OD during ID development. The report also flags sampling bias.",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "4558": [
-          "botanic1-cross-acceptor"
-        ],
-        "4577": [
-          "botanic1-cross-acceptor"
-        ]
+        "4558": {
+          "members": [
+            "botanic1-cross-acceptor"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "botanic1-cross-acceptor"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "splice-sites",
       "members": [
         "botanic1-sae-splice-usage"
       ],
       "title": "Botanic1 · donor usage",
       "note": "Classifies intermediate, constitutive and decoy donors. The reported analysis does not establish an independent test split.",
+      "via": [
+        "splice"
+      ],
       "species": {
-        "3702": [
-          "botanic1-sae-splice-usage"
-        ]
+        "3702": {
+          "members": [
+            "botanic1-sae-splice-usage"
+          ],
+          "features": {
+            "intron": [
+              "splice"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "polya-site",
       "members": [
         "pgb-polya"
       ],
       "title": "Plant Genomic Benchmark · polyadenylation",
       "note": "Binary classification of supplied site windows. Arabidopsis has its own test partition.",
+      "via": [
+        "polya"
+      ],
       "species": {
-        "3702": [
-          "pgb-polya"
-        ]
+        "3702": {
+          "members": [
+            "pgb-polya"
+          ],
+          "features": {
+            "3utr": [
+              "polya"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "gene-completion",
       "members": [
         "evo-gen-completion"
       ],
       "title": "Evo 2 · gene completion",
       "note": "Two prompts per species. Reference protein identity is a small diagnostic.",
+      "via": [
+        "cds"
+      ],
       "species": {
-        "3702": [
-          "evo-gen-completion"
-        ],
-        "4932": [
-          "evo-gen-completion"
-        ]
+        "3702": {
+          "members": [
+            "evo-gen-completion"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        },
+        "4932": {
+          "members": [
+            "evo-gen-completion"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "gene-completion",
       "members": [
         "ceno-gene-continuation"
       ],
       "title": "CENO · gene continuation",
       "note": "Natural reference gene suffixes. The published species panel is identifiable but the selected gene IDs are unavailable.",
-      "species": {
-        "2242": [
-          "ceno-gene-continuation"
-        ],
-        "2287": [
-          "ceno-gene-continuation"
-        ],
-        "4932": [
-          "ceno-gene-continuation"
-        ]
-      }
-    },
-    {
-      "column": "regulatory-calls",
-      "members": [
-        "deepd-maize-routing-cre"
+      "via": [
+        "cds"
       ],
-      "title": "DeepD · cis-regulatory positions",
-      "note": "Position-level probe specific to the model’s expert routing. The publication does not supply the complete test partitions.",
       "species": {
-        "4577": [
-          "deepd-maize-routing-cre"
-        ]
+        "2242": {
+          "members": [
+            "ceno-gene-continuation"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        },
+        "2287": {
+          "members": [
+            "ceno-gene-continuation"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        },
+        "4932": {
+          "members": [
+            "ceno-gene-continuation"
+          ],
+          "features": {
+            "cds": [
+              "cds"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "promoter-calls",
       "members": [
         "genosm-promoter"
       ],
       "title": "iPro-MP / Genos-m · promoters",
       "note": "Strain-specific binary test partitions. This is a within-strain split in the publication.",
+      "via": [
+        "promoter"
+      ],
       "species": {
-        "210": [
-          "genosm-promoter"
-        ],
-        "339": [
-          "genosm-promoter"
-        ],
-        "1718": [
-          "genosm-promoter"
-        ]
+        "210": {
+          "members": [
+            "genosm-promoter"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        },
+        "339": {
+          "members": [
+            "genosm-promoter"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        },
+        "1718": {
+          "members": [
+            "genosm-promoter"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "promoter-calls",
       "members": [
         "geneb-ipro-wael-promoter-arabidopsis-tata"
       ],
       "title": "iPro-WAEL · TATA promoters",
       "note": "Separate Arabidopsis classification cohort. The released sequence tables lack genomic coordinates.",
+      "via": [
+        "promoter"
+      ],
       "species": {
-        "3702": [
-          "geneb-ipro-wael-promoter-arabidopsis-tata"
-        ]
+        "3702": {
+          "members": [
+            "geneb-ipro-wael-promoter-arabidopsis-tata"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "promoter-calls",
       "members": [
         "geneb-ipro-wael-promoter-arabidopsis-nontata"
       ],
       "title": "iPro-WAEL · non-TATA promoters",
       "note": "Separate Arabidopsis classification cohort. The released sequence tables lack genomic coordinates.",
+      "via": [
+        "promoter"
+      ],
       "species": {
-        "3702": [
-          "geneb-ipro-wael-promoter-arabidopsis-nontata"
-        ]
+        "3702": {
+          "members": [
+            "geneb-ipro-wael-promoter-arabidopsis-nontata"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "promoter-strength",
       "members": [
         "pgb-promoter-strength"
       ],
       "title": "Plant Genomic Benchmark · promoter activity",
       "note": "Insert origins are tagged. Each species counts once across assay conditions. The run list uses only the leaf assay.",
+      "via": [
+        "promoter"
+      ],
       "species": {
-        "3702": [
-          "pgb-promoter-strength"
-        ],
-        "4558": [
-          "pgb-promoter-strength"
-        ],
-        "4577": [
-          "pgb-promoter-strength"
-        ]
+        "3702": {
+          "members": [
+            "pgb-promoter-strength"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        },
+        "4558": {
+          "members": [
+            "pgb-promoter-strength"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "pgb-promoter-strength"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "promoter-design",
       "members": [
         "deepd-maize-promoter"
       ],
       "title": "DeepD · maize core promoters",
       "note": "A maize-specific design task with selected assay measurements. The complete candidate and assay tables are unavailable.",
-      "species": {
-        "4577": [
-          "deepd-maize-promoter"
-        ]
-      }
-    },
-    {
-      "column": "promoter-design",
-      "members": [
-        "ntv3-design-plant-promoter"
+      "via": [
+        "promoter"
       ],
-      "title": "NTv3 · plant promoter design",
-      "note": "This species contributes native reference DNA. NTv3 conditions on activity and assay context. The pooled generated sequences have no species assignments and plant activity is evaluated computationally.",
-      "reference": true,
       "species": {
-        "3702": [
-          "ntv3-design-plant-promoter"
-        ],
-        "4558": [
-          "ntv3-design-plant-promoter"
-        ],
-        "4577": [
-          "ntv3-design-plant-promoter"
-        ]
+        "4577": {
+          "members": [
+            "deepd-maize-promoter"
+          ],
+          "features": {
+            "promoter": [
+              "promoter"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "enhancer-calls",
       "members": [
         "gb-dummy_mouse_enhancers_ensembl"
       ],
       "title": "Genomic Benchmarks · mouse enhancers",
       "note": "Small demonstration dataset with 242 test sequences. GENEB reuses this test.",
+      "via": [
+        "enhancer"
+      ],
       "species": {
-        "10090": [
-          "gb-dummy_mouse_enhancers_ensembl"
-        ]
+        "10090": {
+          "members": [
+            "gb-dummy_mouse_enhancers_ensembl"
+          ],
+          "features": {
+            "enhancer": [
+              "enhancer"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "enhancer-activity",
       "members": [
         "ceno-mouse-accessibility"
       ],
       "title": "CENO · cortical enhancer activity",
       "note": "Only the retrospective enhancer assay in §4.15 qualifies. The study distinguishes mouse candidates from mapped human ones. Only mouse-origin examples qualify here. The retained count and separate mouse-only scores are unavailable.",
+      "via": [
+        "regulatory"
+      ],
+      "confirmed": [
+        "enhancer"
+      ],
       "species": {
-        "10090": [
-          "ceno-mouse-accessibility"
-        ]
+        "10090": {
+          "members": [
+            "ceno-mouse-accessibility"
+          ],
+          "features": {
+            "enhancer": [
+              "regulatory"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "enhancer-design",
       "members": [
         "ceno-enhancer-design"
       ],
       "title": "CENO · mouse cortical enhancers",
       "note": "Mouse cell types are explicit design targets. The same computational scorer guides and assesses generation. The study reports no independent assay of generated designs.",
-      "species": {
-        "10090": [
-          "ceno-enhancer-design"
-        ]
-      }
-    },
-    {
-      "column": "enhancer-design",
-      "members": [
-        "ntv3-design-plant-enhancer"
+      "via": [
+        "enhancer"
       ],
-      "title": "NTv3 · plant enhancer design",
-      "note": "This species contributes native reference DNA. NTv3 conditions on activity and assay context. The pooled generated sequences have no species assignments and plant activity is evaluated computationally.",
-      "reference": true,
       "species": {
-        "3702": [
-          "ntv3-design-plant-enhancer"
-        ],
-        "4081": [
-          "ntv3-design-plant-enhancer"
-        ],
-        "4558": [
-          "ntv3-design-plant-enhancer"
-        ],
-        "4577": [
-          "ntv3-design-plant-enhancer"
-        ]
+        "10090": {
+          "members": [
+            "ceno-enhancer-design"
+          ],
+          "features": {
+            "enhancer": [
+              "enhancer"
+            ]
+          }
+        }
       }
     },
     {
-      "column": "lncrna-classification",
       "members": [
         "pgb-lncrna",
         "geneb-instadeepai-plant-genomic-benchmark-lncrna.g-max",
@@ -999,24 +1745,63 @@
       ],
       "title": "Plant Genomic Benchmark · lncRNA versus mRNA",
       "note": "Transcript classification. GENEB’s species-specific repackaging counts with the original task.",
+      "via": [
+        "lncrna"
+      ],
       "species": {
-        "3847": [
-          "pgb-lncrna",
-          "geneb-instadeepai-plant-genomic-benchmark-lncrna.g-max"
-        ],
-        "4081": [
-          "pgb-lncrna",
-          "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-lycopersicum"
-        ],
-        "4558": [
-          "pgb-lncrna",
-          "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-bicolor"
-        ],
-        "4577": [
-          "pgb-lncrna",
-          "geneb-instadeepai-plant-genomic-benchmark-lncrna.z-mays"
-        ]
+        "3847": {
+          "members": [
+            "pgb-lncrna",
+            "geneb-instadeepai-plant-genomic-benchmark-lncrna.g-max"
+          ],
+          "features": {
+            "lncrna": [
+              "lncrna"
+            ]
+          }
+        },
+        "4081": {
+          "members": [
+            "pgb-lncrna",
+            "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-lycopersicum"
+          ],
+          "features": {
+            "lncrna": [
+              "lncrna"
+            ]
+          }
+        },
+        "4558": {
+          "members": [
+            "pgb-lncrna",
+            "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-bicolor"
+          ],
+          "features": {
+            "lncrna": [
+              "lncrna"
+            ]
+          }
+        },
+        "4577": {
+          "members": [
+            "pgb-lncrna",
+            "geneb-instadeepai-plant-genomic-benchmark-lncrna.z-mays"
+          ],
+          "features": {
+            "lncrna": [
+              "lncrna"
+            ]
+          }
+        }
       }
     }
-  ]
+  ],
+  "runFeatures": {
+    "pgb-promoter-strength-4558": "promoter",
+    "pgb-promoter-strength-3702": "promoter",
+    "pgb-lncrna-4081": "lncrna",
+    "pgb-lncrna-3847": "lncrna",
+    "evo-gen-completion-4932": "cds",
+    "evo-gen-completion-3702": "cds"
+  }
 }

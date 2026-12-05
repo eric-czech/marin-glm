@@ -8,9 +8,10 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 data = ROOT / "data"
 atlas = json.loads((data / "support/cache/annotation-atlas.json").read_text())
-choices = json.loads((data / "support/cache/site-data.json").read_text())["policy_selections"]
+catalog = json.loads((data / "support/cache/site-data.json").read_text())
+choices = catalog["policy_selections"]
 plan = json.loads((data / "support/site/planning-features.json").read_text())
-mapping = plan["tasks"]
+mapping = plan["runFeatures"]
 held = {s["ncbi_taxid"]: s for s in atlas["species"].values() if s.get("owner") == s["ncbi_taxid"] or s.get("supplement")}
 
 
@@ -28,7 +29,7 @@ def sticky(page, element):
         w.scrollTop=w.scrollLeft=0;
         return out;
     }""")
-    assert metrics == [3 if element=='.plan-matrix-wrap' else 2, True, True, True], metrics
+    assert metrics == [2, True, True, True], metrics
 
 
 with sync_playwright() as driver:
@@ -41,33 +42,51 @@ with sync_playwright() as driver:
     rows = page.locator("tr[data-taxid]")
     assert sorted(rows.evaluate_all("rr=>rr.map(r=>+r.dataset.taxid)")) == sorted(held)
     assert page.locator(".pl-on-run").count() == len(choices) == 6
-    def published(t, outcome):
-        return page.locator(f'.pl-test[data-ncbi-taxid="{t}"][data-plan-feature="{outcome}"]')
 
-    cells = page.locator(".pl-test")
-    initial = cells.all_text_contents()
-    assert len(initial) == 67
-    expect(page.locator(".pl-summary")).to_contain_text("32 published tests across 28 species")
-    expect(page.locator(".pl-summary")).to_contain_text("81 species × test combinations")
-    page.locator(".pl-next").click()
-    assert page.locator(".plan-matrix-wrap").evaluate("w=>w.scrollLeft>500")
-    page.locator(".pl-back").click()
-    assert page.locator(".plan-matrix-wrap").evaluate("w=>w.scrollLeft===0")
-    for t,outcome,value,detail in [
-        (9685,"splice-sites","2","FELCA"),
-        (10090,"enhancer-calls","1","242 test sequences"),
-        (10090,"enhancer-design","1","Mouse cell types"),
-        (4577,"promoter-design","1 · R","Native reference only"),
-        (4577,"coding-structure","1","10 catalog entries counted together"),
-        (3702,"region-class","1","broad ncRNA"),
-        (4081,"lncrna-classification","1","2 catalog entries counted together"),
-        (4081,"enhancer-design","R","no species assignments"),
+    def markers():
+        return sorted(page.locator(".plan-matrix [data-plan-test]").evaluate_all("""dots=>dots.map(s=>{
+            const b=s.closest('button').dataset;
+            return [b.ncbiTaxid,b.planFeature,s.dataset.planTest];
+        })"""))
+
+    initial = markers()
+    assert initial == sorted([t,f,g["members"][0]] for g in plan["tests"]
+                             for t,entry in g["species"].items() for f in entry["features"])
+    assert len(initial) == 119
+    coverage = catalog["coverage"]
+    facets = {t["id"]: [t["mode"], coverage["sources"][t["source"]]["shape"]]
+              for t in coverage["tasks"]}
+    assert page.locator(".plan-matrix [data-plan-test]").evaluate_all("""(dots, facets)=>dots.every(dot=>{
+        const [mode,shape]=facets[dot.dataset.planTest];
+        const expected=document.createElement('span');
+        expected.innerHTML=coverageSymbolSVG(shape);
+        return dot.classList.contains("mode-"+mode) && dot.firstElementChild.isEqualNode(expected.firstElementChild);
+    })""",facets)
+    assert page.locator(".pl-cell:has([data-plan-test])").count()==57
+    expect(page.locator(".pl-summary")).to_contain_text("31 published tests across 28 species")
+    expect(page.locator(".pl-summary")).to_contain_text("80 species × test combinations")
+    assert page.locator(".pl-map tbody tr").count()==36
+    for t,feature,detail in [
+        (9685,"intron","FELCA"),
+        (10090,"enhancer","242 test sequences"),
+        (10090,"enhancer","Mouse cell types"),
+        (4577,"5utr","5′ and 3′ UTRs scored together"),
+        (4577,"3utr","5′ and 3′ UTRs scored together"),
+        (4577,"cds","10 catalog entries counted together"),
+        (3702,"cds","Broad ncRNA"),
+        (4081,"lncrna","2 catalog entries counted together"),
     ]:
-        cell = published(t, outcome)
-        expect(cell).to_have_text(value)
+        cell=page.locator(f'.pl-cell[data-ncbi-taxid="{t}"][data-plan-feature="{feature}"]')
         cell.click()
         expect(page.locator("dialog")).to_contain_text(detail)
+        expect(page.locator("dialog")).to_contain_text("Derived")
         page.keyboard.press("Escape")
+    dot=page.locator('[data-plan-feature="3utr"] [data-plan-test="deepd-maize-routing-utr"]')
+    dot.hover()
+    expect(page.locator(".pl-tip")).to_contain_text("5′ and 3′ UTRs scored together")
+    dot.click()
+    expect(page.locator("dialog h4").first).to_contain_text("DeepD")
+    page.keyboard.press("Escape")
     page.select_option(".pl-published","supplement")
     assert rows.count()==2 and page.locator('.pl-anno').count()==2
     page.locator('[data-ncbi-taxid="28526"]').click()
@@ -93,20 +112,20 @@ with sync_playwright() as driver:
         "lncrna",
         "snrna",
         "snorna",
-    ] + [c["id"] for c in plan["columns"]]
-    assert page.locator("[data-block]").all_text_contents()==["Derived evals","Published evals"]
-    assert page.locator('[data-block="Derived"]').get_attribute("colspan")=="12"
-    assert page.locator('[data-block="Published"]').get_attribute("colspan")=="19"
-    assert "◆" not in page.locator(".plan").inner_text()
-    assert page.locator('td[data-group="published"] .pl-anno').count()==0
-    assert page.locator('td:not([data-group="published"]) .pl-test').count()==0
+    ]
+    assert page.locator('[data-block="Published"],[data-group="published"]').count()==0
+    assert page.locator(".pl-legend .coverage-swatch").count()==3
+    assert page.locator(".pl-legend svg").count()==5
     page.select_option(".pl-tier","T1")
-    assert cells.all_text_contents()==initial
+    assert markers()==initial
+    assert page.locator('.pl-cell:not(.pl-anno):has([data-plan-test])').count()>0
     page.select_option(".pl-tier","T12")
-    page.locator(".pl-search").fill("4081")
-    assert page.locator('[data-block="Published"]').get_attribute("colspan")=="4"
-    assert page.locator('[data-col="lncrna"]').count()==1
-    assert page.locator('th[data-group="published"][data-col]').all_text_contents()==["Region class","Label probes","Enhancer design","lncRNA vs mRNA"]
+    page.locator(".pl-search").fill("9685")
+    assert page.locator(".pl-legend .coverage-swatch").count()==1
+    assert page.locator(".pl-legend svg").count()==1
+    assert "Generation" not in page.locator(".pl-legend").inner_text()
+    assert "On run list" not in page.locator(".pl-legend").inner_text()
+    assert page.locator("[data-col]").count()==12
     page.locator(".pl-search").fill("")
     assert page.locator(".pl-view option").all_text_contents() == [
         "Species + Clade · 90 rows", "Clade · 85 rows", "Species · 172 rows"
@@ -115,12 +134,12 @@ with sync_playwright() as driver:
         page.select_option(".pl-view",view)
         assert page.locator("tr[data-plan-row]").count() == n
         assert page.locator("thead .matrix-organism").inner_text() == title
-        assert sorted(cells.all_text_contents()) == sorted(initial)
+        assert markers()==initial
         assert page.locator(".pl-on-run").count() == 6
         assert page.locator(".pl-pair button").evaluate_all(
-            "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1)")
+            "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)")
     for s in choices:
-        cell = page.locator(f'.pl-pair.{s["distribution"]} [data-ncbi-taxid="{s["species_ncbi_taxid"]}"][data-plan-feature="{mapping[s["task_id"]]}"]')
+        cell = page.locator(f'.pl-pair.{s["distribution"]} [data-ncbi-taxid="{s["species_ncbi_taxid"]}"][data-plan-feature="{mapping[s["id"]]}"]')
         cell.click()
         expect(page.locator("dialog")).to_contain_text(s["scope"])
         page.keyboard.press("Escape")
@@ -139,16 +158,16 @@ with sync_playwright() as driver:
     page.select_option(".pl-stage", "")
     page.select_option(".pl-published", "yes")
     assert rows.count()==28
-    assert cells.all_text_contents()==initial
+    assert markers()==initial
     page.select_option(".pl-published", "run")
     assert rows.count() == 5
     assert '5 species' in page.locator('.pl-stage option:checked').text_content()
-    assert page.locator("[data-col]").count()>15
+    assert page.locator("[data-col]").count()==12
     for s in choices:
         cell = page.locator(
-            f'[data-taxid="{s["species_ncbi_taxid"]}"] [data-plan-feature="{mapping[s["task_id"]]}"]'
+            f'[data-taxid="{s["species_ncbi_taxid"]}"] [data-plan-feature="{mapping[s["id"]]}"]'
         )
-        assert cell.text_content() == ("2" if s["species_ncbi_taxid"]==4932 else "1")
+        assert cell.locator(".pl-on-run").count()==1
         cell.click()
         expect(page.locator("dialog")).to_contain_text(s["scope"])
         page.keyboard.press("Escape")
@@ -157,12 +176,12 @@ with sync_playwright() as driver:
     for box in page.locator(".plan-selection-input").all():
         box.uncheck()
     assert page.locator(".pl-on-run").count() == 0 and rows.count() == 172
-    assert cells.all_text_contents()==initial
+    assert markers()==initial
     assert '0 species' in page.locator('.pl-published option[value=run]').text_content()
     page.select_option(".pl-published","run")
     assert rows.count()==0
     assert page.locator('[data-block="Published"]').count()==0
-    assert '12 derived features.' in page.locator('.plan .matrix-notes').inner_text()
+    assert page.locator(".pl-legend").is_hidden()
     assert page.locator("[data-col]").count() == 12
     page.locator(".plan-reset").click()
     assert page.locator(".pl-on-run").count() == 6
@@ -170,6 +189,8 @@ with sync_playwright() as driver:
     page.set_viewport_size({"width": 390, "height": 844})
     sticky(page, ".plan-matrix-wrap")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert page.locator(".pl-marks").evaluate_all(
+        "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)")
     page.locator(".pl-search").fill("10090")
     assert rows.count() == 1
     page.locator('[data-plan-feature="silencer"]').click()
