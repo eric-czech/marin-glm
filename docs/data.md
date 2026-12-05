@@ -23,7 +23,7 @@ Two views simplify recurring joins. `branch_clades` lists all descendant clades 
 
 ## Supporting tables
 
-For Planning, the `evaluation_feature_map` key in `detail_settings` holds one rule per Evaluations column. Each rule lists possible functional classes, a match type and a short explanation. The `planning_tests` key groups reused tasks and names the evaluated features and any confirmed subtypes. The build intersects these with species-specific `task_targets` or verified test records and the holdouts. It validates each run in `evaluation_selections` against its functional class and exports [the result](../data/support/site/planning-features.json). See [coverage rules](evaluation-policy.md).
+For Planning, the `evaluation_feature_map` key in `detail_settings` holds one rule per Evaluations column. Each rule lists possible functional classes, a match type and a short explanation. The build uses the species and feature assignments from the Evaluations matrix. Optional `planning_task_notes` document scoring details, confirmed components of broad labels and test-file observations. They can add subtype information but cannot suppress a direct match. The build checks each run in `evaluation_selections` against the mapped task, species and class, then exports [the projection](../data/support/site/planning-features.json). See [coverage rules](evaluation-policy.md).
 
 The 21 `detail_` tables share the same SQLite file and foreign keys. The prefix indicates a supporting role, independent of importance, evidence quality and retention.
 
