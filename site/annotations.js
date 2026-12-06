@@ -142,7 +142,7 @@ function renderAnnotations(root,{db,esc}){
       <div class="source-legend">${a.tiers.slice(0,3).map(v=>`<span data-swatch="T${v.id}" title="${esc(v.definition)}">T${v.id} · ${esc(v.name)}</span>`).join('')}</div>
     </div>
     <div class="at-scope" aria-live="polite"></div>
-    <details class="tier-help"><summary>Tier definitions &amp; examples</summary>${tierDefinitions(esc)}<a href="#view=sources&sourceView=providers">Browse provider rules &amp; releases ↗</a></details>
+    <details class="tier-help"><summary>Tier definitions &amp; examples</summary>${tierDefinitions(esc)}</details>
     <dialog class="source-picker" aria-label="Highlight annotation sources">
       <header><b>Highlight a source</b><button class="source-close" type="button" aria-label="Close">×</button></header>
       <p>Choose a count to highlight that provider and tier. 1+2 and 1–3 include multiple tiers. T4 shows excluded evidence only. Each number counts distinct species in the current filters across all features. Columns and providers overlap.</p>

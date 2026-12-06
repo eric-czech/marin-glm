@@ -127,7 +127,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .provider-index{max-width:1120px;line-height:1.5;font-size:14px}.provider-index h3{margin-top:22px}
 .provider-list{border-top:1px solid #c4d1c9}
 .provider-row{border-bottom:1px solid #c4d1c9}
-.provider-row>summary{display:grid;grid-template-columns:1.2fr 1fr repeat(5,minmax(68px,.36fr));gap:8px;align-items:center;padding:10px 0;list-style:none}
+.provider-row>summary{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) repeat(4,minmax(75px,.36fr));gap:8px;align-items:center;padding:10px 0;list-style:none}
 .provider-row>summary b:before{content:"›";margin:0 8px}.provider-row[open]>summary b:before{content:"⌄"}
 .provider-row>summary span{color:var(--muted);font-size:12px}
 .provider-row>summary small{font-variant-numeric:tabular-nums;border-left:3px solid var(--mark);padding-left:6px}
@@ -137,8 +137,42 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .provider-body select{width:100%}.provider-release{margin:12px 0}
 .provider-rule{display:grid;grid-template-columns:6em 1fr;font-size:13px;border-top:1px solid #dbe5de;padding:9px 0}
 .provider-rule small,.provider-release small{color:var(--muted);font-size:12px;margin-block:3px}
-@media(max-width:950px){.provider-row>summary{grid-template-columns:repeat(5,1fr)}.provider-row>summary>b,.provider-row>summary>span{grid-column:1/-1}}
+@media(max-width:950px){.provider-row>summary{grid-template-columns:repeat(4,minmax(0,1fr));overflow-wrap:anywhere}.provider-row>summary>b,.provider-row>summary>span{grid-column:1/-1}}
 
 .at-pages:not([hidden]){display:flex;align-items:center;gap:.8rem;justify-content:center;padding:.45rem;font-size:.9em}
 .at-pages button{color:var(--ink);background:var(--panel);border:1px solid #bac8c2;border-radius:.4rem;padding:.24rem .65rem}
 .at-pages button:disabled{opacity:.55}
+
+.tier-guide section>span,.tier-guide section>small{display:block;margin-top:5px}
+.provider-index .tier-guide{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.tier-guide button{display:flex;flex-direction:column;gap:6px;padding:12px;line-height:1.48;font-size:13px;text-align:left;white-space:normal;border:1px solid #ccd7d1;border-top:3px solid var(--mark);border-radius:6px;color:var(--ink);background:white;cursor:pointer}
+.tier-guide button span{font-weight:400}
+.tier-guide button small{margin-top:auto;font-variant-numeric:tabular-nums}
+.tier-guide button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--mark) 9%,white);border-color:var(--mark)}
+.tier-guide button[aria-pressed=true] small{font-weight:bold;color:var(--ink)}
+.tier-cases{padding:12px 16px;background:white;border:1px solid #d3ded8;border-left:4px solid var(--mark);border-radius:6px}
+.tier-cases [role=heading]{font-weight:650;font-size:15px}
+.case-definition{display:none}
+.tier-cases p{margin:5px 0 9px;color:var(--muted);font-size:13px}
+.tier-case{display:grid;grid-template-columns:100px minmax(0,1fr) 116px;gap:10px;align-items:start;font-size:13px;line-height:1.45;padding:9px 0;border-top:1px solid #dce5df}
+.tier-case>a{font-weight:600}
+.case-count{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+.case-count b{font-size:13px;color:var(--ink)}
+.case-count i{display:block;margin-top:3px;height:4px;border-radius:4px;background:linear-gradient(to right,var(--mark) var(--share),#e8eeea var(--share))}
+.provider-list{margin-top:14px}
+.provider-group>summary{font-weight:650;background:#edf3ef;padding:10px;cursor:pointer;border-bottom:1px solid #c4d1c9}
+.provider-group>summary>small{padding-left:.65em;color:var(--muted);font-weight:500;display:inline-block}
+.provider-row>summary>b>span{display:block;font-weight:400;margin-left:22px}
+.provider-rule:focus{outline:2px solid var(--mark);outline-offset:3px}
+.provider-rule>b>small{font-weight:500}
+@media(max-width:850px){.provider-index .tier-guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  .provider-index .tier-guide button span{display:none}
+  .provider-index .tier-guide button{padding:8px}
+  .case-definition{display:block;margin:6px 0;font-size:13px}
+  .tier-case{grid-template-columns:1fr 116px;gap:4px}
+  .tier-case>span{grid-row:2;grid-column:1/-1}
+  .provider-body{padding-inline:8px}
+  .provider-rule{grid-template-columns:1fr}
+  .provider-rule>b>small{display:inline;margin-left:.6em}
+}

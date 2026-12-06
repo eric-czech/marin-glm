@@ -186,7 +186,7 @@
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
-      subpages=[['models','Models'],['papers','Papers'],['projects','Projects'],['providers','Annotation providers']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
+      subpages=[['models','Models'],['papers','Papers'],['projects','Projects'],['providers','Annotations']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
     }else if(state.view==='taxonomy'){
       current='tree';label='Taxonomy';
       subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
@@ -455,7 +455,7 @@
     if(state.view==="splits"){splitsExplorer.render(state);return;}
     if(state.view==='sources'){
       ({projects:renderProjects,models:renderModels,papers:renderPapers,providers:()=>renderProviders($('other-view'),esc)})[state.sourceView]();
-      const title={projects:'Projects',models:'Models',papers:'Papers',providers:'Annotation providers'}[state.sourceView];
+      const title={projects:'Projects',models:'Models',papers:'Papers',providers:'Annotations'}[state.sourceView];
       $('other-view').insertAdjacentHTML('afterbegin',`<h2 class="subview-heading">${title}</h2>`);return;
     }
 

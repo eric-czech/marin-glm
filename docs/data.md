@@ -16,7 +16,7 @@
 | Annotation sources | `functional_classes`, `assemblies`, `providers`, `releases` | Class indices, coordinate references, distributors, producers and specific inputs. |
 | [Evidence](annotation-sources.md) | `evidence_tiers`, `annotation_decisions`, `annotation_evidence` | Tier definitions, rules with citations, and counts by release, feature and tier. |
 | [Holdouts](annotation-policy.md) | `holdout_policies`, `holdouts` | A row excludes one species. `selected` marks species used for evaluation. `focal_ncbi_taxid` identifies the species setting the radius. |
-| [Published evaluations](evaluation-policy.md) | `evaluations`, `tasks`, `evaluation_tasks`, `task_targets`, `evaluation_selections` | Collections, tasks, species associations and the short run list. |
+| [Published evaluations](evaluation-policy.md) | `evaluations`, `tasks`, `evaluation_tasks`, `task_targets`, `evaluation_selections` | Collections, tasks, species associations and the planned published evaluations. |
 
 Three views cover recurring queries.
 
