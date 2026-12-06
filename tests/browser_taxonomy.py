@@ -79,6 +79,28 @@ with sync_playwright() as driver:
         entries=page.locator("canvas.tx-marks").evaluate_all("""es=>es.flatMap(e=>
             e.points.map(p=>[p.t,e.closest('.tx-clade').dataset.clade]))""")
         assert len(entries)==len(ids) and dict(entries)==ids
+        # Compare every pair to independently counted species from the same subset.
+        stats = page.locator(".tx-rates").evaluate_all("""els=>els.map(el=>{
+          const parent=el.closest('.tx-clade, .tx-group')||document.querySelector('.tx-tree');
+          const clades=parent.dataset.clade?[parent.dataset.clade]:
+            [...parent.querySelectorAll('.tx-clade')].map(c=>c.dataset.clade);
+          return [clades,[...el.querySelectorAll('b')].map(b=>b.textContent)];
+        })""")
+        assert len(stats) == 1 + page.locator('.tx-group').count() + len(set(ids.values()))
+        totals, reserved, unmapped = Counter(), Counter(), Counter()
+        for t, k in ids.items():
+            totals[k] += 1
+            reserved[k] += bool(taxa[t].get("owner"))
+            unmapped[k] += not taxa[t]["placed"]
+        for clades, labels in stats:
+            n = sum(totals[k] for k in clades)
+            assert len(labels) == 2
+            for counts, label in zip((reserved, unmapped), labels):
+                pct = 100 * sum(counts[k] for k in clades) / n
+                if 0 < pct < 0.1:
+                    assert label == "<0.1%"
+                else:
+                    assert abs(float(label.rstrip("%")) - pct) <= 0.050001
         page.locator("#species-note a").click()
         expect(page.locator(".at-filter")).to_have_value(name)
         page.select_option(".at-view","clades")

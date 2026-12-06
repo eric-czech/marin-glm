@@ -39,6 +39,13 @@ function renderTaxonomy(root,{db,esc,state}) {
   }
   const summary=({held,total,counts})=>
     `${num(held)} of ${num(total)} reserved · ${num(counts[4])} outside all radii · ${num(counts[5])} without a TimeTree match`;
+  const rates=v=>[percent(v.held,v.total),percent(v.counts[5],v.total)];
+  const rateText=v=>{
+    const [reserved,unmapped]=rates(v);
+    return reserved+' reserved · '+unmapped+' unmapped';
+  };
+  const rateCells=(v,head=false)=>`<span class="tx-rates">${head?'<span>Reserved</span><span>Unmapped</span>':''}
+    ${rates(v).map(x=>'<b>'+esc(x)+'</b>').join('')}</span>`;
   const mappingNote=({counts:a,supported})=>a[5]?
     `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 evidence for at least one feature.`:'';
   const breakdown=({counts:a})=>'ID '+num(a[0])+' selected + '+num(a[1])+' relatives · OD '+num(a[2])+' selected + '+num(a[3])+' relatives';
@@ -57,7 +64,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     <div class="matrix-notes" id="species-note"></div>
     <div class="tx-overview" aria-live="polite"></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
-      <p>One mark per species in the chosen Annotations subset. The bars show the proportion reserved. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
+      <p>One mark per species in the chosen Annotations subset. Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
       <p>Blue circles mark species that TimeTree places outside every reservation radius. Gray squares mark species without a TimeTree match. Recovering a match would let us check whether the species falls inside a radius. Gray says nothing about annotation quality. Neither group is reserved, and training membership is undecided.</p>
       <p>Within each clade, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
       <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
@@ -69,8 +76,7 @@ function renderTaxonomy(root,{db,esc,state}) {
         <span class="tx-band" data-role="ID">◆ ● ID · development</span>
         <span class="tx-band" data-role="OD">◆ ● OD · final</span>
         <span>◆ Selected</span><span>● Reserved relative</span><span><i></i> Outside all radii</span>
-        <span class="tx-missing"><i></i> No TimeTree match · all other marks matched</span>
-        <span class="tx-pct">Bars · % reserved</span>
+        <span class="tx-missing"><i></i> Unmapped · No TimeTree match</span>
       </div>
       <div class="tx-tree"></div>
     </div>
@@ -103,12 +109,12 @@ function renderTaxonomy(root,{db,esc,state}) {
     return sets;
   }
   function cladeRow(c,v){
-    const title=path(c)+' · '+summary(v);
+    const title=path(c)+' · '+rateText(v)+' · '+summary(v);
     return `<div class="tx-clade" data-clade="${c.k}">
       <button class="tx-title" data-inspect="${c.k}" title="${esc(title)}">${esc(c.label)}</button>
       <canvas class="tx-marks" tabindex="0" role="button" aria-label="${esc(title)}. Arrow keys browse species. Enter opens details."></canvas>
       <button class="tx-impact" tabindex="-1" data-inspect="${c.k}" title="${esc(title)}" aria-label="${esc(title)}">
-        ${gap(v)}<b>${esc(percent(v.held,v.total))}</b></button>
+        ${gap(v)}${rateCells(v)}</button>
     </div>`;
   }
   // Mark area is deliberately unequal. Only the trailing bars encode fractions.
@@ -181,7 +187,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     members=new Set(sets[subset.value].map(s=>s.ncbi_taxid));
     for(const c of clades)c.ids=c.all.filter(t=>members.has(t));
     const nodes=clades.filter(c=>c.ids.length),v=tally(nodes);
-    q('.tx-overview').innerHTML=`<div>${gap(v)}<strong>${esc(percent(v.held,v.total))} reserved</strong></div>
+    q('.tx-overview').innerHTML=`<div>${gap(v)}${rateCells(v,true)}</div>
       <div><b>${esc(summary(v))}</b><small>${matrixQuantity(nodes.length,'clades')} · ${breakdown(v)}</small>
         <small>${esc(mappingNote(v))}</small></div>`;
     if(!v.total){tree.innerHTML='<p>No species in this subset and branch.</p>';return;}
@@ -197,9 +203,10 @@ function renderTaxonomy(root,{db,esc,state}) {
       const fraction=v=>v.total?v.held/v.total:-1;
       if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
       return `<div class="tx-group domain-name" data-domain="${esc(domain)}" data-branch="${g}">
-        <button class="tx-parent" data-group="${g}" title="${esc(summary(totals))}">
-          <span>${domain!==groupName(g)?esc(domain)+' › ':''}<b>${esc(groupName(g))}</b></span>
-          <small>${matrixQuantity(rows.length,'clades')}${totals.total?' · '+esc(percent(totals.held,totals.total)):''}</small>
+        <button class="tx-parent" data-group="${g}" title="${esc(rateText(totals)+' · '+summary(totals))}">
+          <span>${domain!==groupName(g)?esc(domain)+' › ':''}<b>${esc(groupName(g))}</b>
+            <small>${matrixQuantity(rows.length,'clades')}</small></span>
+          ${rateCells(totals,true)}
         </button>
         ${rows.map(([c,v])=>cladeRow(c,v)).join('')}
       </div>`;
@@ -220,7 +227,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     const v=tally([c]);
     const mapping=ids=>ids.map(id=>ncbi(id,def.ncbi_taxa[id])).join(' · ');
     detail(c.label,`<small>${esc(path(c))}</small><p>${esc(data.description)}</p>
-      <p>${esc(summary(v))}<small>${breakdown(v)}</small><small>${esc(mappingNote(v))}</small></p>
+      <p><b>${esc(rateText(v))}</b><br>${esc(summary(v))}<small>${breakdown(v)}</small><small>${esc(mappingNote(v))}</small></p>
       <details class="tx-list"><summary>Species in the tree · ${num(c.ids.length)}</summary>
         ${clusters(c).map(set=>{
           const s=records[set[0]];
