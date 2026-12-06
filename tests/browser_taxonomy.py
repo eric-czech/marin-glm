@@ -44,6 +44,31 @@ with sync_playwright() as driver:
     expect(page.locator(".tx-overview")).to_contain_text("reserved")
     expect(page.locator(".tx-legend")).to_contain_text("Reserved relative")
     expect(page.locator("#page-description")).to_contain_text("held out of gLM pretraining")
+    expect(page.locator(".tx-legend")).to_contain_text("No TimeTree match")
+    missing = [v for v in taxa.values() if not v["placed"]]
+    outside = [v for v in taxa.values() if v["placed"] and not v.get("owner")]
+    assert all(not v.get("owner") for v in missing)
+    supported = sum(any(a["symbols"][i]["cat"] in ("T1", "T2") for items in v["features"].values()
+                        for i in items) for v in missing)
+    overview = page.locator(".tx-overview")
+    expect(overview).to_contain_text(f"{len(outside):,} outside all radii")
+    expect(overview).to_contain_text(f"{len(missing):,} without a TimeTree match")
+    expect(overview).to_contain_text(f"{supported:,} have T1 or T2")
+    # Sample the rendered marks, not just the legend. Both styles must occur.
+    colors = {str(t): "rest" if v["placed"] else "unmapped" for t,v in taxa.items() if not v.get("owner")}
+    assert page.evaluate("""colors => {
+      const seen=new Set(),style=getComputedStyle(document.querySelector('.tx'));
+      for(const c of document.querySelectorAll('canvas.tx-marks')) for(const p of c.points){
+        const kind=colors[p.t];
+        if(!kind||p.size<6||seen.has(kind))continue;
+        const g=c.getContext('2d'),m=g.getTransform();
+        const rgb=g.getImageData(p.x*m.a,p.y*m.d,1,1).data.slice(0,3);
+        const hex='#'+Array.from(rgb,x=>x.toString(16).padStart(2,'0')).join('');
+        if(hex!==style.getPropertyValue('--'+kind).trim())return false;
+        seen.add(kind);
+      }
+      return seen.size===2;
+    }""", colors)
     page.goto("https://example.org/#view=taxonomy&subset=excluded")
     expect(page.locator("#tree-scope")).to_have_value("reserved")
     assert 'subset=reserved' in page.url
