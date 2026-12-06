@@ -51,13 +51,13 @@ with sync_playwright() as p:
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
     rec=payload('annotation-evidence')['species']
     selected=sum(bool(s.get('selected')) for s in rec.values())
-    excluded=sum(bool(s.get('owner')) for s in rec.values())
+    reserved=sum(bool(s.get('owner')) for s in rec.values())
     for name,n in [('mixed',sum(bool(r['ids']) for r in C['projectIndex']['rows'])),
                    ('clades',sum(bool(r['ids']) for r in C['projectIndex']['clades'])),('allSpecies',len(rec))]:
         assert page.locator('.at-view option[value="'+name+'"]').text_content().endswith(f'{n:,} rows')
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
-    assert page.locator('[data-scope=excluded] .scope-name b').inner_text()==f'{excluded:,}'
+    assert page.locator('[data-scope=reserved] .scope-name b').inner_text()==f'{reserved:,}'
     page.keyboard.press('ArrowDown')
     page.keyboard.press('Enter')
     assert page.locator('.at-filter').input_value()=='selected'
@@ -77,7 +77,7 @@ with sync_playwright() as p:
     extra=next(k for k,s in rec.items() if not s['placed'])
     page.goto(url+'#view=annotations&species='+extra)
     expect(page.locator('.at-filter')).to_have_value('all')
-    expect(page.locator('.species-sources')).to_contain_text('No TimeTree match')
+    expect(page.locator('.species-sources')).to_contain_text('Not reserved · no TimeTree match')
     page.locator('.at-reset').click()
     page.select_option('.at-view','allSpecies')
     page.locator('.at-search').fill('10090')

@@ -57,6 +57,10 @@ with sync_playwright() as p:
     page.goto((ROOT / "index.html").as_uri() + "#view=sources&sourceView=providers")
     expect(page.locator(".provider-row")).to_have_count(len(payload("annotation-evidence")["providers"]))
     expect(page.locator(".provider-group")).to_have_count(4)
+    expect(page.locator(".tier-cases")).to_contain_text("Yo Kikuchi")
+    for rule, feature in [("C.junction", "Intron"), ("ref.triple", "CDS")]:
+        case = page.locator(f'.tier-case:has([data-rule-link="{rule}"])')
+        expect(case.locator(".case-features")).to_have_text(feature)
     for tier in payload("annotation-evidence")["tiers"]:
         page.locator(f".tier-guide [data-tier='{tier['id']}']").click()
         expect(page.locator(".tier-case")).to_have_count(len(tier["examples"]))

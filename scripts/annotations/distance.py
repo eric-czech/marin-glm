@@ -23,7 +23,7 @@ def ownership(plan):
 
 def extras(p, plan, held):
     """Select a whole species only if it adds substantial paired support.
-    Never extend the set of exclusions or acquire a second evaluation role.
+    Never extend the set of reserved species or acquire a second evaluation role.
     """
     out = set()
     for c, pair in plan.items():
@@ -69,7 +69,7 @@ def install(db, p, plan, date):
                 if not p.members[c] & p.placed
                 else "Fewer than two dated species with counted T1 or T2 windows."
                 if len(p.candidates[c]) < 2
-                else "No pair with disjoint exclusions and a shared T1 or T2 feature."
+                else "No pair with nonoverlapping reservations and a shared T1 or T2 feature."
             )
             decisions[c] = {"reason": reason}
             continue
@@ -110,7 +110,7 @@ def install(db, p, plan, date):
         "insert into holdout_policies values(?,?)",
         (
             policy,
-            "ID is for development. OD is for final evaluation. Exclude each selected species and any species whose verified TimeTree split is younger than its radius. Additional selections use existing exclusions only.",
+            "Reserved species are held out of gLM pretraining and supervised head training to protect evaluation. They include the species selected for development (ID) or final evaluation (OD) and relatives whose verified TimeTree split is younger than the selected species’ radius. An already reserved relative can be selected without widening that radius.",
         ),
     )
     db.executemany(
@@ -150,5 +150,5 @@ if __name__ == "__main__":
     atlas, ages = install(db, p, plan, args.date)
     db.commit()
     write_local(atlas, ages)
-    print("pairs", len(plan), "selected", len(ages), "excluded", len(ownership(plan)))
+    print("pairs", len(plan), "selected", len(ages), "reserved", len(ownership(plan)))
     print("primary pair comparisons", dict(atlas["comparison"]))

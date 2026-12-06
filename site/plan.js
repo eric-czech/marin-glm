@@ -95,7 +95,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       {id:'OD',label:'OD',note:'Species selected for final evaluation.'}
     ];
     const tests=[
-      {id:'',label:'All selections',note:'All ID and OD species, including additional selections inside existing exclusion radii.'},
+      {id:'',label:'All selections',note:'Species chosen for ID development or OD final evaluation. Relatives reserved only to protect those evaluations appear in Annotations and Taxonomy.'},
       {id:'yes',label:'With published evaluations',note:'Species with a published evaluation mapped to at least one feature. Includes evaluations we have not selected.'},
       {id:'run',label:'With published + planned evaluations',note:'Species with at least one published evaluation we plan to run (✓). All their mapped published evaluations stay visible.'}
     ];
@@ -301,7 +301,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       };
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="#view=taxonomy&clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
-        ${t!==s.owner?`<p>Selected within the existing exclusion radius of <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>.</p>`:''}
+        ${t!==s.owner?`<p>Already reserved within the TimeTree radius of <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>.</p>`:''}
         <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
         ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tasks')}</p>`:''}
         ${groups.map(g=>testDetails(t,g,c.id)).join('')}

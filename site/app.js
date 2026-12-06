@@ -86,6 +86,7 @@
 
   function readState(){
     const previous=state,params=new URLSearchParams(location.hash.slice(1));
+    if(params.get("subset")==="excluded"){params.set("subset","reserved");history.replaceState(null,"","#"+params);}
     // Retired provenance links must not retain an invisible filter.
     if(params.has("evo")){params.delete("evo");history.replaceState(null,"","#"+params);}
     state=Object.fromEntries(params);
@@ -180,7 +181,7 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={taxonomy:"Explore the same species and exclusions as in Annotations. Each mark represents one species.",annotations:"Annotation evidence for twelve functional classes, including coverage in ID and OD species.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published evaluations on held-out species."};
+    const descriptions={taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations","taxonomy"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
