@@ -49,7 +49,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const label=names.length?[...new Set(names)].join(' / '):s.label;
       return `<span class="coverage-legend" title="${esc(s.label)}">${coverageSymbolSVG(s.shape,'neutral')}${esc(label)}</span>`;
     }).join('');
-    const flags=[run?'✓ On run list':'',entries.some(e=>e.protein)?'Outline · protein inputs':'',
+    const flags=[run?'✓ Planned published evaluation':'',entries.some(e=>e.protein)?'Outline · protein inputs':'',
       entries.some(e=>tasks[e.id].status==='source-limited')?'Faded · incomplete source details':''];
     return `<div><strong>Task type</strong>${modes}${flags.filter(Boolean).map(x=>'<span class="coverage-legend">'+x+'</span>').join('')}</div>
       <div><strong>Source</strong>${sources}</div>`;
@@ -96,8 +96,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
     ];
     const tests=[
       {id:'',label:'All selections',note:'All ID and OD species, including additional selections inside existing exclusion radii.'},
-      {id:'yes',label:'With published coverage',note:'Species with a published evaluation mapped to at least one feature. Includes evaluations outside the run list.'},
-      {id:'run',label:'On the run list',note:'Species with at least one checked protocol below. All their published coverage stays visible.'}
+      {id:'yes',label:'With published evaluations',note:'Species with a published evaluation mapped to at least one feature. Includes evaluations we have not selected.'},
+      {id:'run',label:'With published + planned evaluations',note:'Species with at least one published evaluation we plan to run (✓). All their mapped published evaluations stay visible.'}
     ];
     const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
     const branches=new Set(index.clades.filter(c=>c.ids.some(t=>record(t).selected))
@@ -124,10 +124,10 @@ function createPlanExplorer(root,{db,esc,tasks}){
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
           <p>Select a cell for exact counts and sources. The numbers come from the release with the most positive windows at this cutoff. A tie favors a release with T1 windows. Overlapping T1 and T2 windows count once within that release. Changing the cutoff can change the reference. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. “src” indicates a source without a count in the displayed unit. Neutrality cannot be inferred from an empty cell.</p>
-          <p>Every task in a mapped Evaluations cell for this species gets a symbol. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks outside the run list stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Coverage and run-list policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+          <p>Every task in a mapped Evaluations cell for this species gets a symbol. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks we have not selected stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Published evaluation policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
           ${mapTable()}
         </details>
-        <details class="policy-selection-details"><summary>Published run list and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore run list</button><p>Checkboxes change the ✓ markers and the run-list filter for this view only.</p></details>
+        <details class="policy-selection-details"><summary>Planned published evaluations and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore planned evaluations</button><p>Checkboxes change the ✓ markers and which species appear under “With published + planned evaluations” for this view only.</p></details>
       </div>
       <div class="coverage-tooltip pl-tip" role="tooltip" hidden></div>
       <dialog class="pl-detail" aria-labelledby="pl-detail-title"><form method="dialog"><button aria-label="Close details">×</button></form><div></div></dialog>
@@ -165,7 +165,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       if(!src&&!groups.length)return `<span class="pl-empty" title="${description}" aria-label="${description}">${value}</span>`;
       const marks=groups.map(g=>symbol(g,checked(g,t,c.id))).join('');
       const label=esc([role(s),index.species[t].label,c.display_name,description,
-        ...groups.map(g=>tasks[g.id].name+(checked(g,t,c.id)?' (on run list)':''))].join(' · '));
+        ...groups.map(g=>tasks[g.id].name+(checked(g,t,c.id)?' (planned)':''))].join(' · '));
       return `<button class="pl-cell${src?' pl-anno':''}" data-cat="${src?.cat||''}" data-ncbi-taxid="${t}" data-plan-feature="${c.id}" aria-label="${label}">
         <span class="pl-value${src?'':' pl-empty'}" title="${esc(description)}">${value}</span>
         <span class="pl-marks" aria-hidden="true">${marks}</span></button>`;
@@ -246,7 +246,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
       const covered=[...visible].filter(t=>coverage.has(t)).length;
       const combinations=groups.reduce((n,g)=>n+Object.keys(g.species).filter(t=>visible.has(+t)).length,0);
-      q('.pl-summary').textContent=rows.length?`${ids} ID · ${rows.length-ids} OD · ${matrixQuantity(groups.length,'published tasks')} across ${covered} species · ${combinations} species × task combinations · ${shown.length} on run list`:'No selected species match these filters.';
+      q('.pl-summary').textContent=rows.length?`${ids} ID · ${rows.length-ids} OD · ${matrixQuantity(groups.length,'published tasks')} across ${covered} species · ${combinations} species × task combinations · ${shown.length} planned pairings`:'No selected species match these filters.';
       if(resetScroll)wrap.scrollTo(0,0);
       bindMatrixPaths(table,q('.project-trail'),'Point to a row for its lineage. Select a cell to inspect the evidence.');
     }
@@ -266,7 +266,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       const b=dot.closest('button'),t=+b.dataset.ncbiTaxid,f=b.dataset.planFeature;
       const g=matches(t,f).find(g=>g.id===dot.dataset.planTest),m=meta[dot.dataset.planTest];
       tip.innerHTML=`<strong>${esc(tasks[g.id].name)}</strong><br>${esc(index.species[t].label)} · ${esc(db.coverage.modes[m.mode])}
-        ${checked(g,t,f)?' · ✓ On run list':''}<br>${esc(tasks[g.id]._collectionNames.join(' · '))}
+        ${checked(g,t,f)?' · ✓ Planned published evaluation':''}<br>${esc(tasks[g.id]._collectionNames.join(' · '))}
         ${scope(g,t,f)}`;
       tip.hidden=false;
       tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';
@@ -276,7 +276,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
     wrap.onscroll=hideTip;
     function testDetails(t,g,f){
       const task=tasks[g.id],sample=g.testSlices?.[t];
-      const status=checked(g,t,f)?'✓ On run list':'Outside run list';
+      const status=checked(g,t,f)?'✓ Planned published evaluation':'Published evaluation · not planned';
       return `<h4>${symbol(g,false)} <a href="${taskLink({task_id:g.id})}">${esc(task.name)}</a></h4>
         <small>${esc(db.coverage.modes[meta[g.id].mode])} · ${status} · ${esc(task._collectionNames.join(' · '))}</small>
         ${scope(g,t,f,true)}
@@ -305,7 +305,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
         ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tasks')}</p>`:''}
         ${groups.map(g=>testDetails(t,g,c.id)).join('')}
-        ${tests.map(v=>`<h4>Selected published evaluation</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
+        ${tests.map(v=>`<h4>Planned published evaluation</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length?'<h4>Largest coverage at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
         ${sources.map((v,i)=>{
           const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));

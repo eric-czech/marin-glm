@@ -23,7 +23,7 @@ The tier columns are cumulative and count any positive interval. T4 alone cannot
 
 Rebuild the [clades](project-taxonomy.md) first. Within each clade, compare species with a verified date and positive T1 or T2 windows. Choose an ID and OD pair with at least one class in common. Prefer stronger evidence on **both** sides, examples spread across each genome, similar distances, and useful published evaluations. The preference for rare classes is capped at 25%. Silencers get no rarity bonus.
 
-The [search](../scripts/annotations/selection.py) also weighs the cost of removing labeled neighbors. It revisits each clade against the other exclusions until the choices stabilize. This is a tradeoff, with no guarantee of a global optimum. The [small published run list](evaluation-policy.md) follows the species choices.
+The [search](../scripts/annotations/selection.py) also weighs the cost of removing labeled neighbors. It revisits each clade against the other exclusions until the choices stabilize. This is a tradeoff, with no guarantee of a global optimum. The [planned published evaluations](evaluation-policy.md) follow the species choices.
 
 - **143 ID and 144 OD species** are selected. Each has one role across all classes. An already excluded relative can join the same side only if it adds a well-represented class or tier shared with the opposite side, has a similar distance and excludes nobody else.
 - **617 species** are excluded in total, including 330 relatives that were not selected. Of the 143 OD radii, 137 use 10 million years and 6 use 5. ID excludes the species alone in 135 clades, uses 5 million years in 6 and 10 in 2.

@@ -198,6 +198,7 @@ with sync_playwright() as driver:
     assert rows.count()==published
     assert markers()==initial
     page.select_option(".pl-published", "run")
+    expect(page.locator('.pl-published option:checked')).to_contain_text('With published + planned evaluations')
     assert rows.count() == 5
     assert '5 species' in page.locator('.pl-stage option:checked').text_content()
     assert page.locator("[data-col]").count()==12

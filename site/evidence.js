@@ -7,9 +7,25 @@ function inTier(e,k){
   if(k==='T123')return inTier(e,'T12')||e.cat==='T3';
   return e.cat===k;
 }
-function tierDefinitions(esc){
-  return `<div class="tier-guide">${annotationAtlas.tiers.map(t=>`<section data-swatch="T${t.id}"><b>T${t.id} · ${esc(t.name)}</b><p>${esc(t.definition)}</p><small>${esc(t.examples)}</small></section>`).join('')}</div>
-    <p>All positive labels require usable coordinates on an identified reference. Exclusions and their reasons are recorded at T4. A different project covering the same locus never changes the tier.</p>`;
+function tierDefinitions(esc,counts){
+  const cards=annotationAtlas.tiers.map(t=>{
+    const ex=t.examples[0],k='T'+t.id;
+    const body=`<b>${k} · ${esc(t.name)}</b><span>${esc(t.definition)}</span>`;
+    return counts
+      ? `<button type="button" data-swatch="${k}" data-tier="${t.id}" aria-controls="tier-cases" aria-pressed="false">${body}<small>${matrixNumber(counts[k])} species · Examples ↓</small></button>`
+      : `<section data-swatch="${k}">${body}<small>${esc(ex.provider)} · ${esc(ex.description)} (${matrixNumber(ex.count)} species)</small></section>`;
+  }).join('');
+  return `<div class="tier-guide">${cards}</div>
+    ${counts?'':'<a href="#view=sources&sourceView=providers">More examples and species counts ↗</a>'}
+    <p>Positive labels require usable coordinates on an identified reference. T4 excludes the affected records. Evidence from a different provider never changes the tier.</p>`;
+}
+function evidenceRule(provider,key){
+  const [reason,url,tier,scope,version]=annotationAtlas.rules[key];
+  if(provider==='Carbon-A'&&key==='exclude.partial'){
+    const ex=annotationAtlas.tiers.find(t=>t.id===tier).examples.find(e=>e.rule===key&&e.provider===provider);
+    return [ex.description,'https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/src/utils.py#L492',tier,scope,version];
+  }
+  return [reason,url,tier,scope,version];
 }
 function sourceBreakdown(ids,items){
   const counts=new Map();
@@ -58,7 +74,7 @@ function provenance(e,esc){
       (p.interpro.example?' · '+esc(p.interpro.example):''),
     typeof sizes==='string'&&link(sizes,'Sequence lengths'),
     p.reference_table&&link(p.reference_table,'Reference table'),
-    p.division&&esc('Benchmark division · '+p.division.replaceAll('_',' ')+' · nuclear code '+p.genetic_code),
+    p.division&&esc('Release division · '+p.division.replaceAll('_',' ')+' · nuclear code '+p.genetic_code),
     p.identity&&esc(p.identity),
     (p.input_taxid||p.original_taxid)&&esc('Source TaxID · '+(p.original_taxid||p.input_taxid)+(p.original_name?' · '+p.original_name:'')),
     (p.identity_url||p.taxon_reference)&&link(p.identity_url||p.taxon_reference,'Species identity'),
@@ -85,7 +101,7 @@ function evidenceCard(e,esc){
     <div class="source-values">${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
     ${total&&e.cat!=='T1'?`<small>Through ${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
     ${why.map(([id,n])=>{
-      const [reason,url,, ,version]=annotationAtlas.rules[id];
+      const [reason,url,, ,version]=evidenceRule(e.provider,id);
       return `<small>${n!=null?'<b>'+matrixNumber(n)+'</b> '+(e.records!=null?'placements':esc(e.unit||'intervals'))+' · ':''}${esc(reason)}${url?' '+evidenceLink(esc,url,'Basis ↗'):''}
         <span class="method-id">${esc(id)} v${version}${e.examples?.[id]?' · e.g. '+esc(e.examples[id]):''}</span></small>`;
     }).join('')}
@@ -113,31 +129,87 @@ function renderProviders(root,esc){
   const a=annotationAtlas,entries=Object.values(a.providers);
   const total=entries.reduce((n,p)=>n+p.releases,0),species=a.index.species;
   const count=sourceBreakdown(Object.keys(annotationRecords),t=>Object.values(annotationRecords[t].features).flat());
-  root.innerHTML=`<div class="provider-index"><p>${entries.length} providers · ${matrixNumber(total)} releases for species in Annotations. Each tier reflects evidence from that provider, including projects it adopted.</p>
-    ${tierDefinitions(esc)}
-    <h3>Provider rules and originating projects</h3><label>Find a provider <input type="search" placeholder="Database or project name"></label>
-    <p>Counts show distinct species at each tier. Tiers can overlap. Open a provider for its rules and examples, or highlight all of its species in Annotations.</p><div class="provider-list"></div></div>`;
+  const totals=count[0][1],num=matrixNumber;
+  root.innerHTML=`<div class="provider-index">
+    <h3>Evidence tiers</h3><p>Choose a tier to see common reasons for assigning it. Each provider is assessed on its own evidence, including work it adopted.</p>
+    ${tierDefinitions(esc,totals)}
+    <div id="tier-cases" class="tier-cases" aria-live="polite" data-outline="Tier examples"></div>
+    <h3>Providers by coverage</h3>
+    <p>${entries.length} providers · ${num(total)} releases. Groups reflect the species and clades in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
+    <label>Find a provider <input type="search" placeholder="Name or scope shown below"></label>
+    <div class="provider-list"></div></div>`;
   const box=root.querySelector('.provider-index'),find=box.querySelector('input'),list=box.querySelector('.provider-list');
   const params=new URLSearchParams(location.hash.slice(1));
-  function show(){
-    const q=find.value.trim().toLowerCase();
-    list.innerHTML=count.filter(([n])=>n&&(!q||[n,a.providers[n].name].join(" ").toLowerCase().includes(q))).map(([n,c])=>{
-      const d=a.providers[n];
-      return `<details class="provider-row" data-provider="${esc(n)}"><summary><b>${esc(n)}</b><span>${matrixNumber(d.releases)} releases · ${matrixNumber(c.T123)} species at T1–3</span>${evidenceTypes.map(k=>`<small data-swatch="${k}">${k} · ${matrixNumber(c[k])}</small>`).join('')}</summary></details>`;
-    }).join('')||'<p>No matching providers.</p>';
+  const cards=[...box.querySelectorAll('.tier-guide button')],panel=box.querySelector('#tier-cases');
+  function showTier(t){
+    const k='T'+t.id,n=totals[k];
+    panel.dataset.swatch=k;
+    cards.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tier==t.id)));
+    panel.innerHTML=`<div role="heading" aria-level="4">${k} examples · ${num(n)} species with ${t.id===4?'excluded records':'evidence at this tier'}</div>
+      <div class="case-definition">${esc(t.definition)}</div>
+      <p>Ranked by the number of species with this provider’s rule. Percentages use all ${k} species. Each species counts once per rule across features and assemblies, and can appear under several rules or tiers.</p>
+      ${t.examples.map(e=>{
+        const share=e.count*100/n;
+        return `<div class="tier-case">
+          <a href="#view=sources&amp;sourceView=providers&amp;provider=${encodeURIComponent(e.provider)}" data-rule-link="${esc(e.rule)}" data-source="${esc(e.provider)}">${esc(e.provider)}</a>
+          <span>${esc(e.description)}</span>
+          <div class="case-count"><b>${num(e.count)}</b> · ${share<0.1?'&lt;0.1':share.toFixed(1)}%<i aria-hidden="true" style="--share:${share}%"></i></div>
+        </div>`;
+      }).join('')}`;
   }
+  cards.forEach((b,i)=>b.onclick=()=>showTier(a.tiers[i]));
+  showTier(a.tiers[0]);
+  const headings=['Broad coverage','Several clades','Single clade','Single species'];
+  const ranges=['50 or more clades','2–49 clades','Multiple species','One species'];
+  function scope(n,d){
+    if(d.single)return [3,species[d.single].name];
+    const cs=d.clades.map(k=>a.taxonomy.clades[k]),total=cs.length;
+    if(total===1)return [2,cs[0].label];
+    const paths=cs.map(c=>a.taxonomy.branches[c.branch].path);
+    const common=paths[0].filter((name,i)=>paths.every(p=>p[i]===name)).at(-1);
+    const prefix=n==='Phytozome'?'Plants & algae':common;
+    return [total>=50?0:1,(prefix?prefix+' · ':'')+num(total)+' clades'];
+  }
+  function show(){
+    const q=find.value.trim().toLowerCase(),groups=headings.map(()=>[]);
+    for(const [n,c] of count){
+      if(!n)continue;
+      const d=a.providers[n],[i,label]=scope(n,d);
+      if(q&&![n,d.name,label].join(' ').toLowerCase().includes(q))continue;
+      groups[i].push(`<details class="provider-row" data-provider="${esc(n)}"><summary>
+        <b>${esc(n)}<span>${esc(label)}</span></b>
+        <span>${num(c.T123)} species at T1–3 · ${num(d.releases)} ${d.releases===1?'release':'releases'}</span>
+        ${evidenceTypes.map(k=>`<small data-swatch="${k}">${k} · ${num(c[k])}</small>`).join('')}</summary></details>`);
+    }
+    list.innerHTML=groups.map((rows,i)=>rows.length?`<details class="provider-group" ${!i||q?'open':''}><summary>${headings[i]} <small>${ranges[i]} · ${rows.length} ${rows.length===1?'provider':'providers'}</small></summary>${rows.join('')}</details>`:'').join('')||'<p>No matching providers.</p>';
+  }
+  panel.onclick=event=>{
+    const link=event.target.closest('[data-rule-link]');
+    if(!link||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    find.value='';show();
+    const row=list.querySelector(`[data-provider="${CSS.escape(link.dataset.source)}"]`);
+    row.parentElement.open=true;
+    row.addEventListener('toggle',()=>{
+      const rule=row.querySelector(`[data-rule="${CSS.escape(link.dataset.ruleLink)}"]`);
+      rule.focus({preventScroll:true});
+      rule.scrollIntoView({block:'center'});
+    },{once:true});
+    row.open=true;
+  };
   list.addEventListener('toggle',async({target:el})=>{
     if(!el.matches('.provider-row')||!el.open||el.childElementCount>1)return;
     const n=el.dataset.provider,d=a.providers[n];
     const link=(t,f)=>'#view=annotations&subset=all&provider='+encodeURIComponent(n)+(t?'&species='+t+'&element='+f:'');
-    const rules=Object.entries(d.examples).sort(([l],[r])=>a.rules[l][2]-a.rules[r][2]||l.localeCompare(r));
+    const rules=Object.entries(d.examples).sort(([l],[r])=>a.rules[l][2]-a.rules[r][2]||d.ruleCounts[r]-d.ruleCounts[l]||l.localeCompare(r));
     el.insertAdjacentHTML('beforeend',`<div class="provider-body">
       <p>${esc(d.notes)} ${d.reference?evidenceLink(esc,d.reference,'Provider methods ↗'):''}</p>
       <p><a href="${link()}">Highlight ${esc(n)} in Annotations ↗</a></p>
       <div class="provider-release"></div>
+      ${n==='Carbon-A'?`<p><b>Three predictions in Arabidopsis thaliana</b> · <a href="${link(3702,'cds')}">Assembly GCA_000001735.2 ↗</a>. Gene 125 is complete and scores 0.955547 (T2). Gene 128 is complete and scores 0.022215 (T3). Gene 126 has no stop codon and its length is not divisible by three. Carbon-A marks it incomplete and leaves its score blank (T4). <a href="https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/README.md">How Carbon-A scores complete genes ↗</a></p>`:''}
       <h4>Tier assignments · select a class to see an example</h4>${rules.map(([key,examples])=>{
-        const [reason,url,tier,,version]=a.rules[key];
-        return `<div class="provider-rule"><b>T${tier}</b><div>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
+        const [reason,url,tier,,version]=evidenceRule(n,key);
+        return `<div class="provider-rule" data-swatch="T${tier}" data-rule="${esc(key)}" tabindex="-1"><b>T${tier}<small>${num(d.ruleCounts[key])} species</small></b><div>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
           <small>${esc(key)} v${version} · ${Object.entries(examples).map(([f,t])=>`<a href="${link(t,f)}" title="${esc(species[t].name)}">${className(f)}</a>`).join(' · ')}</small></div></div>`;
       }).join('')}</div>`);
     const t=Number(params.get('species')),rid=params.get('release');
@@ -155,7 +227,7 @@ function renderProviders(root,esc){
   find.value=new URLSearchParams(location.hash.slice(1)).get('provider')||'';
   show();
   if(find.value){
-    const direct=[...list.children].find(e=>e.dataset.provider===find.value)||list.querySelector('details');
-    if(direct)direct.open=true;
+    const direct=[...list.querySelectorAll('.provider-row')].find(e=>e.dataset.provider===find.value)||list.querySelector('.provider-row');
+    if(direct){direct.open=true;requestAnimationFrame(()=>direct.querySelector('summary').scrollIntoView({block:'center'}));}
   }
 }

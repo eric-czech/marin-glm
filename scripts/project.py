@@ -414,7 +414,7 @@ def planning(db, coverage):
         "SELECT id,task_id,species_ncbi_taxid,planning_feature FROM evaluation_selections"
     ):
         if task not in tasks or c not in tasks[task]["species"].get(str(t), {}):
-            raise ValueError(f"Run list entry lacks published feature coverage: {id_}")
+            raise ValueError(f"Planned evaluation lacks published feature coverage: {id_}")
         run[id_] = c
     return dict(featureMap=rules, tasks=list(tasks.values()), runFeatures=run)
 
@@ -455,7 +455,8 @@ def atlas(db):
         )
     a["providers"] = {r["id"]: dict(r) for r in db.execute("select * from providers")}
     a["tiers"] = [
-        dict(r) for r in db.execute("select * from evidence_tiers order by id")
+        dict(r, examples=json.loads(r["examples"]))
+        for r in db.execute("select * from evidence_tiers order by id")
     ]
     a["provenance"] = {
         r["id"]: json.loads(r["provenance"])
@@ -528,10 +529,11 @@ def compact_atlas(a):
     provenance = a.pop("provenance")
     providers = a["providers"]
     for p in providers.values():
-        p.update(releases=0, examples={})
+        p.update(releases=0, examples={}, ruleCounts={}, clades=set(), speciesCount=0)
     for t, s in a["species"].items():
         detail = dict(features=s["features"], releases={})
         mini = {}
+        seen_rules = set()
         for f, items in detail["features"].items():
             compact_items = []
             for e in items:
@@ -551,16 +553,34 @@ def compact_atlas(a):
                     if k in e:
                         meta[rid][k] = e.pop(k)
                 for k in e["why"]:
+                    seen_rules.add((p, k))
                     ex = providers[p]["examples"].setdefault(k, {})
                     if f not in ex or s.get("selected"):
                         ex[f] = int(t)
             mini[f] = compact_items
+        # One count per primary species, irrespective of releases, classes or assemblies.
+        for p, k in sorted(seen_rules):
+            counts = providers[p]["ruleCounts"]
+            counts[k] = counts.get(k, 0) + 1
+        for p in {p for p, _ in seen_rules}:
+            providers[p]["clades"].add(s["clade_id"])
+            providers[p]["speciesCount"] += 1
+            providers[p]["single"] = int(t) if providers[p]["speciesCount"] == 1 else None
         s["features"] = mini
         if s.get("selected"):
             s["detail"] = detail
         else:
             shards[int(t) % len(shards)][t] = detail
     a["providers"] = {k: p for k, p in providers.items() if p["releases"]}
+    for p in a["providers"].values():
+        p["clades"] = sorted(p["clades"])
+    for tier in a["tiers"]:
+        for case in tier["examples"]:
+            p, rule = case["provider"], case["rule"]
+            case["count"] = providers[p]["ruleCounts"][rule]
+            if a["rules"][rule][2] != tier["id"]:
+                raise ValueError(f"Wrong evidence tier for {p} / {rule}")
+        tier["examples"].sort(key=lambda case: -case["count"])
     a["symbols"] = [dict(provider=p, cat=c) for p, c in symbols]
     a["shards"] = []
     for i, shard in enumerate(shards):

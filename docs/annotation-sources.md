@@ -2,6 +2,8 @@
 
 The [provider index](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers) gives the rules, citations, examples and distinct species counts for each provider. A provider distributes data. Its releases identify the producer and coordinate reference. An evidence source in the matrix is the combination of provider and tier.
 
+The tier examples are drawn from the most widespread provider rules, with TOGA included to illustrate transfer between species. The database stores their explanations in `evidence_tiers.examples`. The build counts distinct project species for each provider and rule in `annotation_evidence.context.why`, including secondary reasons within a release. The denominator is all species with at least one record or exclusion at that exact tier. Percentages overlap. Provider groups describe coverage here, including T4 decisions. The broadest ten cover 51–153 clades each. The next largest covers 27, so 50 clades is a convenient dividing line.
+
 ## What counts
 
 A species needs at least one positive interval on an identifiable reference at T1, T2 or T3, or named participation in a published evaluation. An assembly or a study total by itself cannot qualify. Multiple assemblies, replicated observations and redistributed versions never multiply a species count. A missing label is unknown.
@@ -21,7 +23,7 @@ The major releases were searched independently of the earlier species list. For 
 | [Ensembl](https://www.ensembl.org/info/genome/genebuild/index.html) | Distinguish native, Rapid Release and imported gene sets. Check build dates, accessions and per-record methods. A reference redistributed from another project retains its origin. For applicable eukaryotic gene sets, the matching Ensembl protein or cross-reference table can support T2 CDS. Match the translation and transcript to that gene build. Prokka bacterial imports use the evidence in the GFF. An unrelated ID containing the letters NM or NR does not identify a RefSeq transcript. |
 | [Phytozome](https://portal.nersc.gov/cfs/plant/phytozome_bundle/) | Match transcript and PAC identifiers to functional companions. A named protein homolog or assigned domain family can support CDS. T1 requires a stronger rule from the individual project. A protein match cannot identify untranslated ends. |
 | [Genome Warehouse](https://ngdc.cncb.ac.cn/gwh/) | Direct eukaryotic submissions supplement species lacking counted T1 or T2 CDS windows. Choose one nuclear reference per species for this search. Match versioned file names and producing studies. For [P10K](https://doi.org/10.1093/nar/gkad992), the producer’s per-sample metadata, scaffold names, lengths and gene counts distinguish actual genomes from assemblies of transcripts. |
-| [Carbon-A](https://www.biorxiv.org/content/10.64898/2026.10.20.760448v1.full) | Complete, consistent CDS models at or above the authors’ 0.10 confidence cutoff qualify for T2 in the benchmarked divisions under the standard nuclear code. Other interpretable models are T3. Pooled results cannot calibrate a species. |
+| [Carbon-A](https://www.biorxiv.org/content/10.64898/2026.10.20.760448v1.full) | Complete, consistent CDS models at or above the authors’ 0.10 confidence cutoff qualify for T2 in the benchmarked divisions under the standard nuclear code. Complete models below the cutoff or outside those conditions are T3. Incomplete coding structures are T4. See the [release example](#carbon-a-example). |
 | [TOGA](https://genome.senckenberg.de/download/TOGA/README.txt) | Match the projection to its intact status and orthology table. The donor reference is explicit. Exact boundaries remain inferred. |
 | [RNAcentral](https://rnacentral.org/), [Rfam](https://docs.rfam.org/genome-annotation.html) and [GtRNAdb](https://gtrnadb.org/) | Separate supplier locations, sequence alignments, family matches and filtered tRNA models. Rfam warns that repeats can match real RNA families at high scores. Our T3 rule covers unfiltered eukaryotic tRNA and snRNA copies. |
 | Clade-specific studies | Include native releases from WormBase, FlyBase, Kyoto Ghost, MarpolBase, FernBase, [Y1000+](https://y1000plus.wei.wisc.edu/data/), [diatom](https://doi.org/10.1038/s41597-025-05306-z) and [primate](https://doi.org/10.6084/m9.figshare.21692894.v1) projects. Method, support and reference are recorded per release. |
@@ -47,3 +49,17 @@ The major releases were searched independently of the earlier species list. For 
 ## Counting
 
 Intervals include strand where available. RNA labels use exonic sequence. Overlapping isoforms may contribute different interval boundaries. Window counts use complete, nonoverlapping tiles on each sequence starting at the reference origin. Any positive overlap counts once per tile. Tiers are assigned before tiling. Where only observed sequence extent is available the window count is a lower bound. Counts are cumulative within a release and never summed across competing references. The [selection report](annotation-policy.md) gives the species totals.
+
+## Carbon-A example
+
+Carbon-A predicts CDS. The authors evaluated 42 assemblies across mammals, other vertebrates, invertebrates, plants, fungi and protozoa. At gene confidence ≥0.10, pooled precision for an exact reference CDS match was 79.2%. The benchmark included 28 assemblies from the training snapshot and 14 later additions. This result does not establish accuracy for each species. We apply T2 only within those six release divisions, with a verified standard nuclear code and no code warning. The CDS must be complete, pass placement and reading-frame checks and meet the score cutoff. Otherwise a usable complete CDS is T3. Incomplete CDSs are T4. The score concerns the whole coding structure. No other provider’s annotations affect the tier.
+
+The [release documentation](https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/README.md) describes truncated genes at sequence boundaries. The [GFF writer](https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/src/utils.py) records `status`, `incomplete_reason` and `confidence`. For the [Arabidopsis release](https://huggingface.co/buckets/HuggingFaceBio/genbank-annotations/resolve/cds/plant/GCA_000001735.2/annotations.gff3.gz), these are three verified examples.
+
+| Gene on GCA_000001735.2 | Status | Gene confidence | Tier |
+|---|---|---:|---|
+| gene00000125 | Complete | 0.955547 | T2 |
+| gene00000128 | Complete | 0.022215 | T3 |
+| gene00000126 | Incomplete, `not_multiple_of_3,no_stop` | NA | T4 |
+
+The project groups incomplete and missing completeness flags under `exclude.partial`. A fragment may still be coding. Its exclusion supplies no negative label. Individual reasons are in the original GFF when supplied.

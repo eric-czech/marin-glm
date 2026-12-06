@@ -41,7 +41,7 @@ class EvaluationPolicy(unittest.TestCase):
         tasks = {t["id"]: t for t in plan["tasks"]}
         self.assertEqual(len(tasks),len(plan["tasks"]))
         # Independent projection of every published task/species. Neither the
-        # run list nor the derived evidence threshold may suppress a marker.
+        # planned subset nor the derived evidence threshold may suppress a marker.
         selected = {t for t, in db.execute("select ncbi_taxid from holdouts where selected")}
         expected = set()
         notes = project.config(db,"planning_task_notes")

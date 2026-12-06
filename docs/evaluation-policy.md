@@ -6,7 +6,7 @@
 
 At the T1–2 cutoff, **187 species × feature cells** have both positive windows and at least one published evaluation. They span 78 species. Another seven cells have published evaluations without positive windows at this cutoff.
 
-Each symbol links to a task in the species’ [Evaluations cells](https://eric-czech.github.io/marin-glm/#view=evaluations&taxonDetail=allSpecies&featureDetail=individual). The [published column mapping](../data/support/site/planning-features.json) is the only feature filter. Each distinct task ID appears once per destination cell, including reused tests, pooled studies, generation tasks and tasks with restricted inputs. Annotation cutoffs and run-list choices never remove these markers.
+Each symbol links to a task in the species’ [Evaluations cells](https://eric-czech.github.io/marin-glm/#view=evaluations&taxonDetail=allSpecies&featureDetail=individual). The [published column mapping](../data/support/site/planning-features.json) is the only feature filter. Each distinct task ID appears once per destination cell, including reused benchmarks, pooled studies, generation tasks and tasks with restricted inputs. Annotation cutoffs and protocol selections never remove these markers.
 
 - A feature can be the target or the context of a task. Select the marker to see the scored target, column mapping and species evidence.
 - Gene bodies and transcript structures share the conditional mapping to CDS, intron and both UTRs. Assign each component only when it is identified in the task. Splice sites map to intron and poly(A) sites to 3′ UTR as related boundaries.
@@ -19,7 +19,7 @@ Use species of origin where documented. A broad population or an assay host alon
 - The [Nucleotide Transformer files](https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08) include species tags. Test and fitting counts are separate. Protein accessions disambiguate shared tags. A species found only in the fitting partition has no test examples in that release.
 - The [DGEB panels](https://github.com/TattaBio/DGEB) contain identifiable sequences in pooled comparisons. For their ribosomal panels the reference accessions establish membership. A eukaryotic reference in a microbial panel can represent an organelle or an entry of uncertain origin. Species-specific notes record that distinction. Membership alone contributes no coordinate evidence.
 
-## Small run list
+## Planned published evaluations
 
 ID informs development. OD is for the final model with a fixed protocol. For benchmarks that require fitting, the benchmark readout can use the specified fitting data. The gLM still treats the evaluation species as held out. Checked markers identify the selected protocols.
 
@@ -32,4 +32,4 @@ ID informs development. OD is for the final model with a fixed protocol. For ben
 
 The pinned leaf files have one sorghum training sequence matching a test sequence in reverse orientation. Drop that fitting row, leaving 19,982. Checking both orientations found no other exact match between partitions or between maize and sorghum.
 
-The maize and sorghum [lncRNA evaluations](https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna) assign opposite labels to some identical sequences. Planning preserves the published task and explains the conflicts. It is outside the run list. No evaluation scores are claimed for the proposed model.
+The maize and sorghum [lncRNA evaluations](https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna) assign opposite labels to some identical sequences. Planning preserves the published task and explains the conflicts. We have not selected it for evaluation. No evaluation scores are claimed for the proposed model.

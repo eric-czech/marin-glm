@@ -18,6 +18,40 @@ class ProjectStore(unittest.TestCase):
         )
         project.validate(self.db)
 
+    def test_tier_examples_and_provider_scope(self):
+        from site_payload import payload
+
+        atlas = payload("annotation-evidence")
+        counts = {
+            (p, rule): n for p, rule, n in self.db.execute("""
+            SELECT r.provider_id, j.key, count(DISTINCT e.ncbi_taxid)
+            FROM annotation_evidence e JOIN releases r ON e.release_id=r.id,
+                 json_each(e.context,'$.why') j
+            WHERE e.ncbi_taxid IN (SELECT ncbi_taxid FROM primary_species)
+            GROUP BY r.provider_id,j.key""")
+        }
+        self.assertEqual(counts, {
+            (p, rule): n for p, d in atlas["providers"].items()
+            for rule, n in d["ruleCounts"].items()
+        })
+        for tier in atlas["tiers"]:
+            cases = tier["examples"]
+            ranked = sorted(
+                (n for (_, k), n in counts.items() if atlas["rules"][k][2] == tier["id"]),
+                reverse=True,
+            )
+            # Include the four most frequent cases, even when more examples are chosen.
+            self.assertEqual([ex["count"] for ex in cases[:4]], ranked[:4])
+            for ex in cases:
+                self.assertEqual(ex["count"], counts[ex["provider"], ex["rule"]])
+        for p, ns, nc in self.db.execute("""
+            SELECT r.provider_id,count(DISTINCT e.ncbi_taxid),count(DISTINCT s.clade_id)
+            FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
+            JOIN primary_species s ON s.ncbi_taxid=e.ncbi_taxid GROUP BY r.provider_id"""):
+            d = atlas["providers"][p]
+            self.assertEqual((d["speciesCount"], len(d["clades"])), (ns, nc))
+            self.assertEqual(d["single"] is not None, ns == 1)
+
     def test_joins(self):
         self.assertFalse(
             self.db.execute("""select e.id from annotation_evidence e join releases r
