@@ -10,6 +10,7 @@ import pyarrow as pa
 from pyarrow import csv, parquet as pq
 import polars as pl
 
+from carbon_policy import benchmark_applies
 from intervals import ROOT, FIELDS, TYPES
 
 CACHE = ROOT / "data/support/cache/tier-v1"
@@ -86,16 +87,6 @@ def pack(meta, intervals):
     return meta
 
 
-BENCHMARKED = {
-    "protozoa",
-    "invertebrate",
-    "vertebrate_other",
-    "plant",
-    "vertebrate_mammalian",
-    "fungi",
-}
-
-
 def native_gff(d, raw, cache=CACHE):
     k = d["id"]
     p = d["provider_id"]
@@ -139,9 +130,8 @@ def native_gff(d, raw, cache=CACHE):
             )
         model = tsv(rec, NATIVE, {k: pa.string() for k in NATIVE})
         table = tsv(spans, FIELDS + ["serial"], dict(TYPES, serial=pa.int32()))
-        if p == "Carbon-A" and (
-            str(d.get("genetic_code")) != "1"
-            or d["url"].split("/")[-3] not in BENCHMARKED
+        if p == "Carbon-A" and not benchmark_applies(
+            d["url"].split("/")[-3], d.get("genetic_code"), d.get("genetic_code_confidence_warning")
         ):
             import pyarrow.compute as pc
 

@@ -19,18 +19,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import project
+from annotations.carbon_policy import benchmark_applies
 
 WORK = project.ROOT / "data/support/cache/rna"
 API = "https://huggingface.co/api/buckets/HuggingFaceBio/genbank-annotations/tree/"
 BASE = "https://huggingface.co/buckets/HuggingFaceBio/genbank-annotations/resolve/"
-DIVISIONS = {
-    "fungi",
-    "invertebrate",
-    "plant",
-    "protozoa",
-    "vertebrate_other",
-    "vertebrate_mammalian",
-}
 # Amino acid codes for all 64 codons sorted in lexical order.
 STANDARD = "KNKNTTTTRSRSIIMIQHQHPPPPRRRRLLLLEDEDAAAAGGGGVVVV*Y*YSSSS*CWCLFLF"
 
@@ -182,10 +175,9 @@ def calculate(job):
     division = file["path"].split("/")[1]
     p = m["postprocessing"]
     code = p["genetic_code"]
-    standard = (
-        "".join(code[c] for c in sorted(code)) == STANDARD and not p["genetic_code_confidence_warning"]
-    )
-    scope = standard and division in DIVISIONS
+    standard = "".join(code[c] for c in sorted(code)) == STANDARD
+    warning = p["genetic_code_confidence_warning"]
+    scope = benchmark_applies(division, 1 if standard else None, warning)
     sizes = folder / "sizes"
     with sizes.open("w") as stream:
         for contig in m["contigs"]:
@@ -224,7 +216,8 @@ def calculate(job):
         provenance={
             "basis": "placements",
             "division": division,
-            "genetic_code": 1 if standard else "outside standard-code benchmark",
+            "genetic_code": 1 if standard else "nonstandard",
+            "genetic_code_confidence_warning": warning,
             "inputs": {
                 origin.replace("annotations.gff3.gz", "metadata.json"): hashlib.sha256(
                     metadata.read_bytes()

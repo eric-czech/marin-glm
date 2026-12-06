@@ -333,12 +333,12 @@ CASES = {
     STRONG: (
         1,
         ["trna"],
-        "The final tRNADB-CE verdict is reliable and all three individual expert columns explicitly concur. This supports the identity and location of the tRNA gene.",
+        "tRNADB-CE accepted this tRNA gene and recorded positive verdicts from Yuko Yamada, Akira Muto and Hachiro Inokuchi. They reviewed disagreements among prediction programs. We give weight to their agreement on this particular gene.",
     ),
     POSITIVE: (
         2,
         ["trna"],
-        "tRNADB-CE marks this locus reliable. The individual expert columns are empty, incomplete or mixed. The provider combines specialist algorithms, with additional examination of discordant results.",
+        "tRNADB-CE accepts this tRNA without three recorded positive reviews. When three prediction programs agreed, the database could accept the gene automatically. We credit that decision at T2. Blank verdicts from Yuko Yamada, Akira Muto and Hachiro Inokuchi do not imply a failed review.",
     ),
     INTRON: (
         2,
@@ -358,12 +358,13 @@ CASES = {
     ),
 }
 
-NOTES = (
-    "Bacterial, archaeal and fungal chromosomes and draft prokaryotic WGS projects in tRNADB-CE 14.0. The two plant sets lack unambiguous chromosome versions. "
-    "The expert panel focused on initially discordant calls. Its unanimous positives may overrepresent unusual tRNAs. "
-    "Each named species contributes its reference with the most distinct T1 tRNA genes, then the most T1 or T2 genes. "
-    "Repeated WGS placements count once. Reference metadata come from NCBI. Organelle and plasmid records, suppressed projects and ambiguous sequence versions are excluded."
-)
+NOTES = """tRNADB-CE searches for tRNA genes with three computer programs. In the published procedure, agreement on the location and anticodon could lead to automatic acceptance. The anticodon is the three-base sequence a tRNA uses to recognize a codon.
+
+When the programs disagreed, tRNA researchers Yuko Yamada, Akira Muto and Hachiro Inokuchi assessed the candidates individually, then discussed a final verdict. Blank reviewer fields can be expected for automatic approvals.
+
+We give T1 when the final verdict and all three recorded judgments are positive. Other reliable calls receive T2. The extra support is documented human review of this particular gene. Harder cases were more likely to reach the panel, so we cannot claim that T1 calls are more accurate than automatic approvals.
+
+We use bacterial, archaeal and fungal records from release 14.0. We choose the reference with the most distinct T1 genes, then the most T1–2 genes. We exclude organelles, plasmids, suppressed projects and ambiguous sequence versions, including both plant sets."""
 
 
 def registries():

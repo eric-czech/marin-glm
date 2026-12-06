@@ -133,6 +133,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .provider-row>summary small{font-variant-numeric:tabular-nums;border-left:3px solid var(--mark);padding-left:6px}
 .provider-row>summary:hover,.provider-row[open]>summary{background:#eef5f2}
 .provider-body{padding:12px 18px;overflow-wrap:anywhere}
+.provider-notes p{max-width:92ch;margin:0 0 .75em;line-height:1.6}.provider-notes a+a{margin-left:1em}
 .provider-body label,.provider-body select,.provider-body small,.pl-dialog small{display:block}
 .provider-body select{width:100%}.provider-release{margin:12px 0}
 .provider-rule{display:grid;grid-template-columns:6em 1fr;font-size:13px;border-top:1px solid #dbe5de;padding:9px 0}
