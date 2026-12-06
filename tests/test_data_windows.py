@@ -1,0 +1,77 @@
+import sys
+import unittest
+from pathlib import Path
+from random import Random
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from annotations.data_windows import WIDTHS, count_windows
+
+
+class WindowTests(unittest.TestCase):
+    def test_tails_and_intersections(self):
+        # Straddling the first boundary counts two windows. Duplicating
+        # the same call cannot add a third. A separate short contig can.
+        counts = count_windows([9000, 5], [0, 0, 1, 1], [8191, 8191, 4, 0], [8193, 8193, 5, 1], [1, 2, 2, 4])
+        self.assertEqual(counts[1][8192], (2, 9000))
+        self.assertEqual(counts[2][8192], (3, 9005))
+        self.assertEqual(counts[3][131072], (2, 9005))
+
+    def test_against_explicit_sets(self):
+        r = Random(981)
+        sizes = [1, 1713, *[k + d for k in WIDTHS for d in (-1, 0, 1)], 7162001]
+        records = []
+        for _ in range(160):
+            s = r.randrange(len(sizes))
+            a = r.randrange(sizes[s])
+            records.append((s, a, r.randint(a + 1, sizes[s]), r.randint(1, 4)))
+        got = count_windows(sizes, *zip(*records))
+        for cutoff, values in got.items():
+            for w, result in values.items():
+                tiles = {
+                    (s, k)
+                    for s, a, b, tier in records
+                    if tier <= cutoff
+                    for k in range(a // w, (b - 1) // w + 1)
+                }
+                tokens = sum(min(w, sizes[s] - k * w) for s, k in tiles)
+                self.assertEqual(result, (len(tiles), tokens))
+
+    def test_empty(self):
+        self.assertEqual(count_windows([], [], [], [], [])[1][8192], (0, 0))
+        self.assertEqual(count_windows([25], [0], [0], [25], [3])[1][8192], (0, 0))
+
+    def test_unmapped(self):
+        with self.assertRaises(ValueError):
+            count_windows([25], [-1], [0], [1], [1])
+        with self.assertRaises(ValueError):
+            count_windows([25], [0], [0], [26], [2])
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_data_uses_taxonomy_partitions(self):
+        from collections import Counter
+
+        from site_payload import payload
+
+        atlas = payload("annotation-evidence")
+        expected = Counter()
+        for s in atlas["species"].values():
+            p = s.get("role") or ("outside" if s["placed"] else "unmapped")
+            best = min(
+                (int(atlas["symbols"][i]["cat"][1:]) for items in s["features"].values() for i in items),
+                default=4,
+            )
+            for k in range(best, 4):
+                expected[p, k] += 1
+        for part, cutoffs in atlas["volumes"].items():
+            self.assertEqual(set(cutoffs), {"1", "2"} if part in ("ID", "OD") else {"2", "3"})
+            for k, summary in cutoffs.items():
+                self.assertEqual(summary["species"], expected[part, int(k)])
+                self.assertLessEqual(summary["measured_tokens"], summary["measured_windows"])
+                for w in WIDTHS:
+                    n, b = summary["counts"][str(w)]
+                    self.assertTrue(summary["species"] <= n <= b <= w * n)
+                    for i, y in enumerate((n, b)):
+                        self.assertLessEqual(summary["floor"][str(w)][i], y)
+                        self.assertLessEqual(summary["measured"][str(w)][i], y)
+                        self.assertLessEqual(y, cutoffs[max(cutoffs)]["counts"][str(w)][i])

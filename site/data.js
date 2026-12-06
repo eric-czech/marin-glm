@@ -1,0 +1,63 @@
+"use strict";
+
+function renderData(root){
+  const num=matrixNumber;
+  const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
+  const count=x=>`<td aria-label="Approximately ${compact.format(x)}">${compact.format(x)}</td>`;
+  const groups={ID:[0,0,0,0],OD:[0,0,0,0],outside:[0,0,0,0],unmapped:[0,0,0,0]};
+  for(const s of Object.values(annotationRecords)){
+    const counts=groups[s.role||(s.placed?'outside':'unmapped')];
+    counts[0]++;
+    let first=4;
+    for(const items of Object.values(s.features)){
+      for(const e of items)first=Math.min(first,Number(e.cat.slice(1)));
+    }
+    for(let k=first;k<=3;k++)counts[k]++;
+  }
+  const choices=(name,title,values,labels,initial)=>`<fieldset><legend>${title}</legend><div>
+    ${values.map((v,i)=>`<label><input type="radio" name="${name}" value="${v}" ${v===initial?'checked':''}><span>${labels[i]}</span></label>`).join('')}
+    </div></fieldset>`;
+  root.innerHTML=`<section class="volume">
+    <form>
+      ${choices('width','Window size (bp)',[8192,131072,1048576],['8,192','131,072','1,048,576'],8192)}
+      ${choices('evalTier','Derived evaluation evidence',[1,2],['T1','T1 + T2'],2)}
+      ${choices('trainTier','Potential training evidence',[2,3],['T1 + T2','T1 + T2 + T3'],3)}
+    </form>
+    <div class="volume-table" aria-live="polite"></div>
+    <p>Species counts show how many in each <a href="#view=taxonomy">Taxonomy</a> group meet the cutoff. Without a TimeTree match, distance to the reserved species is unknown.</p>
+    <p><b>How we count.</b> Tile each chromosome or contig from its first base. Count each window once if any qualifying annotation overlaps it. Count every base in that window, including flanking DNA. Keep short final windows without padding.</p>
+    <p><b>How we estimate.</b> Use all providers on one fixed reference assembly per species. Prefer evidence at the stricter cutoff, then the most classes. Where coordinates or lengths are missing, estimate the union from comparable measured annotations. Short contigs make long-window counts less certain. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#data-page">Method and checks ↗</a></p>
+    <p class="volume-note"></p>
+  </section>`;
+  const form=root.querySelector('form');
+  const groupsForDisplay=[
+    ['Derived evaluations','evalTier',[['ID','ID + relatives'],['OD','OD + relatives']]],
+    ['Potential training','trainTier',[['outside','Outside all radii'],['unmapped','No TimeTree match']]]
+  ];
+  const show=()=>{
+    const settings=new FormData(form);
+    const notes=[];
+    root.querySelector('.volume-table').innerHTML=`<table aria-label="Annotated examples and single-base tokens">
+      <thead><tr><th scope="col">Species group</th><th scope="col">Species</th><th scope="col">Est. windows</th><th scope="col">Est. tokens</th></tr></thead>
+      ${groupsForDisplay.map(([title,name,rows])=>{
+        const tier=settings.get(name),width=settings.get('width');
+        const values=rows.map(([id])=>[groups[id][tier],groups[id][0],...annotationAtlas.volumes[id][tier].counts[width]]);
+        const total=values[0].map((v,i)=>v+values[1][i]);
+        const stats=rows.map(([id])=>annotationAtlas.volumes[id][tier]);
+        const share=(key,base=0)=>(100*((stats[0][key][width][1]+stats[1][key][width][1])/total[3]-base));
+        const pct=x=>Math.abs(x).toFixed(1)+'%';
+        const change=share('breadth',1);
+        notes.push({direct:pct(share('measured')),missing:num(stats[0].missing+stats[1].missing),
+          change:(change<0?'−':'+')+pct(change)});
+        const row=(id,label,[species,all,windows,tokens])=>`<tr data-group="${id}"><th scope="row">${label}</th>
+          <td>${num(species)} <small>of ${num(all)}</small></td>${count(windows)}${count(tokens)}</tr>`;
+        return '<tbody>'+row(name,title,total)+
+          rows.map(([k,label],i)=>row(k,label,values[i])).join('')+'</tbody>';
+      }).join('')}</table>`;
+    const [e,t]=notes;
+    root.querySelector('.volume-note').innerHTML=`<b>Direct counts</b> on the chosen references cover ${e.direct} of evaluation tokens and ${t.direct} of potential training tokens.
+      <br><b>Reference choice.</b> ${e.missing} evaluation species and ${t.missing} potential training species have a qualifying class only on another assembly. Ranking assemblies by class coverage first changes estimated tokens by ${e.change} for evaluations and ${t.change} for potential training.`;
+  };
+  form.onchange=show;
+  show();
+}
