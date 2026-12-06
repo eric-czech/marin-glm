@@ -74,7 +74,8 @@ function provenance(e,esc){
       (p.interpro.example?' · '+esc(p.interpro.example):''),
     typeof sizes==='string'&&link(sizes,'Sequence lengths'),
     p.reference_table&&link(p.reference_table,'Reference table'),
-    p.division&&esc('Release division · '+p.division.replaceAll('_',' ')+' · nuclear code '+p.genetic_code),
+    p.division&&esc('Carbon-A group · '+({vertebrate_mammalian:'Mammals',vertebrate_other:'Other vertebrates',invertebrate:'Invertebrates',plant:'Plants',fungi:'Fungi',protozoa:'Protozoa'}[p.division]||p.division)+' · genetic code '+p.genetic_code),
+    p.genetic_code_confidence_warning!=null&&esc('Genetic-code confidence warning · '+(p.genetic_code_confidence_warning?'Yes · complete predictions stay at T3':'No')),
     p.identity&&esc(p.identity),
     (p.input_taxid||p.original_taxid)&&esc('Source TaxID · '+(p.original_taxid||p.input_taxid)+(p.original_name?' · '+p.original_name:'')),
     (p.identity_url||p.taxon_reference)&&link(p.identity_url||p.taxon_reference,'Species identity'),
@@ -203,11 +204,14 @@ function renderProviders(root,esc){
     const link=(t,f)=>'#view=annotations&subset=all&provider='+encodeURIComponent(n)+(t?'&species='+t+'&element='+f:'');
     const rules=Object.entries(d.examples).sort(([l],[r])=>a.rules[l][2]-a.rules[r][2]||d.ruleCounts[r]-d.ruleCounts[l]||l.localeCompare(r));
     el.insertAdjacentHTML('beforeend',`<div class="provider-body">
-      <p>${esc(d.notes)} ${d.reference?evidenceLink(esc,d.reference,'Provider methods ↗'):''}</p>
+      <div class="provider-notes">${d.notes.split('\n\n').map(line=>'<p>'+esc(line)+'</p>').join('')}${d.reference?evidenceLink(esc,d.reference,'Provider methods ↗'):''}
+      ${n==='Ensembl'?evidenceLink(esc,'https://jun2026.archive.ensembl.org/info/genome/genebuild/2019_09_macaca_mulatta_gene_annotation.pdf#page=6','Human → macaque methods ↗'):''}
+      ${n==='tRNADB-CE'?evidenceLink(esc,'https://academic.oup.com/nar/article/37/suppl_1/D163/1005613','How the researchers reviewed candidates ↗'):''}
+      ${n==='RefSeq'?evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/refseq/annotation_euk/gnomon/','How Gnomon uses alignments ↗'):''}</div>
       <p><a href="${link()}">Highlight ${esc(n)} in Annotations ↗</a></p>
       <div class="provider-release"></div>
       ${n==='Carbon-A'?`<p><b>Three predictions in Arabidopsis thaliana</b> · <a href="${link(3702,'cds')}">Assembly GCA_000001735.2 ↗</a>. Gene 125 is complete and scores 0.955547 (T2). Gene 128 is complete and scores 0.022215 (T3). Gene 126 has no stop codon and its length is not divisible by three. Carbon-A marks it incomplete and leaves its score blank (T4). <a href="https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/README.md">How Carbon-A scores complete genes ↗</a></p>`:''}
-      <h4>Tier assignments · select a class to see an example</h4>${rules.map(([key,examples])=>{
+      <h4>Why we assign each tier · select a feature for an example</h4>${rules.map(([key,examples])=>{
         const [reason,url,tier,,version]=evidenceRule(n,key);
         return `<div class="provider-rule" data-swatch="T${tier}" data-rule="${esc(key)}" tabindex="-1"><b>T${tier}<small>${num(d.ruleCounts[key])} species</small></b><div>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
           <small>${esc(key)} v${version} · ${Object.entries(examples).map(([f,t])=>`<a href="${link(t,f)}" title="${esc(species[t].name)}">${className(f)}</a>`).join(' · ')}</small></div></div>`;

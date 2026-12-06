@@ -65,7 +65,13 @@ def summarize(t, tiers, examples=True, redirects=None):
     )
     feature, features = data["feature"]
     basis, reasons = data["basis"]
-    reasons = [(redirects or {}).get(r,r) for r in reasons]
+    reasons = [(redirects or {}).get(r, r) for r in reasons]
+    # Several historical decisions may now share one rule. Recode before
+    # counting to avoid overwriting counts or duplicating a model.
+    if len(reasons) != len(set(reasons)):
+        ids = {r: i for i, r in enumerate(dict.fromkeys(reasons))}
+        basis = np.array([ids[r] for r in reasons])[basis]
+        reasons = list(ids)
     tier = np.array([tiers[r] or 0 for r in reasons], dtype=np.int8)[basis]
     invalid = (start < 0) | (end <= start) | (end > length)
     if np.any((tier > 0) & (tier < 4) & invalid):

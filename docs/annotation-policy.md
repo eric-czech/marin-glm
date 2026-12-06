@@ -8,14 +8,14 @@
 
 | Group | Clades | Species | With T1 | T1–2 | T1–3 | TimeTree match | Selected | Other excluded relatives |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Animals | 46 | 10,553 | 1,047 | 9,726 | 10,369 | 6,720 | 93 | 95 |
-| Green plants | 26 | 3,182 | 165 | 2,656 | 3,147 | 2,554 | 52 | 92 |
+| Animals | 46 | 10,553 | 1,047 | 9,723 | 10,369 | 6,720 | 93 | 95 |
+| Green plants | 26 | 3,182 | 165 | 2,653 | 3,147 | 2,554 | 52 | 92 |
 | Fungi | 13 | 4,021 | 15 | 3,780 | 3,979 | 1,600 | 26 | 28 |
-| Other eukaryotic lineages | 7 | 961 | 2 | 766 | 816 | 275 | 14 | 4 |
+| Other eukaryotic lineages | 7 | 961 | 2 | 764 | 816 | 275 | 14 | 4 |
 | Bacteria | 46 | 24,461 | 1,847 | 24,446 | 24,446 | 9,727 | 92 | 106 |
 | Archaea | 5 | 998 | 135 | 993 | 993 | 412 | 10 | 5 |
 | Viruses | 10 | 16,225 | 32 | 3,918 | 16,224 | 0 | 0 | 0 |
-| Total | 153 | 60,401 | 3,243 | 46,285 | 59,974 | 21,288 | 287 | 330 |
+| Total | 153 | 60,401 | 3,243 | 46,277 | 59,974 | 21,288 | 287 | 330 |
 
 The tier columns are cumulative and count any positive interval. T4 alone cannot qualify. The [provider rules](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers) and [examples](annotation-sources.md) explain the decisions.
 

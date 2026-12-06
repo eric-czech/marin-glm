@@ -52,6 +52,26 @@ class ProjectStore(unittest.TestCase):
             self.assertEqual((d["speciesCount"], len(d["clades"])), (ns, nc))
             self.assertEqual(d["single"] is not None, ns == 1)
 
+    def test_carbon_benchmark_scope(self):
+        from scripts.annotations.carbon_policy import benchmark_applies
+
+        self.assertTrue(benchmark_applies("plant", 1, False))
+        for group, code, warning in [
+            ("plant", 1, None), ("plant", 1, True), ("plant", 6, False),
+            ("unknown", 1, False),
+        ]:
+            self.assertFalse(benchmark_applies(group, code, warning))
+        import json
+        for meta, rule in self.db.execute("""
+                SELECT provenance, decision_id FROM releases JOIN annotation_evidence
+                  ON releases.id=release_id WHERE provider_id='Carbon-A' AND tier_id < 4"""):
+            m = json.loads(meta)
+            self.assertIsInstance(m["genetic_code_confidence_warning"], bool)
+            self.assertTrue(any(url.endswith("metadata.json") for url in m["inputs"]))
+            self.assertEqual(benchmark_applies(m["division"], m["genetic_code"],
+                                               m["genetic_code_confidence_warning"]),
+                             rule in ("carbon.pass", "carbon.below"))
+
     def test_joins(self):
         self.assertFalse(
             self.db.execute("""select e.id from annotation_evidence e join releases r
