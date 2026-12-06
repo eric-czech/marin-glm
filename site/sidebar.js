@@ -90,8 +90,8 @@ function createSectionSidebar() {
   // Include meaningful destinations on data-heavy pages without listing every row.
   const landmarks = {
     '.plan-summary':'Policy overview', '.plan-matrix-wrap':'Coverage matrix',
-    '.at-scroll':'Clade coverage', '.at-info':'Species and holdouts',
-    '.at-reach > summary':'Holdout coverage & distance matching', '.at-policy > summary':'Selection rules & sources',
+    '.at-scroll':'Annotation coverage', '.at-info':'Species and providers',
+    '.at-policy > summary':'ID & OD selections',
     '#filters':'Filters', '#coverage-view':'Coverage matrix',
     '#table-tools':'Matching records', '#split-filters':'Filters',
     '.split-pagination':'Matching checks', '.split-summary-wrap':'Partition construction',

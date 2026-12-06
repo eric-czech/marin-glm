@@ -238,15 +238,133 @@
   },
   "tasks": [
     {
+      "id": "evo-splicevardb",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-brca1",
+      "species": {
+        "9606": {
+          "intron": [
+            "gene",
+            "intron"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-brca2",
+      "species": {
+        "9606": {
+          "intron": [
+            "gene",
+            "intron"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-depmap",
+      "species": {
+        "9606": {
+          "cds": [
+            "gene",
+            "cds"
+          ]
+        }
+      }
+    },
+    {
       "id": "evo-exon-intron",
       "species": {
+        "9606": {
+          "intron": [
+            "intron"
+          ]
+        },
         "10090": {
+          "intron": [
+            "intron"
+          ]
+        },
+        "7955": {
+          "intron": [
+            "intron"
+          ]
+        },
+        "88036": {
           "intron": [
             "intron"
           ]
         }
       },
       "note": "Predict the label at the window midpoint. The full sampled cohort is unavailable."
+    },
+    {
+      "id": "evo-dms-cbs",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-dms-gdi1",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-dms-pde3a",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-dms-p53-kotler",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-dms-p53-giacomelli",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-dms-brca1-dms",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
     },
     {
       "id": "evo-ncrna-domingo",
@@ -273,6 +391,11 @@
     {
       "id": "evo-gen-completion",
       "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        },
         "4932": {
           "cds": [
             "cds"
@@ -282,9 +405,30 @@
           "cds": [
             "cds"
           ]
+        },
+        "562": {
+          "cds": [
+            "cds"
+          ]
         }
       },
       "note": "Two prompts per species. Reference protein identity is a small diagnostic."
+    },
+    {
+      "id": "evo-gen-mitochondria",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ],
+          "rrna": [
+            "rrna"
+          ],
+          "trna": [
+            "trna"
+          ]
+        }
+      }
     },
     {
       "id": "evo-gen-yeast-chr",
@@ -292,6 +436,89 @@
         "4932": {
           "cds": [
             "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "traitgym-mendelian",
+      "species": {
+        "9606": {
+          "5utr": [
+            "exon",
+            "utr5"
+          ],
+          "3utr": [
+            "exon",
+            "utr3"
+          ],
+          "intron": [
+            "intron"
+          ],
+          "promoter": [
+            "promoter",
+            "regulatory"
+          ],
+          "enhancer": [
+            "enhancer",
+            "regulatory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "traitgym-complex",
+      "species": {
+        "9606": {
+          "5utr": [
+            "exon",
+            "utr5"
+          ],
+          "3utr": [
+            "exon",
+            "utr3"
+          ],
+          "intron": [
+            "intron"
+          ],
+          "promoter": [
+            "promoter",
+            "regulatory"
+          ],
+          "enhancer": [
+            "enhancer",
+            "regulatory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend-opensplice",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron",
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend-atlas",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend-tissue",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
           ]
         }
       }
@@ -317,9 +544,159 @@
       }
     },
     {
+      "id": "nt-revised-promoter_all",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-promoter_tata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-promoter_no_tata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-enhancers",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-enhancers_types",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-splice_sites_all",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-splice_sites_donors",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-revised-splice_sites_acceptors",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-original-promoter_all",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-original-promoter_tata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-original-promoter_no_tata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-original-enhancers",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-original-enhancers_types",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nt-original-splice_sites_all",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
       "id": "nt-original-splice_sites_acceptors",
       "species": {
-        "9483": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "6239": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "7955": {
           "intron": [
             "splice"
           ]
@@ -343,78 +720,1145 @@
           "intron": [
             "splice"
           ]
+        },
+        "4787": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "5762": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "7375": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "8128": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9258": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9305": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9544": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9668": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9685": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "13249": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "13616": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "67593": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "81824": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "136037": {
+          "intron": [
+            "splice"
+          ]
         }
       },
-      "note": "Pooled multispecies test. Sample counts by organism tag are shown where verified. The training split includes reserved species.",
+      "note": "Species membership follows the public train and test splits. Almost every test example shares its source protein identifier with the training split. This is isolated splice-site recognition within a mixed-species benchmark.",
       "testSlices": {
+        "2903": {
+          "tag": "EMIHU",
+          "positive": 0,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AEMIHU&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "3055": {
+          "tag": "CHLRE",
+          "positive": 5,
+          "negative": 0,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACHLRE&size=500",
+          "note": ""
+        },
+        "4787": {
+          "tag": "PHYIT",
+          "positive": 1,
+          "negative": 5,
+          "train": 56,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APHYIT&size=500",
+          "note": ""
+        },
+        "4792": {
+          "tag": "PHYNI",
+          "positive": 2,
+          "negative": 15,
+          "train": 142,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=V9EKV4&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: V9EKV4, V9ETD6, V9EXZ9, V9F0Z3, V9F4S6, V9F6J5, V9FJ70, V9G0L5, W2PT12, W2Q1R0, W2Q403, W2Q7F5, W2QE22, W2R9D6, W2RGR2, W2YQ45, W2Z3I6, W2Z6I3, W2Z9A3, W2ZBK5, W2ZMB5, W3A5U6. Combined tags PHYNI, PHYPN, PHYPR."
+        },
+        "5660": {
+          "tag": "LEIBR",
+          "positive": 0,
+          "negative": 1,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEIBR&size=500",
+          "note": ""
+        },
+        "5664": {
+          "tag": "LEIMA",
+          "positive": 0,
+          "negative": 1,
+          "train": 13,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEIMA&size=500",
+          "note": ""
+        },
+        "5671": {
+          "tag": "LEIIN",
+          "positive": 0,
+          "negative": 1,
+          "train": 19,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEIIN&size=500",
+          "note": ""
+        },
+        "5684": {
+          "tag": "LEPSE",
+          "positive": 0,
+          "negative": 3,
+          "train": 34,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEPSE&size=500",
+          "note": ""
+        },
+        "5693": {
+          "tag": "TRYCC",
+          "positive": 0,
+          "negative": 15,
+          "train": 107,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRYCC&size=500",
+          "note": "Combined tags TRYCC, TRYCR."
+        },
+        "5698": {
+          "tag": "TRYRA",
+          "positive": 0,
+          "negative": 3,
+          "train": 24,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRYRA&size=500",
+          "note": ""
+        },
+        "5722": {
+          "tag": "TRIVA",
+          "positive": 0,
+          "negative": 2,
+          "train": 39,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRIVA&size=500",
+          "note": ""
+        },
+        "5762": {
+          "tag": "NAEGR",
+          "positive": 0,
+          "negative": 1,
+          "train": 21,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANAEGR&size=500",
+          "note": ""
+        },
+        "5888": {
+          "tag": "PARTE",
+          "positive": 0,
+          "negative": 0,
+          "train": 6,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APARTE&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "5911": {
+          "tag": "TETTS",
+          "positive": 0,
+          "negative": 0,
+          "train": 26,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATETTS&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "5932": {
+          "tag": "ICHMG",
+          "positive": 0,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AICHMG&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "5949": {
+          "tag": "STYLE",
+          "positive": 1,
+          "negative": 4,
+          "train": 13,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTYLE&size=500",
+          "note": ""
+        },
+        "6183": {
+          "tag": "SCHMA",
+          "positive": 0,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASCHMA&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "6238": {
+          "tag": "CAEBR",
+          "positive": 0,
+          "negative": 1,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAEBR&size=500",
+          "note": ""
+        },
+        "6239": {
+          "tag": "CAEEL",
+          "positive": 4,
+          "negative": 1,
+          "train": 35,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAEEL&size=500",
+          "note": ""
+        },
+        "6279": {
+          "tag": "BRUMA",
+          "positive": 1,
+          "negative": 1,
+          "train": 40,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABRUMA&size=500",
+          "note": ""
+        },
+        "6282": {
+          "tag": "ONCVO",
+          "positive": 2,
+          "negative": 0,
+          "train": 21,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AONCVO&size=500",
+          "note": ""
+        },
+        "6412": {
+          "tag": "HELRO",
+          "positive": 3,
+          "negative": 1,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHELRO&size=500",
+          "note": ""
+        },
+        "6669": {
+          "tag": "DAPPU",
+          "positive": 1,
+          "negative": 0,
+          "train": 4,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADAPPU&size=500",
+          "note": ""
+        },
         "7029": {
           "tag": "ACYPI",
           "positive": 5,
-          "negative": 1
+          "negative": 1,
+          "train": 79,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AACYPI&size=500",
+          "note": ""
         },
-        "9483": {
-          "tag": "CALJA",
-          "positive": 9,
-          "negative": 20
+        "7070": {
+          "tag": "TRICA",
+          "positive": 4,
+          "negative": 3,
+          "train": 54,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRICA&size=500",
+          "note": ""
         },
-        "9913": {
-          "tag": "BOVIN",
-          "positive": 54,
-          "negative": 48
+        "7091": {
+          "tag": "BOMMO",
+          "positive": 0,
+          "negative": 1,
+          "train": 5,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABOMMO&size=500",
+          "note": ""
+        },
+        "7159": {
+          "tag": "AEDAE",
+          "positive": 2,
+          "negative": 1,
+          "train": 30,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AAEDAE&size=500",
+          "note": ""
+        },
+        "7165": {
+          "tag": "ANOGA",
+          "positive": 0,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AANOGA&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "7176": {
+          "tag": "CULQU",
+          "positive": 3,
+          "negative": 2,
+          "train": 16,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACULQU&size=500",
+          "note": ""
+        },
+        "7217": {
+          "tag": "DROAN",
+          "positive": 2,
+          "negative": 1,
+          "train": 36,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROAN&size=500",
+          "note": ""
+        },
+        "7222": {
+          "tag": "DROGR",
+          "positive": 4,
+          "negative": 0,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROGR&size=500",
+          "note": ""
+        },
+        "7227": {
+          "tag": "DROME",
+          "positive": 12,
+          "negative": 6,
+          "train": 130,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROME&size=500",
+          "note": ""
+        },
+        "7230": {
+          "tag": "DROMO",
+          "positive": 3,
+          "negative": 0,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROMO&size=500",
+          "note": ""
+        },
+        "7234": {
+          "tag": "DROPE",
+          "positive": 2,
+          "negative": 0,
+          "train": 22,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROPE&size=500",
+          "note": ""
+        },
+        "7237": {
+          "tag": "DROPS",
+          "positive": 2,
+          "negative": 0,
+          "train": 17,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROPS&size=500",
+          "note": ""
+        },
+        "7238": {
+          "tag": "DROSE",
+          "positive": 3,
+          "negative": 1,
+          "train": 19,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROSE&size=500",
+          "note": ""
+        },
+        "7240": {
+          "tag": "DROSI",
+          "positive": 1,
+          "negative": 0,
+          "train": 15,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROSI&size=500",
+          "note": ""
+        },
+        "7244": {
+          "tag": "DROVI",
+          "positive": 2,
+          "negative": 0,
+          "train": 13,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROVI&size=500",
+          "note": ""
+        },
+        "7260": {
+          "tag": "DROWI",
+          "positive": 1,
+          "negative": 1,
+          "train": 28,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROWI&size=500",
+          "note": ""
+        },
+        "7375": {
+          "tag": "LUCCU",
+          "positive": 2,
+          "negative": 0,
+          "train": 15,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALUCCU&size=500",
+          "note": ""
+        },
+        "7425": {
+          "tag": "NASVI",
+          "positive": 2,
+          "negative": 1,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANASVI&size=500",
+          "note": ""
+        },
+        "7668": {
+          "tag": "STRPU",
+          "positive": 2,
+          "negative": 2,
+          "train": 27,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTRPU&size=500",
+          "note": ""
+        },
+        "7897": {
+          "tag": "LATCH",
+          "positive": 11,
+          "negative": 9,
+          "train": 227,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALATCH&size=500",
+          "note": ""
+        },
+        "7918": {
+          "tag": "LEPOC",
+          "positive": 20,
+          "negative": 7,
+          "train": 224,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEPOC&size=500",
+          "note": ""
+        },
+        "7955": {
+          "tag": "DANRE",
+          "positive": 17,
+          "negative": 19,
+          "train": 264,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADANRE&size=500",
+          "note": ""
+        },
+        "7994": {
+          "tag": "ASTMX",
+          "positive": 13,
+          "negative": 7,
+          "train": 180,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AASTMX&size=500",
+          "note": ""
+        },
+        "8083": {
+          "tag": "XIPMA",
+          "positive": 16,
+          "negative": 13,
+          "train": 298,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AXIPMA&size=500",
+          "note": ""
+        },
+        "8090": {
+          "tag": "ORYLA",
+          "positive": 11,
+          "negative": 13,
+          "train": 280,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AORYLA&size=500",
+          "note": ""
+        },
+        "8128": {
+          "tag": "ORENI",
+          "positive": 16,
+          "negative": 12,
+          "train": 252,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AORENI&size=500",
+          "note": ""
+        },
+        "8364": {
+          "tag": "XENTR",
+          "positive": 8,
+          "negative": 8,
+          "train": 129,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AXENTR&size=500",
+          "note": ""
+        },
+        "9031": {
+          "tag": "CHICK",
+          "positive": 6,
+          "negative": 7,
+          "train": 184,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACHICK&size=500",
+          "note": ""
+        },
+        "9258": {
+          "tag": "ORNAN",
+          "positive": 7,
+          "negative": 7,
+          "train": 179,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AORNAN&size=500",
+          "note": ""
         },
         "9305": {
           "tag": "SARHA",
           "positive": 16,
-          "negative": 15
+          "negative": 15,
+          "train": 332,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASARHA&size=500",
+          "note": ""
         },
-        "9685": {
-          "tag": "FELCA",
+        "9483": {
+          "tag": "CALJA",
+          "positive": 9,
+          "negative": 20,
+          "train": 262,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACALJA&size=500",
+          "note": ""
+        },
+        "9541": {
+          "tag": "MACFA",
+          "positive": 3,
+          "negative": 3,
+          "train": 72,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMACFA&size=500",
+          "note": ""
+        },
+        "9544": {
+          "tag": "MACMU",
+          "positive": 18,
+          "negative": 20,
+          "train": 349,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMACMU&size=500",
+          "note": ""
+        },
+        "9555": {
+          "tag": "PAPAN",
+          "positive": 9,
+          "negative": 11,
+          "train": 243,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APAPAN&size=500",
+          "note": ""
+        },
+        "9593": {
+          "tag": "GORGO",
+          "positive": 27,
+          "negative": 41,
+          "train": 607,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AGORGO&size=500",
+          "note": ""
+        },
+        "9598": {
+          "tag": "PANTR",
+          "positive": 34,
+          "negative": 47,
+          "train": 683,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APANTR&size=500",
+          "note": ""
+        },
+        "9601": {
+          "tag": "PONAB",
+          "positive": 29,
+          "negative": 12,
+          "train": 386,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APONAB&size=500",
+          "note": ""
+        },
+        "9606": {
+          "tag": "HUMAN",
+          "positive": 67,
+          "negative": 83,
+          "train": 1267,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHUMAN&size=500",
+          "note": ""
+        },
+        "9612": {
+          "tag": "CANLF",
+          "positive": 15,
+          "negative": 26,
+          "train": 337,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACANLF&size=500",
+          "note": ""
+        },
+        "9646": {
+          "tag": "AILME",
           "positive": 31,
-          "negative": 33
+          "negative": 27,
+          "train": 528,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AAILME&size=500",
+          "note": ""
         },
         "9668": {
           "tag": "MUSPF",
           "positive": 21,
           "negative": 32,
-          "note": "The ferret tag maps to the subspecies Mustela putorius furo (NCBI 9669), grouped under Mustela putorius (NCBI 9668)."
+          "train": 509,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMUSPF&size=500",
+          "note": "The domestic ferret tag denotes the subspecies grouped under NCBI 9668."
         },
-        "13616": {
-          "tag": "MONDO",
+        "9685": {
+          "tag": "FELCA",
           "positive": 31,
-          "negative": 43
+          "negative": 33,
+          "train": 539,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AFELCA&size=500",
+          "note": ""
         },
-        "9544": {
-          "tag": "MACMU",
-          "positive": 18,
-          "negative": 20
+        "9785": {
+          "tag": "LOXAF",
+          "positive": 35,
+          "negative": 26,
+          "train": 570,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALOXAF&size=500",
+          "note": ""
         },
-        "10090": {
-          "tag": "MOUSE",
-          "positive": 41,
-          "negative": 40
-        },
-        "8090": {
-          "tag": "ORYLA",
-          "positive": 11,
-          "negative": 13
-        },
-        "10116": {
-          "tag": "RAT",
-          "positive": 44,
-          "negative": 37
+        "9796": {
+          "tag": "HORSE",
+          "positive": 27,
+          "negative": 38,
+          "train": 531,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHORSE&size=500",
+          "note": ""
         },
         "9823": {
           "tag": "PIG",
           "positive": 17,
-          "negative": 25
+          "negative": 25,
+          "train": 439,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APIG&size=500",
+          "note": ""
+        },
+        "9913": {
+          "tag": "BOVIN",
+          "positive": 54,
+          "negative": 48,
+          "train": 922,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABOVIN&size=500",
+          "note": ""
+        },
+        "9940": {
+          "tag": "SHEEP",
+          "positive": 19,
+          "negative": 10,
+          "train": 367,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASHEEP&size=500",
+          "note": ""
+        },
+        "9986": {
+          "tag": "RABIT",
+          "positive": 13,
+          "negative": 17,
+          "train": 219,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ARABIT&size=500",
+          "note": ""
+        },
+        "10090": {
+          "tag": "MOUSE",
+          "positive": 41,
+          "negative": 40,
+          "train": 798,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMOUSE&size=500",
+          "note": ""
+        },
+        "10116": {
+          "tag": "RAT",
+          "positive": 44,
+          "negative": 37,
+          "train": 695,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ARAT&size=500",
+          "note": ""
+        },
+        "10141": {
+          "tag": "CAVPO",
+          "positive": 36,
+          "negative": 28,
+          "train": 553,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAVPO&size=500",
+          "note": ""
+        },
+        "10181": {
+          "tag": "HETGA",
+          "positive": 2,
+          "negative": 2,
+          "train": 39,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHETGA&size=500",
+          "note": ""
+        },
+        "10228": {
+          "tag": "TRIAD",
+          "positive": 12,
+          "negative": 1,
+          "train": 124,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRIAD&size=500",
+          "note": ""
+        },
+        "12957": {
+          "tag": "ATTCE",
+          "positive": 3,
+          "negative": 4,
+          "train": 30,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AATTCE&size=500",
+          "note": ""
+        },
+        "13249": {
+          "tag": "RHOPR",
+          "positive": 5,
+          "negative": 1,
+          "train": 16,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ARHOPR&size=500",
+          "note": ""
+        },
+        "13616": {
+          "tag": "MONDO",
+          "positive": 31,
+          "negative": 43,
+          "train": 511,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMONDO&size=500",
+          "note": ""
+        },
+        "13735": {
+          "tag": "PELSI",
+          "positive": 8,
+          "negative": 11,
+          "train": 217,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APELSI&size=500",
+          "note": ""
+        },
+        "28005": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 1,
+          "train": 14,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=S9U239&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: S9U239, S9W7J6."
+        },
+        "28377": {
+          "tag": "ANOCA",
+          "positive": 12,
+          "negative": 14,
+          "train": 187,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AANOCA&size=500",
+          "note": ""
+        },
+        "28583": {
+          "tag": "ALLMA",
+          "positive": 0,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AALLMA&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "29159": {
+          "tag": "CRAGI",
+          "positive": 6,
+          "negative": 1,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=K1P4M1&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: K1P4M1, K1R468, K1RU52."
+        },
+        "30611": {
+          "tag": "OTOGA",
+          "positive": 19,
+          "negative": 29,
+          "train": 356,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AOTOGA&size=500",
+          "note": ""
+        },
+        "31033": {
+          "tag": "TAKRU",
+          "positive": 6,
+          "negative": 7,
+          "train": 152,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATAKRU&size=500",
+          "note": ""
+        },
+        "31234": {
+          "tag": "CAERE",
+          "positive": 0,
+          "negative": 1,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAERE&size=500",
+          "note": ""
+        },
+        "32264": {
+          "tag": "TETUR",
+          "positive": 0,
+          "negative": 2,
+          "train": 7,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATETUR&size=500",
+          "note": ""
+        },
+        "34506": {
+          "tag": "STRRB",
+          "positive": 0,
+          "negative": 3,
+          "train": 19,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTRRB&size=500",
+          "note": ""
+        },
+        "37360": {
+          "tag": "PLABS",
+          "positive": 1,
+          "negative": 3,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APLABS&size=500",
+          "note": ""
+        },
+        "43151": {
+          "tag": "ANODA",
+          "positive": 1,
+          "negative": 0,
+          "train": 10,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AANODA&size=500",
+          "note": ""
+        },
+        "43179": {
+          "tag": "ICTTR",
+          "positive": 5,
+          "negative": 15,
+          "train": 187,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AICTTR&size=500",
+          "note": ""
+        },
+        "45351": {
+          "tag": "NEMVE",
+          "positive": 9,
+          "negative": 3,
+          "train": 79,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANEMVE&size=500",
+          "note": ""
+        },
+        "48698": {
+          "tag": "POEFO",
+          "positive": 19,
+          "negative": 18,
+          "train": 378,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APOEFO&size=500",
+          "note": ""
+        },
+        "51314": {
+          "tag": "9EIME",
+          "positive": 0,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=U6LV11&fields=upi,organism,accession",
+          "note": "Training rows only. There are no test examples for this species. The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: U6LV11."
+        },
+        "51316": {
+          "tag": "9EIME",
+          "positive": 0,
+          "negative": 0,
+          "train": 4,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=U6G3P0&fields=upi,organism,accession",
+          "note": "Training rows only. There are no test examples for this species. The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: U6G3P0."
+        },
+        "51511": {
+          "tag": "CIOSA",
+          "positive": 2,
+          "negative": 1,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACIOSA&size=500",
+          "note": ""
+        },
+        "55529": {
+          "tag": "GUITH",
+          "positive": 1,
+          "negative": 1,
+          "train": 32,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AGUITH&size=500",
+          "note": ""
+        },
+        "59463": {
+          "tag": "MYOLU",
+          "positive": 24,
+          "negative": 8,
+          "train": 350,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMYOLU&size=500",
+          "note": ""
+        },
+        "59799": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 2,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=S9UYL4&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: S9UYL4, S9UZY7, S9VIN4, S9W6M0, S9WLZ2."
+        },
+        "59894": {
+          "tag": "FICAL",
+          "positive": 13,
+          "negative": 16,
+          "train": 204,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AFICAL&size=500",
+          "note": ""
+        },
+        "60711": {
+          "tag": "CHLSB",
+          "positive": 28,
+          "negative": 39,
+          "train": 712,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACHLSB&size=500",
+          "note": ""
+        },
+        "61853": {
+          "tag": "NOMLE",
+          "positive": 9,
+          "negative": 17,
+          "train": 243,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANOMLE&size=500",
+          "note": ""
+        },
+        "65357": {
+          "tag": "9STRA",
+          "positive": 0,
+          "negative": 0,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=A0A024G196&fields=upi,organism,accession",
+          "note": "Training rows only. There are no test examples for this species. The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: A0A024G196, A0A024G9H8, A0A024GPP5."
+        },
+        "67593": {
+          "tag": "PHYSP",
+          "positive": 1,
+          "negative": 5,
+          "train": 53,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APHYSP&size=500",
+          "note": ""
+        },
+        "69293": {
+          "tag": "GASAC",
+          "positive": 24,
+          "negative": 2,
+          "train": 210,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AGASAC&size=500",
+          "note": ""
+        },
+        "75058": {
+          "tag": "BODSA",
+          "positive": 0,
+          "negative": 2,
+          "train": 10,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABODSA&size=500",
+          "note": ""
+        },
+        "81824": {
+          "tag": "MONBE",
+          "positive": 1,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMONBE&size=500",
+          "note": ""
+        },
+        "99883": {
+          "tag": "TETNG",
+          "positive": 27,
+          "negative": 0,
+          "train": 267,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATETNG&size=500",
+          "note": ""
+        },
+        "101203": {
+          "tag": "SAPPC",
+          "positive": 7,
+          "negative": 0,
+          "train": 44,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASAPPC&size=500",
+          "note": ""
+        },
+        "109760": {
+          "tag": "SPIPN",
+          "positive": 0,
+          "negative": 0,
+          "train": 11,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASPIPN&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "109871": {
+          "tag": "BATDJ",
+          "positive": 0,
+          "negative": 0,
+          "train": 15,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABATDJ&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "112090": {
+          "tag": "9STRA",
+          "positive": 7,
+          "negative": 2,
+          "train": 65,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=W4FD55&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: W4FD55, W4FD87, W4FL04, W4FRY5, W4FS53, W4G1M5, W4GJ33, W4GJ56, W4H8Z6."
+        },
+        "112098": {
+          "tag": "9STRA",
+          "positive": 5,
+          "negative": 1,
+          "train": 68,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=T0PXD2&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: T0PXD2, T0Q4Q9, T0QGA8, T0QML0, T0QVK2, T0R6X7, T0RDB9, T0RT93, T0RY96."
+        },
+        "121225": {
+          "tag": "PEDHC",
+          "positive": 1,
+          "negative": 3,
+          "train": 24,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APEDHC&size=500",
+          "note": ""
+        },
+        "126957": {
+          "tag": "STRMM",
+          "positive": 3,
+          "negative": 1,
+          "train": 28,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTRMM&size=500",
+          "note": ""
+        },
+        "135651": {
+          "tag": "CAEBE",
+          "positive": 2,
+          "negative": 0,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAEBE&size=500",
+          "note": ""
+        },
+        "136037": {
+          "tag": "ZOONE",
+          "positive": 3,
+          "negative": 1,
+          "train": 42,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AZOONE&size=500",
+          "note": ""
+        },
+        "157072": {
+          "tag": "9STRA",
+          "positive": 3,
+          "negative": 2,
+          "train": 61,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=A0A024TA76&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: A0A024TA76, A0A024TEN6, A0A024TR04, A0A024TR25, A0A024TXS0, A0A024U1E5, A0A024UWM1."
+        },
+        "157538": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 4,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=A0A0M9G1C6&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: A0A0M9G1C6, A0A0M9GA52, A0A0M9GAT6."
+        },
+        "164328": {
+          "tag": "PHYRM",
+          "positive": 0,
+          "negative": 2,
+          "train": 20,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APHYRM&size=500",
+          "note": ""
+        },
+        "223615": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 1,
+          "train": 6,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=W6KXN0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: W6KXN0, W6L264."
+        },
+        "225164": {
+          "tag": "LOTGI",
+          "positive": 9,
+          "negative": 6,
+          "train": 85,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALOTGI&size=500",
+          "note": ""
+        },
+        "266149": {
+          "tag": "PSEPJ",
+          "positive": 1,
+          "negative": 1,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APSEPJ&size=500",
+          "note": ""
+        },
+        "479712": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 2,
+          "train": 17,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=W6KEL0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: W6KEL0, W6KG70, W6KIA6."
+        },
+        "529818": {
+          "tag": "THETB",
+          "positive": 0,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATHETB&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "946362": {
+          "tag": "SALR5",
+          "positive": 10,
+          "negative": 1,
+          "train": 36,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=F2TWH2&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: F2TWH2, F2TWK2, F2UQ70, F2USB8."
+        },
+        "1169539": {
+          "tag": "VITBC",
+          "positive": 2,
+          "negative": 0,
+          "train": 34,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AVITBC&size=500",
+          "note": ""
+        },
+        "1172189": {
+          "tag": "9SPIT",
+          "positive": 0,
+          "negative": 2,
+          "train": 14,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=J9EVV2&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: J9EVV2, J9I6B1, J9I6R2."
+        },
+        "1774208": {
+          "tag": "CIOIN",
+          "positive": 3,
+          "negative": 0,
+          "train": 61,
+          "lookup": "https://www.uniprot.org/proteomes/UP000008144",
+          "note": "The historical name Ciona intestinalis type A denotes C. robusta. UniProt proteome UP000008144 is the KH assembly."
+        },
+        "2052682": {
+          "tag": "PYTUL",
+          "positive": 0,
+          "negative": 3,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=K3WFZ0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: K3WFZ0, K3WPT3, K3WTZ6, K3X2Y2, K3X3B3."
         }
       },
-      "release": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08"
+      "release": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08/splice_sites_acceptors"
     },
     {
       "id": "nt-original-splice_sites_donors",
       "species": {
-        "9483": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "6239": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "7955": {
           "intron": [
             "splice"
           ]
@@ -438,68 +1882,1175 @@
           "intron": [
             "splice"
           ]
+        },
+        "4787": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "5762": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "7375": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "8128": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9258": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9305": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9544": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9668": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "9685": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "13249": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "13616": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "67593": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "81824": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "136037": {
+          "intron": [
+            "splice"
+          ]
         }
       },
-      "note": "Pooled multispecies test. Sample counts by organism tag are shown where verified. The training split includes reserved species.",
+      "note": "Species membership follows the public train and test splits. Almost every test example shares its source protein identifier with the training split. This is isolated splice-site recognition within a mixed-species benchmark.",
       "testSlices": {
-        "9483": {
-          "tag": "CALJA",
-          "positive": 8,
-          "negative": 24
+        "2903": {
+          "tag": "EMIHU",
+          "positive": 0,
+          "negative": 2,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AEMIHU&size=500",
+          "note": ""
         },
-        "9913": {
-          "tag": "BOVIN",
-          "positive": 55,
-          "negative": 47
+        "3055": {
+          "tag": "CHLRE",
+          "positive": 3,
+          "negative": 0,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACHLRE&size=500",
+          "note": ""
+        },
+        "4787": {
+          "tag": "PHYIT",
+          "positive": 1,
+          "negative": 5,
+          "train": 55,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APHYIT&size=500",
+          "note": ""
+        },
+        "4792": {
+          "tag": "PHYNI",
+          "positive": 0,
+          "negative": 10,
+          "train": 156,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=V9EKV4&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: V9EKV4, V9ETD6, V9EXZ9, V9F0Z3, V9F4S6, V9F6J5, V9FJ70, V9G0L5, W2PT12, W2Q1R0, W2Q403, W2Q7F5, W2QE22, W2R9D6, W2RGR2, W2YQ45, W2YZ86, W2Z3I6, W2Z6I3, W2Z9A3, W2ZBK5, W2ZMB5, W3A5U6. Combined tags PHYNI, PHYPN, PHYPR."
+        },
+        "5660": {
+          "tag": "LEIBR",
+          "positive": 0,
+          "negative": 5,
+          "train": 21,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEIBR&size=500",
+          "note": ""
+        },
+        "5664": {
+          "tag": "LEIMA",
+          "positive": 0,
+          "negative": 1,
+          "train": 12,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEIMA&size=500",
+          "note": ""
+        },
+        "5671": {
+          "tag": "LEIIN",
+          "positive": 0,
+          "negative": 0,
+          "train": 26,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEIIN&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "5684": {
+          "tag": "LEPSE",
+          "positive": 0,
+          "negative": 3,
+          "train": 31,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEPSE&size=500",
+          "note": ""
+        },
+        "5693": {
+          "tag": "TRYCC",
+          "positive": 0,
+          "negative": 14,
+          "train": 103,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRYCC&size=500",
+          "note": "Combined tags TRYCC, TRYCR."
+        },
+        "5698": {
+          "tag": "TRYRA",
+          "positive": 0,
+          "negative": 1,
+          "train": 31,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRYRA&size=500",
+          "note": ""
+        },
+        "5722": {
+          "tag": "TRIVA",
+          "positive": 0,
+          "negative": 6,
+          "train": 27,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRIVA&size=500",
+          "note": ""
+        },
+        "5762": {
+          "tag": "NAEGR",
+          "positive": 0,
+          "negative": 3,
+          "train": 14,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANAEGR&size=500",
+          "note": ""
+        },
+        "5888": {
+          "tag": "PARTE",
+          "positive": 0,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APARTE&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "5911": {
+          "tag": "TETTS",
+          "positive": 1,
+          "negative": 0,
+          "train": 24,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATETTS&size=500",
+          "note": ""
+        },
+        "5932": {
+          "tag": "ICHMG",
+          "positive": 1,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AICHMG&size=500",
+          "note": ""
+        },
+        "5949": {
+          "tag": "STYLE",
+          "positive": 0,
+          "negative": 4,
+          "train": 14,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTYLE&size=500",
+          "note": ""
+        },
+        "6183": {
+          "tag": "SCHMA",
+          "positive": 0,
+          "negative": 0,
+          "train": 5,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASCHMA&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "6238": {
+          "tag": "CAEBR",
+          "positive": 0,
+          "negative": 0,
+          "train": 2,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAEBR&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "6239": {
+          "tag": "CAEEL",
+          "positive": 4,
+          "negative": 2,
+          "train": 35,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAEEL&size=500",
+          "note": ""
+        },
+        "6279": {
+          "tag": "BRUMA",
+          "positive": 6,
+          "negative": 2,
+          "train": 34,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABRUMA&size=500",
+          "note": ""
+        },
+        "6282": {
+          "tag": "ONCVO",
+          "positive": 2,
+          "negative": 1,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AONCVO&size=500",
+          "note": ""
+        },
+        "6412": {
+          "tag": "HELRO",
+          "positive": 3,
+          "negative": 0,
+          "train": 26,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHELRO&size=500",
+          "note": ""
+        },
+        "6669": {
+          "tag": "DAPPU",
+          "positive": 1,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADAPPU&size=500",
+          "note": ""
+        },
+        "7029": {
+          "tag": "ACYPI",
+          "positive": 8,
+          "negative": 0,
+          "train": 79,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AACYPI&size=500",
+          "note": ""
+        },
+        "7070": {
+          "tag": "TRICA",
+          "positive": 5,
+          "negative": 4,
+          "train": 60,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRICA&size=500",
+          "note": ""
+        },
+        "7091": {
+          "tag": "BOMMO",
+          "positive": 0,
+          "negative": 0,
+          "train": 6,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABOMMO&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "7159": {
+          "tag": "AEDAE",
+          "positive": 1,
+          "negative": 3,
+          "train": 29,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AAEDAE&size=500",
+          "note": ""
+        },
+        "7165": {
+          "tag": "ANOGA",
+          "positive": 0,
+          "negative": 0,
+          "train": 4,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AANOGA&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "7176": {
+          "tag": "CULQU",
+          "positive": 0,
+          "negative": 2,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACULQU&size=500",
+          "note": ""
+        },
+        "7217": {
+          "tag": "DROAN",
+          "positive": 2,
+          "negative": 1,
+          "train": 36,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROAN&size=500",
+          "note": ""
+        },
+        "7222": {
+          "tag": "DROGR",
+          "positive": 2,
+          "negative": 0,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROGR&size=500",
+          "note": ""
+        },
+        "7227": {
+          "tag": "DROME",
+          "positive": 11,
+          "negative": 3,
+          "train": 123,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROME&size=500",
+          "note": ""
+        },
+        "7230": {
+          "tag": "DROMO",
+          "positive": 2,
+          "negative": 1,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROMO&size=500",
+          "note": ""
+        },
+        "7234": {
+          "tag": "DROPE",
+          "positive": 2,
+          "negative": 1,
+          "train": 20,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROPE&size=500",
+          "note": ""
+        },
+        "7237": {
+          "tag": "DROPS",
+          "positive": 3,
+          "negative": 0,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROPS&size=500",
+          "note": ""
+        },
+        "7238": {
+          "tag": "DROSE",
+          "positive": 2,
+          "negative": 1,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROSE&size=500",
+          "note": ""
+        },
+        "7240": {
+          "tag": "DROSI",
+          "positive": 2,
+          "negative": 0,
+          "train": 12,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROSI&size=500",
+          "note": ""
+        },
+        "7244": {
+          "tag": "DROVI",
+          "positive": 3,
+          "negative": 1,
+          "train": 10,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROVI&size=500",
+          "note": ""
+        },
+        "7260": {
+          "tag": "DROWI",
+          "positive": 3,
+          "negative": 3,
+          "train": 21,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADROWI&size=500",
+          "note": ""
+        },
+        "7375": {
+          "tag": "LUCCU",
+          "positive": 1,
+          "negative": 0,
+          "train": 12,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALUCCU&size=500",
+          "note": ""
+        },
+        "7425": {
+          "tag": "NASVI",
+          "positive": 2,
+          "negative": 0,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANASVI&size=500",
+          "note": ""
+        },
+        "7668": {
+          "tag": "STRPU",
+          "positive": 4,
+          "negative": 0,
+          "train": 23,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTRPU&size=500",
+          "note": ""
+        },
+        "7897": {
+          "tag": "LATCH",
+          "positive": 11,
+          "negative": 15,
+          "train": 224,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALATCH&size=500",
+          "note": ""
+        },
+        "7918": {
+          "tag": "LEPOC",
+          "positive": 13,
+          "negative": 6,
+          "train": 230,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALEPOC&size=500",
+          "note": ""
+        },
+        "7955": {
+          "tag": "DANRE",
+          "positive": 15,
+          "negative": 17,
+          "train": 263,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ADANRE&size=500",
+          "note": ""
+        },
+        "7994": {
+          "tag": "ASTMX",
+          "positive": 14,
+          "negative": 6,
+          "train": 189,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AASTMX&size=500",
+          "note": ""
+        },
+        "8083": {
+          "tag": "XIPMA",
+          "positive": 27,
+          "negative": 7,
+          "train": 275,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AXIPMA&size=500",
+          "note": ""
+        },
+        "8090": {
+          "tag": "ORYLA",
+          "positive": 17,
+          "negative": 12,
+          "train": 278,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AORYLA&size=500",
+          "note": ""
+        },
+        "8128": {
+          "tag": "ORENI",
+          "positive": 16,
+          "negative": 13,
+          "train": 242,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AORENI&size=500",
+          "note": ""
+        },
+        "8364": {
+          "tag": "XENTR",
+          "positive": 11,
+          "negative": 5,
+          "train": 148,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AXENTR&size=500",
+          "note": ""
+        },
+        "9031": {
+          "tag": "CHICK",
+          "positive": 15,
+          "negative": 3,
+          "train": 161,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACHICK&size=500",
+          "note": ""
+        },
+        "9258": {
+          "tag": "ORNAN",
+          "positive": 11,
+          "negative": 7,
+          "train": 166,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AORNAN&size=500",
+          "note": ""
         },
         "9305": {
           "tag": "SARHA",
           "positive": 18,
-          "negative": 22
+          "negative": 22,
+          "train": 302,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASARHA&size=500",
+          "note": ""
         },
-        "9685": {
-          "tag": "FELCA",
-          "positive": 26,
-          "negative": 21
+        "9483": {
+          "tag": "CALJA",
+          "positive": 8,
+          "negative": 24,
+          "train": 263,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACALJA&size=500",
+          "note": ""
+        },
+        "9541": {
+          "tag": "MACFA",
+          "positive": 2,
+          "negative": 3,
+          "train": 65,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMACFA&size=500",
+          "note": ""
+        },
+        "9544": {
+          "tag": "MACMU",
+          "positive": 16,
+          "negative": 35,
+          "train": 332,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMACMU&size=500",
+          "note": ""
+        },
+        "9555": {
+          "tag": "PAPAN",
+          "positive": 10,
+          "negative": 15,
+          "train": 240,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APAPAN&size=500",
+          "note": ""
+        },
+        "9593": {
+          "tag": "GORGO",
+          "positive": 24,
+          "negative": 38,
+          "train": 591,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AGORGO&size=500",
+          "note": ""
+        },
+        "9598": {
+          "tag": "PANTR",
+          "positive": 38,
+          "negative": 35,
+          "train": 684,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APANTR&size=500",
+          "note": ""
+        },
+        "9601": {
+          "tag": "PONAB",
+          "positive": 25,
+          "negative": 27,
+          "train": 373,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APONAB&size=500",
+          "note": ""
+        },
+        "9606": {
+          "tag": "HUMAN",
+          "positive": 61,
+          "negative": 72,
+          "train": 1320,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHUMAN&size=500",
+          "note": ""
+        },
+        "9612": {
+          "tag": "CANLF",
+          "positive": 12,
+          "negative": 28,
+          "train": 340,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACANLF&size=500",
+          "note": ""
+        },
+        "9646": {
+          "tag": "AILME",
+          "positive": 27,
+          "negative": 33,
+          "train": 495,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AAILME&size=500",
+          "note": ""
         },
         "9668": {
           "tag": "MUSPF",
           "positive": 29,
           "negative": 25,
-          "note": "The ferret tag maps to the subspecies Mustela putorius furo (NCBI 9669), grouped under Mustela putorius (NCBI 9668)."
+          "train": 475,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMUSPF&size=500",
+          "note": "The domestic ferret tag denotes the subspecies grouped under NCBI 9668."
         },
-        "13616": {
-          "tag": "MONDO",
-          "positive": 33,
-          "negative": 25
+        "9685": {
+          "tag": "FELCA",
+          "positive": 26,
+          "negative": 21,
+          "train": 536,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AFELCA&size=500",
+          "note": ""
         },
-        "9544": {
-          "tag": "MACMU",
-          "positive": 16,
-          "negative": 35
+        "9785": {
+          "tag": "LOXAF",
+          "positive": 29,
+          "negative": 43,
+          "train": 578,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALOXAF&size=500",
+          "note": ""
         },
-        "10090": {
-          "tag": "MOUSE",
-          "positive": 37,
-          "negative": 44
-        },
-        "8090": {
-          "tag": "ORYLA",
-          "positive": 17,
-          "negative": 12
-        },
-        "10116": {
-          "tag": "RAT",
-          "positive": 46,
-          "negative": 45
+        "9796": {
+          "tag": "HORSE",
+          "positive": 32,
+          "negative": 22,
+          "train": 510,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHORSE&size=500",
+          "note": ""
         },
         "9823": {
           "tag": "PIG",
           "positive": 22,
-          "negative": 21
+          "negative": 21,
+          "train": 418,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APIG&size=500",
+          "note": ""
+        },
+        "9913": {
+          "tag": "BOVIN",
+          "positive": 55,
+          "negative": 47,
+          "train": 900,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABOVIN&size=500",
+          "note": ""
+        },
+        "9940": {
+          "tag": "SHEEP",
+          "positive": 16,
+          "negative": 17,
+          "train": 344,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASHEEP&size=500",
+          "note": ""
+        },
+        "9986": {
+          "tag": "RABIT",
+          "positive": 2,
+          "negative": 19,
+          "train": 212,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ARABIT&size=500",
+          "note": ""
+        },
+        "10090": {
+          "tag": "MOUSE",
+          "positive": 37,
+          "negative": 44,
+          "train": 839,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMOUSE&size=500",
+          "note": ""
+        },
+        "10116": {
+          "tag": "RAT",
+          "positive": 46,
+          "negative": 45,
+          "train": 662,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ARAT&size=500",
+          "note": ""
+        },
+        "10141": {
+          "tag": "CAVPO",
+          "positive": 35,
+          "negative": 39,
+          "train": 548,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAVPO&size=500",
+          "note": ""
+        },
+        "10181": {
+          "tag": "HETGA",
+          "positive": 4,
+          "negative": 2,
+          "train": 38,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AHETGA&size=500",
+          "note": ""
+        },
+        "10228": {
+          "tag": "TRIAD",
+          "positive": 13,
+          "negative": 3,
+          "train": 119,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATRIAD&size=500",
+          "note": ""
+        },
+        "12957": {
+          "tag": "ATTCE",
+          "positive": 3,
+          "negative": 4,
+          "train": 32,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AATTCE&size=500",
+          "note": ""
+        },
+        "13249": {
+          "tag": "RHOPR",
+          "positive": 0,
+          "negative": 0,
+          "train": 19,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ARHOPR&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "13616": {
+          "tag": "MONDO",
+          "positive": 33,
+          "negative": 25,
+          "train": 491,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMONDO&size=500",
+          "note": ""
+        },
+        "13735": {
+          "tag": "PELSI",
+          "positive": 9,
+          "negative": 15,
+          "train": 214,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APELSI&size=500",
+          "note": ""
+        },
+        "28005": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 3,
+          "train": 14,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=S9U239&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: S9U239, S9W7J6."
+        },
+        "28377": {
+          "tag": "ANOCA",
+          "positive": 16,
+          "negative": 9,
+          "train": 192,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AANOCA&size=500",
+          "note": ""
+        },
+        "28583": {
+          "tag": "ALLMA",
+          "positive": 1,
+          "negative": 0,
+          "train": 6,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AALLMA&size=500",
+          "note": ""
+        },
+        "29159": {
+          "tag": "CRAGI",
+          "positive": 3,
+          "negative": 0,
+          "train": 32,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=K1P4M1&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: K1P4M1, K1R468, K1RU52."
+        },
+        "30611": {
+          "tag": "OTOGA",
+          "positive": 18,
+          "negative": 23,
+          "train": 358,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AOTOGA&size=500",
+          "note": ""
+        },
+        "31033": {
+          "tag": "TAKRU",
+          "positive": 6,
+          "negative": 8,
+          "train": 149,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATAKRU&size=500",
+          "note": ""
+        },
+        "31234": {
+          "tag": "CAERE",
+          "positive": 0,
+          "negative": 0,
+          "train": 18,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAERE&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "32264": {
+          "tag": "TETUR",
+          "positive": 0,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATETUR&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "34506": {
+          "tag": "STRRB",
+          "positive": 1,
+          "negative": 2,
+          "train": 24,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTRRB&size=500",
+          "note": ""
+        },
+        "37360": {
+          "tag": "PLABS",
+          "positive": 3,
+          "negative": 0,
+          "train": 25,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APLABS&size=500",
+          "note": ""
+        },
+        "43151": {
+          "tag": "ANODA",
+          "positive": 1,
+          "negative": 0,
+          "train": 15,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AANODA&size=500",
+          "note": ""
+        },
+        "43179": {
+          "tag": "ICTTR",
+          "positive": 6,
+          "negative": 14,
+          "train": 190,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AICTTR&size=500",
+          "note": ""
+        },
+        "45351": {
+          "tag": "NEMVE",
+          "positive": 4,
+          "negative": 5,
+          "train": 91,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANEMVE&size=500",
+          "note": ""
+        },
+        "48698": {
+          "tag": "POEFO",
+          "positive": 28,
+          "negative": 16,
+          "train": 371,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APOEFO&size=500",
+          "note": ""
+        },
+        "51314": {
+          "tag": "9EIME",
+          "positive": 0,
+          "negative": 0,
+          "train": 3,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=U6LV11&fields=upi,organism,accession",
+          "note": "Training rows only. There are no test examples for this species. The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: U6LV11."
+        },
+        "51316": {
+          "tag": "9EIME",
+          "positive": 1,
+          "negative": 0,
+          "train": 2,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=U6G3P0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: U6G3P0."
+        },
+        "51511": {
+          "tag": "CIOSA",
+          "positive": 0,
+          "negative": 0,
+          "train": 22,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACIOSA&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "55529": {
+          "tag": "GUITH",
+          "positive": 2,
+          "negative": 0,
+          "train": 37,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AGUITH&size=500",
+          "note": ""
+        },
+        "59463": {
+          "tag": "MYOLU",
+          "positive": 21,
+          "negative": 17,
+          "train": 355,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMYOLU&size=500",
+          "note": ""
+        },
+        "59799": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 4,
+          "train": 33,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=S9UYL4&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: S9UYL4, S9UZY7, S9VIN4, S9W6M0, S9WLZ2."
+        },
+        "59894": {
+          "tag": "FICAL",
+          "positive": 7,
+          "negative": 9,
+          "train": 201,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AFICAL&size=500",
+          "note": ""
+        },
+        "60711": {
+          "tag": "CHLSB",
+          "positive": 30,
+          "negative": 35,
+          "train": 727,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACHLSB&size=500",
+          "note": ""
+        },
+        "61853": {
+          "tag": "NOMLE",
+          "positive": 3,
+          "negative": 17,
+          "train": 226,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ANOMLE&size=500",
+          "note": ""
+        },
+        "65357": {
+          "tag": "9STRA",
+          "positive": 0,
+          "negative": 3,
+          "train": 9,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=A0A024G196&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: A0A024G196, A0A024G9H8, A0A024GPP5."
+        },
+        "67593": {
+          "tag": "PHYSP",
+          "positive": 0,
+          "negative": 7,
+          "train": 57,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APHYSP&size=500",
+          "note": ""
+        },
+        "69293": {
+          "tag": "GASAC",
+          "positive": 19,
+          "negative": 2,
+          "train": 227,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AGASAC&size=500",
+          "note": ""
+        },
+        "75058": {
+          "tag": "BODSA",
+          "positive": 0,
+          "negative": 1,
+          "train": 12,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABODSA&size=500",
+          "note": ""
+        },
+        "81824": {
+          "tag": "MONBE",
+          "positive": 0,
+          "negative": 0,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AMONBE&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "99883": {
+          "tag": "TETNG",
+          "positive": 14,
+          "negative": 5,
+          "train": 275,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATETNG&size=500",
+          "note": ""
+        },
+        "101203": {
+          "tag": "SAPPC",
+          "positive": 3,
+          "negative": 1,
+          "train": 47,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASAPPC&size=500",
+          "note": ""
+        },
+        "109760": {
+          "tag": "SPIPN",
+          "positive": 3,
+          "negative": 0,
+          "train": 7,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASPIPN&size=500",
+          "note": ""
+        },
+        "109871": {
+          "tag": "BATDJ",
+          "positive": 0,
+          "negative": 0,
+          "train": 13,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ABATDJ&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "112090": {
+          "tag": "9STRA",
+          "positive": 8,
+          "negative": 2,
+          "train": 63,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=W4FD55&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: W4FD55, W4FD87, W4FL04, W4FRY5, W4FS53, W4G1M5, W4GJ33, W4GJ56, W4H8Z6."
+        },
+        "112098": {
+          "tag": "9STRA",
+          "positive": 7,
+          "negative": 2,
+          "train": 69,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=T0PXD2&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: T0PXD2, T0Q4Q9, T0QGA8, T0QML0, T0QVK2, T0R6X7, T0RDB9, T0RT93, T0RY96."
+        },
+        "121225": {
+          "tag": "PEDHC",
+          "positive": 1,
+          "negative": 1,
+          "train": 27,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APEDHC&size=500",
+          "note": ""
+        },
+        "126957": {
+          "tag": "STRMM",
+          "positive": 1,
+          "negative": 0,
+          "train": 30,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ASTRMM&size=500",
+          "note": ""
+        },
+        "135651": {
+          "tag": "CAEBE",
+          "positive": 0,
+          "negative": 0,
+          "train": 19,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ACAEBE&size=500",
+          "note": "Training rows only. There are no test examples for this species."
+        },
+        "136037": {
+          "tag": "ZOONE",
+          "positive": 3,
+          "negative": 0,
+          "train": 37,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AZOONE&size=500",
+          "note": ""
+        },
+        "157072": {
+          "tag": "9STRA",
+          "positive": 5,
+          "negative": 1,
+          "train": 60,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=A0A024TA76&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: A0A024TA76, A0A024TEN6, A0A024TR04, A0A024TR25, A0A024TXS0, A0A024U1E5, A0A024UWM1."
+        },
+        "157538": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 2,
+          "train": 30,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=A0A0M9G178&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: A0A0M9G178, A0A0M9G1C6, A0A0M9GA52, A0A0M9GAT6."
+        },
+        "164328": {
+          "tag": "PHYRM",
+          "positive": 0,
+          "negative": 3,
+          "train": 19,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APHYRM&size=500",
+          "note": ""
+        },
+        "223615": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 1,
+          "train": 11,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=W6KXN0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: W6KXN0, W6L264."
+        },
+        "225164": {
+          "tag": "LOTGI",
+          "positive": 5,
+          "negative": 1,
+          "train": 94,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ALOTGI&size=500",
+          "note": ""
+        },
+        "266149": {
+          "tag": "PSEPJ",
+          "positive": 1,
+          "negative": 0,
+          "train": 10,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3APSEPJ&size=500",
+          "note": ""
+        },
+        "479712": {
+          "tag": "9TRYP",
+          "positive": 0,
+          "negative": 3,
+          "train": 16,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=W6KEL0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: W6KEL0, W6KG70, W6KIA6."
+        },
+        "529818": {
+          "tag": "THETB",
+          "positive": 0,
+          "negative": 2,
+          "train": 8,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3ATHETB&size=500",
+          "note": ""
+        },
+        "946362": {
+          "tag": "SALR5",
+          "positive": 4,
+          "negative": 0,
+          "train": 46,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=F2TWH2&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: F2TWH2, F2TWK2, F2UQ70, F2USB8."
+        },
+        "1169539": {
+          "tag": "VITBC",
+          "positive": 5,
+          "negative": 1,
+          "train": 30,
+          "lookup": "https://rest.uniprot.org/taxonomy/search?query=mnemonic%3AVITBC&size=500",
+          "note": ""
+        },
+        "1172189": {
+          "tag": "9SPIT",
+          "positive": 2,
+          "negative": 2,
+          "train": 15,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=J9EVV2&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: J9EVV2, J9I6B1, J9I6R2."
+        },
+        "1774208": {
+          "tag": "CIOIN",
+          "positive": 9,
+          "negative": 0,
+          "train": 54,
+          "lookup": "https://www.uniprot.org/proteomes/UP000008144",
+          "note": "The historical name Ciona intestinalis type A denotes C. robusta. UniProt proteome UP000008144 is the KH assembly."
+        },
+        "2052682": {
+          "tag": "PYTUL",
+          "positive": 0,
+          "negative": 4,
+          "train": 31,
+          "lookup": "https://rest.uniprot.org/uniparc/search?query=K3WFZ0&fields=upi,organism,accession",
+          "note": "The organism tag is shared. Species membership follows these protein accessions in UniProtKB or UniParc: K3WFZ0, K3WPT3, K3WTZ6, K3X2Y2, K3X3B3."
         }
       },
-      "release": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08"
+      "release": "https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08/splice_sites_donors"
+    },
+    {
+      "id": "gb-human_enhancers_cohn",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gb-human_enhancers_ensembl",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gb-human_nontata_promoters",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gb-human_ensembl_regulatory",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter",
+            "regulatory"
+          ],
+          "enhancer": [
+            "enhancer",
+            "regulatory"
+          ]
+        }
+      }
     },
     {
       "id": "gb-dummy_mouse_enhancers_ensembl",
@@ -511,6 +3062,256 @@
         }
       },
       "note": "Small demonstration dataset with 242 test sequences. GENEB reuses this test."
+    },
+    {
+      "id": "dgeb-bacarch_bigene",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      },
+      "release": "https://huggingface.co/datasets/tattabio/bac_arch_bigene/resolve/1364f230d5e8720a5c2dff1877be5de866ebc503/data/train-00000-of-00001.parquet",
+      "note": "Published membership in paired matches. The published result pools species. No separate annotation score is implied."
+    },
+    {
+      "id": "dgeb-ecoli_rna_clustering",
+      "species": {
+        "562": {
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dgeb-mopb_clustering",
+      "species": {
+        "23": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "520": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "1061": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "43661": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "74109": {
+          "cds": [
+            "cds"
+          ]
+        }
+      },
+      "release": "https://huggingface.co/datasets/tattabio/mopb_clustering/resolve/eed4bfff9c5bd2dc2500c50757bfcb90425d999a/data/train-00000-of-00001.parquet",
+      "note": "Published membership in a clustering benchmark. The published result pools species. No separate annotation score is implied."
+    },
+    {
+      "id": "dgeb-fefe_phylogeny",
+      "species": {
+        "158": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "818": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "907": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "1496": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "2336": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3067": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "5762": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "35128": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "52226": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "66219": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "115781": {
+          "cds": [
+            "cds"
+          ]
+        }
+      },
+      "release": "https://huggingface.co/datasets/tattabio/fefe_phylogeny_sequences/resolve/bce06d79d9ce58413e7bcbed6943905d1afb8b26/data/train-00000-of-00001.parquet",
+      "note": "Published membership in a scored distance matrix. The published result pools species. No separate annotation score is implied."
+    },
+    {
+      "id": "dgeb-bac_16S_phylogeny",
+      "species": {
+        "122": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "562": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "1311": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "1396": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "1496": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "1639": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "1717": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "3702": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "5833": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "37657": {
+          "rrna": [
+            "rrna"
+          ]
+        }
+      },
+      "release": "https://huggingface.co/datasets/tattabio/bac_16S_sequences/resolve/efde1456b86748909cbcfecb07d783756d570aa3/data/train-00000-of-00001.parquet",
+      "note": "Published membership in a scored distance matrix. The published result pools species. No separate annotation score is implied."
+    },
+    {
+      "id": "dgeb-euk_18S_phylogeny",
+      "species": {
+        "3635": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "3659": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "4577": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "5833": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "5855": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "7955": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "8030": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "9606": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "9823": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "136037": {
+          "rrna": [
+            "rrna"
+          ]
+        },
+        "441921": {
+          "rrna": [
+            "rrna"
+          ]
+        }
+      },
+      "release": "https://huggingface.co/datasets/tattabio/euk_18S_sequences/resolve/5174cb3b2c5c46b61307fd1c2c08f5c432655196/data/train-00000-of-00001.parquet",
+      "note": "Published membership in a scored distance matrix. The published result pools species. No separate annotation score is implied."
+    },
+    {
+      "id": "geneb-instadeepai-plant-genomic-benchmark-pro-seq.m-esculenta",
+      "species": {
+        "3983": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
     },
     {
       "id": "geneb-ipro-wael-promoter-arabidopsis-nontata",
@@ -535,9 +3336,129 @@
       "note": "Separate Arabidopsis classification cohort. The released sequence tables lack genomic coordinates."
     },
     {
-      "id": "geneb-instadeepai-plant-genomic-benchmark-lncrna.g-max",
+      "id": "geneb-ipro-wael-promoter-gm12878",
       "species": {
-        "3847": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-ipro-wael-promoter-huvec",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-ipro-wael-promoter-hela-s3",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-ipro-wael-promoter-nhek",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-ipro-wael-promoter-r-capsulatus",
+      "species": {
+        "1061": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-prom-300-all",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-prom-300-notata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-prom-300-tata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-prom-core-all",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-prom-core-notata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-prom-core-tata",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-leannmlindsey-gue-splice-reconstructed",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geneb-instadeepai-plant-genomic-benchmark-lncrna.m-esculenta",
+      "species": {
+        "3983": {
           "lncrna": [
             "lncrna"
           ]
@@ -548,16 +3469,6 @@
       "id": "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-bicolor",
       "species": {
         "4558": {
-          "lncrna": [
-            "lncrna"
-          ]
-        }
-      }
-    },
-    {
-      "id": "geneb-instadeepai-plant-genomic-benchmark-lncrna.s-lycopersicum",
-      "species": {
-        "4081": {
           "lncrna": [
             "lncrna"
           ]
@@ -595,6 +3506,26 @@
       }
     },
     {
+      "id": "rnagym-julien-2016-mrna",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-ke-2017-mrna",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
       "id": "rnagym-li-2016-trna",
       "species": {
         "4932": {
@@ -605,9 +3536,69 @@
       }
     },
     {
+      "id": "rnagym-blat-ecolx-firnberg-2014",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-blat-ecolx-jacquier-2013",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-ccdb-ecoli-adkar-2012",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-if1-ecoli-kelsic-2016",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-rnc-ecoli-weeks-2023",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
       "id": "rnagym-f7ybw8-mesow-ding-2023",
       "species": {
         "593909": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-mlac-ecoli-macrae-2023",
+      "species": {
+        "562": {
           "cds": [
             "cds"
           ]
@@ -625,6 +3616,26 @@
       }
     },
     {
+      "id": "rnagym-p53-human-kotler-2018",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-brca1-human-findlay-2018",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
       "id": "rnagym-dock1-mouse-tsuboyama-2023-2m0y",
       "species": {
         "10090": {
@@ -635,9 +3646,89 @@
       }
     },
     {
+      "id": "rnagym-hecd1-human-tsuboyama-2023-3dkm",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-pkn1-human-tsuboyama-2023-1urf",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
       "id": "rnagym-sr43c-arath-tsuboyama-2023-2n88",
       "species": {
         "3702": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-obscn-human-tsuboyama-2023-1v1c",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-calm1-human-weile-2017",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-pten-human-mighell-2018",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-cbs-human-sun-2020",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-sumo1-human-weile-2017",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnagym-mthr-human-weile-2021",
+      "species": {
+        "9606": {
           "cds": [
             "cds"
           ]
@@ -680,17 +3771,12 @@
     {
       "id": "pgb-lncrna",
       "species": {
+        "3983": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
         "4577": {
-          "lncrna": [
-            "lncrna"
-          ]
-        },
-        "3847": {
-          "lncrna": [
-            "lncrna"
-          ]
-        },
-        "4081": {
           "lncrna": [
             "lncrna"
           ]
@@ -701,7 +3787,8 @@
           ]
         }
       },
-      "note": "Spliced transcript classification. GENEB lists species-specific copies under separate task IDs."
+      "note": "The released test labels conflict for some identical sequences. In maize, 206 of 1,397 distinct uppercase sequences have both labels. In sorghum, 16 of 711 do. This task is shown as published coverage only.",
+      "release": "https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna"
     },
     {
       "id": "pgb-promoter-strength",
@@ -737,12 +3824,7 @@
             "promoter"
           ]
         },
-        "3847": {
-          "promoter": [
-            "promoter"
-          ]
-        },
-        "4081": {
+        "3983": {
           "promoter": [
             "promoter"
           ]
@@ -750,8 +3832,165 @@
       }
     },
     {
+      "id": "pgb-enhancer",
+      "species": {
+        "3983": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-go-bp",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-go-cc",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-go-mf",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-prot-loc",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-utr-variants-bohn-utr5",
+      "species": {
+        "9606": {
+          "5utr": [
+            "utr5"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-utr-variants-bohn-utr3",
+      "species": {
+        "9606": {
+          "3utr": [
+            "utr3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-vep-traitgym-complex",
+      "species": {
+        "9606": {
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mrna-vep-traitgym-mendelian",
+      "species": {
+        "9606": {
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "generator-clinvar",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "generator2-clinvar",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "carbon-clinvar-coding",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "carbon-clinvar-noncoding",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "carbon-triplet",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
       "id": "carbon-synonymous",
       "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        },
         "10090": {
           "cds": [
             "cds"
@@ -770,6 +4009,76 @@
       }
     },
     {
+      "id": "ceno-gtex-outlier",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ceno-cagi5",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ceno-mpra-saturation",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ceno-gtex-eqtl",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ceno-mpra-eqtl",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ceno-ukbb-proteome",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ceno-gel-rna",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
       "id": "ceno-gene-continuation",
       "species": {
         "4932": {
@@ -777,7 +4086,12 @@
             "cds"
           ]
         },
-        "2287": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "562": {
           "cds": [
             "cds"
           ]
@@ -840,27 +4154,6 @@
           ]
         },
         "4577": {
-          "cds": [
-            "gene",
-            "cds",
-            "exon"
-          ],
-          "5utr": [
-            "gene",
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "gene",
-            "exon",
-            "utr3"
-          ],
-          "intron": [
-            "gene",
-            "intron"
-          ]
-        },
-        "4081": {
           "cds": [
             "gene",
             "cds",
@@ -959,30 +4252,38 @@
           "cds": [
             "cds"
           ]
-        },
-        "3847": {
-          "cds": [
-            "cds"
-          ],
-          "intron": [
-            "splice"
-          ],
-          "promoter": [
-            "promoter",
-            "regulatory"
-          ]
-        },
-        "4081": {
-          "cds": [
-            "cds"
-          ]
         }
       }
     },
     {
       "id": "ntv3-tracks-cage",
       "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        },
         "10090": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ntv3-ag-cage",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ntv3-ag-procap",
+      "species": {
+        "9606": {
           "promoter": [
             "promoter"
           ]
@@ -992,7 +4293,34 @@
     {
       "id": "ntv3-annotation-exon",
       "species": {
-        "171605": {
+        "1437190": {
+          "cds": [
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "splice"
+          ]
+        },
+        "33412": {
+          "cds": [
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "splice"
+          ]
+        },
+        "3467": {
+          "cds": [
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "splice"
+          ]
+        },
+        "4155": {
           "cds": [
             "cds",
             "exon"
@@ -1015,7 +4343,40 @@
     {
       "id": "ntv3-annotation-gene",
       "species": {
-        "171605": {
+        "1437190": {
+          "cds": [
+            "gene",
+            "transcript",
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "splice"
+          ]
+        },
+        "33412": {
+          "cds": [
+            "gene",
+            "transcript",
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "splice"
+          ]
+        },
+        "3467": {
+          "cds": [
+            "gene",
+            "transcript",
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "splice"
+          ]
+        },
+        "4155": {
           "cds": [
             "gene",
             "transcript",
@@ -1052,11 +4413,6 @@
           "promoter": [
             "promoter"
           ]
-        },
-        "4081": {
-          "promoter": [
-            "promoter"
-          ]
         }
       }
     },
@@ -1071,6 +4427,29 @@
       }
     },
     {
+      "id": "ntv3-danio",
+      "species": {
+        "7955": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ntv3-re2g",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ],
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
       "id": "deepd-maize-promoter",
       "species": {
         "4577": {
@@ -1080,6 +4459,56 @@
         }
       },
       "note": "A maize-specific design task with selected assay measurements. The complete candidate and assay tables are unavailable."
+    },
+    {
+      "id": "carbonx-coding",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gpn-clinvar",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gpn-cosmic",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gpn-proteingym",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gpn-gwas-coding",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
     },
     {
       "id": "gpn-mmrdb",
@@ -1101,6 +4530,84 @@
       }
     },
     {
+      "id": "gpn-rvat",
+      "species": {
+        "9606": {
+          "cds": [
+            "gene",
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gpn-annotation",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ],
+          "promoter": [
+            "promoter"
+          ],
+          "enhancer": [
+            "enhancer"
+          ],
+          "lncrna": [
+            "lncrna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gpn-ldlr",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "compass-effects",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron",
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "compass-interaction",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron",
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mage-expression",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
       "id": "bgcs-cds",
       "species": {
         "3702": {
@@ -1112,14 +4619,113 @@
       "note": "CDS versus intergenic bases in a small set of annotated biosynthetic gene clusters. Arabidopsis contributes two clusters to the dense subset."
     },
     {
+      "id": "deepd-core-promoter",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "deepd-promoter",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "deepd-splice",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "aido2-human-elements",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ],
+          "lncrna": [
+            "lncrna",
+            "ncrna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "aido2-coverage-cage",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
       "id": "genosm-promoter",
       "species": {
+        "95486": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "197": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "1717": {
+          "promoter": [
+            "promoter"
+          ]
+        },
         "1718": {
           "promoter": [
             "promoter"
           ]
         },
+        "562": {
+          "promoter": [
+            "promoter"
+          ]
+        },
         "210": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "103690": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "623": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "311400": {
           "promoter": [
             "promoter"
           ]
@@ -1133,14 +4739,39 @@
       "note": "Strain-specific binary test partitions. This is a within-strain split in the publication."
     },
     {
+      "id": "genosm-sae-orf",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genosm-sae-trna",
+      "species": {
+        "562": {
+          "trna": [
+            "trna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genosm-sae-rrna",
+      "species": {
+        "562": {
+          "rrna": [
+            "rrna"
+          ]
+        }
+      }
+    },
+    {
       "id": "plantcad2-tis_recovery",
       "species": {
         "4577": {
-          "cds": [
-            "translation-start"
-          ]
-        },
-        "4081": {
           "cds": [
             "translation-start"
           ]
@@ -1154,11 +4785,6 @@
           "cds": [
             "translation-start"
           ]
-        },
-        "4081": {
-          "cds": [
-            "translation-start"
-          ]
         }
       }
     },
@@ -1166,11 +4792,6 @@
       "id": "plantcad2-tts_recovery",
       "species": {
         "4577": {
-          "cds": [
-            "translation-stop"
-          ]
-        },
-        "4081": {
           "cds": [
             "translation-stop"
           ]
@@ -1184,11 +4805,6 @@
           "cds": [
             "translation-stop"
           ]
-        },
-        "4081": {
-          "cds": [
-            "translation-stop"
-          ]
         }
       }
     },
@@ -1196,11 +4812,6 @@
       "id": "plantcad2-donor_recovery",
       "species": {
         "4577": {
-          "intron": [
-            "splice"
-          ]
-        },
-        "4081": {
           "intron": [
             "splice"
           ]
@@ -1214,11 +4825,6 @@
           "intron": [
             "splice"
           ]
-        },
-        "4081": {
-          "intron": [
-            "splice"
-          ]
         }
       }
     },
@@ -1229,11 +4835,6 @@
           "intron": [
             "splice"
           ]
-        },
-        "4081": {
-          "intron": [
-            "splice"
-          ]
         }
       }
     },
@@ -1241,11 +4842,6 @@
       "id": "plantcad2-acceptor_core_noncore_classification",
       "species": {
         "4577": {
-          "intron": [
-            "splice"
-          ]
-        },
-        "4081": {
           "intron": [
             "splice"
           ]
@@ -1276,11 +4872,6 @@
           "promoter": [
             "promoter"
           ]
-        },
-        "4081": {
-          "promoter": [
-            "promoter"
-          ]
         }
       }
     },
@@ -1288,11 +4879,6 @@
       "id": "plantcad2-ft-cross_species_leaf_absolute_expression",
       "species": {
         "4577": {
-          "promoter": [
-            "promoter"
-          ]
-        },
-        "4081": {
           "promoter": [
             "promoter"
           ]
@@ -1351,11 +4937,6 @@
           "cds": [
             "cds"
           ]
-        },
-        "9483": {
-          "cds": [
-            "cds"
-          ]
         }
       },
       "note": "This task scores coding bases. Other GeneCAD scoring levels appear as separate tasks."
@@ -1384,11 +4965,6 @@
           ]
         },
         "3218": {
-          "cds": [
-            "cds"
-          ]
-        },
-        "9483": {
           "cds": [
             "cds"
           ]
@@ -1435,15 +5011,6 @@
           ]
         },
         "3218": {
-          "cds": [
-            "cds"
-          ],
-          "intron": [
-            "intron",
-            "splice-junction"
-          ]
-        },
-        "9483": {
           "cds": [
             "cds"
           ],
@@ -1511,17 +5078,6 @@
             "intron",
             "splice-junction"
           ]
-        },
-        "9483": {
-          "cds": [
-            "transcript",
-            "cds"
-          ],
-          "intron": [
-            "transcript",
-            "intron",
-            "splice-junction"
-          ]
         }
       }
     },
@@ -1577,16 +5133,6 @@
             "transcript",
             "splice-junction"
           ]
-        },
-        "9483": {
-          "cds": [
-            "transcript",
-            "cds"
-          ],
-          "intron": [
-            "transcript",
-            "splice-junction"
-          ]
         }
       },
       "confirmed": [
@@ -1634,15 +5180,6 @@
           ]
         },
         "3218": {
-          "cds": [
-            "transcript",
-            "cds"
-          ],
-          "intron": [
-            "transcript"
-          ]
-        },
-        "9483": {
           "cds": [
             "transcript",
             "cds"
@@ -1964,11 +5501,377 @@
       }
     },
     {
+      "id": "deepd-human-routing-cds",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-sites-coding",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-sites-linc",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ],
+          "lncrna": [
+            "lncrna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-exon-inclusion",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-gtex-detection",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-gtex-effect",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-gtex-tissue",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-population",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-disease-burden",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-lcl-validation",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-motif-perturbation",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron",
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-top-transcript",
+      "species": {
+        "9606": {
+          "intron": [
+            "transcript",
+            "intron",
+            "splice",
+            "splice-junction"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-gtag-detection",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-gtag-usage",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-sqtl-detection",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-sqtl-effect",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-gel-gtag",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-tissue-variant",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-population",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-protein",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-gel-panel",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai2-gel-rna",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend1-gene-finding",
+      "species": {
+        "9606": {
+          "cds": [
+            "gene",
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "gene",
+            "intron",
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend1-enhancer-annotation",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend1-expression-variant",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron",
+            "splice"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bend1-disease-variant",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron",
+            "splice"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo1-expression-hossain",
+      "species": {
+        "562": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo1-expression-urtecho",
+      "species": {
+        "562": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo1-expression-yu",
+      "species": {
+        "562": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo1-expression-kosuri",
+      "species": {
+        "562": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo1-kosuri-protein",
+      "species": {
+        "562": {
+          "5utr": [
+            "utr5"
+          ],
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nabench-baeza-splicing",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
       "id": "nabench-sharon-promoter",
       "species": {
         "4932": {
           "promoter": [
             "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nabench-findlay-readout",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds",
+            "exon"
+          ],
+          "intron": [
+            "intron",
+            "splice"
           ]
         }
       }
@@ -1987,6 +5890,89 @@
       "id": "nabench-lubliner-promoter",
       "species": {
         "4932": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lrb-clinvar",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lrb-cage",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lrb-bulk",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lrb-promoter",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lrb-enhancer",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dnalong-enhancer-gene",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ],
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dnalong-initiation",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genbench-promoter-long",
+      "species": {
+        "9606": {
           "promoter": [
             "promoter"
           ]
@@ -2035,8 +6021,40 @@
       ]
     },
     {
+      "id": "deepd-ecoli-routing-cds",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "deepd-human-fitness",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
       "id": "evo-boundary-likelihood",
       "species": {
+        "562": {
+          "cds": [
+            "translation-start",
+            "translation-stop"
+          ]
+        },
+        "1148": {
+          "cds": [
+            "translation-start",
+            "translation-stop"
+          ]
+        },
         "818": {
           "cds": [
             "translation-start",
@@ -2049,7 +6067,13 @@
             "translation-stop"
           ]
         },
-        "2287": {
+        "485": {
+          "cds": [
+            "translation-start",
+            "translation-stop"
+          ]
+        },
+        "311400": {
           "cds": [
             "translation-start",
             "translation-stop"
@@ -2061,7 +6085,19 @@
             "translation-stop"
           ]
         },
-        "9483": {
+        "6239": {
+          "cds": [
+            "translation-start",
+            "translation-stop"
+          ]
+        },
+        "7955": {
+          "cds": [
+            "translation-start",
+            "translation-stop"
+          ]
+        },
+        "9606": {
           "cds": [
             "translation-start",
             "translation-stop"
@@ -2079,6 +6115,12 @@
             "translation-stop"
           ]
         },
+        "49451": {
+          "cds": [
+            "translation-start",
+            "translation-stop"
+          ]
+        },
         "4932": {
           "cds": [
             "translation-start",
@@ -2090,18 +6132,38 @@
             "translation-start",
             "translation-stop"
           ]
-        },
-        "5911": {
-          "cds": [
-            "translation-start",
-            "translation-stop"
-          ]
         }
       }
     },
     {
       "id": "evo-prok-mutation-preferences",
       "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ],
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        },
+        "1148": {
+          "cds": [
+            "cds"
+          ],
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        },
         "818": {
           "cds": [
             "cds"
@@ -2128,7 +6190,20 @@
             "rrna"
           ]
         },
-        "2287": {
+        "485": {
+          "cds": [
+            "cds"
+          ],
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        },
+        "311400": {
           "cds": [
             "cds"
           ],
@@ -2172,7 +6247,59 @@
             "rrna"
           ]
         },
-        "9483": {
+        "6239": {
+          "cds": [
+            "cds"
+          ],
+          "intron": [
+            "intron"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ],
+          "lncrna": [
+            "lncrna",
+            "ncrna"
+          ],
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        },
+        "7955": {
+          "cds": [
+            "cds"
+          ],
+          "intron": [
+            "intron"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ],
+          "lncrna": [
+            "lncrna",
+            "ncrna"
+          ],
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        },
+        "9606": {
           "cds": [
             "cds"
           ],
@@ -2250,6 +6377,32 @@
             "rrna"
           ]
         },
+        "49451": {
+          "cds": [
+            "cds"
+          ],
+          "intron": [
+            "intron"
+          ],
+          "5utr": [
+            "utr5"
+          ],
+          "3utr": [
+            "utr3"
+          ],
+          "lncrna": [
+            "lncrna",
+            "ncrna"
+          ],
+          "trna": [
+            "ncrna",
+            "trna"
+          ],
+          "rrna": [
+            "ncrna",
+            "rrna"
+          ]
+        },
         "4932": {
           "cds": [
             "cds"
@@ -2277,32 +6430,6 @@
           ]
         },
         "35128": {
-          "cds": [
-            "cds"
-          ],
-          "intron": [
-            "intron"
-          ],
-          "5utr": [
-            "utr5"
-          ],
-          "3utr": [
-            "utr3"
-          ],
-          "lncrna": [
-            "lncrna",
-            "ncrna"
-          ],
-          "trna": [
-            "ncrna",
-            "trna"
-          ],
-          "rrna": [
-            "ncrna",
-            "rrna"
-          ]
-        },
-        "5911": {
           "cds": [
             "cds"
           ],
@@ -2338,12 +6465,12 @@
             "cds"
           ]
         },
-        "35128": {
+        "9606": {
           "cds": [
             "cds"
           ]
         },
-        "5911": {
+        "35128": {
           "cds": [
             "cds"
           ]
@@ -2353,9 +6480,72 @@
     {
       "id": "evo-codon-ramp",
       "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        },
         "4932": {
           "cds": [
             "cds"
+          ]
+        },
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dnafoundation-pathogenic",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dnafoundation-ipaqtl",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron"
+          ],
+          "3utr": [
+            "polya"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dnafoundation-paqtl",
+      "species": {
+        "9606": {
+          "3utr": [
+            "polya"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spliceai-nucleosome-association",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "carbon-promoter-revcomp",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
           ]
         }
       }
@@ -2412,23 +6602,6 @@
             "intron"
           ]
         },
-        "4081": {
-          "cds": [
-            "cds",
-            "exon"
-          ],
-          "5utr": [
-            "exon",
-            "utr"
-          ],
-          "3utr": [
-            "exon",
-            "utr"
-          ],
-          "intron": [
-            "intron"
-          ]
-        },
         "4577": {
           "cds": [
             "cds",
@@ -2469,18 +6642,6 @@
             "promoter"
           ]
         },
-        "4081": {
-          "intron": [
-            "splice"
-          ],
-          "cds": [
-            "translation-start",
-            "translation-stop"
-          ],
-          "promoter": [
-            "promoter"
-          ]
-        },
         "4577": {
           "intron": [
             "splice"
@@ -2505,11 +6666,6 @@
             "cds"
           ]
         },
-        "4081": {
-          "cds": [
-            "cds"
-          ]
-        },
         "4577": {
           "cds": [
             "cds"
@@ -2527,6 +6683,126 @@
         }
       },
       "note": "Classifies intermediate, constitutive and decoy donors. The reported analysis does not establish an independent test split."
+    },
+    {
+      "id": "evo-sae-ecoli-orf",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-ecoli-plus-orf",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-ecoli-minus-orf",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-ecoli-trna",
+      "species": {
+        "562": {
+          "trna": [
+            "trna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-ecoli-rrna",
+      "species": {
+        "562": {
+          "rrna": [
+            "rrna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-protein-helix",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-protein-sheet",
+      "species": {
+        "562": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-coding-mutation-response",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-tf-motif-recall",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-human-cds",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "evo-sae-human-intron",
+      "species": {
+        "9606": {
+          "intron": [
+            "intron"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ntv3-benchmark-procap",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      }
     },
     {
       "id": "ntv3-annotation-intron-chain",
@@ -2610,11 +6886,6 @@
           "enhancer": [
             "enhancer"
           ]
-        },
-        "4081": {
-          "enhancer": [
-            "enhancer"
-          ]
         }
       },
       "note": "This species contributes native reference DNA. NTv3 conditions on activity and assay context. The pooled generated sequences have no species assignments and plant activity is evaluated computationally."
@@ -2623,6 +6894,11 @@
       "id": "ntv3-checkpoint-agreement-tracks",
       "species": {
         "3702": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "9606": {
           "promoter": [
             "promoter"
           ]
@@ -2642,7 +6918,17 @@
             "promoter"
           ]
         },
-        "3847": {
+        "3635": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "6239": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "7955": {
           "promoter": [
             "promoter"
           ]
@@ -2657,6 +6943,11 @@
             "promoter"
           ]
         },
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        },
         "4577": {
           "promoter": [
             "promoter"
@@ -2672,7 +6963,17 @@
             "promoter"
           ]
         },
-        "3847": {
+        "3635": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "6239": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "7955": {
           "promoter": [
             "promoter"
           ]
@@ -2687,6 +6988,11 @@
             "promoter"
           ]
         },
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        },
         "4577": {
           "promoter": [
             "promoter"
@@ -2702,7 +7008,17 @@
             "promoter"
           ]
         },
-        "3847": {
+        "3635": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "6239": {
+          "promoter": [
+            "promoter"
+          ]
+        },
+        "7955": {
           "promoter": [
             "promoter"
           ]
@@ -2717,7 +7033,17 @@
             "enhancer"
           ]
         },
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        },
         "10090": {
+          "enhancer": [
+            "enhancer"
+          ]
+        },
+        "6239": {
           "enhancer": [
             "enhancer"
           ]
@@ -2725,8 +7051,110 @@
       }
     },
     {
+      "id": "ntv3-hbe1-restoration",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ],
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ntv3-whole-blood-response",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag2-pbmc-enhancer-classification",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer",
+            "regulatory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag2-pbmc-enhancer-specificity",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer",
+            "regulatory"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag2-re2g-heldout",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag2-astrocyte-links",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag-shared-sqtl",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag-shared-paqtl",
+      "species": {
+        "9606": {
+          "3utr": [
+            "utr3",
+            "polya"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ag-shared-splicing-outlier",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
       "id": "cerberus-tracks-rna3",
       "species": {
+        "9606": {
+          "3utr": [
+            "gene",
+            "utr3"
+          ]
+        },
         "10090": {
           "3utr": [
             "gene",
@@ -2738,20 +7166,48 @@
     {
       "id": "cerberus-tracks-cage",
       "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        },
         "10090": {
           "promoter": [
             "promoter"
           ]
         }
       }
+    },
+    {
+      "id": "cerberus-gtex11-sqtl-causality",
+      "species": {
+        "9606": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cerberus-gtex11-paqtl-causality",
+      "species": {
+        "9606": {
+          "3utr": [
+            "utr3",
+            "polya"
+          ]
+        }
+      }
     }
   ],
   "runFeatures": {
+    "carbon-synonymous-9606": "cds",
+    "carbon-synonymous-10090": "cds",
     "pgb-promoter-strength-4558": "promoter",
-    "pgb-promoter-strength-3702": "promoter",
-    "pgb-lncrna-4081": "lncrna",
-    "pgb-lncrna-3847": "lncrna",
-    "evo-gen-completion-4932": "cds",
-    "evo-gen-completion-3702": "cds"
+    "pgb-promoter-strength-4577": "promoter",
+    "botanic1-tis-4558": "cds",
+    "botanic1-tis-4577": "cds",
+    "evo-gen-completion-9606": "cds",
+    "evo-gen-completion-4932": "cds"
   }
 }

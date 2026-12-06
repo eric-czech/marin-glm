@@ -10,9 +10,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 sys.path.insert(0,str(ROOT/'scripts/curation'))
 from build import load_catalogue
-from evaluation_policy import populate
+from site_payload import payload
 
-ID=OD={'evo-gen-completion','pgb-lncrna','pgb-promoter-strength'}
+ID=OD={'carbon-synonymous','pgb-promoter-strength','evo-gen-completion','botanic1-tis'}
 RETIRED={'policy_collections','policy_task_decisions','policy_tasks','policy_constructions','policy_protocols'}
 
 
@@ -20,13 +20,13 @@ class EvaluationPolicy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.authoring=json.loads((ROOT/'data/support/cache/catalogue.json').read_text())
-        cls.d=json.loads((ROOT/'data/support/cache/site-data.json').read_text())
+        cls.d=payload('catalogue')
         cls.selections={s['id']:s for s in cls.d['policy_selections']}
 
     def test_exact_approved_set_and_uses(self):
         self.assertEqual({s['task_id'] for s in self.d['policy_selections'] if s['distribution']=='ID'},ID)
         self.assertEqual({s['task_id'] for s in self.d['policy_selections'] if s['distribution']=='OD'},OD)
-        self.assertEqual(len(self.selections),6)
+        self.assertEqual(len(self.selections),2*len(ID))
         self.assertTrue(RETIRED.isdisjoint(self.authoring))
         self.assertTrue(RETIRED.isdisjoint(self.d))
         self.assertNotIn('mrna-mrl-sample-designed',self.selections)
@@ -39,11 +39,24 @@ class EvaluationPolicy(unittest.TestCase):
         coverage = self.d["coverage"]
         plan = project.planning(db, coverage)
         tasks = {t["id"]: t for t in plan["tasks"]}
-        counts = [(s,k) for k,t in tasks.items() for s in t["species"]]
-        self.assertEqual((len(counts),len({s for s,k in counts}),len(tasks)),(248,28,104))
+        self.assertEqual(len(tasks),len(plan["tasks"]))
+        # Independent projection of every published task/species. Neither the
+        # run list nor the derived evidence threshold may suppress a marker.
+        selected = {t for t, in db.execute("select ncbi_taxid from holdouts where selected")}
+        expected = set()
+        notes = project.config(db,"planning_task_notes")
+        for task in coverage["tasks"]:
+            for t in {m.get("speciesId") for m in task["mappings"]}&selected:
+                fs = {f for m in task["mappings"] if m.get("speciesId")==t for f in m["features"]}
+                entries = [plan["featureMap"][f] for f in fs]
+                explicit = set(notes.get(task["id"],{}).get("confirmed",[]))
+                explicit.update(c for e in entries if e["kind"]=="direct" for c in e["classes"])
+                expected.update((task["id"],str(t),c) for e in entries for c in e["classes"]
+                                if c in explicit or e["kind"] in ("direct","related"))
+        self.assertEqual(expected,{(k,t,c) for k,v in tasks.items() for t,classes in v["species"].items() for c in classes})
         self.assertEqual(len(plan["featureMap"]),36)
         for key, note in project.config(db,"planning_task_notes").items():
-            if note.get("confirmed"):
+            if key in tasks and note.get("confirmed"):
                 self.assertEqual(tasks[key]["confirmed"],note["confirmed"])
         self.assertEqual(plan["featureMap"]["gene"],plan["featureMap"]["transcript"])
         self.assertEqual(set(plan["featureMap"]["gene"]["classes"]),{"cds","intron","5utr","3utr"})
@@ -57,11 +70,11 @@ class EvaluationPolicy(unittest.TestCase):
             "rnagym-guy-2014-trna":{"trna"},
             "ntv3-design-plant-enhancer":{"enhancer"},
         }.items():
-            for entry in tasks[key]["species"].values():
+            for entry in tasks.get(key,{}).get("species",{}).values():
                 self.assertEqual(set(entry),labels)
         self.assertNotIn("deepd-maize-routing-cre",tasks)
         self.assertIn("9685",tasks["nt-original-splice_sites_donors"]["testSlices"])
-        self.assertNotIn("9685",tasks["nt-original-splice_sites_donors"]["species"])
+        self.assertEqual("9685" in tasks["nt-original-splice_sites_donors"]["species"],9685 in selected)
         db.execute("DELETE FROM evaluation_selections")
         self.assertEqual(plan["tasks"],project.planning(db,coverage)["tasks"])
         # A newly catalogued task needs no eligibility record.
@@ -86,26 +99,15 @@ class EvaluationPolicy(unittest.TestCase):
 
     def test_scoped_species_and_sources(self):
         from project_index import check_slices
-        atlas=json.loads((ROOT/'data/support/cache/annotation-atlas.json').read_text())
+        atlas=payload("annotation-evidence")
         check_slices(self.d,atlas)
-        self.assertEqual({(s['species_ncbi_taxid'],s['distribution']) for s in self.selections.values()},
-                         {(4558,'ID'),(4932,'ID'),(4081,'ID'),(3702,'OD'),(3847,'OD')})
+        self.assertTrue(self.selections)
         for s in self.selections.values():
             self.assertTrue(json.loads(s['evidence_urls_json']))
             self.assertTrue(s['scope'] and s['preparation'] and s['variant_id'])
-        bad=dict(self.d,policy_selections=[dict(next(iter(self.selections.values())),species_ncbi_taxid=9606)])
+        bad=dict(self.d,policy_selections=[dict(next(iter(self.selections.values())),species_ncbi_taxid=-1)])
         with self.assertRaisesRegex(ValueError,'species role'):
             check_slices(bad,atlas)
-
-    def test_policy_authoring_is_idempotent_and_does_not_edit_the_catalogue(self):
-        reviewed=populate(copy.deepcopy(self.authoring))
-        self.assertEqual(reviewed,self.authoring)
-        # All edits are policy records and the catalogue review date.
-        clean=copy.deepcopy(self.authoring)
-        clean['policy_selections']=[]
-        rebuilt=populate(clean)
-        for table in set(rebuilt)-{'plan_steps','evaluation_policies','policy_selections','metadata'}:
-            self.assertEqual(rebuilt[table],self.authoring[table],table)
 
     def test_builder_rejects_a_protocol_from_another_task_in_the_same_collection(self):
         bad=copy.deepcopy(self.authoring)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "version": 1,
-  "ncbi_snapshot": "2026-12-03",
+  "version": 2,
+  "ncbi_snapshot": "2026-12-05",
   "branches": {
     "eukaryotes": {
       "parent_id": null,
@@ -303,6 +303,22 @@
         "Ascomycetes"
       ]
     },
+    "budding-yeast-lineages": {
+      "parent_id": "ascomycetes",
+      "label": "Budding yeasts",
+      "leads": [],
+      "ancestors": [
+        "eukaryotes",
+        "fungi",
+        "ascomycetes"
+      ],
+      "path": [
+        "Eukaryotes",
+        "Fungi",
+        "Ascomycetes",
+        "Budding yeasts"
+      ]
+    },
     "basidiomycetes": {
       "parent_id": "fungi",
       "label": "Basidiomycetes",
@@ -464,6 +480,30 @@
       "path": [
         "Viruses"
       ]
+    },
+    "dna-viruses": {
+      "parent_id": "viruses",
+      "label": "DNA viruses",
+      "leads": [],
+      "ancestors": [
+        "viruses"
+      ],
+      "path": [
+        "Viruses",
+        "DNA viruses"
+      ]
+    },
+    "rna-viruses": {
+      "parent_id": "viruses",
+      "label": "RNA & reverse-transcribing viruses",
+      "leads": [],
+      "ancestors": [
+        "viruses"
+      ],
+      "path": [
+        "Viruses",
+        "RNA & reverse-transcribing viruses"
+      ]
     }
   },
   "clades": {
@@ -482,16 +522,6 @@
       "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
       "ncbi_include": [
         314147
-      ],
-      "ncbi_exclude": []
-    },
-    "tree-shrews-colugos": {
-      "branch": "mammals",
-      "label": "Tree shrews & colugos",
-      "description": "Two small mammal orders closely related to primates.",
-      "ncbi_include": [
-        9392,
-        30656
       ],
       "ncbi_exclude": []
     },
@@ -523,19 +553,30 @@
       ],
       "ncbi_exclude": []
     },
+    "marsupials": {
+      "branch": "mammals",
+      "label": "Marsupials",
+      "description": "Includes Metatheria.",
+      "ncbi_include": [
+        9263
+      ],
+      "ncbi_exclude": []
+    },
     "other-mammals": {
       "branch": "mammals",
       "label": "Other mammals",
-      "description": "Marsupials, egg-laying mammals and remaining placental lineages.",
+      "description": "Includes elephants, armadillos, shrews, tree shrews, colugos and monotremes.",
       "ncbi_include": [
         40674
       ],
       "ncbi_exclude": [
+        9263,
         9397,
+        9443,
         9787,
         33554,
         91561,
-        314146
+        314147
       ]
     },
     "fowl": {
@@ -556,16 +597,46 @@
       ],
       "ncbi_exclude": []
     },
+    "parrots": {
+      "branch": "birds",
+      "label": "Parrots",
+      "description": "Includes Psittaciformes.",
+      "ncbi_include": [
+        9223
+      ],
+      "ncbi_exclude": []
+    },
+    "hawks": {
+      "branch": "birds",
+      "label": "Hawks, eagles & relatives",
+      "description": "Includes Accipitriformes.",
+      "ncbi_include": [
+        2558200
+      ],
+      "ncbi_exclude": []
+    },
+    "shorebirds": {
+      "branch": "birds",
+      "label": "Shorebirds, gulls & auks",
+      "description": "Includes Charadriiformes.",
+      "ncbi_include": [
+        8906
+      ],
+      "ncbi_exclude": []
+    },
     "other-birds": {
       "branch": "birds",
       "label": "Other birds",
-      "description": "Parrots, pigeons, birds of prey, seabirds and flightless birds.",
+      "description": "Aves outside the other named clades in this branch.",
       "ncbi_include": [
         8782
       ],
       "ncbi_exclude": [
+        8906,
         9126,
-        1549675
+        9223,
+        1549675,
+        2558200
       ]
     },
     "otomorpha": {
@@ -577,14 +648,35 @@
       ],
       "ncbi_exclude": []
     },
+    "cichlids": {
+      "branch": "fishes",
+      "label": "Cichlids & relatives",
+      "description": "Includes Cichliformes.",
+      "ncbi_include": [
+        1489911
+      ],
+      "ncbi_exclude": []
+    },
+    "killifish": {
+      "branch": "fishes",
+      "label": "Killifish & livebearers",
+      "description": "Includes Cyprinodontiformes.",
+      "ncbi_include": [
+        28738
+      ],
+      "ncbi_exclude": []
+    },
     "percomorphs": {
       "branch": "fishes",
-      "label": "Percomorph fish",
-      "description": "Perch relatives span cichlids, killifish, tuna, seahorses and flatfish.",
+      "label": "Other percomorph fish",
+      "description": "Percomorphaceae outside the other named clades in this branch.",
       "ncbi_include": [
         1489872
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        28738,
+        1489911
+      ]
     },
     "salmon-relatives": {
       "branch": "fishes",
@@ -642,32 +734,85 @@
         8782
       ]
     },
+    "butterflies": {
+      "branch": "arthropods",
+      "label": "Butterflies",
+      "description": "Includes Papilionoidea.",
+      "ncbi_include": [
+        37572
+      ],
+      "ncbi_exclude": []
+    },
     "lepidoptera": {
       "branch": "arthropods",
-      "label": "Butterflies & moths",
-      "description": "Butterflies and moths, including silk producers and crop pests.",
+      "label": "Moths",
+      "description": "Lepidoptera outside the butterfly superfamily Papilionoidea.",
       "ncbi_include": [
         7088
+      ],
+      "ncbi_exclude": [
+        37572
+      ]
+    },
+    "fruit-flies": {
+      "branch": "arthropods",
+      "label": "Drosophila & relatives",
+      "description": "Includes Drosophilidae.",
+      "ncbi_include": [
+        7214
+      ],
+      "ncbi_exclude": []
+    },
+    "mosquitoes": {
+      "branch": "arthropods",
+      "label": "Mosquitoes",
+      "description": "Includes Culicidae.",
+      "ncbi_include": [
+        7157
       ],
       "ncbi_exclude": []
     },
     "diptera": {
       "branch": "arthropods",
-      "label": "Flies & mosquitoes",
-      "description": "True flies, including fruit flies, mosquitoes and midges.",
+      "label": "Other flies",
+      "description": "Diptera outside the other named clades in this branch.",
       "ncbi_include": [
         7147
+      ],
+      "ncbi_exclude": [
+        7157,
+        7214
+      ]
+    },
+    "ants": {
+      "branch": "arthropods",
+      "label": "Ants",
+      "description": "Includes Formicoidea.",
+      "ncbi_include": [
+        2153479
+      ],
+      "ncbi_exclude": []
+    },
+    "bees": {
+      "branch": "arthropods",
+      "label": "Bees",
+      "description": "Includes Anthophila.",
+      "ncbi_include": [
+        3042114
       ],
       "ncbi_exclude": []
     },
     "hymenoptera": {
       "branch": "arthropods",
-      "label": "Bees, wasps & ants",
-      "description": "Bees, wasps, ants and sawflies.",
+      "label": "Wasps & sawflies",
+      "description": "Hymenoptera outside the other named clades in this branch.",
       "ncbi_include": [
         7399
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        2153479,
+        3042114
+      ]
     },
     "coleoptera": {
       "branch": "arthropods",
@@ -713,25 +858,56 @@
         6960
       ]
     },
+    "arachnids": {
+      "branch": "arthropods",
+      "label": "Arachnids",
+      "description": "Includes Arachnida.",
+      "ncbi_include": [
+        6854
+      ],
+      "ncbi_exclude": []
+    },
     "other-arthropods": {
       "branch": "arthropods",
       "label": "Other arthropods",
-      "description": "Arachnids, horseshoe crabs, centipedes and millipedes.",
+      "description": "Arthropoda outside the other named clades in this branch.",
       "ncbi_include": [
         6656
       ],
       "ncbi_exclude": [
+        6854,
         197562
       ]
     },
+    "gastropods": {
+      "branch": "invertebrates",
+      "label": "Snails & slugs",
+      "description": "Includes Gastropoda.",
+      "ncbi_include": [
+        6448
+      ],
+      "ncbi_exclude": []
+    },
+    "bivalves": {
+      "branch": "invertebrates",
+      "label": "Bivalves",
+      "description": "Includes Bivalvia.",
+      "ncbi_include": [
+        6544
+      ],
+      "ncbi_exclude": []
+    },
     "mollusks": {
       "branch": "invertebrates",
-      "label": "Mollusks",
-      "description": "Bivalves, snails and cephalopods.",
+      "label": "Other mollusks",
+      "description": "Includes cephalopods, chitons and tusk shells.",
       "ncbi_include": [
         6447
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        6448,
+        6544
+      ]
     },
     "nematodes": {
       "branch": "invertebrates",
@@ -760,19 +936,49 @@
       ],
       "ncbi_exclude": []
     },
+    "annelids": {
+      "branch": "invertebrates",
+      "label": "Segmented worms",
+      "description": "Includes Annelida.",
+      "ncbi_include": [
+        6340
+      ],
+      "ncbi_exclude": []
+    },
+    "echinoderms": {
+      "branch": "invertebrates",
+      "label": "Sea stars, urchins & relatives",
+      "description": "Includes Echinodermata.",
+      "ncbi_include": [
+        7586
+      ],
+      "ncbi_exclude": []
+    },
+    "sponges": {
+      "branch": "invertebrates",
+      "label": "Sponges",
+      "description": "Includes Porifera.",
+      "ncbi_include": [
+        6040
+      ],
+      "ncbi_exclude": []
+    },
     "other-invertebrates": {
       "branch": "invertebrates",
       "label": "Other invertebrates",
-      "description": "Includes sea urchins, segmented worms, sea squirts and sponges.",
+      "description": "Includes sea squirts, lancelets, rotifers, comb jellies and tardigrades.",
       "ncbi_include": [
         33208
       ],
       "ncbi_exclude": [
+        6040,
         6073,
         6157,
         6231,
+        6340,
         6447,
         6656,
+        7586,
         7742
       ]
     },
@@ -829,15 +1035,35 @@
       ],
       "ncbi_exclude": []
     },
+    "zingiberales": {
+      "branch": "monocots",
+      "label": "Bananas, ginger & relatives",
+      "description": "Includes Zingiberales.",
+      "ncbi_include": [
+        4618
+      ],
+      "ncbi_exclude": []
+    },
+    "asparagales": {
+      "branch": "monocots",
+      "label": "Orchids, onions & relatives",
+      "description": "Includes Asparagales.",
+      "ncbi_include": [
+        73496
+      ],
+      "ncbi_exclude": []
+    },
     "other-monocots": {
       "branch": "monocots",
       "label": "Other monocots",
-      "description": "Palms, bananas, orchids, lilies, onions and other monocots.",
+      "description": "Includes palms, lilies, bromeliads, sedges and seagrasses.",
       "ncbi_include": [
         4447
       ],
       "ncbi_exclude": [
-        4479
+        4479,
+        4618,
+        73496
       ]
     },
     "mustards": {
@@ -867,17 +1093,77 @@
       ],
       "ncbi_exclude": []
     },
+    "malpighiales": {
+      "branch": "rosids",
+      "label": "Willows, cassava & relatives",
+      "description": "Includes Malpighiales.",
+      "ncbi_include": [
+        3646
+      ],
+      "ncbi_exclude": []
+    },
+    "malvales": {
+      "branch": "rosids",
+      "label": "Cotton, cacao & relatives",
+      "description": "Includes Malvales.",
+      "ncbi_include": [
+        41938
+      ],
+      "ncbi_exclude": []
+    },
+    "myrtales": {
+      "branch": "rosids",
+      "label": "Eucalypts & relatives",
+      "description": "Includes Myrtales.",
+      "ncbi_include": [
+        41944
+      ],
+      "ncbi_exclude": []
+    },
+    "fagales": {
+      "branch": "rosids",
+      "label": "Oaks, walnuts & relatives",
+      "description": "Includes Fagales.",
+      "ncbi_include": [
+        3502
+      ],
+      "ncbi_exclude": []
+    },
+    "cucurbits": {
+      "branch": "rosids",
+      "label": "Gourds & relatives",
+      "description": "Includes Cucurbitales.",
+      "ncbi_include": [
+        71239
+      ],
+      "ncbi_exclude": []
+    },
+    "sapindales": {
+      "branch": "rosids",
+      "label": "Citrus, maples & relatives",
+      "description": "Includes Sapindales.",
+      "ncbi_include": [
+        41937
+      ],
+      "ncbi_exclude": []
+    },
     "other-rosids": {
       "branch": "rosids",
       "label": "Other rosids",
-      "description": "Includes grapes, citrus, cotton, oaks, poplars and cucurbits.",
+      "description": "rosids outside the other named clades in this branch.",
       "ncbi_include": [
         71275
       ],
       "ncbi_exclude": [
+        3502,
+        3646,
         3700,
         3745,
-        3803
+        3803,
+        41937,
+        41938,
+        41944,
+        71239
       ]
     },
     "nightshades": {
@@ -898,22 +1184,51 @@
       ],
       "ncbi_exclude": []
     },
+    "lamiales": {
+      "branch": "asterids",
+      "label": "Mints, olives & relatives",
+      "description": "Includes Lamiales.",
+      "ncbi_include": [
+        4143
+      ],
+      "ncbi_exclude": []
+    },
+    "ericales": {
+      "branch": "asterids",
+      "label": "Heaths, tea & relatives",
+      "description": "Includes Ericales.",
+      "ncbi_include": [
+        41945
+      ],
+      "ncbi_exclude": []
+    },
     "other-asterids": {
       "branch": "asterids",
       "label": "Other asterids",
-      "description": "Includes coffee, olive, mint, carrot, blueberry and relatives.",
+      "description": "asterids outside the other named clades in this branch.",
       "ncbi_include": [
         71274
       ],
       "ncbi_exclude": [
         4070,
-        4210
+        4143,
+        4210,
+        41945
       ]
+    },
+    "caryophyllales": {
+      "branch": "eudicots",
+      "label": "Beets, cacti & relatives",
+      "description": "Includes Caryophyllales.",
+      "ncbi_include": [
+        3524
+      ],
+      "ncbi_exclude": []
     },
     "other-eudicots": {
       "branch": "eudicots",
       "label": "Other eudicots",
-      "description": "Includes poppies, columbines, the beet family and lotus.",
+      "description": "Ranunculales, eudicotyledons, Proteales, Buxales, Trochodendrales outside the other named clades in this branch.",
       "ncbi_include": [
         41768,
         71240,
@@ -922,6 +1237,7 @@
         400839
       ],
       "ncbi_exclude": [
+        3524,
         71274,
         71275
       ]
@@ -942,23 +1258,67 @@
         400839
       ]
     },
+    "saccharomycetes": {
+      "branch": "budding-yeast-lineages",
+      "label": "Baker’s yeast & relatives",
+      "description": "Includes Saccharomyces, Kluyveromyces and Hanseniaspora.",
+      "ncbi_include": [
+        4891
+      ],
+      "ncbi_exclude": []
+    },
+    "serinales": {
+      "branch": "budding-yeast-lineages",
+      "label": "Candida & relatives",
+      "description": "Serinales, including Candida albicans. Some other species historically called Candida belong to other clades.",
+      "ncbi_include": [
+        2916678
+      ],
+      "ncbi_exclude": []
+    },
+    "pichia": {
+      "branch": "budding-yeast-lineages",
+      "label": "Pichia & relatives",
+      "description": "Pichiomycetes outside the Candida group. Includes Pichia, Komagataella and Brettanomyces.",
+      "ncbi_include": [
+        3239874
+      ],
+      "ncbi_exclude": [
+        2916678
+      ]
+    },
     "budding-yeasts": {
-      "branch": "ascomycetes",
-      "label": "Budding yeasts",
-      "description": "Budding yeasts used in cell biology, food and fermentation.",
+      "branch": "budding-yeast-lineages",
+      "label": "Other budding yeasts",
+      "description": "Includes Yarrowia and Lipomyces outside the named budding yeast clades.",
       "ncbi_include": [
         147537
+      ],
+      "ncbi_exclude": [
+        4891,
+        2916678,
+        3239874
+      ]
+    },
+    "hypocreales": {
+      "branch": "ascomycetes",
+      "label": "Fusarium & relatives",
+      "description": "Includes Hypocreales.",
+      "ncbi_include": [
+        5125
       ],
       "ncbi_exclude": []
     },
     "sordariomycetes": {
       "branch": "ascomycetes",
-      "label": "Sordariomycetes",
-      "description": "Filamentous fungi including bread molds and many crop-associated fungi.",
+      "label": "Other Sordariomycetes",
+      "description": "Sordariomycetes outside the other named clades in this branch.",
       "ncbi_include": [
         147550
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        5125
+      ]
     },
     "eurotiomycetes": {
       "branch": "ascomycetes",
@@ -992,14 +1352,25 @@
         147550
       ]
     },
+    "agaricales": {
+      "branch": "basidiomycetes",
+      "label": "Agarics & relatives",
+      "description": "Includes Agaricales.",
+      "ncbi_include": [
+        5338
+      ],
+      "ncbi_exclude": []
+    },
     "agaricomycotina": {
       "branch": "basidiomycetes",
-      "label": "Agaricomycotina",
-      "description": "Many mushrooms, wood-decay fungi and related yeasts.",
+      "label": "Other Agaricomycotina",
+      "description": "Agaricomycotina outside the other named clades in this branch.",
       "ncbi_include": [
         5302
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        5338
+      ]
     },
     "other-basidiomycetes": {
       "branch": "basidiomycetes",
@@ -1024,14 +1395,35 @@
         5204
       ]
     },
+    "oomycetes": {
+      "branch": "other-eukaryotes",
+      "label": "Water molds",
+      "description": "Includes Oomycota.",
+      "ncbi_include": [
+        4762
+      ],
+      "ncbi_exclude": []
+    },
+    "diatoms": {
+      "branch": "other-eukaryotes",
+      "label": "Diatoms",
+      "description": "Includes Bacillariophyta.",
+      "ncbi_include": [
+        2836
+      ],
+      "ncbi_exclude": []
+    },
     "stramenopiles": {
       "branch": "other-eukaryotes",
-      "label": "Stramenopiles",
-      "description": "Diatoms, brown seaweeds and oomycetes.",
+      "label": "Other stramenopiles",
+      "description": "Stramenopiles outside the other named clades in this branch.",
       "ncbi_include": [
         33634
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        2836,
+        4762
+      ]
     },
     "alveolates": {
       "branch": "other-eukaryotes",
@@ -1051,14 +1443,24 @@
       ],
       "ncbi_exclude": []
     },
+    "red-algae": {
+      "branch": "other-eukaryotes",
+      "label": "Red algae",
+      "description": "Includes Rhodophyta.",
+      "ncbi_include": [
+        2763
+      ],
+      "ncbi_exclude": []
+    },
     "other-eukaryotes": {
       "branch": "other-eukaryotes",
       "label": "Other eukaryotes",
-      "description": "Red algae, amoebozoans, rhizarians and other eukaryotic lineages.",
+      "description": "Eukaryota outside the other named clades in this branch.",
       "ncbi_include": [
         2759
       ],
       "ncbi_exclude": [
+        2763,
         4751,
         33090,
         33208,
@@ -1076,15 +1478,45 @@
       ],
       "ncbi_exclude": []
     },
+    "rhodobacterales": {
+      "branch": "alphaproteobacteria",
+      "label": "Rhodobacterales",
+      "description": "Includes Rhodobacterales.",
+      "ncbi_include": [
+        204455
+      ],
+      "ncbi_exclude": []
+    },
+    "sphingomonadales": {
+      "branch": "alphaproteobacteria",
+      "label": "Sphingomonadales",
+      "description": "Includes Sphingomonadales.",
+      "ncbi_include": [
+        204457
+      ],
+      "ncbi_exclude": []
+    },
+    "acetobacterales": {
+      "branch": "alphaproteobacteria",
+      "label": "Acetobacterales",
+      "description": "Includes Acetobacterales.",
+      "ncbi_include": [
+        3120395
+      ],
+      "ncbi_exclude": []
+    },
     "other-alpha": {
       "branch": "alphaproteobacteria",
       "label": "Other Alphaproteobacteria",
-      "description": "Includes photosynthetic bacteria, vinegar bacteria and insect symbionts.",
+      "description": "Alphaproteobacteria outside the other named clades in this branch.",
       "ncbi_include": [
         28211
       ],
       "ncbi_exclude": [
-        356
+        356,
+        204455,
+        204457,
+        3120395
       ]
     },
     "enterobacterales": {
@@ -1123,30 +1555,80 @@
       ],
       "ncbi_exclude": []
     },
+    "oceanospirillales": {
+      "branch": "gammaproteobacteria",
+      "label": "Oceanospirillales",
+      "description": "Includes Oceanospirillales.",
+      "ncbi_include": [
+        135619
+      ],
+      "ncbi_exclude": []
+    },
+    "lysobacterales": {
+      "branch": "gammaproteobacteria",
+      "label": "Lysobacterales",
+      "description": "Includes Lysobacterales.",
+      "ncbi_include": [
+        135614
+      ],
+      "ncbi_exclude": []
+    },
+    "moraxellales": {
+      "branch": "gammaproteobacteria",
+      "label": "Moraxellales",
+      "description": "Includes Moraxellales.",
+      "ncbi_include": [
+        2887326
+      ],
+      "ncbi_exclude": []
+    },
     "other-gamma": {
       "branch": "gammaproteobacteria",
       "label": "Other Gammaproteobacteria",
-      "description": "Includes leaf-associated bacteria, animal associates and marine microbes.",
+      "description": "Gammaproteobacteria outside the other named clades in this branch.",
       "ncbi_include": [
         1236
       ],
       "ncbi_exclude": [
         72274,
         91347,
+        135614,
+        135619,
         135622,
-        135623
+        135623,
+        2887326
       ]
+    },
+    "burkholderiales": {
+      "branch": "proteobacteria",
+      "label": "Burkholderiales",
+      "description": "Includes Burkholderiales.",
+      "ncbi_include": [
+        80840
+      ],
+      "ncbi_exclude": []
+    },
+    "neisseriales": {
+      "branch": "proteobacteria",
+      "label": "Neisseriales",
+      "description": "Includes Neisseriales.",
+      "ncbi_include": [
+        206351
+      ],
+      "ncbi_exclude": []
     },
     "other-proteobacteria": {
       "branch": "proteobacteria",
       "label": "Other Proteobacteria",
-      "description": "Includes Betaproteobacteria and smaller related classes.",
+      "description": "Pseudomonadota outside the other named clades in this branch.",
       "ncbi_include": [
         1224
       ],
       "ncbi_exclude": [
         1236,
-        28211
+        28211,
+        80840,
+        206351
       ]
     },
     "micrococcales": {
@@ -1176,27 +1658,108 @@
       ],
       "ncbi_exclude": []
     },
+    "propionibacteriales": {
+      "branch": "actinobacteria",
+      "label": "Propionibacteriales",
+      "description": "Includes Propionibacteriales.",
+      "ncbi_include": [
+        85009
+      ],
+      "ncbi_exclude": []
+    },
+    "pseudonocardiales": {
+      "branch": "actinobacteria",
+      "label": "Pseudonocardiales",
+      "description": "Includes Pseudonocardiales.",
+      "ncbi_include": [
+        85010
+      ],
+      "ncbi_exclude": []
+    },
+    "streptosporangiales": {
+      "branch": "actinobacteria",
+      "label": "Streptosporangiales",
+      "description": "Includes Streptosporangiales.",
+      "ncbi_include": [
+        85012
+      ],
+      "ncbi_exclude": []
+    },
+    "micromonosporales": {
+      "branch": "actinobacteria",
+      "label": "Micromonosporales",
+      "description": "Includes Micromonosporales.",
+      "ncbi_include": [
+        85008
+      ],
+      "ncbi_exclude": []
+    },
+    "bifidobacteriales": {
+      "branch": "actinobacteria",
+      "label": "Bifidobacteriales",
+      "description": "Includes Bifidobacteriales.",
+      "ncbi_include": [
+        85004
+      ],
+      "ncbi_exclude": []
+    },
     "other-actinobacteria": {
       "branch": "actinobacteria",
       "label": "Other Actinomycetota",
-      "description": "Includes gut bifidobacteria, skin bacteria and microbes of fermented foods.",
+      "description": "Actinomycetota outside the other named clades in this branch.",
       "ncbi_include": [
         201174
       ],
       "ncbi_exclude": [
+        85004,
         85006,
         85007,
-        85011
+        85008,
+        85009,
+        85010,
+        85011,
+        85012
       ]
+    },
+    "bacillaceae": {
+      "branch": "firmicutes",
+      "label": "Bacillaceae",
+      "description": "Includes Bacillaceae.",
+      "ncbi_include": [
+        186817
+      ],
+      "ncbi_exclude": []
+    },
+    "paenibacillaceae": {
+      "branch": "firmicutes",
+      "label": "Paenibacillaceae",
+      "description": "Includes Paenibacillaceae.",
+      "ncbi_include": [
+        186822
+      ],
+      "ncbi_exclude": []
+    },
+    "staphylococcaceae": {
+      "branch": "firmicutes",
+      "label": "Staphylococcaceae",
+      "description": "Includes Staphylococcaceae.",
+      "ncbi_include": [
+        90964
+      ],
+      "ncbi_exclude": []
     },
     "caryophanales": {
       "branch": "firmicutes",
-      "label": "Caryophanales",
-      "description": "Includes Bacillus, staphylococci and their relatives.",
+      "label": "Other Caryophanales",
+      "description": "Caryophanales outside the other named clades in this branch.",
       "ncbi_include": [
         1385
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        90964,
+        186817,
+        186822
+      ]
     },
     "lactic-acid-bacteria": {
       "branch": "firmicutes",
@@ -1247,16 +1810,36 @@
       ],
       "ncbi_exclude": []
     },
+    "cytophagia": {
+      "branch": "bacteroidota",
+      "label": "Cytophagia",
+      "description": "Includes Cytophagia.",
+      "ncbi_include": [
+        768503
+      ],
+      "ncbi_exclude": []
+    },
+    "sphingobacteriia": {
+      "branch": "bacteroidota",
+      "label": "Sphingobacteriia",
+      "description": "Includes Sphingobacteriia.",
+      "ncbi_include": [
+        117747
+      ],
+      "ncbi_exclude": []
+    },
     "other-bacteroidota": {
       "branch": "bacteroidota",
       "label": "Other Bacteroidota",
-      "description": "Includes soil and freshwater groups such as Cytophagia and Sphingobacteriia.",
+      "description": "Bacteroidota outside the other named clades in this branch.",
       "ncbi_include": [
         976
       ],
       "ncbi_exclude": [
         117743,
-        200643
+        117747,
+        200643,
+        768503
       ]
     },
     "cyanobacteria": {
@@ -1304,10 +1887,37 @@
       ],
       "ncbi_exclude": []
     },
+    "planctomycetota": {
+      "branch": "other-bacteria",
+      "label": "Planctomycetota",
+      "description": "Includes Planctomycetota.",
+      "ncbi_include": [
+        203682
+      ],
+      "ncbi_exclude": []
+    },
+    "deinococcota": {
+      "branch": "other-bacteria",
+      "label": "Deinococcota",
+      "description": "Includes Deinococcota.",
+      "ncbi_include": [
+        1297
+      ],
+      "ncbi_exclude": []
+    },
+    "myxococcota": {
+      "branch": "other-bacteria",
+      "label": "Myxococcota",
+      "description": "Includes Myxococcota.",
+      "ncbi_include": [
+        2818505
+      ],
+      "ncbi_exclude": []
+    },
     "other-bacteria": {
       "branch": "other-bacteria",
       "label": "Other bacteria",
-      "description": "Includes green sulfur bacteria, Deinococcus, myxobacteria and other phyla.",
+      "description": "Bacteria outside the other named clades in this branch.",
       "ncbi_include": [
         2
       ],
@@ -1316,11 +1926,14 @@
         1117,
         1224,
         1239,
+        1297,
         29547,
         200940,
         201174,
+        203682,
         203691,
-        544448
+        544448,
+        2818505
       ]
     },
     "halobacteria": {
@@ -1332,530 +1945,160 @@
       ],
       "ncbi_exclude": []
     },
+    "methanomicrobia": {
+      "branch": "archaea",
+      "label": "Methanomicrobia",
+      "description": "Includes Methanomicrobia.",
+      "ncbi_include": [
+        224756
+      ],
+      "ncbi_exclude": []
+    },
     "other-methanobacteriota": {
       "branch": "archaea",
       "label": "Other Methanobacteriota",
-      "description": "Includes methane producers and heat-loving archaea.",
+      "description": "Methanobacteriota outside the other named clades in this branch.",
       "ncbi_include": [
         28890
       ],
       "ncbi_exclude": [
-        183963
+        183963,
+        224756
       ]
+    },
+    "thermoproteota": {
+      "branch": "archaea",
+      "label": "Thermoproteota",
+      "description": "Includes Thermoproteota.",
+      "ncbi_include": [
+        28889
+      ],
+      "ncbi_exclude": []
     },
     "other-archaea": {
       "branch": "archaea",
       "label": "Other archaea",
-      "description": "Includes marine ammonia oxidizers, hot-spring archaea and symbionts.",
+      "description": "Archaea outside the other named clades in this branch.",
       "ncbi_include": [
         2157
       ],
       "ncbi_exclude": [
+        28889,
         28890
       ]
     },
+    "viral-tailed": {
+      "branch": "dna-viruses",
+      "label": "Tailed phages",
+      "description": "Includes Uroviricota.",
+      "ncbi_include": [
+        2731618
+      ],
+      "ncbi_exclude": []
+    },
+    "viral-cress": {
+      "branch": "dna-viruses",
+      "label": "CRESS DNA viruses",
+      "description": "Includes Cressdnaviricota.",
+      "ncbi_include": [
+        2732416
+      ],
+      "ncbi_exclude": []
+    },
     "viral-dna": {
-      "branch": "viruses",
-      "label": "DNA viruses",
-      "description": "Viral references with DNA genomes. Membership is assigned explicitly.",
-      "ncbi_include": [],
+      "branch": "dna-viruses",
+      "label": "Other DNA viruses",
+      "description": "Includes Duplodnaviria, Floreoviria, Varidnaviria, Adnaviria outside the separately named clades.",
+      "ncbi_include": [
+        2731341,
+        2731342,
+        2732004,
+        2840022
+      ],
+      "ncbi_exclude": [
+        2731618,
+        2732416
+      ]
+    },
+    "viral-negarnaviricota": {
+      "branch": "rna-viruses",
+      "label": "Negative-strand RNA viruses",
+      "description": "Includes Negarnaviricota.",
+      "ncbi_include": [
+        2497569
+      ],
+      "ncbi_exclude": []
+    },
+    "viral-lenarviricota": {
+      "branch": "rna-viruses",
+      "label": "Lenarviricota",
+      "description": "Includes Lenarviricota.",
+      "ncbi_include": [
+        2732407
+      ],
+      "ncbi_exclude": []
+    },
+    "viral-pisuviricota": {
+      "branch": "rna-viruses",
+      "label": "Pisuviricota",
+      "description": "Includes Pisuviricota.",
+      "ncbi_include": [
+        2732408
+      ],
+      "ncbi_exclude": []
+    },
+    "viral-kitrinoviricota": {
+      "branch": "rna-viruses",
+      "label": "Kitrinoviricota",
+      "description": "Includes Kitrinoviricota.",
+      "ncbi_include": [
+        2732406
+      ],
+      "ncbi_exclude": []
+    },
+    "viral-pararnavirae": {
+      "branch": "rna-viruses",
+      "label": "Reverse-transcribing viruses",
+      "description": "Includes Pararnavirae.",
+      "ncbi_include": [
+        2732397
+      ],
       "ncbi_exclude": []
     },
     "viral-rna": {
+      "branch": "rna-viruses",
+      "label": "Other RNA viruses",
+      "description": "Includes Riboviria, Ribozyviria outside the separately named clades.",
+      "ncbi_include": [
+        2559587,
+        2842242
+      ],
+      "ncbi_exclude": [
+        2497569,
+        2732397,
+        2732406,
+        2732407,
+        2732408
+      ]
+    },
+    "viral-other": {
       "branch": "viruses",
-      "label": "RNA viruses",
-      "description": "Viral references with RNA genomes. Membership is assigned explicitly.",
-      "ncbi_include": [],
-      "ncbi_exclude": []
-    }
-  },
-  "collections": {
-    "primates-rodents": {
-      "label": "Primates, rodents & relatives",
-      "clades": [
-        "primates",
-        "glires",
-        "tree-shrews-colugos"
-      ]
-    },
-    "ungulates-cetaceans": {
-      "label": "Hoofed mammals & whales",
-      "clades": [
-        "ungulates-cetaceans"
-      ]
-    },
-    "carnivora": {
-      "label": "Carnivorans",
-      "clades": [
-        "carnivora"
-      ]
-    },
-    "bats": {
-      "label": "Bats",
-      "clades": [
-        "bats"
-      ]
-    },
-    "other-mammals": {
-      "label": "Other mammals",
-      "clades": [
-        "other-mammals"
-      ]
-    },
-    "fowl": {
-      "label": "Landfowl & waterfowl",
-      "clades": [
-        "fowl"
-      ]
-    },
-    "perching-birds": {
-      "label": "Perching birds",
-      "clades": [
-        "perching-birds"
-      ]
-    },
-    "other-birds": {
-      "label": "Other birds",
-      "clades": [
-        "other-birds"
-      ]
-    },
-    "otomorpha": {
-      "label": "Carp, catfish, herring & relatives",
-      "clades": [
-        "otomorpha"
-      ]
-    },
-    "percomorphs": {
-      "label": "Percomorph fish",
-      "clades": [
-        "percomorphs"
-      ]
-    },
-    "salmon-relatives": {
-      "label": "Salmon, trout, pike & relatives",
-      "clades": [
-        "salmon-relatives"
-      ]
-    },
-    "other-ray-finned": {
-      "label": "Other ray-finned fish",
-      "clades": [
-        "other-ray-finned"
-      ]
-    },
-    "reptiles": {
-      "label": "Non-avian reptiles",
-      "clades": [
-        "reptiles"
-      ]
-    },
-    "amphibians": {
-      "label": "Amphibians",
-      "clades": [
-        "amphibians"
-      ]
-    },
-    "other-fishes": {
-      "label": "Other fish",
-      "clades": [
-        "other-fishes"
-      ]
-    },
-    "lepidoptera": {
-      "label": "Butterflies & moths",
-      "clades": [
-        "lepidoptera"
-      ]
-    },
-    "diptera": {
-      "label": "Flies & mosquitoes",
-      "clades": [
-        "diptera"
-      ]
-    },
-    "hymenoptera": {
-      "label": "Bees, wasps & ants",
-      "clades": [
-        "hymenoptera"
-      ]
-    },
-    "coleoptera": {
-      "label": "Beetles",
-      "clades": [
-        "coleoptera"
-      ]
-    },
-    "hemiptera": {
-      "label": "True bugs & relatives",
-      "clades": [
-        "hemiptera"
-      ]
-    },
-    "other-hexapods": {
-      "label": "Other hexapods",
-      "clades": [
-        "other-hexapods"
-      ]
-    },
-    "crustaceans": {
-      "label": "Crustaceans",
-      "clades": [
-        "crustaceans"
-      ]
-    },
-    "other-arthropods": {
-      "label": "Other arthropods",
-      "clades": [
-        "other-arthropods"
-      ]
-    },
-    "mollusks": {
-      "label": "Mollusks",
-      "clades": [
-        "mollusks"
-      ]
-    },
-    "nematodes": {
-      "label": "Roundworms",
-      "clades": [
-        "nematodes"
-      ]
-    },
-    "flatworms": {
-      "label": "Flatworms",
-      "clades": [
-        "flatworms"
-      ]
-    },
-    "cnidarians": {
-      "label": "Cnidarians",
-      "clades": [
-        "cnidarians"
-      ]
-    },
-    "other-invertebrates": {
-      "label": "Other invertebrates",
-      "clades": [
-        "other-invertebrates"
-      ]
-    },
-    "grasses": {
-      "label": "Monocots / Grasses",
-      "clades": [
-        "grasses"
-      ]
-    },
-    "other-monocots": {
-      "label": "Other monocots",
-      "clades": [
-        "other-monocots"
-      ]
-    },
-    "legumes": {
-      "label": "Rosids / Legumes",
-      "clades": [
-        "legumes"
-      ]
-    },
-    "mustards": {
-      "label": "Rosids / Mustard family",
-      "clades": [
-        "mustards"
-      ]
-    },
-    "roses": {
-      "label": "Rosids / Rose family",
-      "clades": [
-        "roses"
-      ]
-    },
-    "other-rosids": {
-      "label": "Other rosids",
-      "clades": [
-        "other-rosids"
-      ]
-    },
-    "nightshades": {
-      "label": "Asterids / Nightshades",
-      "clades": [
-        "nightshades"
-      ]
-    },
-    "daisies": {
-      "label": "Asterids / Daisy family",
-      "clades": [
-        "daisies"
-      ]
-    },
-    "other-asterids": {
-      "label": "Other asterids",
-      "clades": [
-        "other-asterids"
-      ]
-    },
-    "remaining-flowering-plants": {
-      "label": "Other flowering plant lineages",
-      "clades": [
-        "other-eudicots",
-        "other-angiosperms"
-      ]
-    },
-    "non-flowering-land-plants": {
-      "label": "Non-flowering land plants",
-      "clades": [
-        "bryophytes",
-        "ferns-lycophytes",
-        "gymnosperms"
-      ]
-    },
-    "green-algae": {
-      "label": "Green algae",
-      "clades": [
-        "green-algae"
-      ]
-    },
-    "budding-yeasts": {
-      "label": "Ascomycetes / Budding yeasts",
-      "clades": [
-        "budding-yeasts"
-      ]
-    },
-    "sordariomycetes": {
-      "label": "Ascomycetes / Sordariomycetes",
-      "clades": [
-        "sordariomycetes"
-      ]
-    },
-    "eurotiomycetes": {
-      "label": "Ascomycetes / Eurotiomycetes",
-      "clades": [
-        "eurotiomycetes"
-      ]
-    },
-    "dothideomycetes": {
-      "label": "Ascomycetes / Dothideomycetes",
-      "clades": [
-        "dothideomycetes"
-      ]
-    },
-    "other-ascomycetes": {
-      "label": "Other ascomycetes",
-      "clades": [
-        "other-ascomycetes"
-      ]
-    },
-    "agaricomycotina": {
-      "label": "Basidiomycetes / Agaricomycotina",
-      "clades": [
-        "agaricomycotina"
-      ]
-    },
-    "other-basidiomycetes": {
-      "label": "Other basidiomycetes",
-      "clades": [
-        "other-basidiomycetes"
-      ]
-    },
-    "other-fungi": {
-      "label": "Other fungi",
-      "clades": [
-        "other-fungi"
-      ]
-    },
-    "stramenopiles": {
-      "label": "Stramenopiles",
-      "clades": [
-        "stramenopiles"
-      ]
-    },
-    "alveolates": {
-      "label": "Alveolates",
-      "clades": [
-        "alveolates"
-      ]
-    },
-    "discoba": {
-      "label": "Discoba",
-      "clades": [
-        "discoba"
-      ]
-    },
-    "other-eukaryotes": {
-      "label": "Other eukaryotes",
-      "clades": [
-        "other-eukaryotes"
-      ]
-    },
-    "hyphomicrobiales": {
-      "label": "Alpha / Hyphomicrobiales",
-      "clades": [
-        "hyphomicrobiales"
-      ]
-    },
-    "other-alpha": {
-      "label": "Other Alphaproteobacteria",
-      "clades": [
-        "other-alpha"
-      ]
-    },
-    "enterobacterales": {
-      "label": "Gamma / Enterobacterales",
-      "clades": [
-        "enterobacterales"
-      ]
-    },
-    "pseudomonadales": {
-      "label": "Gamma / Pseudomonadales",
-      "clades": [
-        "pseudomonadales"
-      ]
-    },
-    "vibrionales": {
-      "label": "Gamma / Vibrionales",
-      "clades": [
-        "vibrionales"
-      ]
-    },
-    "alteromonadales": {
-      "label": "Gamma / Alteromonadales",
-      "clades": [
-        "alteromonadales"
-      ]
-    },
-    "other-gamma": {
-      "label": "Other Gammaproteobacteria",
-      "clades": [
-        "other-gamma"
-      ]
-    },
-    "other-proteobacteria": {
-      "label": "Other Proteobacteria",
-      "clades": [
-        "other-proteobacteria"
-      ]
-    },
-    "micrococcales": {
-      "label": "Micrococcales",
-      "clades": [
-        "micrococcales"
-      ]
-    },
-    "kitasatosporales": {
-      "label": "Kitasatosporales",
-      "clades": [
-        "kitasatosporales"
-      ]
-    },
-    "mycobacteriales": {
-      "label": "Mycobacteriales",
-      "clades": [
-        "mycobacteriales"
-      ]
-    },
-    "other-actinobacteria": {
-      "label": "Other Actinomycetota",
-      "clades": [
-        "other-actinobacteria"
-      ]
-    },
-    "caryophanales": {
-      "label": "Caryophanales",
-      "clades": [
-        "caryophanales"
-      ]
-    },
-    "lactic-acid-bacteria": {
-      "label": "Lactobacillales",
-      "clades": [
-        "lactic-acid-bacteria"
-      ]
-    },
-    "clostridia": {
-      "label": "Clostridia",
-      "clades": [
-        "clostridia"
-      ]
-    },
-    "other-firmicutes": {
-      "label": "Other Bacillota",
-      "clades": [
-        "other-firmicutes"
-      ]
-    },
-    "flavobacteriia": {
-      "label": "Flavobacteriia",
-      "clades": [
-        "flavobacteriia"
-      ]
-    },
-    "bacteroidia": {
-      "label": "Bacteroidia",
-      "clades": [
-        "bacteroidia"
-      ]
-    },
-    "other-bacteroidota": {
-      "label": "Other Bacteroidota",
-      "clades": [
-        "other-bacteroidota"
-      ]
-    },
-    "cyanobacteria": {
-      "label": "Cyanobacteria",
-      "clades": [
-        "cyanobacteria"
-      ]
-    },
-    "thermodesulfobacteriota": {
-      "label": "Thermodesulfobacteriota",
-      "clades": [
-        "thermodesulfobacteriota"
-      ]
-    },
-    "mycoplasmas": {
-      "label": "Mycoplasmatota",
-      "clades": [
-        "mycoplasmas"
-      ]
-    },
-    "campylobacterota": {
-      "label": "Campylobacterota",
-      "clades": [
-        "campylobacterota"
-      ]
-    },
-    "spirochetes": {
-      "label": "Spirochetes",
-      "clades": [
-        "spirochetes"
-      ]
-    },
-    "other-bacteria": {
-      "label": "Other bacteria",
-      "clades": [
-        "other-bacteria"
-      ]
-    },
-    "halobacteria": {
-      "label": "Halobacteria",
-      "clades": [
-        "halobacteria"
-      ]
-    },
-    "other-methanobacteriota": {
-      "label": "Other Methanobacteriota",
-      "clades": [
-        "other-methanobacteriota"
-      ]
-    },
-    "other-archaea": {
-      "label": "Other archaea",
-      "clades": [
-        "other-archaea"
+      "label": "Other viruses",
+      "description": "Viruses outside the listed realms. Includes some DNA viruses and satellite viruses.",
+      "ncbi_include": [
+        10239
+      ],
+      "ncbi_exclude": [
+        2559587,
+        2731341,
+        2731342,
+        2732004,
+        2840022,
+        2842242
       ]
     }
   },
+  "collections": {},
   "ncbi_taxa": {
     "2": "Bacteria",
     "356": "Hyphomicrobiales",
@@ -1864,67 +2107,108 @@
     "1224": "Pseudomonadota",
     "1236": "Gammaproteobacteria",
     "1239": "Bacillota",
+    "1297": "Deinococcota",
     "1385": "Caryophanales",
     "2157": "Archaea",
     "2759": "Eukaryota",
+    "2763": "Rhodophyta",
+    "2836": "Bacillariophyta",
     "3193": "Embryophyta",
     "3398": "Magnoliopsida",
+    "3502": "Fagales",
+    "3524": "Caryophyllales",
+    "3646": "Malpighiales",
     "3700": "Brassicaceae",
     "3745": "Rosaceae",
     "3803": "Fabaceae",
     "4070": "Solanaceae",
+    "4143": "Lamiales",
     "4210": "Asteraceae",
     "4447": "Liliopsida",
     "4479": "Poaceae",
+    "4618": "Zingiberales",
     "4751": "Fungi",
+    "4762": "Oomycota",
     "4890": "Ascomycota",
+    "4891": "Saccharomycetes",
+    "5125": "Hypocreales",
     "5204": "Basidiomycota",
     "5302": "Agaricomycotina",
+    "5338": "Agaricales",
+    "6040": "Porifera",
     "6073": "Cnidaria",
     "6157": "Platyhelminthes",
     "6231": "Nematoda",
+    "6340": "Annelida",
     "6447": "Mollusca",
+    "6448": "Gastropoda",
+    "6544": "Bivalvia",
     "6656": "Arthropoda",
+    "6854": "Arachnida",
     "6960": "Hexapoda",
     "7041": "Coleoptera",
     "7088": "Lepidoptera",
     "7147": "Diptera",
+    "7157": "Culicidae",
+    "7214": "Drosophilidae",
     "7399": "Hymenoptera",
     "7524": "Hemiptera",
+    "7586": "Echinodermata",
     "7742": "Vertebrata",
     "7898": "Actinopterygii",
     "8292": "Amphibia",
     "8457": "Sauropsida",
     "8782": "Aves",
+    "8906": "Charadriiformes",
     "9126": "Passeriformes",
-    "9392": "Scandentia",
+    "9223": "Psittaciformes",
+    "9263": "Metatheria",
     "9397": "Chiroptera",
     "9443": "Primates",
     "9787": "Perissodactyla",
+    "10239": "Viruses",
     "28211": "Alphaproteobacteria",
+    "28738": "Cyprinodontiformes",
+    "28889": "Thermoproteota",
     "28890": "Methanobacteriota",
     "29547": "Campylobacterota",
-    "30656": "Dermoptera",
     "33090": "Viridiplantae",
     "33208": "Metazoa",
     "33554": "Carnivora",
     "33630": "Alveolata",
     "33634": "Stramenopiles",
+    "37572": "Papilionoidea",
     "40674": "Mammalia",
     "41705": "Protacanthopterygii",
     "41768": "Ranunculales",
+    "41937": "Sapindales",
+    "41938": "Malvales",
+    "41944": "Myrtales",
+    "41945": "Ericales",
     "58023": "Tracheophyta",
     "58024": "Spermatophyta",
+    "71239": "Cucurbitales",
     "71240": "eudicotyledons",
     "71274": "asterids",
     "71275": "rosids",
     "72274": "Pseudomonadales",
+    "73496": "Asparagales",
+    "80840": "Burkholderiales",
+    "85004": "Bifidobacteriales",
     "85006": "Micrococcales",
     "85007": "Mycobacteriales",
+    "85008": "Micromonosporales",
+    "85009": "Propionibacteriales",
+    "85010": "Pseudonocardiales",
     "85011": "Kitasatosporales",
+    "85012": "Streptosporangiales",
+    "90964": "Staphylococcaceae",
     "91347": "Enterobacterales",
     "91561": "Artiodactyla",
     "117743": "Flavobacteriia",
+    "117747": "Sphingobacteriia",
+    "135614": "Lysobacterales",
+    "135619": "Oceanospirillales",
     "135622": "Alteromonadales",
     "135623": "Vibrionales",
     "147537": "Saccharomycotina",
@@ -1934,23 +2218,152 @@
     "183963": "Halobacteria",
     "186634": "Otomorpha",
     "186801": "Clostridia",
+    "186817": "Bacillaceae",
+    "186822": "Paenibacillaceae",
     "186826": "Lactobacillales",
     "197562": "Pancrustacea",
     "200643": "Bacteroidia",
     "200940": "Thermodesulfobacteriota",
     "201174": "Actinomycetota",
+    "203682": "Planctomycetota",
     "203691": "Spirochaetota",
+    "204455": "Rhodobacterales",
+    "204457": "Sphingomonadales",
+    "206351": "Neisseriales",
+    "224756": "Methanomicrobia",
     "232378": "Proteales",
     "280577": "Buxales",
-    "314146": "Euarchontoglires",
     "314147": "Glires",
     "400839": "Trochodendrales",
     "544448": "Mycoplasmatota",
+    "768503": "Cytophagia",
     "1489872": "Percomorphaceae",
+    "1489911": "Cichliformes",
     "1549675": "Galloanserae",
-    "2611352": "Discoba"
+    "2153479": "Formicoidea",
+    "2497569": "Negarnaviricota",
+    "2558200": "Accipitriformes",
+    "2559587": "Riboviria",
+    "2611352": "Discoba",
+    "2731341": "Duplodnaviria",
+    "2731342": "Floreoviria",
+    "2731618": "Uroviricota",
+    "2732004": "Varidnaviria",
+    "2732397": "Pararnavirae",
+    "2732406": "Kitrinoviricota",
+    "2732407": "Lenarviricota",
+    "2732408": "Pisuviricota",
+    "2732416": "Cressdnaviricota",
+    "2818505": "Myxococcota",
+    "2840022": "Adnaviria",
+    "2842242": "Ribozyviria",
+    "2887326": "Moraxellales",
+    "2916678": "Serinales",
+    "3042114": "Anthophila",
+    "3120395": "Acetobacterales",
+    "3239874": "Pichiomycetes"
   },
   "representatives": {
+    "primates": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 9606
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9483
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9544
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9598
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9593
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9601
+      },
+      {
+        "ncbi_taxid": 30611,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 9541,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 60711,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 61853,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 9555,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 37293,
+        "tier": 3
+      }
+    ],
+    "glires": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 10090
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 10116
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9986
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 10141
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 10181
+      },
+      {
+        "ncbi_taxid": 43179,
+        "tier": 1
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 10036
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 79684
+      },
+      {
+        "ncbi_taxid": 226819,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 97212,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 221914,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 73861,
+        "tier": 2
+      }
+    ],
     "ungulates-cetaceans": [
       {
         "tier": 1,
@@ -1961,20 +2374,24 @@
         "ncbi_taxid": 9823
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 9796
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 9940
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9749
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9739
       },
       {
         "tier": 2,
         "ncbi_taxid": 9860
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9749
       },
       {
         "tier": 2,
@@ -1986,11 +2403,15 @@
       },
       {
         "tier": 2,
-        "ncbi_taxid": 9739
+        "ncbi_taxid": 9833
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 9833
+        "ncbi_taxid": 273791,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 27602,
+        "tier": 2
       }
     ],
     "carnivora": [
@@ -2008,11 +2429,11 @@
         "ncbi_taxid": 9685
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 9668
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 9646
       },
       {
@@ -2030,6 +2451,22 @@
       {
         "tier": 2,
         "ncbi_taxid": 9694
+      },
+      {
+        "ncbi_taxid": 9649,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 452597,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 55047,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9678,
+        "tier": 3
       }
     ],
     "bats": [
@@ -2056,6 +2493,80 @@
       {
         "tier": 2,
         "ncbi_taxid": 59472
+      },
+      {
+        "ncbi_taxid": 27634,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 148082,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 186990,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 291302,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 27622,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 258863,
+        "tier": 3
+      }
+    ],
+    "marsupials": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 13616
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9305
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 38626
+      },
+      {
+        "ncbi_taxid": 9267,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9321,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 55310,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 33562,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 191870,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 92651,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9301,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9337,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 29139,
+        "tier": 3
       }
     ],
     "other-mammals": [
@@ -2065,19 +2576,19 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 13616
+        "ncbi_taxid": 37347
       },
       {
-        "tier": 2,
+        "tier": 1,
+        "ncbi_taxid": 482537
+      },
+      {
+        "tier": 1,
         "ncbi_taxid": 9785
       },
       {
         "tier": 2,
-        "ncbi_taxid": 38626
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9305
+        "ncbi_taxid": 110931
       },
       {
         "tier": 2,
@@ -2086,6 +2597,26 @@
       {
         "tier": 2,
         "ncbi_taxid": 9361
+      },
+      {
+        "ncbi_taxid": 387912,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 977878,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 50954,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9391,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 27675,
+        "tier": 3
       }
     ],
     "fowl": [
@@ -2112,12 +2643,40 @@
       {
         "tier": 2,
         "ncbi_taxid": 8869
+      },
+      {
+        "ncbi_taxid": 219594,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9002,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 30410,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8996,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8884,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9054,
+        "tier": 3
       }
     ],
     "perching-birds": [
       {
         "tier": 1,
         "ncbi_taxid": 59729
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 59894
       },
       {
         "tier": 1,
@@ -2133,21 +2692,187 @@
       },
       {
         "tier": 2,
-        "ncbi_taxid": 59894
+        "ncbi_taxid": 48883
       },
       {
+        "ncbi_taxid": 201312,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 39638,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 87175,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 91951,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 296741,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 415028,
+        "tier": 3
+      }
+    ],
+    "parrots": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 13146
+      },
+      {
+        "ncbi_taxid": 2489341,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 151761,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 678569,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 232653,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 309878,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 176057,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 889875,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 176066,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9226,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 51906,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 176039,
+        "tier": 3
+      }
+    ],
+    "hawks": [
+      {
         "tier": 2,
-        "ncbi_taxid": 48883
+        "ncbi_taxid": 52644
+      },
+      {
+        "ncbi_taxid": 8962,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 30397,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8957,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 211598,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 33616,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 202280,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 33610,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 252789,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 43583,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 43455,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 321084,
+        "tier": 3
+      }
+    ],
+    "shorebirds": [
+      {
+        "ncbi_taxid": 198806,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 28689,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1192867,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 75485,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 100859,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 50402,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 35669,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 31919,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 670352,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 108405,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 54971,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 240201,
+        "tier": 3
       }
     ],
     "other-birds": [
       {
         "tier": 1,
         "ncbi_taxid": 8932
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 13146
       },
       {
         "tier": 2,
@@ -2162,8 +2887,36 @@
         "ncbi_taxid": 8801
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 52644
+        "ncbi_taxid": 48674,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 308060,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 194338,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 925459,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2767357,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9244,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 187382,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 188379,
+        "tier": 3
       }
     ],
     "otomorpha": [
@@ -2176,12 +2929,16 @@
         "ncbi_taxid": 7962
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 7998
+        "tier": 1,
+        "ncbi_taxid": 7994
+      },
+      {
+        "ncbi_taxid": 75329,
+        "tier": 1
       },
       {
         "tier": 2,
-        "ncbi_taxid": 7994
+        "ncbi_taxid": 7998
       },
       {
         "tier": 2,
@@ -2194,6 +2951,122 @@
       {
         "tier": 2,
         "ncbi_taxid": 8005
+      },
+      {
+        "ncbi_taxid": 278164,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 698409,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 29144,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 13013,
+        "tier": 3
+      }
+    ],
+    "cichlids": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 8128
+      },
+      {
+        "ncbi_taxid": 63155,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8154,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 163618,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 163623,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8153,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 106582,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 35575,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 32507,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 32509,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 303518,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 304217,
+        "tier": 3
+      }
+    ],
+    "killifish": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 8083
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 8081
+      },
+      {
+        "ncbi_taxid": 48698,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 105023,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 77115,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8078,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 33528,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 208333,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 37003,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 451745,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 52670,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 195821,
+        "tier": 3
       }
     ],
     "percomorphs": [
@@ -2203,15 +3076,23 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 8128
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 69293
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 8083
+        "tier": 1,
+        "ncbi_taxid": 31033
+      },
+      {
+        "ncbi_taxid": 99883,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 8168,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 8187,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -2226,12 +3107,16 @@
         "ncbi_taxid": 52904
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 31033
+        "ncbi_taxid": 435225,
+        "tier": 2
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 8081
+        "ncbi_taxid": 290630,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 8177,
+        "tier": 3
       }
     ],
     "salmon-relatives": [
@@ -2244,20 +3129,44 @@
         "ncbi_taxid": 8022
       },
       {
+        "ncbi_taxid": 8038,
+        "tier": 1
+      },
+      {
         "tier": 2,
         "ncbi_taxid": 8010
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 8032
+        "ncbi_taxid": 59861,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 74940
+        "ncbi_taxid": 446415,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 8036
+        "ncbi_taxid": 443705,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 62062,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 62067,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 75939,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 70285,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 946358,
+        "tier": 3
       }
     ],
     "other-ray-finned": [
@@ -2268,6 +3177,14 @@
       {
         "tier": 1,
         "ncbi_taxid": 7918
+      },
+      {
+        "ncbi_taxid": 7924,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 42645,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -2284,58 +3201,22 @@
       {
         "tier": 2,
         "ncbi_taxid": 55291
-      }
-    ],
-    "reptiles": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 28377
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 8479
+        "ncbi_taxid": 7917,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 8496
+        "ncbi_taxid": 166262,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 176946
+        "ncbi_taxid": 54904,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 8508
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 8469
-      }
-    ],
-    "amphibians": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 8364
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 8296
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 8355
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 8407
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 8319
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 8386
+        "ncbi_taxid": 182223,
+        "tier": 3
       }
     ],
     "other-fishes": [
@@ -2366,6 +3247,176 @@
       {
         "tier": 2,
         "ncbi_taxid": 13397
+      },
+      {
+        "ncbi_taxid": 460155,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 386614,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 263684,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 57982,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 36176,
+        "tier": 3
+      }
+    ],
+    "amphibians": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 8364
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 8296
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 8407
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 8319
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 8386
+      },
+      {
+        "ncbi_taxid": 877584,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 121156,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 238106,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8439,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 8384,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 326986,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 110108,
+        "tier": 3
+      }
+    ],
+    "reptiles": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 28377
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 8479
+      },
+      {
+        "ncbi_taxid": 13735,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 8485,
+        "tier": 1
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 8496
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 176946
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 8508
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 8469
+      },
+      {
+        "ncbi_taxid": 1454266,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 51846,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 36307,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 118214,
+        "tier": 2
+      }
+    ],
+    "butterflies": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 13037
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 34740
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 171605
+      },
+      {
+        "ncbi_taxid": 72248,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 33412,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 189913,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 171585,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 91739,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 191418,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 113334,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 76193,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 116150,
+        "tier": 3
       }
     ],
     "lepidoptera": [
@@ -2374,12 +3425,8 @@
         "ncbi_taxid": 7091
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 13037
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 34740
+        "ncbi_taxid": 29057,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -2387,25 +3434,169 @@
       },
       {
         "tier": 2,
-        "ncbi_taxid": 171605
+        "ncbi_taxid": 7108
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 7108
+        "ncbi_taxid": 129554,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 7141,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 7113,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1477025,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1035111,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 51655,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 7111,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 190335,
+        "tier": 3
       }
     ],
-    "diptera": [
+    "fruit-flies": [
       {
         "tier": 1,
         "ncbi_taxid": 7227
       },
       {
+        "ncbi_taxid": 7217,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7222,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7230,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7234,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7237,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7238,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7240,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7260,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7244,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 125945,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 7225,
+        "tier": 3
+      }
+    ],
+    "mosquitoes": [
+      {
         "tier": 1,
         "ncbi_taxid": 7159
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 7165
+      },
+      {
+        "ncbi_taxid": 7176,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 43151,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 30068,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 124917,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 53552,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 174621,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 325434,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 644619,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2498891,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 53553,
+        "tier": 3
+      }
+    ],
+    "diptera": [
+      {
+        "ncbi_taxid": 7375,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 46217,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1520319,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 46338,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 85759,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 292399,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 114612,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -2413,37 +3604,169 @@
       },
       {
         "tier": 2,
-        "ncbi_taxid": 7245
+        "ncbi_taxid": 343691
+      },
+      {
+        "ncbi_taxid": 59916,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 38358,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 7213,
+        "tier": 3
+      }
+    ],
+    "ants": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 1086592
+      },
+      {
+        "ncbi_taxid": 12957,
+        "tier": 1
       },
       {
         "tier": 2,
-        "ncbi_taxid": 343691
+        "ncbi_taxid": 13686
+      },
+      {
+        "ncbi_taxid": 103372,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 354296,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 104421,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 72781,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 610380,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 307658,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 613905,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 486640,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2015173,
+        "tier": 3
       }
     ],
-    "hymenoptera": [
+    "bees": [
       {
         "tier": 1,
         "ncbi_taxid": 7460
       },
       {
         "tier": 1,
-        "ncbi_taxid": 1086592
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 7425
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 1437190
+      },
+      {
+        "ncbi_taxid": 143995,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 30195
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 13686
+        "ncbi_taxid": 2819439,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 115077,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 337506,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 156304,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 935657,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 561572,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 77578,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 434251,
+        "tier": 3
+      }
+    ],
+    "hymenoptera": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 7425
+      },
+      {
+        "ncbi_taxid": 211228,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 441921,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 684658,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 37344,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 460826,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 29053,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 32391,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 454923,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 362088,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 63436,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 222816,
+        "tier": 3
       }
     ],
     "coleoptera": [
@@ -2456,16 +3779,44 @@
         "ncbi_taxid": 7539
       },
       {
+        "ncbi_taxid": 110193,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 347281,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 76550,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1535469,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1535471,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2307146,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 63950,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 48657,
+        "tier": 1
+      },
+      {
         "tier": 2,
         "ncbi_taxid": 115357
       },
       {
         "tier": 2,
         "ncbi_taxid": 77166
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 7067
       }
     ],
     "hemiptera": [
@@ -2478,20 +3829,44 @@
         "ncbi_taxid": 7038
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 13164
+        "ncbi_taxid": 13249,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 108931
+        "ncbi_taxid": 88556,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 286706
+        "ncbi_taxid": 765876,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 79782
+        "ncbi_taxid": 473130,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 38123,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 490976,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 30082,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2218120,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 981275,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 452413,
+        "tier": 1
       }
     ],
     "other-hexapods": [
@@ -2501,23 +3876,47 @@
       },
       {
         "tier": 1,
+        "ncbi_taxid": 136037
+      },
+      {
+        "tier": 1,
         "ncbi_taxid": 6999
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6973
+        "ncbi_taxid": 121225,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 158441
+        "ncbi_taxid": 328185,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 197161
+        "ncbi_taxid": 438503,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 136037
+        "ncbi_taxid": 1323535,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 209989,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 560890,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 186214,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 50663,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1265314,
+        "tier": 1
       }
     ],
     "crustaceans": [
@@ -2530,23 +3929,47 @@
         "ncbi_taxid": 6689
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6706
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 95602
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 317513
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 35525
+      },
+      {
+        "ncbi_taxid": 136180,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 6687,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1382600,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 319669,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 119070,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 202077,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 541029,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 703213,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 84307,
+        "tier": 1
       }
     ],
-    "other-arthropods": [
+    "arachnids": [
       {
         "tier": 1,
         "ncbi_taxid": 6945
@@ -2556,30 +3979,178 @@
         "ncbi_taxid": 32264
       },
       {
+        "ncbi_taxid": 6954,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 34638,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 242797,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3422453,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2051719,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3422458,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1585564,
+        "tier": 1
+      },
+      {
         "tier": 2,
         "ncbi_taxid": 114398
+      },
+      {
+        "ncbi_taxid": 6943,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 218467,
+        "tier": 3
+      }
+    ],
+    "other-arthropods": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 126957
+      },
+      {
+        "ncbi_taxid": 126938,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 645983,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 863632,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 241680,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 6850
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 126957
+        "ncbi_taxid": 6853,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 424472,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 261975,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2973175,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1176344,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3139642,
+        "tier": 3
       }
     ],
-    "mollusks": [
+    "gastropods": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 6500
+      },
+      {
+        "ncbi_taxid": 225164,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 479452,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 71480,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 120387,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 154624,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 121186,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 157138,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 702836,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1903125,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3246766,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2575433,
+        "tier": 1
+      }
+    ],
+    "bivalves": [
       {
         "tier": 1,
         "ncbi_taxid": 29159
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 37653
+        "ncbi_taxid": 1345016,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6500
+        "ncbi_taxid": 228462,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 427740,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 228497,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 124256,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 228493,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 427742,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -2590,8 +4161,62 @@
         "ncbi_taxid": 6579
       },
       {
+        "ncbi_taxid": 6565,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 6573,
+        "tier": 3
+      }
+    ],
+    "mollusks": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 37653
+      },
+      {
+        "ncbi_taxid": 559536,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 93047,
+        "tier": 1
+      },
+      {
         "tier": 2,
         "ncbi_taxid": 6613
+      },
+      {
+        "ncbi_taxid": 3054875,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 61363,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 296134,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3248877,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1138471,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 256138,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 256131,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 256108,
+        "tier": 3
       }
     ],
     "nematodes": [
@@ -2604,16 +4229,44 @@
         "ncbi_taxid": 54126
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 6238
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6306
+        "ncbi_taxid": 135651,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 51029
+        "ncbi_taxid": 31234,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 6279,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 6282,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 34506,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1611254,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 29172,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 31243,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 990121,
+        "tier": 1
       }
     ],
     "flatworms": [
@@ -2626,16 +4279,44 @@
         "ncbi_taxid": 282301
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6161
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 6183
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6211
+        "ncbi_taxid": 6205,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 6192,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 6198,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 6206,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 85432,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1419460,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1141744,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1684393,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 82857,
+        "tier": 1
       }
     ],
     "cnidarians": [
@@ -2648,386 +4329,294 @@
         "ncbi_taxid": 45351
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 6087
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 45264
+        "ncbi_taxid": 48498,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6145
+        "ncbi_taxid": 564438,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1455033,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1427138,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1979192,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 188446,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 911900,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 650990,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 279110,
+        "tier": 1
       }
     ],
-    "other-invertebrates": [
+    "annelids": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 6412
+      },
+      {
+        "ncbi_taxid": 1002758,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 397552,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 492484,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1045446,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 356940,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 251286,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 307612,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1002778,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 273007,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 357075,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 418384,
+        "tier": 1
+      }
+    ],
+    "echinoderms": [
       {
         "tier": 1,
         "ncbi_taxid": 7668
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 7719
+        "ncbi_taxid": 1320683,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6359
+        "ncbi_taxid": 133434,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1529436,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 72669,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 7604,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 7654,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 46514,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 82378,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 307972,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 869203,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1774088,
+        "tier": 3
+      }
+    ],
+    "sponges": [
+      {
+        "ncbi_taxid": 289389,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 281038,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 400682
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 7739
+        "ncbi_taxid": 313630,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6412
+        "ncbi_taxid": 3132094,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 12959,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3014158,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 68574,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 121492,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 484451,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 196820,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 91661,
+        "tier": 3
       }
     ],
-    "grasses": [
+    "other-invertebrates": [
       {
         "tier": 1,
-        "ncbi_taxid": 4577
+        "ncbi_taxid": 7719
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 4530
+        "ncbi_taxid": 1774208,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4558
+        "ncbi_taxid": 51511,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4565
+        "ncbi_taxid": 10228,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 15368
+        "ncbi_taxid": 37621,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4513
+        "ncbi_taxid": 232323,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4547
+        "ncbi_taxid": 188020,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4556
+        "ncbi_taxid": 3341419,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 62337
+        "ncbi_taxid": 286149,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1545968,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 84282,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 475926,
+        "tier": 1
       }
     ],
-    "other-monocots": [
+    "green-algae": [
       {
         "tier": 1,
-        "ncbi_taxid": 51953
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 4641
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4686
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4615
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 29656
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4679
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 78828
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 29655
-      }
-    ],
-    "legumes": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 3847
+        "ncbi_taxid": 3055
       },
       {
         "tier": 1,
-        "ncbi_taxid": 3885
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3880
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 34305
-      },
-      {
-        "tier": 2,
-        "alias": "Pisum sativum",
-        "ncbi_taxid": 3888
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3827
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3818
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3864
-      }
-    ],
-    "mustards": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 3702
+        "ncbi_taxid": 70448
       },
       {
         "tier": 1,
-        "ncbi_taxid": 3708
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 59689
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 81985
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3712
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3711
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3726
-      }
-    ],
-    "roses": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 3760
+        "ncbi_taxid": 41875
       },
       {
         "tier": 1,
-        "ncbi_taxid": 3750
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 57918
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3755
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 74649
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 23211
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 42229
-      }
-    ],
-    "other-rosids": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 3694
+        "ncbi_taxid": 105231
       },
       {
         "tier": 1,
-        "ncbi_taxid": 3635
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 51240
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 29760
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3512
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3983
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3641
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4024
-      }
-    ],
-    "nightshades": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 4081
+        "ncbi_taxid": 3067
       },
       {
         "tier": 1,
-        "ncbi_taxid": 4097
+        "ncbi_taxid": 3077
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4113
+        "ncbi_taxid": 554065,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4100
+        "ncbi_taxid": 36881,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4072
+        "ncbi_taxid": 3076,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4111
+        "ncbi_taxid": 3046,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 4096
-      }
-    ],
-    "daisies": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 4232
+        "ncbi_taxid": 3144,
+        "tier": 1
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 4236
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4265
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 35608
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 13427
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4222
-      }
-    ],
-    "other-asterids": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 13443
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 4155
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4146
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4039
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 229202
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4151
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4442
-      }
-    ],
-    "other-eudicots": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 3562
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 3467
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 161934
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 63459
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 218851
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 4432
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3617
-      }
-    ],
-    "other-angiosperms": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 210225
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 13333
-      },
-      {
-        "tier": 2,
-        "alias": "Cinnamomum kanehirae",
-        "ncbi_taxid": 337465
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3435
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 13216
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 3414
+        "ncbi_taxid": 3111,
+        "tier": 1
       }
     ],
     "bryophytes": [
@@ -3040,16 +4629,44 @@
         "ncbi_taxid": 3197
       },
       {
+        "ncbi_taxid": 70128,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 37308,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 76341,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 37420,
+        "tier": 1
+      },
+      {
         "tier": 2,
         "ncbi_taxid": 3225
       },
       {
         "tier": 2,
-        "ncbi_taxid": 53036
+        "ncbi_taxid": 41834
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 41834
+        "ncbi_taxid": 53005,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 671105,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 70131,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1055714,
+        "tier": 3
       }
     ],
     "ferns-lycophytes": [
@@ -3060,6 +4677,14 @@
       {
         "tier": 1,
         "ncbi_taxid": 49495
+      },
+      {
+        "ncbi_taxid": 3267,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 73615,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3076,6 +4701,22 @@
       {
         "tier": 2,
         "ncbi_taxid": 99432
+      },
+      {
+        "ncbi_taxid": 32101,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 29588,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2909684,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 148566,
+        "tier": 3
       }
     ],
     "gymnosperms": [
@@ -3086,6 +4727,26 @@
       {
         "tier": 1,
         "ncbi_taxid": 3352
+      },
+      {
+        "ncbi_taxid": 3330,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3357,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3377,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 50177,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 50184,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3102,62 +4763,1361 @@
       {
         "tier": 2,
         "ncbi_taxid": 123604
+      },
+      {
+        "ncbi_taxid": 45372,
+        "tier": 2
       }
     ],
-    "green-algae": [
+    "grasses": [
       {
         "tier": 1,
-        "ncbi_taxid": 3055
+        "ncbi_taxid": 4577
       },
       {
         "tier": 1,
-        "ncbi_taxid": 70448
+        "ncbi_taxid": 4530
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 41875
+        "tier": 1,
+        "ncbi_taxid": 4558
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 105231
+        "tier": 1,
+        "ncbi_taxid": 4565
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 3067
+        "tier": 1,
+        "ncbi_taxid": 15368
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 3077
+        "tier": 1,
+        "ncbi_taxid": 4513
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 498180
+        "tier": 1,
+        "ncbi_taxid": 4556
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 62337
+      },
+      {
+        "ncbi_taxid": 83307,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 38686,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 38727,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4555,
+        "tier": 1
       }
     ],
-    "budding-yeasts": [
+    "zingiberales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4641
+      },
+      {
+        "ncbi_taxid": 4639,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 136217,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 94328,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 97729,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 94327,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4628,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1753981,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 328752,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 101613,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 71610,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2068783,
+        "tier": 3
+      }
+    ],
+    "asparagales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4686
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4679
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 78828
+      },
+      {
+        "ncbi_taxid": 203639,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 906689,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 51239,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1088818,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 386106,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 78697,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 459596,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 78740,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 261423,
+        "tier": 3
+      }
+    ],
+    "other-monocots": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 51953
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4615
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 29656
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 29655
+      },
+      {
+        "ncbi_taxid": 244028,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 42345,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 55571,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 59027,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 241230,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 161112,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 55448,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 46325,
+        "tier": 3
+      }
+    ],
+    "mustards": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3702
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3708
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 59689
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 81985
+      },
+      {
+        "ncbi_taxid": 72664,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 90675,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 50452,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 72658,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 98039,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 13288,
+        "tier": 1
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3726
+      },
+      {
+        "ncbi_taxid": 220483,
+        "tier": 2
+      }
+    ],
+    "legumes": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3847
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3885
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3880
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 34305
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3827
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3818
+      },
+      {
+        "ncbi_taxid": 3848,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 57577,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3917,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3870,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 41257,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3906,
+        "tier": 1
+      }
+    ],
+    "roses": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3760
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3750
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 57918
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 74649
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 23211
+      },
+      {
+        "ncbi_taxid": 57948,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 281872,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 57926,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 57932,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 298643,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 57917,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 148897,
+        "tier": 3
+      }
+    ],
+    "malpighiales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3694
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3983
+      },
+      {
+        "ncbi_taxid": 3988,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 77065,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4006,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 112819,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 73154,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 180498,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3981,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 212925,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 140968,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3986,
+        "tier": 3
+      }
+    ],
+    "malvales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3635
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3641
+      },
+      {
+        "ncbi_taxid": 1170222,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 66656,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 106335,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 335185,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 183277,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 172266,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 210143,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 632760,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 69109,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 65557,
+        "tier": 3
+      }
+    ],
+    "myrtales": [
+      {
+        "ncbi_taxid": 71139,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 34329,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 141186,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 260143,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 22663,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 178133,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 13055,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 33132,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 22666,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1450660,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1053367,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 34308,
+        "tier": 3
+      }
+    ],
+    "fagales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 51240
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3512
+      },
+      {
+        "ncbi_taxid": 32201,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 13451,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 78630,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 139927,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 38942,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 168165,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 109058,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 12990,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 28930,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 29739,
+        "tier": 3
+      }
+    ],
+    "cucurbits": [
+      {
+        "ncbi_taxid": 3659,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3656,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3654,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 51500,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3677,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 102211,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3661,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3673,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 386130,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 386639,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1406255,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 388288,
+        "tier": 3
+      }
+    ],
+    "sapindales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4024
+      },
+      {
+        "ncbi_taxid": 85681,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 37690,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2711,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 57655,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 29780,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 55513,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2768810,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 357931,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2743281,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 171929,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 68554,
+        "tier": 3
+      }
+    ],
+    "other-rosids": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 29760
+      },
+      {
+        "ncbi_taxid": 458696,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 326968,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 172644,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 43233,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 4031,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 3649,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 981085,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3501,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3483,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 337392,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 123417,
+        "tier": 3
+      }
+    ],
+    "nightshades": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4081
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4097
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4113
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4072
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4111
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4096
+      },
+      {
+        "ncbi_taxid": 49451,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4091,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4098,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 376710,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 62890,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 300354,
+        "tier": 2
+      }
+    ],
+    "daisies": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4232
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4236
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4265
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 35608
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 13427
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 4222
+      },
+      {
+        "ncbi_taxid": 261786,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 980011,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 72917,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 133233,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 143172,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 436207,
+        "tier": 3
+      }
+    ],
+    "lamiales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4155
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4146
+      },
+      {
+        "ncbi_taxid": 101992,
+        "tier": 1
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 4151
+      },
+      {
+        "ncbi_taxid": 34256,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 53168,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 48773,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 49212,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4182,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 49984,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 175694,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 194200,
+        "tier": 3
+      }
+    ],
+    "ericales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 229202
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4442
+      },
+      {
+        "ncbi_taxid": 3625,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1358725,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 253017,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2890055,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 13385,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 423282,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 191066,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 643570,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 73102,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 175037,
+        "tier": 3
+      }
+    ],
+    "other-asterids": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 13443
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 4039
+      },
+      {
+        "ncbi_taxid": 35883,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4058,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 48545,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 53205,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 39326,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 4045,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 48026,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 136204,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 172057,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4123,
+        "tier": 3
+      }
+    ],
+    "caryophyllales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3562
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 161934
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 63459
+      },
+      {
+        "ncbi_taxid": 37657,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 28502,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 996330,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 882375,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 39875,
+        "tier": 1
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3617
+      },
+      {
+        "ncbi_taxid": 39848,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 254029,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 122298,
+        "tier": 3
+      }
+    ],
+    "other-eudicots": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3467
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 218851
+      },
+      {
+        "ncbi_taxid": 1718259,
+        "tier": 1
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 4432
+      },
+      {
+        "ncbi_taxid": 248839,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 140101,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 453089,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 155132,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 261450,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1136207,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 60698,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3469,
+        "tier": 3
+      }
+    ],
+    "other-angiosperms": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 210225
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 13333
+      },
+      {
+        "tier": 1,
+        "alias": "Cinnamomum kanehirae",
+        "ncbi_taxid": 337465
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3435
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 13216
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 3414
+      },
+      {
+        "ncbi_taxid": 3426,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 13429,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 4424,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 38861,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3420,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 171875,
+        "tier": 3
+      }
+    ],
+    "saccharomycetes": [
       {
         "tier": 1,
         "ncbi_taxid": 4932
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 460519
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 1080349
       },
       {
         "tier": 2,
         "ncbi_taxid": 28985
       },
       {
-        "tier": 2,
+        "ncbi_taxid": 1888986,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 54195,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4927,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4903,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 27288,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 45285,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4955,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1071379,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 588726,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 432096,
+        "tier": 3
+      }
+    ],
+    "serinales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 5476
+      },
+      {
+        "ncbi_taxid": 4924,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 45609,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 717740,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 27322,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 340170,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 46583,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2315449,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 36914,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4929,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4920,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 45354,
+        "tier": 3
+      }
+    ],
+    "pichia": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 460519
+      },
+      {
+        "ncbi_taxid": 4909,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4922,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 130810,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 4918,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 13370,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 317047,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 43982,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 5477,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1936035,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1046750,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 324739,
+        "tier": 3
+      }
+    ],
+    "budding-yeasts": [
+      {
+        "tier": 1,
         "ncbi_taxid": 4952
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 5476
+        "ncbi_taxid": 29829,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 45786,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 51930,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 45607,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 796027,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 44093,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1173061,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2606893,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 27313,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1337062,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1125753,
+        "tier": 3
+      }
+    ],
+    "hypocreales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 51453
+      },
+      {
+        "ncbi_taxid": 73501,
+        "tier": 1
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 5518
+      },
+      {
+        "ncbi_taxid": 767483,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 468837,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 371061,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 153663,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 42368,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 94206,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 92637,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 93593,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1531966,
+        "tier": 3
       }
     ],
     "sordariomycetes": [
@@ -3166,16 +6126,40 @@
         "ncbi_taxid": 5141
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 51453
+        "ncbi_taxid": 177197,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1209931,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 326628,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1215731,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 77046,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 354353,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 290576,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 45830,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 5147
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 5518
       },
       {
         "tier": 2,
@@ -3193,12 +6177,20 @@
         "ncbi_taxid": 162425
       },
       {
+        "ncbi_taxid": 40382,
+        "tier": 1
+      },
+      {
         "tier": 1,
         "ncbi_taxid": 5062
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 5061
+        "ncbi_taxid": 28567,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1909408,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3206,11 +6198,27 @@
       },
       {
         "tier": 2,
-        "ncbi_taxid": 1108849
+        "ncbi_taxid": 5098
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 5098
+        "ncbi_taxid": 199306,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 41063,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 569365,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 293227,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 5970,
+        "tier": 3
       }
     ],
     "dothideomycetes": [
@@ -3219,8 +6227,20 @@
         "ncbi_taxid": 1047171
       },
       {
+        "ncbi_taxid": 220672,
+        "tier": 1
+      },
+      {
         "tier": 1,
         "ncbi_taxid": 5599
+      },
+      {
+        "ncbi_taxid": 487640,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1388985,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3233,6 +6253,22 @@
       {
         "tier": 2,
         "ncbi_taxid": 5580
+      },
+      {
+        "ncbi_taxid": 1709381,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 45130,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1231657,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 93612,
+        "tier": 3
       }
     ],
     "other-ascomycetes": [
@@ -3245,23 +6281,47 @@
         "ncbi_taxid": 40559
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 39416
+        "ncbi_taxid": 77105,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 39407
+        "ncbi_taxid": 38038,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 34373
+        "ncbi_taxid": 337075,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 5180
+        "ncbi_taxid": 205603,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1802957,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 301477,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2029759,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 87259,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1145323,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2041279,
+        "tier": 1
       }
     ],
-    "agaricomycotina": [
+    "agaricales": [
       {
         "tier": 1,
         "ncbi_taxid": 5341
@@ -3284,11 +6344,81 @@
       },
       {
         "tier": 2,
-        "ncbi_taxid": 153919
+        "ncbi_taxid": 153505
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 153505
+        "ncbi_taxid": 71668,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 47428,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 190013,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 264083,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2773346,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 71717,
+        "tier": 3
+      }
+    ],
+    "agaricomycotina": [
+      {
+        "ncbi_taxid": 36066,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 29895,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1149926,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 215737,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5241,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1759441,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 264124,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 857007,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 29889,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 80637,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1858805,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 208960,
+        "tier": 3
       }
     ],
     "other-basidiomycetes": [
@@ -3302,8 +6432,16 @@
         "ncbi_taxid": 5270
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 5297
+        "ncbi_taxid": 1513566,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 105705,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 684838,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3314,8 +6452,24 @@
         "ncbi_taxid": 76773
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 27350
+        "ncbi_taxid": 401625,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1392244,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 106004,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 34349,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 5281,
+        "tier": 3
       }
     ],
     "other-fungi": [
@@ -3325,22 +6479,100 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 4846
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 36080
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 28583
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 6035
+        "tier": 1,
+        "ncbi_taxid": 4846
+      },
+      {
+        "ncbi_taxid": 109871,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 109760,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 61392,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 101127,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 70536,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 417184,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 133383,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2211651,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 4868,
+        "tier": 1
       }
     ],
-    "stramenopiles": [
+    "oomycetes": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 4787
+      },
+      {
+        "ncbi_taxid": 4792,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 112098,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 101203,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 164328,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 67593,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 112090,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 157072,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2052682,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 65357,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 143451,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 622444,
+        "tier": 1
+      }
+    ],
+    "diatoms": [
       {
         "tier": 1,
         "ncbi_taxid": 35128
@@ -3350,16 +6582,94 @@
         "ncbi_taxid": 2850
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 2880
+        "ncbi_taxid": 2856,
+        "tier": 1
       },
       {
-        "tier": 2,
+        "ncbi_taxid": 265554,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1577906,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1695206,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 49246,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 186039,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1519565,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 183589,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 303405,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 568900,
+        "tier": 3
+      }
+    ],
+    "stramenopiles": [
+      {
+        "tier": 1,
         "ncbi_taxid": 88149
       },
       {
+        "ncbi_taxid": 72520,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 309737,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1522271,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 94617,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2017960,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 36770,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1736112,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 743684,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1804151,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 86657,
+        "tier": 1
+      },
+      {
         "tier": 2,
-        "ncbi_taxid": 4787
+        "ncbi_taxid": 2880
       }
     ],
     "alveolates": [
@@ -3372,20 +6682,44 @@
         "ncbi_taxid": 5833
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 5888
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 5811
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 2499525
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 1172189
+      },
+      {
+        "ncbi_taxid": 51316,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5932,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 51314,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 266149,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5949,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1169539,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5855,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 36330,
+        "tier": 1
       }
     ],
     "discoba": [
@@ -3395,23 +6729,97 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 5691
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 5762
       },
       {
-        "tier": 2,
+        "tier": 1,
+        "ncbi_taxid": 5691
+      },
+      {
+        "tier": 1,
         "ncbi_taxid": 5664
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 75058
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 91374
+        "ncbi_taxid": 5693,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 59799,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 157538,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5684,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5660,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5671,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 479712,
+        "tier": 1
+      }
+    ],
+    "red-algae": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 860625
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 945030
+      },
+      {
+        "ncbi_taxid": 101920,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1852973,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 268581,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2822,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 76161,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1682381,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 683350,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 202687,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 67961,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 708627,
+        "tier": 1
       }
     ],
     "other-eukaryotes": [
@@ -3421,24 +6829,47 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 860625
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 945030
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 45157
-      },
-      {
-        "tier": 2,
-        "alias": "Physarum polycephalum",
-        "ncbi_taxid": 5791
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 2903
+      },
+      {
+        "ncbi_taxid": 37360,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 946362,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 81824,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 55529,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 529818,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5722,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5741,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 227086,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 5742,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 133409,
+        "tier": 1
       }
     ],
     "hyphomicrobiales": [
@@ -3451,20 +6882,194 @@
         "ncbi_taxid": 1355477
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 384
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 358
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 2066070
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 408
+        "ncbi_taxid": 34021,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 573658,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 370111,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 29461,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 372072,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1365950,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1293442,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1855383,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2316528,
+        "tier": 1
+      }
+    ],
+    "rhodobacterales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 1061
+      },
+      {
+        "ncbi_taxid": 356660,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1675527,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 402884,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1156985,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1458307,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 364199,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 184748,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 147645,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 991904,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1537215,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 396013,
+        "tier": 1
+      }
+    ],
+    "sphingomonadales": [
+      {
+        "ncbi_taxid": 542,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1783232,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1172626,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1420591,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 158500,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1234595,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 40682,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 335406,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 160791,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1898396,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1849021,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1913578,
+        "tier": 3
+      }
+    ],
+    "acetobacterales": [
+      {
+        "ncbi_taxid": 1076594,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 438,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 33998,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2070537,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 182403,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2478470,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 91915,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 457934,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 215221,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1452450,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2748667,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1969806,
+        "tier": 3
       }
     ],
     "other-alpha": [
@@ -3474,24 +7079,47 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 1061
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 163164
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 435
+        "ncbi_taxid": 2970906,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "alias": "Magnetospirillum magneticum",
-        "ncbi_taxid": 84159
+        "ncbi_taxid": 34010,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 13689
+        "ncbi_taxid": 682998,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 74311,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 244582,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 945,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 911205,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1274402,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2500179,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1236968,
+        "tier": 1
       }
     ],
     "enterobacterales": [
@@ -3504,20 +7132,44 @@
         "ncbi_taxid": 28901
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 573
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 615
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 552
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 2218628
+      },
+      {
+        "ncbi_taxid": 623,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 636,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 158836,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 126385,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 632,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 82977,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1302411,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 57911,
+        "tier": 1
       }
     ],
     "pseudomonadales": [
@@ -3530,20 +7182,44 @@
         "ncbi_taxid": 287
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 380021
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 294
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 317
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 354
+        "ncbi_taxid": 300,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 316,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 430453,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 47879,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 200451,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 122355,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 251701,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1697053,
+        "tier": 1
       }
     ],
     "vibrionales": [
@@ -3556,20 +7232,44 @@
         "ncbi_taxid": 668
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 691
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 669
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 671
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 659
+        "ncbi_taxid": 661,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 74109,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 670,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1378299,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1903952,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 50719,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 212667,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 52443,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1342818,
+        "tier": 1
       }
     ],
     "alteromonadales": [
@@ -3582,68 +7282,394 @@
         "ncbi_taxid": 28108
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 228
+        "ncbi_taxid": 43661,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 28229
+        "ncbi_taxid": 2164068,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 62322
+        "ncbi_taxid": 233316,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1740262,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 299255,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2569538,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 394566,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 375674,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 23,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 173509,
+        "tier": 1
       }
     ],
-    "other-gamma": [
+    "oceanospirillales": [
+      {
+        "ncbi_taxid": 1712262,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 114186,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 28258,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1698521,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 286420,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2202653,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 453962,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1635171,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1258546,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 504092,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 404770,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2918751,
+        "tier": 3
+      }
+    ],
+    "lysobacterales": [
       {
         "tier": 1,
         "ncbi_taxid": 339
       },
       {
         "tier": 1,
-        "ncbi_taxid": 470
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 727
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 2371
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 346
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 414
+        "ncbi_taxid": 40324,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 231455,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 86189,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 323415,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 81475,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 582702,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 540746,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 346181,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2010829,
+        "tier": 3
       }
     ],
-    "other-proteobacteria": [
+    "moraxellales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 470
+      },
+      {
+        "ncbi_taxid": 471,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1582270,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 90239,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 228654,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1077255,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1907941,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2094561,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2283318,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2838415,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 34059,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1435465,
+        "tier": 3
+      }
+    ],
+    "other-gamma": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 727
+      },
+      {
+        "ncbi_taxid": 1810504,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2369,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 437022,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1166950,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1521931,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2047966,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 123824,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 63658,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2182793,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 173365,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 244365,
+        "tier": 1
+      }
+    ],
+    "burkholderiales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 106590
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 95486
+      },
+      {
+        "ncbi_taxid": 437898,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 520,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 511,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 60552,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 68895,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 305,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 192843,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 40545,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1331258,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1777140,
+        "tier": 1
+      }
+    ],
+    "neisseriales": [
       {
         "tier": 1,
         "ncbi_taxid": 487
       },
       {
         "tier": 1,
-        "ncbi_taxid": 106590
+        "ncbi_taxid": 536
       },
       {
-        "tier": 2,
+        "ncbi_taxid": 485,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 549169,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 505,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 168471,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 90242,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 640030,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1225769,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2946699,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1689272,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 153491,
+        "tier": 3
+      }
+    ],
+    "other-proteobacteria": [
+      {
+        "tier": 1,
         "ncbi_taxid": 418699
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 95486
+        "ncbi_taxid": 881286,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 536
+        "ncbi_taxid": 2954382,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1792543,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 392736,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 915
+      },
+      {
+        "ncbi_taxid": 33059,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 416213,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 171865,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2732487,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 370405,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 359408,
+        "tier": 3
       }
     ],
     "micrococcales": [
@@ -3656,16 +7682,44 @@
         "ncbi_taxid": 1703
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1665
+        "ncbi_taxid": 199592,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1708
+        "ncbi_taxid": 271431,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 72000
+        "ncbi_taxid": 670078,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 100225,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 264251,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 676202,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1863,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 427754,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 913969,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 664639,
+        "tier": 1
       }
     ],
     "kitasatosporales": [
@@ -3678,16 +7732,44 @@
         "ncbi_taxid": 33903
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1911
+        "ncbi_taxid": 405783,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 54571
+        "ncbi_taxid": 1888,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 47758,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 76728,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2800381,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 68259,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1486858,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 2066
+      },
+      {
+        "ncbi_taxid": 89050,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 371608,
+        "tier": 3
       }
     ],
     "mycobacteriales": [
@@ -3700,72 +7782,544 @@
         "ncbi_taxid": 1773
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1772
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 1833
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 2054
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 1717
+      },
+      {
+        "ncbi_taxid": 1004901,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 249058,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 36822,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1789,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 36809,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 349751,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 258224,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 322509,
+        "tier": 1
       }
     ],
-    "other-actinobacteria": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 216816
-      },
+    "propionibacteriales": [
       {
         "tier": 1,
         "ncbi_taxid": 1747
+      },
+      {
+        "ncbi_taxid": 1348852,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1045774,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1844,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 661485,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 433330,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 686624,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2220000,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 1744
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1836
+        "ncbi_taxid": 1124744,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2041,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 75385,
+        "tier": 3
+      }
+    ],
+    "pseudonocardiales": [
+      {
+        "ncbi_taxid": 504798,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 551276,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 103441,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 402650,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 218822,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 381445,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1401264,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 43354,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 33907,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 260086,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 401976,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 366584,
+        "tier": 1
+      }
+    ],
+    "streptosporangiales": [
+      {
+        "ncbi_taxid": 1605990,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1070861,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1848322,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1301839,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2836182,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1490222,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 406431,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1144618,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 405555,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2487137,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2575442,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1931232,
+        "tier": 3
+      }
+    ],
+    "micromonosporales": [
+      {
+        "ncbi_taxid": 129052,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1914461,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 519421,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2792083,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 137265,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 310355,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 137267,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 56428,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 35754,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 53368,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2878561,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 349313,
+        "tier": 3
+      }
+    ],
+    "bifidobacteriales": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 216816
+      },
+      {
+        "ncbi_taxid": 2702,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 1681
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1859
+        "ncbi_taxid": 78258,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 78259,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 218139,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 356828,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2932182,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3411304,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1769422,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 987066,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1680,
+        "tier": 3
       }
     ],
-    "caryophanales": [
+    "other-actinobacteria": [
+      {
+        "ncbi_taxid": 580026,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 74426,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 191495,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 79604,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 138595,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 133926,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1473216,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1850,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 405564,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 446660,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2138162,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 39487,
+        "tier": 1
+      }
+    ],
+    "bacillaceae": [
       {
         "tier": 1,
         "ncbi_taxid": 1423
       },
       {
         "tier": 1,
-        "ncbi_taxid": 1280
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 1390
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 1402
       },
       {
-        "tier": 2,
+        "ncbi_taxid": 1396,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 568899,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1392,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1405,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1890302,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1191699,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 246272,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 930128,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 85682,
+        "tier": 1
+      }
+    ],
+    "paenibacillaceae": [
+      {
+        "ncbi_taxid": 1172615,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 483937,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 278991,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1443435,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1644114,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 343517,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1763538,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 135193,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 130049,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 59841,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 225917,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1406,
+        "tier": 1
+      }
+    ],
+    "staphylococcaceae": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 1280
+      },
+      {
+        "tier": 1,
         "ncbi_taxid": 1282
+      },
+      {
+        "ncbi_taxid": 1611836,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1461582,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 198483,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 489910,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 930138,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2838629,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1812821,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1903056,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 150056,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 418756,
+        "tier": 3
+      }
+    ],
+    "caryophanales": [
+      {
+        "ncbi_taxid": 1639,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1642,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 384621,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 37482,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1642702,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 334735,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 340097,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 614648,
+        "tier": 1
       },
       {
         "tier": 2,
         "ncbi_taxid": 1422
+      },
+      {
+        "ncbi_taxid": 714067,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1450,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 33934,
+        "tier": 3
       }
     ],
     "lactic-acid-bacteria": [
@@ -3778,20 +8332,44 @@
         "ncbi_taxid": 1590
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 33959
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 1351
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 1308
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1245
+        "ncbi_taxid": 1311,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1720083,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1352,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 993692,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1314,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 398555,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1631,
+        "tier": 1
       }
     ],
     "clostridia": [
@@ -3804,21 +8382,45 @@
         "ncbi_taxid": 853
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 1502
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 166486
       },
       {
-        "tier": 2,
+        "tier": 1,
         "alias": "Ruminococcus albus",
         "ncbi_taxid": 1264
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 33952
+      },
+      {
+        "ncbi_taxid": 1496,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 42422,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 53633,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 43595,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 206393,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2741,
+        "tier": 1
       }
     ],
     "other-firmicutes": [
@@ -3831,20 +8433,44 @@
         "ncbi_taxid": 907
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1648
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 218538
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 905
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 69823
+        "ncbi_taxid": 2486576,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 301953,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 620903,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 261685,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2374,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 31971,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 33029,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 118748,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 507750,
+        "tier": 1
       }
     ],
     "flavobacteriia": [
@@ -3853,12 +8479,16 @@
         "ncbi_taxid": 986
       },
       {
+        "ncbi_taxid": 1080225,
+        "tier": 1
+      },
+      {
         "tier": 1,
         "ncbi_taxid": 63186
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 96345
+        "ncbi_taxid": 2662143,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3871,6 +8501,26 @@
       {
         "tier": 2,
         "ncbi_taxid": 107401
+      },
+      {
+        "ncbi_taxid": 2864040,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 101385,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1178825,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1223410,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 980584,
+        "tier": 3
       }
     ],
     "bacteroidia": [
@@ -3883,34 +8533,66 @@
         "ncbi_taxid": 817
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 820
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 821
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 28131
+        "ncbi_taxid": 177400,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 837
+        "ncbi_taxid": 291645,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 28118,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 46503,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 28123,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 286730,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2487017,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 544644,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 544645,
+        "tier": 1
       }
     ],
-    "other-bacteroidota": [
+    "cytophagia": [
       {
         "tier": 1,
         "ncbi_taxid": 985
       },
       {
-        "tier": 1,
-        "ncbi_taxid": 79329
+        "ncbi_taxid": 915059,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 28454
+        "ncbi_taxid": 1605367,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1267423,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 153721,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3921,8 +8603,124 @@
         "ncbi_taxid": 94254
       },
       {
+        "ncbi_taxid": 106,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2615203,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 931531,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 388413,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 999,
+        "tier": 3
+      }
+    ],
+    "sphingobacteriia": [
+      {
+        "tier": 2,
+        "ncbi_taxid": 28454
+      },
+      {
         "tier": 2,
         "ncbi_taxid": 984
+      },
+      {
+        "ncbi_taxid": 2695275,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2305508,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 407022,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 543615,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 653929,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 496056,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1434752,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3036359,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3414998,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 398052,
+        "tier": 3
+      }
+    ],
+    "other-bacteroidota": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 79329
+      },
+      {
+        "ncbi_taxid": 2350,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1008,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1850526,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1702214,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2875540,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2077091,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2608880,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2479004,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 714549,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 70995,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1176587,
+        "tier": 3
       }
     ],
     "cyanobacteria": [
@@ -3935,8 +8733,20 @@
         "ncbi_taxid": 32046
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 103690
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 32049
+      },
+      {
+        "ncbi_taxid": 431041,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1179,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3947,8 +8757,20 @@
         "ncbi_taxid": 1126
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 32049
+        "ncbi_taxid": 2546360,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 212446,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 147322,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2874213,
+        "tier": 3
       }
     ],
     "thermodesulfobacteriota": [
@@ -3961,20 +8783,44 @@
         "ncbi_taxid": 345632
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 483547
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 876
+        "ncbi_taxid": 171695,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1741
+        "ncbi_taxid": 81425,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 28232
+        "ncbi_taxid": 328301,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 35833,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1035120,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 894,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2296,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 225196,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1203471,
+        "tier": 1
       }
     ],
     "mycoplasmas": [
@@ -3985,6 +8831,22 @@
       {
         "tier": 1,
         "ncbi_taxid": 2104
+      },
+      {
+        "ncbi_taxid": 471825,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 198422,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2111,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1042321,
+        "tier": 1
       },
       {
         "tier": 2,
@@ -3999,8 +8861,16 @@
         "ncbi_taxid": 2133
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 134821
+        "ncbi_taxid": 2116,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2094,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 214888,
+        "tier": 3
       }
     ],
     "campylobacterota": [
@@ -4013,20 +8883,44 @@
         "ncbi_taxid": 197
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 195
+        "ncbi_taxid": 104628,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 32025
+        "ncbi_taxid": 199,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 39766
+        "ncbi_taxid": 213,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 844
+        "ncbi_taxid": 2576037,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 75658,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 202,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 204,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 206,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 827,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1562698,
+        "tier": 1
       }
     ],
     "spirochetes": [
@@ -4039,20 +8933,194 @@
         "ncbi_taxid": 139
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 173
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 160
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 52584
       },
       {
+        "ncbi_taxid": 148,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 215591,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 150829,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 273376,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 55206,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1131703,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 46355,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 81028,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 163,
+        "tier": 1
+      }
+    ],
+    "planctomycetota": [
+      {
+        "ncbi_taxid": 174633,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 124,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1908690,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 122,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 265606,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 119,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 363279,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1210884,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2598579,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 406548,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1930276,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1385975,
+        "tier": 3
+      }
+    ],
+    "deinococcota": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 1299
+      },
+      {
+        "ncbi_taxid": 307124,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 392413,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 884155,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 88189,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 37636,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 332249,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 52022,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 521158,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 186192,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 227924,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 874266,
+        "tier": 3
+      }
+    ],
+    "myxococcota": [
+      {
+        "ncbi_taxid": 161493,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 51,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 35,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 56,
+        "tier": 1
+      },
+      {
         "tier": 2,
-        "ncbi_taxid": 172
+        "ncbi_taxid": 34
+      },
+      {
+        "ncbi_taxid": 41,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 48,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 293647,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 394092,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 888845,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 54,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 191768,
+        "tier": 3
       }
     ],
     "other-bacteria": [
@@ -4062,27 +9130,47 @@
       },
       {
         "tier": 1,
-        "ncbi_taxid": 1299
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 274
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 34
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 239935
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 813
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 2336
+      },
+      {
+        "ncbi_taxid": 47055,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 69499,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 149715,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 833,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1120986,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 693075,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3083093,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2886004,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1980940,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1505232,
+        "tier": 1
       }
     ],
     "halobacteria": [
@@ -4095,20 +9183,94 @@
         "ncbi_taxid": 2242
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 403191
+        "ncbi_taxid": 1095778,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 553468,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 367189,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1604004,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1873524,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1227480,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 171164,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1202768,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 388259,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1785090,
+        "tier": 1
+      }
+    ],
+    "methanomicrobia": [
+      {
+        "ncbi_taxid": 1175444,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2052935,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2197,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3127024,
+        "tier": 1
       },
       {
         "tier": 2,
-        "ncbi_taxid": 293091
+        "ncbi_taxid": 2209
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 2238
+        "ncbi_taxid": 2226,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 2252
+        "ncbi_taxid": 2322,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 39669,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 475088,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2223,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 91560,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 156457,
+        "tier": 3
       }
     ],
     "other-methanobacteriota": [
@@ -4121,123 +9283,147 @@
         "ncbi_taxid": 2190
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 39152
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 2209
-      },
-      {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 2261
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 2173
+        "ncbi_taxid": 2188,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 113653,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2082189,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2189,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 73913,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 190976,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 83171,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2546128,
+        "tier": 1
       }
     ],
-    "other-archaea": [
+    "thermoproteota": [
       {
         "tier": 1,
         "ncbi_taxid": 2287
       },
       {
         "tier": 1,
-        "ncbi_taxid": 338192
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 160232
-      },
-      {
-        "tier": 2,
         "ncbi_taxid": 56636
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 2285
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 2303
+        "ncbi_taxid": 13773,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2478471,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 334771,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 43687,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 54252,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 41675,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 47303,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 41673,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 111955,
+        "tier": 3
       }
     ],
-    "primates": [
+    "other-archaea": [
       {
         "tier": 1,
-        "ncbi_taxid": 9606
+        "ncbi_taxid": 338192
       },
       {
         "tier": 1,
-        "ncbi_taxid": 9483
+        "ncbi_taxid": 160232
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 9544
+        "ncbi_taxid": 2928966,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 9598
+        "ncbi_taxid": 2565781,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 9593
+        "ncbi_taxid": 3865742,
+        "tier": 1
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 9601
+        "ncbi_taxid": 2107590,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 2798936,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1776334,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1838285,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 662757,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1935120,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 1935129,
+        "tier": 1
       }
     ],
-    "glires": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 10090
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 10116
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9986
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 10141
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 10036
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 10181
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 79684
-      }
-    ],
-    "tree-shrews-colugos": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 37347
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 482537
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 70687
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 110931
-      }
-    ],
-    "viral-dna": [
+    "viral-tailed": [
       {
         "tier": 1,
         "ncbi_taxid": 10678
@@ -4247,42 +9433,494 @@
         "ncbi_taxid": 10710
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 1511891
+        "ncbi_taxid": 2899278,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 55510,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 35345,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3059694,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2860314,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3061295,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2907222,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2968527,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2846200,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3104531,
+        "tier": 3
       }
     ],
-    "viral-rna": [
+    "viral-cress": [
+      {
+        "ncbi_taxid": 3430687,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 180587,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 665102,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 912033,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 333293,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3047720,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2955925,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 377610,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 227137,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1188812,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2845908,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 666145,
+        "tier": 3
+      }
+    ],
+    "viral-dna": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 1511891
+      },
+      {
+        "ncbi_taxid": 1891762,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3427931,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3428026,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 187397,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3050350,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3050294,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1891733,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 300186,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3060030,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3241402,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 642926,
+        "tier": 3
+      }
+    ],
+    "viral-negarnaviricota": [
       {
         "tier": 1,
         "ncbi_taxid": 2955291
       },
       {
+        "ncbi_taxid": 12538,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426144,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1980427,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3052561,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1300113,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1714619,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3052310,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3052763,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3052343,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1980916,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2560289,
+        "tier": 3
+      }
+    ],
+    "viral-lenarviricota": [
+      {
+        "ncbi_taxid": 2955770,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 329853,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 908834,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 39804,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2956585,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2843619,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2843644,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426011,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2843658,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2843659,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426077,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3702467,
+        "tier": 3
+      }
+    ],
+    "viral-pisuviricota": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 3418604
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3428502
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 3432266
+      },
+      {
+        "ncbi_taxid": 3426228,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3240562,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 928289,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1176484,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1868658,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3433789,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2955321,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1690666,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 425010,
+        "tier": 3
+      }
+    ],
+    "viral-kitrinoviricota": [
+      {
         "tier": 1,
         "ncbi_taxid": 3048459
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 3052230
       },
       {
-        "tier": 2,
+        "tier": 1,
         "ncbi_taxid": 3052464
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 3418604
+        "ncbi_taxid": 3426185,
+        "tier": 3
       },
       {
-        "tier": 2,
+        "ncbi_taxid": 3429927,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 101764,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 12175,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 12321,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3433714,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3047728,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3048230,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426214,
+        "tier": 3
+      }
+    ],
+    "viral-pararnavirae": [
+      {
+        "tier": 1,
         "ncbi_taxid": 3418650
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 3428502
+        "ncbi_taxid": 11788,
+        "tier": 3
       },
       {
-        "tier": 2,
-        "ncbi_taxid": 3432266
+        "ncbi_taxid": 11830,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 11819,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426271,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 93465,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426542,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3047389,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3047738,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3428677,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3428959,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3430825,
+        "tier": 3
+      }
+    ],
+    "viral-rna": [
+      {
+        "ncbi_taxid": 2844074,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 3433217,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 607716,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3048153,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 56094,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3048151,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3047689,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1629671,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3431240,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3431644,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3048304,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3432203,
+        "tier": 3
+      }
+    ],
+    "viral-other": [
+      {
+        "ncbi_taxid": 31504,
+        "tier": 1
+      },
+      {
+        "ncbi_taxid": 39640,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3063959,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 31507,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3094170,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3050039,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2986507,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3092593,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 2080449,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 1932713,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3047366,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3426195,
+        "tier": 3
       }
     ]
   },
@@ -4297,7 +9935,8 @@
       "other-angiosperms": "flowering-plants"
     },
     "clades": {
-      "primates-rodents": "primates"
+      "primates-rodents": "primates",
+      "tree-shrews-colugos": "other-mammals"
     }
   },
   "matrix": {

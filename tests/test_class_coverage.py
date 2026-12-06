@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from scripts.annotation_counts import measure, parse
-from scripts.class_atlas import tree_pairs
+from site_payload import features, payload
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 IDS = "neutral cds 5utr 3utr intron promoter enhancer silencer trna rrna lncrna snrna snorna".split()
@@ -67,33 +67,20 @@ class LabelTests(unittest.TestCase):
         )
         self.assertEqual(parse(lines, excluded={"a"})[0], {})
 
-    def test_donor_age(self):
-        pairs, mapped = tree_pairs(
-            "((Pisum_sativum_var._arvense:2,A:2):8,B:10);",
-            {"Lathyrus oleraceus": 1, "A": 2, "B": 3},
-            {1},
-        )
-        self.assertEqual(pairs[1], {2: 2, 3: 10})
-        self.assertEqual(mapped, {1, 2, 3})
-
     def test_source_units_and_coverage(self):
-        a = json.loads((DATA / "support/cache/annotation-atlas.json").read_text())
+        a = payload("annotation-evidence")
         self.assertEqual(a["features"], IDS[1:])
-        S = a["species"]
-        for s in S.values():
-            self.assertLessEqual(set(s["features"]), set(IDS[1:]))
-            for entries in s["features"].values():
-                for e in entries:
-                    if "t" in e:
-                        self.assertEqual(e["unit"], "regions")
-                        self.assertGreater(e["n"], 0)
-                        self.assertGreaterEqual(e["t"], e["full"])
-            if s["ncbi_taxid"] == s.get("owner"):
-                self.assertGreater(s["features"]["cds"][0]["t"], 0)
+        S = {n:{"features":features(t)} for n,t in [
+            ("Mus musculus",10090),("Sus scrofa",9823),("Solanum lycopersicum",4081),
+            ("Arabidopsis thaliana",3702),("Sorghum bicolor",4558),("Oryza sativa",4530)]}
+        for s in a["species"].values():
+            self.assertLessEqual(set(s["features"]),set(IDS[1:]))
         for n in ("Mus musculus", "Sus scrofa"):
             self.assertEqual(set(S[n]["features"]), set(IDS[1:]))
         self.assertEqual(S["Mus musculus"]["features"]["silencer"][0]["t"], 160671)
-        self.assertEqual(S["Sus scrofa"]["features"]["silencer"][0]["n"], 23301)
+        pig={(e["provider"],e["cat"]):e.get("n") for e in S["Sus scrofa"]["features"]["silencer"]}
+        self.assertEqual(pig["Pig repressor atlas","T2"],23301)
+        self.assertEqual(pig["SilencerDB","T1"],1)
         for n, count in [("Solanum lycopersicum", 413), ("Arabidopsis thaliana", 916)]:
             self.assertEqual(
                 next(e for e in S[n]["features"]["enhancer"] if e["provider"] == "Plant STARR-seq")["n"], count

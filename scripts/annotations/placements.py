@@ -99,7 +99,7 @@ if __name__ == "__main__":
             "select ncbi_taxid,scientific_name from species where clade_id not like 'viral-%'"
         )
     }
-    dump = project.CACHE / "clock/taxdump.gz"
+    dump = project.CACHE / "ncbi/taxdump.gz"
     cross = verify(db, ncbi_names(species, dump))
     # Verification alone cannot replace a reviewed selection or crosswalk.
     if cross != json.loads(asset("tips.json.gz")):

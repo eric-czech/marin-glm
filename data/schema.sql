@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=5;
+PRAGMA user_version=6;
 
 -- Taxonomy, annotation evidence, policies and evaluation targets
 CREATE TABLE branches (
@@ -18,8 +18,7 @@ CREATE VIEW branch_clades AS
    WHERE b.parent_id IS NOT NULL
  ) SELECT branch_id,clade_id FROM descendants;
 CREATE TABLE species(ncbi_taxid INTEGER PRIMARY KEY, scientific_name TEXT NOT NULL,
-  clade_id TEXT NOT NULL REFERENCES clades(id), display_name TEXT, evidence TEXT,
-  atlas_key TEXT, reviewed INTEGER NOT NULL DEFAULT 0, atlas_order INTEGER,
+  clade_id TEXT NOT NULL REFERENCES clades(id), display_name TEXT, timetree_match INTEGER NOT NULL DEFAULT 0 CHECK(timetree_match IN (0,1)),
   context TEXT CHECK(context IS NULL OR json_valid(context)));
 CREATE INDEX species_by_clade ON species(clade_id);
 CREATE TABLE assemblies(ncbi_taxid INTEGER REFERENCES species, id TEXT NOT NULL, name TEXT, PRIMARY KEY(ncbi_taxid,id));
@@ -28,8 +27,8 @@ CREATE TABLE functional_classes(id TEXT PRIMARY KEY, display_name TEXT NOT NULL,
 CREATE TABLE holdout_policies(id TEXT PRIMARY KEY, definition TEXT NOT NULL);
 CREATE TABLE holdouts(ncbi_taxid INTEGER PRIMARY KEY REFERENCES species, focal_ncbi_taxid INTEGER NOT NULL REFERENCES species,
   policy_id TEXT NOT NULL REFERENCES holdout_policies, role TEXT NOT NULL CHECK(role IN ('ID','OD')),
-  radius_myr REAL NOT NULL, genome_gap_widened INTEGER NOT NULL,
-  supplemental_features TEXT NOT NULL DEFAULT '{}' CHECK(json_type(supplemental_features)='object'));
+  radius_myr REAL NOT NULL, selected INTEGER NOT NULL CHECK(selected IN (0,1)),
+  CHECK(selected OR ncbi_taxid<>focal_ncbi_taxid));
 CREATE TABLE providers(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, notes TEXT NOT NULL, reference TEXT);
 CREATE TABLE releases(id TEXT PRIMARY KEY, provider_id TEXT NOT NULL REFERENCES providers,
   ncbi_taxid INTEGER NOT NULL REFERENCES species, assembly_id TEXT, name TEXT NOT NULL, producer TEXT,
@@ -42,36 +41,37 @@ CREATE TABLE evidence_tiers (
 );
 CREATE TABLE annotation_decisions (
   id TEXT PRIMARY KEY, version INTEGER NOT NULL CHECK(version>0),
-  tier_id INTEGER REFERENCES evidence_tiers,
-  status TEXT NOT NULL CHECK(status IN ('assessed','unresolved','unreviewed')),
-  scope TEXT NOT NULL CHECK(json_valid(scope)), reason TEXT NOT NULL, citation TEXT NOT NULL,
-  CHECK((tier_id IS NOT NULL)=(status='assessed'))
+  tier_id INTEGER NOT NULL REFERENCES evidence_tiers,
+  scope TEXT NOT NULL CHECK(json_valid(scope)), reason TEXT NOT NULL, citation TEXT NOT NULL
 );
 CREATE TABLE annotation_evidence (
   id INTEGER PRIMARY KEY, ncbi_taxid INTEGER NOT NULL REFERENCES species,
   feature_id TEXT NOT NULL REFERENCES functional_classes, release_id TEXT NOT NULL REFERENCES releases,
-  tier_id INTEGER REFERENCES evidence_tiers,
+  tier_id INTEGER NOT NULL REFERENCES evidence_tiers,
   decision_id TEXT NOT NULL REFERENCES annotation_decisions,
   records INTEGER, regions INTEGER, windows INTEGER, contexts INTEGER,
   through_regions INTEGER, through_windows INTEGER, through_contexts INTEGER,
   context TEXT NOT NULL CHECK(json_valid(context))
 );
-CREATE UNIQUE INDEX evidence_by_release ON annotation_evidence(release_id,feature_id,coalesce(tier_id,0));
+CREATE UNIQUE INDEX evidence_by_release ON annotation_evidence(release_id,feature_id,tier_id,
+  CASE WHEN tier_id<=3 THEN '' ELSE decision_id END);
 CREATE INDEX evidence_by_species ON annotation_evidence(ncbi_taxid,feature_id);
-CREATE TABLE training_policies(id TEXT PRIMARY KEY,stage TEXT NOT NULL CHECK(stage IN ('glm','head')),
-  holdout_policy_id TEXT NOT NULL REFERENCES holdout_policies,rule TEXT NOT NULL,
-  max_tier INTEGER REFERENCES evidence_tiers CHECK(max_tier BETWEEN 1 AND 3));
-CREATE TABLE training_decisions(id TEXT PRIMARY KEY,policy_id TEXT NOT NULL REFERENCES training_policies,
-  ncbi_taxid INTEGER REFERENCES species, assembly_id TEXT, feature_id TEXT REFERENCES functional_classes,
-  release_id TEXT REFERENCES releases,decision TEXT NOT NULL CHECK(decision IN ('exclude','allow')),
-  reason TEXT NOT NULL, FOREIGN KEY(ncbi_taxid,assembly_id) REFERENCES assemblies);
-CREATE TABLE training_mixtures(id TEXT PRIMARY KEY,policy_id TEXT NOT NULL REFERENCES training_policies,
-  planned_manifest TEXT REFERENCES detail_assets,used_manifest TEXT REFERENCES detail_assets, notes TEXT);
 CREATE VIEW annotation_coverage AS
  SELECT ncbi_taxid,feature_id,min(CASE WHEN tier_id<=3 THEN tier_id END) AS best_tier,
    min(CASE WHEN windows>0 THEN tier_id END) AS best_counted_tier,
-   max(tier_id IS 4) AS excluded, max(tier_id IS NULL) AS unresolved
+   max(tier_id=4) AS excluded
  FROM annotation_evidence GROUP BY ncbi_taxid,feature_id;
+CREATE VIEW primary_species AS
+ WITH labeled AS (
+   SELECT DISTINCT e.ncbi_taxid FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
+   WHERE e.tier_id IN (1,2,3) AND e.regions>0 AND r.assembly_id IS NOT NULL
+ ), evaluated AS (
+   SELECT DISTINCT species_ncbi_taxid AS ncbi_taxid FROM task_targets WHERE species_ncbi_taxid IS NOT NULL
+ )
+ SELECT s.ncbi_taxid,s.clade_id,l.ncbi_taxid IS NOT NULL AS has_annotations,
+        p.ncbi_taxid IS NOT NULL AS has_evaluations
+ FROM species s LEFT JOIN labeled l USING(ncbi_taxid) LEFT JOIN evaluated p USING(ncbi_taxid)
+ WHERE l.ncbi_taxid IS NOT NULL OR p.ncbi_taxid IS NOT NULL;
 CREATE TABLE tasks (
   task_outputs TEXT NOT NULL CHECK(json_valid(task_outputs)),
   task_populations TEXT NOT NULL CHECK(json_valid(task_populations)),

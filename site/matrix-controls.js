@@ -2,7 +2,7 @@
 
 const matrixViews=[
   {id:"mixed",label:"Species + Clade",note:"Human, mouse, maize, rice, Arabidopsis, soybean, tomato and E. coli get separate rows when present. Other species stay within their clade, the taxonomy level directly above species."},
-  {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species. Each cellular clade has an ID and an OD selection."},
+  {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species."},
   {id:"allSpecies",label:"Species",note:"One row per identified species."}
 ];
 const matrixColumns=[
@@ -45,39 +45,41 @@ function matrixNotes(container,items){
   }));
 }
 
+const annotationSpecies={id:"all",label:"All species",
+  note:"Species with T1–3 annotations on an identified reference or a published evaluation. Each species counts once.",
+  match:()=>true};
 const speciesScopes=[
-  {id:"all",label:"All reviewed",note:"All species reviewed for annotations, including those outside the genome pool.",match:s=>!s.screenOnly},
-  {id:"ref",label:"In published evaluations",note:"Species in the Evaluations catalog, regardless of training or holdout status.",match:s=>s.ref},
-  {id:"focal",label:"ID + OD focal",note:"Species chosen for development (ID) or final evaluation (OD).",match:s=>s.owner===s.ncbi_taxid},
-  {id:"supplement",label:"Selected relatives",note:"Already reserved relatives used for specific features. They remain in the Relatives columns.",match:s=>!!s.supplement},
-  {id:"held",label:"All reserved",note:"Both training stages exclude these species. Includes relatives from the wider genome screen.",match:s=>s.owner},
-  {id:"ID",label:"ID + relatives",note:"Development species and relatives excluded with them.",match:s=>s.role==='ID'},
-  {id:"OD",label:"OD + relatives",note:"Final evaluation species and relatives excluded with them.",match:s=>s.role==='OD'},
-  {id:"retained",label:"gLM training candidates",note:"Reviewed, dated DNA candidates, including unlabeled species. No training mixture is fixed.",match:s=>s.genome&&!s.owner},
-  {id:"head",label:"Head candidates · T1",note:"Retained species with counted T1 windows for at least one feature. Select a cell to check that feature.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>e.cat==="T1"&&e.t>0&&e.assembly))},
-  {id:"headPlus",label:"Head candidates · T1 + T2",note:"Comparison pool with counted T1 or T2 windows in at least one class. Includes the T1 candidates.",match:s=>s.genome&&!s.owner&&Object.values(s.features).some(items=>items.some(e=>inTier(e,"T12")&&e.t>0&&e.assembly))},
-  {id:"unplaced",label:"No TimeTree placement",note:"No verified species placement. Includes viral references outside the cellular policy.",match:s=>!s.placed}
+  annotationSpecies,
+  {id:"selected",label:"ID & OD selections",note:"Whole species chosen for development (ID) or final evaluation (OD).",match:s=>s.selected},
+  {id:"excluded",label:"All exclusions",note:"Selected species and their close relatives excluded by the ID or OD radius.",match:s=>s.owner},
+  {id:"unplaced",label:"No TimeTree match",note:"No verified divergence date. These species count in coverage but cannot be assessed against a radius.",match:s=>!s.placed},
+  {id:"evalOnly",label:"Published evaluations only",note:"Species in published evaluations without a usable T1–3 annotation for any of the twelve classes.",match:s=>!s.annotated}
 ];
-// Each reviewed species belongs to exactly one column. Filter rows can overlap.
-const scopeParts=["ID focal","ID relatives","OD focal","OD relatives","Training candidates","Outside genome pool"];
-function scopePart(s){
-  if(s.owner)return (s.role==="OD"?2:0)+(s.owner===s.ncbi_taxid?0:1);
-  return s.genome?4:5;
+let speciesScope="all";
+function initialScope(params,t){
+  const requested=params.get("subset")||speciesScope;
+  const s=speciesScopes.find(x=>x.id===requested);
+  return s&&(!t||s.match(t))?requested:'all';
 }
-function speciesSummary(id,items,defaultNote){
-  const totals=scopeParts.map(()=>0);
-  for(const s of items)totals[scopePart(s)]++;
-  const [i,ir,o,orr,candidates,outside]=totals,n=matrixNumber;
-  if(id==="all"||id==="ref"){
-    const name=id==="all"?"Reviewed for annotations":"In the Evaluations catalog";
-    return name+" · "+n(i+ir+o+orr)+" reserved · "+matrixQuantity(candidates,"training candidates")+" · "+n(outside)+" outside the genome pool.";
+function syncScope(id){
+  speciesScope=id;
+  const params=new URLSearchParams(location.hash.slice(1));
+  if(id==='all')params.delete('subset');
+  else params.set('subset',id);
+  // Remove a stale deep link if the newly chosen subset hides its species.
+  for(const key of ['taxid','ncbi_taxid','species']){
+    const s=annotationRecords[params.get(key)];
+    if(s&&!speciesScopes.find(x=>x.id===id).match(s))params.delete(key);
   }
-  if(id==="focal")return n(i)+" chosen for development (ID) and "+n(o)+" for final evaluation (OD).";
-  if(["held","ID","OD"].includes(id)){
-    const name={held:"focal",ID:"development",OD:"final evaluation"}[id];
-    return n(i+o)+" "+name+" species and "+matrixQuantity(ir+orr,"relatives")+" excluded from training · "+n(items.filter(s=>s.screenOnly).length)+" relatives have only genome-screen data.";
-  }
-  return defaultNote;
+  history.replaceState(null,'','#'+params);
+}
+const scopeParts=["ID selected","ID relatives","OD selected","OD relatives","No exclusion"];
+function scopePart(s){
+  return s.owner?(s.role==="OD"?2:0)+(s.selected?0:1):4;
+}
+function speciesStatus(s){
+  return s.selected?s.role+' · '+(s.role==='OD'?'final evaluation':'development'):
+    s.role?s.role+' · excluded relative':!s.placed?'No TimeTree match':'No exclusion';
 }
 function speciesPicker(container){
   const select=container.querySelector('select');
@@ -95,8 +97,8 @@ function speciesPicker(container){
   menu.innerHTML=`<div class="scope-head">
     <div class="scope-intro"><strong>Species included</strong> Each species counts once per row. Filters can overlap.</div>
     <div class="scope-line" aria-hidden="true"><div class="scope-name">Filter <b>Total</b></div>
-      <div class="scope-parts"><b>ID · development</b><b>OD · final</b><b>Not reserved</b>
-        <span>Focal</span><span>Relatives</span><span>Focal</span><span>Relatives</span><span>In<br>pool</span><span>Outside<br>pool</span>
+      <div class="scope-parts"><b>ID · development</b><b>OD · final</b><b>Outside<br>exclusions</b>
+        <span>Selected</span><span>Relatives</span><span>Selected</span><span>Relatives</span>
       </div></div></div>
     <div role="listbox" aria-label="Species included"></div>`;
   const list=menu.querySelector('[role=listbox]');
@@ -154,7 +156,7 @@ function speciesPicker(container){
   };
   function updateSelect(sets){
     const note=countOptions(select,speciesScopes,Object.fromEntries(speciesScopes.map(o=>[o.id,sets[o.id].length])),'species');
-    return speciesSummary(select.value,sets[select.value],note);
+    return note;
   }
   return sets=>{
     const note=updateSelect(sets);

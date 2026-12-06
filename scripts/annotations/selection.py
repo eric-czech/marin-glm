@@ -1,42 +1,23 @@
-"""Joint, evidence-aware ID/OD planning against the private verified TimeTree.
+"""Choose whole-species evaluation pairs, independently of any previous selection.
 
-Search ordered pairs and radius choices *within* each clade, refreshing the
-other clades' exclusions between rounds. This is a heuristic across clades.
+TimeTree data remain local. Each candidate and admissible radius is compared
+with every opposite-side option in the clade. Revisit clades against the
+current global exclusions. This is a heuristic, not a global optimum.
 """
 
-import json
-import math
+from bisect import bisect_left
 from collections import defaultdict
 from dataclasses import dataclass
-from functools import cache, cached_property
-
+import hashlib
+import math
 import numpy as np
+
 import project
 from annotations import clock
 
 
-# Matched, published task slices. Also run a sensitivity search without them.
-def published(db):
-    roles = {}
-    for t, role in db.execute(
-        "select species_ncbi_taxid,distribution from evaluation_selections"
-    ):
-        if roles.setdefault(t, role) != role:
-            raise ValueError("Conflicting published roles")
-    return roles
-
-
-# Preserve the only broadly usable mammal and fungal T1 small-RNA inventories,
-# the only bacterial T1 rRNA reference and the largest T1 plant enhancer donor.
-RETAIN = {9606, 4896, 562, 4530}
-
-
-def similar(x, y):
-    return abs(x - y) <= 5 or max(x, y) <= 1.5 * min(x, y)
-
-
-def gap(x, y):
-    return abs(math.log1p(x) - math.log1p(y))
+def similar(a, b):
+    return abs(a - b) <= 5 or max(a, b) <= 1.5 * min(a, b)
 
 
 @dataclass(frozen=True)
@@ -50,353 +31,313 @@ class Choice:
         return self.held - {self.t}
 
 
-def panel_cache(method):
-    # Distance arrays belong to one analysis, never to the global function.
-    return cached_property(lambda self: cache(method.__get__(self)))
+class Neighbors:
+    """Each subtree is a contiguous range in depth-first tip order.
+
+    An ancestor's age is a candidate distance only if its range contains
+    a qualifying, unblocked tip. Searching from youngest to oldest also
+    handles species with multiple tips, without a species-squared matrix.
+    """
+
+    def __init__(self, tree, primary):
+        self.leaves = []
+        self.paths = defaultdict(set)
+
+        def visit(node):
+            if isinstance(node, int):
+                if node in primary:
+                    self.leaves.append(node)
+                return
+            age, kids = node
+            left = len(self.leaves)
+            for child in kids:
+                visit(child)
+            right = len(self.leaves)
+            if right > left + 1:
+                fork = (age, left, right)
+                for t in self.leaves[left:right]:
+                    self.paths[t].add(fork)
+
+        visit(tree)
+        self.paths = {t: sorted(v) for t, v in self.paths.items()}
+        self.pos = defaultdict(list)
+        for i, t in enumerate(self.leaves):
+            self.pos[t].append(i)
+
+    def distance(self, t, q):
+        if t == q:
+            return 0
+        return next(age for age, l, r in self.paths[t] if any(l <= i < r for i in self.pos[q]))
+
+    def nearby(self, t, radius):
+        held = {t}
+        for age, l, r in self.paths[t]:
+            if age >= radius:
+                break
+            held.update(self.leaves[l:r])
+        return frozenset(held)
+
+    def eligible(self, ids):
+        return [i for i, t in enumerate(self.leaves) if t in ids]
+
+    def nearest(self, t, eligible, blocked):
+        for age, l, r in self.paths[t]:
+            i = bisect_left(eligible, l)
+            while i < len(eligible) and eligible[i] < r:
+                q = self.leaves[eligible[i]]
+                if t != q and q not in blocked:
+                    return q, age
+                i += 1
+        return None, None
 
 
 class Panel:
     def __init__(self, db, tree):
-        self.s = {s["ncbi_taxid"]: dict(s) for s in db.execute("select * from species")}
-        self.ctx = {t: json.loads(s["context"] or "{}") for t, s in self.s.items()}
-        self.review = {t for t, s in self.s.items() if s["reviewed"]}
-        self.at = project.config(db, "atlas")
-        self.features = self.at["features"]
-        self.tax = project.taxonomy(db)
-        self.placed = clock.tips(tree)
-        # G is the original broad screen. Explicitly reviewed genome additions
-        # with a recorded reference accession also count, even if now undated.
-        self.screen = {
-            t
-            for t, s in self.s.items()
-            if self.clade(t) in self.at["decisions"]
-            and ("G" in s["evidence"] or self.ctx[t].get("acc"))
-        }
-        self.pool = self.screen & self.placed
-        self.tier = defaultdict(dict)
-        self.substantial = defaultdict(dict)
-        self.methods = defaultdict(lambda: defaultdict(set))
-        self.support_sources = defaultdict(set)
-        self.cover = defaultdict(set)
-        self.reference_cds = set()
-        for (
-            t,
-            f,
-            v,
-            w,
-            n,
-            provider,
-            assembly,
-        ) in db.execute("""select e.ncbi_taxid,feature_id,tier_id,
-                  through_windows,through_contexts,provider_id,assembly_id
-                  from annotation_evidence e join releases r on e.release_id=r.id
-                  where tier_id<=3 order by tier_id"""):
-            self.cover[t].add(f)
-            if not assembly or not w:
+        self.s = {r["ncbi_taxid"]: dict(r) for r in db.execute("SELECT * FROM primary_species")}
+        self.features = project.config(db, "atlas")["features"]
+        self.index = Neighbors(tree, self.s)
+        self.placed = set(self.index.paths)
+        self.labeled = {t for t, v in self.s.items() if v["has_annotations"]}
+        self.evaluated = {t for t, v in self.s.items() if v["has_evaluations"]}
+        # A genome represented in a pooled distance benchmark is useful
+        # context, but rarely yields a species-specific performance estimate.
+        self.eval_bonus = {}
+        notes = project.config(db, "planning_task_notes")
+        for t, task, basis in db.execute("""select species_ncbi_taxid,task_id,
+                json_extract(metadata_json,'$.basis') from task_targets
+                where species_ncbi_taxid is not null"""):
+            sample = notes.get(task, {}).get("testSlices", {}).get(str(t))
+            value = 0.34
+            if basis == "identified pooled task member":
+                value = 0.04
+            elif sample:
+                value = 0.10 if sample["positive"] and sample["negative"] else 0.02
+            self.eval_bonus[t] = max(self.eval_bonus.get(t, 0), value)
+        self.support = defaultdict(dict)
+        self.providers = defaultdict(set)
+        self.quality = defaultdict(dict)
+        self.robust = defaultdict(set)
+        self.available = defaultdict(set)
+        self.broad = defaultdict(set)
+        for t, f, k, w, n, p in db.execute("""select e.ncbi_taxid, feature_id, tier_id,
+           through_windows, through_contexts, provider_id from annotation_evidence e
+           join releases r on e.release_id=r.id where tier_id<=2 and through_windows>0"""):
+            if t not in self.placed:
                 continue
-            self.tier[t].setdefault(f, v)
-            if v <= 2 and f == "cds" and provider not in ("Carbon-A", "TOGA"):
-                self.reference_cds.add(t)
-            if w >= 100 and (n or 0) >= 10:
-                self.substantial[t].setdefault(f, v)
-                if v <= 2:
-                    # Common provider is a preference, never a tier upgrade.
-                    self.methods[t][f].add(provider)
-                    if provider not in ("Carbon-A", "TOGA"):
-                        for level in range(v, 3):
-                            self.support_sources[t, f, level].add(provider)
-        self.donors = {
-            (f, k): {t for t in self.pool & self.review if self.tier[t].get(f, 4) <= k}
-            for f in self.features
-            for k in (1, 2, 3)
-        }
-        self.donors["Genome", 0] = self.pool
-        self.targets = sorted(self.placed & self.review)
-        self.cols, self.dist = clock.distances(tree, self.targets)
-        self.rows = {t: i for i, t in enumerate(self.targets)}
-        self.col = {t: i for i, t in enumerate(self.cols)}
-        self.tree = tree
+            self.support[t][f] = min(k, self.support[t].get(f, 3))
+            spread = (min(w / 100, 1) + min((n or 0) / 10, 1)) / 2
+            strength = (1.55 if k == 1 else 1) * (0.5 + 0.5 * spread)
+            self.quality[t][f] = max(strength, self.quality[t].get(f, 0))
+            self.providers[t, f].add(p)
+            for j in range(k, 3):
+                self.available[f, j].add(t)
+                if w >= 100:
+                    self.robust[t].add((f, j))
+                if spread == 1:
+                    self.broad[t].add((f, j))
+        self.members = defaultdict(set)
         self.candidates = defaultdict(list)
-        for t in sorted(self.donors["cds", 2]):
-            self.candidates[self.clade(t)].append(t)
+        # Stable under input reordering. Equal scores need not favor older TaxIDs for ID.
+        for t in sorted(self.s, key=lambda t: hashlib.sha256(str(t).encode()).digest()):
+            c = self.s[t]["clade_id"]
+            self.members[c].add(t)
+            if t in self.support:
+                self.candidates[c].append(t)
+        self.available["any", 3] = self.labeled & self.placed
+        self.indices = {key: self.index.eligible(v) for key, v in self.available.items()}
+        self.choices = {}
+        self.weight = {}
+        for f in self.features:
+            frac = len(self.available[f, 2]) / max(1, len(self.support))
+            self.weight[f] = 1 + min(0.25, 0.10 * math.log(1 / max(frac, 0.001)))
+        self.weight["silencer"] = 1
+        # Avoid consuming one of the last well-supported examples of a class.
+        self.scarce = defaultdict(float)
+        for (f, k), ids in self.available.items():
+            if f == "any" or f == "silencer":
+                continue
+            substantial = {t for t in ids if (f, k) in self.broad[t]}
+            for q in substantial:
+                self.scarce[q] += min(0.75, 1.1 / len(substantial))
 
-    def clade(self, t):
-        return self.s[t]["clade_id"]
-
-    def branch(self, t):
-        return self.tax["clades"][self.clade(t)]["branch"]
-
-    def lineage(self, t):
-        b = self.branch(t)
-        path = [*self.tax["branches"][b]["ancestors"], b]
-        return tuple(path[:2] if path[0] == "eukaryotes" else path[:1])
-
-    def d(self, t, q):
-        return float(self.dist[self.rows[t], self.col[q]])
-
-    def extend(self, held):
-        extra = sorted(set(held) - self.rows.keys())
-        if extra:
-            ids, d = clock.distances(self.tree, extra)
-            assert self.cols == ids
-            self.dist = np.concatenate((self.dist, d))
-            self.targets += extra
-            self.rows = {t: i for i, t in enumerate(self.targets)}
-
-    @panel_cache
     def option(self, t, r):
-        held = frozenset(
-            [t] + [self.cols[j] for j in np.flatnonzero(self.dist[self.rows[t]] < r)]
-        )
-        return Choice(t, r, held)
+        if (t, r) not in self.choices:
+            self.choices[t, r] = Choice(t, r, self.index.nearby(t, r))
+        return self.choices[t, r]
 
-    @panel_cache
-    def ordering(self, f, k):
-        ids = sorted(
-            self.donors[f, k],
-            key=lambda q: (
-                self.tier[q].get(f, 4),
-                self.substantial[q].get(f, 4),
-                not self.ctx[q].get("ref"),
-                q not in self.review,
-                q,
-            ),
-        )
-        return np.array(ids), np.array([self.col[q] for q in ids], dtype=int)
+    def first(self, t, held, field=("any", 3)):
+        return self.index.nearest(t, self.indices.get(field, []), held)
 
-    @panel_cache
-    def nearest(self, t, f, k):
-        ids, j = self.ordering(f, k)
-        return ids[np.argsort(self.dist[self.rows[t], j], kind="stable")]
-
-    def first(self, t, f, k, blocked):
-        q = next((int(x) for x in self.nearest(t, f, k) if x not in blocked), None)
-        return None if q is None else self.d(t, q)
-
-    @panel_cache
-    def classes(self, t, k, spread=False):
-        return frozenset(
-            f
-            for f, v in (self.substantial if spread else self.tier)[t].items()
-            if v <= k
-        )
-
-    @panel_cache
-    def quality(self, t, f):
-        v = self.tier[t].get(f, 4)
-        if v > 2:
-            return 0
-        # Tiny T1 counts must not dominate a well-supported T2 reference.
-        spread = self.substantial[t].get(f, 4)
-        return (1.0 if spread == 1 else 0.60 if spread == 2 else 0.27) + (
-            0.13 if v == 1 else 0
-        )
-
-    @panel_cache
-    def common(self, i, o):
-        common = sorted((self.classes(i, 2) & self.classes(o, 2)) - {"silencer"})
-        parts = []
-        for f in common:
-            reg = f in ("promoter", "enhancer")
-            same = bool(self.support_sources[i, f, 2] & self.support_sources[o, f, 2])
-            weight = (
-                2.05
-                if reg and same
-                else 1.55
-                if reg
-                else 1
-                if f in ("cds", "intron")
-                else 0.72
-            )
-            parts.append(
-                (
-                    f,
-                    min(self.quality(i, f), self.quality(o, f)) * weight,
-                    0.12 if same else 0,
-                )
-            )
-        return parts
-
-    def rank(self, c, other, anchors):
-        required = {role: t for t, role in anchors.items() if self.clade(t) == c}
-        keys = [(f, k) for f in self.features for k in (1, 2)] + [("Genome", 0)]
-        own = {q for q in self.candidates[c] if q not in other}
-        # A radius can straddle a project clade. Reserve globally.
-        options = defaultdict(list)
-        for role in ("ID", "OD"):
-            for t in sorted(own):
-                if t not in self.reference_cds:
+    def rank(self, c, other, pins):
+        options = [[], []]
+        for role, radii, choices in zip(("ID", "OD"), ((0, 5, 10), (10, 5)), options):
+            required = pins.get(c, {}).get(role)
+            for t in self.candidates[c]:
+                if required and required != t:
                     continue
-                if required.get(role, t) != t or anchors.get(t, role) != role:
-                    continue
-                seen = set()
-                for r in (0, 5, 10) if role == "ID" else (10, 5):
+                uniq = set()
+                for r in radii:
                     a = self.option(t, r)
-                    if role == "OD" and r == 5:
-                        # Relax only for material genome/label losses. Keep
-                        # a real buffer even with the narrower radius.
-                        delta = self.option(t, 10).held - a.held
-                        if not a.extra & self.pool or (
-                            len(delta & self.pool) < 5
-                            and len(delta & self.donors["cds", 2]) < 3
-                        ):
-                            continue
-                    if (
-                        a.held in seen
-                        or not a.held.isdisjoint(other | RETAIN)
-                        or a.extra & anchors.keys()
-                    ):
+                    if a.held in uniq or a.held & other:
                         continue
-                    seen.add(a.held)
-                    options[role].append(a)
+                    uniq.add(a.held)
+                    choices.append(a)
+        ia, oa = options
+        if not ia or not oa:
+            return
+        # Only allocate pairwise arrays for the current clade.
+        shape = len(ia), len(oa)
+        who = [defaultdict(set), defaultdict(set)]
+        for choices, index in zip(options, who):
+            for i, a in enumerate(choices):
+                for q in a.held:
+                    index[q].add(i)
+        valid = np.ones(shape, dtype=bool)
+        for q in who[0].keys() & who[1].keys():
+            valid[np.ix_(list(who[0][q]), list(who[1][q]))] = False
 
-        @cache
-        def base(a, f, k):
-            t = a.t
-            choices = self.nearest(t, f, k)
-            blocked = other | a.held
-            for q in choices:
-                if q not in blocked:
-                    return int(q), self.d(t, q)
-            return None, None
+        def values(fn):
+            return np.array([fn(a) for a in ia])[:, None], np.array([fn(a) for a in oa])[None, :]
 
-        def distance(a, b, f, k):
-            q, d = base(a, f, k)
-            if q not in b.held:
-                return d
-            return self.first(a.t, f, k, other | a.held | b.held)
+        def gaps(key):
+            # Usually the opposite radius has no effect. Recompute every
+            # affected pair exactly when it removes the closest reference.
+            out = []
+            elig = self.indices.get(key, [])
+            live = [i for i in elig if self.index.leaves[i] not in other]
+            for side, choices in enumerate(options):
+                peers = options[1 - side]
+                arr = np.full((len(choices), len(peers)), np.nan, dtype=float)
+                for i, a in enumerate(choices):
+                    if key[0] != "any" and self.support[a.t].get(key[0], 3) > key[1]:
+                        continue
+                    q, age = self.index.nearest(a.t, live, a.held)
+                    if q is None:
+                        continue
+                    arr[i, :] = age
+                    for j in who[1 - side].get(q, ()):
+                        if not (valid[j, i] if side else valid[i, j]):
+                            continue
+                        _, v = self.index.nearest(a.t, live, a.held | peers[j].held)
+                        arr[i, j] = v if v is not None else np.nan
+                out.append(arr.T if side else arr)
+            x, y = out
+            match = (abs(x - y) <= 5) | (np.maximum(x, y) <= 1.5 * np.minimum(x, y))
+            penalty = np.minimum(abs(np.log1p(x) - np.log1p(y)), 3)
+            return x, y, match, penalty
 
-        @cache
-        def costs(a):
+        x, y, match, penalty = gaps(("any", 3))
+        valid &= np.isfinite(x + y)
+        score = 1.5 * match - 0.55 * penalty - 0.12 * np.log1p(np.maximum(x, y) / 20)
+        # If the ID and OD species are each other's close relatives, tuning
+        # on ID can erode the independence of the final test.
+        for i, a in enumerate(ia):
+            if not np.any(valid[i]):
+                continue
+            limit = np.nanmax(x[i, valid[i]])
+            for t in self.index.nearby(a.t, limit):
+                for j in who[1].get(t, ()):
+                    if t == oa[j].t and valid[i, j] and self.index.distance(a.t, t) < min(x[i, j], y[i, j]):
+                        score[i, j] -= 3
+
+        def cost(a):
             return (
-                0.035 * len(a.extra)
-                + 0.07 * len(a.extra & self.review)
-                + 0.12 * sum(bool(self.classes(t, 1, True)) for t in a.extra)
-                + 0.22 * sum(bool(self.ctx[t].get("ref")) for t in a.extra)
-                + 0.48 * len(a.extra & own) / max(1, len(own) - 2)
+                0.05 * len(a.extra)
+                + 0.04 * len(a.extra & self.labeled)
+                + 0.10 * len(a.extra & self.evaluated)
+                + sum(self.scarce[q] for q in a.held)
             )
 
-        # Penalize exhausting a local feature pool, even when both selected
-        # species have good labels. Check global scarce donors independently.
-        local = {(f, k): self.donors[f, k] & own for f, k in keys}
-        critical = [
-            v - other for v in self.donors.values() if v and len(v - other) < 30
-        ]
-        best = None
-        for a in options["ID"]:
-            for b in options["OD"]:
-                i, o = a.t, b.t
-                if not a.held.isdisjoint(b.held):
-                    continue
-                removed = a.held | b.held
-                if not own - removed or any(v <= removed for v in critical):
-                    continue
-                g = distance(a, b, "Genome", 0)
-                h = distance(b, a, "Genome", 0)
-                # Avoid using a very close cousin of a final species to tune.
-                closer = self.d(i, o) + 0.00001 < min(g, h)
-                # Only the sparse residual eukaryote clade needs a sister
-                # pair to match gaps with broad, non-model-only references.
-                if closer and c != "other-eukaryotes":
-                    continue
-                shared = self.common(i, o)
-                mass = sum(w for _, w, _ in shared)
-                score = mass - 0.8 * closer
-                for k, bonus in ((1, 2.2), (2, 1.8)):
-                    if (self.classes(i, k, True) & self.classes(o, k, True)) - {
-                        "silencer"
-                    }:
-                        score += bonus
-                # Per-species breadth and well-studied references are secondary.
-                for t in (i, o):
-                    score += 0.14 * sum(
-                        self.quality(t, f)
-                        for f in sorted(self.classes(t, 2) - {"silencer"})
-                    )
-                    score += 0.22 * bool(self.ctx[t].get("ref"))
-                    if self.methods[t]["cds"] <= {"Carbon-A", "TOGA"}:
-                        score -= 0.64
-                # Prefer paired gaps even at long distances. A weak tilt toward
-                # shorter gaps keeps giant divergences from dominating ties.
-                gm = similar(g, h)
-                score += (
-                    0.90 * gm
-                    - 0.48 * min(gap(g, h), 3)
-                    - 0.12 * math.log1p(max(g, h) / 20)
-                )
-                matched = 0
-                for f, w, same in shared:
-                    score += w * same
-                    for k in (1, 2):
-                        x, y = distance(a, b, f, k), distance(b, a, f, k)
-                        if x is None or y is None:
-                            continue
-                        z = 0.35 if k == 1 else 0.65
-                        matched += (
-                            w
-                            * z
-                            * (
-                                similar(x, y) * (1 + 0.35 * gm)
-                                - 0.35 * min(3, gap(x, y))
-                            )
-                        )
-                        if local[f, k] and local[f, k] <= removed:
-                            score -= z * 0.21 * w
-                score += 1.25 * matched / mass
-                widened = bool(b.extra & self.pool)
-                score += (
-                    1.62 * widened
-                    - 0.72 * (b.r == 5)
-                    - 0.14 * (a.r > 0)
-                    - costs(a)
-                    - costs(b)
-                )
-                # Prefer a familiar OD species when symmetric. Stable TaxIDs
-                # break ties. No previous selection is a scoring term.
-                key = (
-                    round(score, 7),
-                    gm,
-                    widened,
-                    -len(removed),
-                    bool(self.ctx[o].get("ref")),
-                    -i,
-                    -o,
-                )
-                if best is None or key > best[0]:
-                    best = key, (a, b)
-        if not best:
-            raise ValueError("No feasible pair in " + c)
-        return best[1]
+        def benefit(a):
+            return self.eval_bonus.get(a.t, 0) + 0.12 * sum(self.quality[a.t].values()) - cost(a)
 
-    def select(self, anchors):
+        i, o = values(benefit)
+        score += i + o
+        # Favor OD exclusions that actually increase distance. A 5 Myr
+        # radius is worthwhile only if it improves the overall tradeoff.
+        base = np.empty(shape)
+        for j, b in enumerate(oa):
+            q, age = self.first(b.t, other)
+            base[:, j] = age
+            for i in who[0].get(q, ()):
+                if valid[i, j]:
+                    base[i, j] = self.first(b.t, other | ia[i].held)[1]
+        _, r = values(lambda a: a.r)
+        _, extra = values(lambda a: bool(a.extra & self.labeled))
+        ir, _ = values(lambda a: a.r)
+        score += 1.25 * ((y > base) & extra) - 0.68 * (r == 5) - 0.12 * (ir > 0)
+        mass = np.zeros(shape)
+        alignment = np.zeros(shape)
+        robust = {k: np.zeros(shape, dtype=bool) for k in (1, 2)}
+        for f in self.features:
+            left, right = values(lambda a: self.quality[a.t].get(f, 0))
+            if not left.any() or not right.any():
+                continue
+            # The weaker side limits the value of a shared class.
+            w = self.weight[f] * np.minimum(left, right)
+            mass += w
+            same = np.zeros(shape, dtype=bool)
+            ps = {p for t in self.candidates[c] for p in self.providers.get((t, f), ())}
+            for provider in ps:
+                l, r = values(lambda a: provider in self.providers.get((a.t, f), ()))
+                same |= l & r
+            score += w * (1 + 0.10 * same)
+            for k, weight in ((1, 0.35), (2, 0.65)):
+                if sum(self.support[t].get(f, 3) <= k for t in self.candidates[c]) < 2:
+                    continue
+                l, r = values(lambda a: (f, k) in self.robust[a.t])
+                robust[k] |= l & r
+                _, _, close, delta = gaps((f, k))
+                alignment += w * weight * np.nan_to_num(close - 0.25 * delta)
+        score += 1.5 * robust[1] + 2 * robust[2]
+        valid &= mass > 0
+        if not valid.any():
+            return
+        score += 1.25 * alignment / np.maximum(mass, 0.01)
+        score[~valid] = -np.inf
+        best = np.unravel_index(np.argmax(score.round(7)), shape)
+        return (ia[best[0]], oa[best[1]]), float(score[best])
+
+    def select(self, pins=None):
         plan = {}
-        order = sorted(self.at["decisions"], key=lambda c: (len(self.candidates[c]), c))
+        order = sorted(self.members, key=lambda c: (len(self.candidates[c]), c))
+        seen = set()
         for step in range(12):
             changed = 0
             for c in order:
-                other = set().union(
-                    *(a.held for k, p in plan.items() if k != c for a in p)
-                )
-                pair = self.rank(c, other, anchors)
-                changed += pair != plan.get(c)
-                plan[c] = pair
-            print("round", step + 1, changed, "changes", flush=True)
+                if len(self.candidates[c]) < 2:
+                    continue
+                other = set().union(*(a.held for k, p in plan.items() if k != c for a in p))
+                best = self.rank(c, other, pins or {})
+                if best:
+                    pair, _ = best
+                    changed += plan.get(c) != pair
+                    plan[c] = pair
+            print("round", step + 1, "changes", changed, flush=True)
             if not changed:
                 return plan
+            key = tuple(plan.items())
+            if key in seen:
+                raise ValueError("Pair selection cycled")
+            seen.add(key)
         raise ValueError("Pair selection did not converge")
 
 
 def export(plan):
-    return {c: [(a.t, a.r) for a in pair] for c, pair in plan.items()}
+    return {k: [(v.t, v.r) for v in pair] for k, pair in plan.items()}
 
 
 def restore(panel, raw):
-    return {c: tuple(panel.option(*v) for v in pair) for c, pair in raw.items()}
+    return {k: tuple(panel.option(*x) for x in v) for k, v in raw.items()}
 
 
 if __name__ == "__main__":
-    db = project.connect()
-    p = Panel(db, clock.load())
-    for key, pins in [("selected", published(db)), ("sensitivity", {})]:
-        plan = p.select(pins)
-        (clock.LOCAL / (key + ".json")).write_text(project.compact(export(plan)))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db")
+    parser.add_argument("--pins", type=project.Path)
+    args = parser.parse_args()
+    p = Panel(project.connect(args.db), clock.load())
+    plan = p.select(project.load(args.pins) if args.pins else {})
+    project.write(clock.LOCAL / "selected.json", export(plan))

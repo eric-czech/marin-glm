@@ -213,8 +213,22 @@ def validate_project(snapshot, test_data=False):
             db.backup(fixture)
     return db
 
-def build(test_data=False):
-    snapshot=project.connect()
+def encode_payload(tag, data, previous):
+    """Reuse identical gzip streams on platforms with different zlib versions."""
+    import base64
+    import gzip
+
+    raw = project.compact(data).encode()
+    start = f'<script id="{tag}" type="application/gzip">'
+    if start in previous:
+        cached = previous.split(start, 1)[1].split("</script>", 1)[0]
+        if gzip.decompress(base64.b64decode(cached)) == raw:
+            return cached
+    return base64.b64encode(gzip.compress(raw, compresslevel=6, mtime=0)).decode()
+
+
+def build(test_data=False, source=None):
+    snapshot=project.connect(source)
     db=validate_project(snapshot,test_data)
     payload={table:[dict(r) for r in db.execute('SELECT * FROM '+table)] for table in INSERT_ORDER}
     payload['evaluation_summary']=[dict(r) for r in db.execute('SELECT * FROM evaluation_summary')]
@@ -227,7 +241,7 @@ def build(test_data=False):
     atlas=project.atlas(snapshot)
     plan=project.planning(snapshot,payload['coverage'])
     project.export_registries(snapshot,atlas,plan)
-    if test_data:project.write(project.CACHE/'annotation-atlas.json',atlas)
+
     payload['coverage']['projectIndex']=build_index(payload['coverage'],atlas)
     check_slices(payload,atlas)
     atlas["registry"]=project.classes(snapshot)
@@ -245,16 +259,22 @@ def build(test_data=False):
     # Historical source layouts remain in the validation fixture. The public
     # matrices have one hierarchy. Keep only old row keys needed for links.
     coverage=payload['coverage']
+    idx=coverage['projectIndex']
+    # Avoid repeating scientific names, keys and clade IDs in the HTML.
+    idx["species"]={t:[s['name'],s['label'] if s['name']!=s['label'] else '',s['alias'],
+                       s['id'] if not s['id'].startswith("taxid-") else '']
+                    for t,s in idx['species'].items()}
     coverage['presentation']={'gaps':coverage['presentation']['gaps']}
     for task in coverage['tasks']:
         for m in task['mappings']:
             m['sourceGroup']=m.pop('clade')
-    compact=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
+    previous=(ROOT/'index.html').read_text() if (ROOT/'index.html').exists() else ''
+    compact=encode_payload("catalogue",payload,previous)
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
     script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/sidebar.js','site/app.js'])
     style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css','site/taxonomy.css'])
-    annotation_data=json.dumps(project.compact_atlas(atlas),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    annotation_data=encode_payload("annotation-evidence",project.compact_atlas(atlas),previous)
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     (ROOT/'index.html').write_text(html)

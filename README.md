@@ -1,6 +1,6 @@
 # marin-glm
 
-A technical catalogue of genomic language models, papers, benchmark projects, evaluation collections, tasks and protocols.
+An atlas of genomic annotation evidence and published tests, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
 
 [Public site](https://eric-czech.github.io/marin-glm/) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits)
 
@@ -17,13 +17,13 @@ python scripts/build.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8000`, or open [index.html](index.html) directly. The generated page is self-contained and uses no external requests. Ordinary builds require Python 3.11+ and its standard library; research dependencies are not required.
+Open `http://localhost:8000`, or open [index.html](index.html) directly. Keep `index.html` and `data/support/site/evidence/` together. A modern browser with `DecompressionStream` loads the overview on entry and provider details on demand. Ordinary builds require Python 3.11+ and its standard library.
 
 For full validation install PyArrow and NumPy, run `python scripts/build.py --test-data`, then `python -m unittest discover -s tests -p 'test_*.py'`. Test fixtures are disposable and live under `data/support/cache/`. The annotation parser tests use C++17 and zlib. Browser checks require Playwright and Chromium. CI verifies the snapshot, site and public registries.
 
 ## Record structure
 
-The [compressed project database](data/project.sqlite.gz) is authoritative. See the [data dictionary](docs/data.md) and [schema](data/schema.sql). GitHub Pages uses the generated HTML and small public registries. One task corresponds to a dataset and prediction target. Variants and protocols retain sample, split and scoring details. Source-specific field names below also describe the expanded in-memory representation used by older research scripts.
+The [compressed project database](data/project.sqlite.gz) is authoritative. See the [data dictionary](docs/data.md) and [schema](data/schema.sql). GitHub Pages serves the generated HTML, evidence detail files and public registries. One task corresponds to a dataset and prediction target. Variants and protocols retain sample, split and scoring details. Source-specific field names below also describe the expanded in-memory representation used by older research scripts.
 
 ## Evidence and source limits
 
@@ -103,23 +103,20 @@ Adoption records specify release, subset, modality and adaptation. A project may
 
 ## Queries
 
-These examples use the expanded catalog fixture in `data/support/cache/catalogue.sqlite`. See the [taxonomy queries](docs/project-taxonomy.md) for the primary database.
+Run these queries on the [core database](docs/data.md) after `python scripts/project.py checkout`.
 
 ```sql
--- Original Evo 2 use, distinct from later evaluations of Evo 2.
-SELECT DISTINCT t.id, t.name, p.name AS protocol
-FROM model_evaluations m JOIN tasks t ON t.id=m.task_id
-LEFT JOIN protocols p ON p.id=m.protocol_id
-WHERE m.model_id='evo2' AND m.provenance='original-paper';
+SELECT has_annotations, has_evaluations, COUNT(*) AS species
+FROM primary_species GROUP BY has_annotations, has_evaluations;
 
--- Exact data resources and their release/availability.
-SELECT t.name, r.title, r.kind, r.host, r.revision, r.availability, r.url
-FROM tasks t JOIN task_resources l ON l.task_id=t.id
-JOIN data_resources r ON r.id=l.resource_id;
+SELECT c.clade_id, h.role, s.scientific_name, h.radius_myr
+FROM holdouts h JOIN primary_species c USING (ncbi_taxid)
+JOIN species s USING (ncbi_taxid)
+WHERE h.selected ORDER BY c.clade_id, h.role;
 
--- Source limits, not unfinished catalogue work.
-SELECT entity_table, entity_id, field, reason, detail
-FROM source_limits;
+SELECT r.provider_id, e.tier_id, COUNT(DISTINCT e.ncbi_taxid) AS species
+FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
+WHERE e.tier_id <= 3 GROUP BY r.provider_id, e.tier_id;
 ```
 
 Original repository code and catalogue prose are MIT-licensed. Referenced papers, datasets and code retain their respective terms.
@@ -128,4 +125,4 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 [Planning](https://eric-czech.github.io/marin-glm/#view=plan) shows [related published tests](docs/evaluation-policy.md) on ID and OD species and marks the smaller run list. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning shows derived label coverage for focal species and selected relatives with published test symbols in the same twelve feature columns. The [class registry](data/support/site/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
 
-Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. All six main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.
+Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. All main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.

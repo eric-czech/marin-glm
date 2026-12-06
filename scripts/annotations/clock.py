@@ -27,6 +27,9 @@ def identify(label, names):
         n = "ostreococcus sp. 'lucimarinus"
     if n in names:
         return names[n]
+    # A nomenclatural status note is not part of the binomial.
+    if n.endswith(" (nom. inval.)"):
+        return names.get(n.removesuffix(" (nom. inval.)"))
     m = re.fullmatch(r"([a-z-]+) ([a-z-]+) subsp\. \2", n)
     return names.get(f"{m[1]} {m[2]}") if m else None
 

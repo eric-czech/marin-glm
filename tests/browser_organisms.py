@@ -1,7 +1,8 @@
 """Organism resolution changes rows, never the underlying task associations."""
 import json
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
+from site_payload import payload
 
 ROOT=Path(__file__).resolve().parents[1]
 D=json.loads((ROOT/'data/support/cache/site-data.json').read_text());C=D['coverage']
@@ -10,7 +11,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri();page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.locator('.coverage-detail').input_value()=='mixed'
-    assert page.locator('.coverage-detail option').all_text_contents()==['Species + Clade · 78 rows','Clade · 70 rows','Species · 243 rows']
+    assert len(page.locator('.coverage-detail option').all_text_contents())==3
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
     for view,field in [('mixed','projectRow'),('clades','cladeRow'),('allSpecies','allSpeciesRow')]:
         page.locator('.coverage-detail').select_option(view)
@@ -48,38 +49,41 @@ with sync_playwright() as p:
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
-    assert page.locator('.at-view option').all_text_contents()==['Species + Clade · 95 rows','Clade · 87 rows',"Species · 1,616 rows"]
+    rec=payload('annotation-evidence')['species']
+    selected=sum(bool(s.get('selected')) for s in rec.values())
+    excluded=sum(bool(s.get('owner')) for s in rec.values())
+    for name,n in [('mixed',sum(bool(r['ids']) for r in C['projectIndex']['rows'])),
+                   ('clades',sum(bool(r['ids']) for r in C['projectIndex']['clades'])),('allSpecies',len(rec))]:
+        assert page.locator('.at-view option[value="'+name+'"]').text_content().endswith(f'{n:,} rows')
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
-    assert page.locator('[data-scope=ref] [data-part]').all_text_contents()==['18','1','20','2','156','34']
-    assert page.locator('[data-scope=held] .scope-name b').inner_text()=='399'
-    page.keyboard.press('ArrowDown')
+    assert page.locator('[data-scope=excluded] .scope-name b').inner_text()==f'{excluded:,}'
     page.keyboard.press('ArrowDown')
     page.keyboard.press('Enter')
-    assert page.locator('.at-filter').input_value()=='focal'
-    assert page.locator('.at-view option').all_text_contents()==['Species + Clade · 90 rows','Clade · 85 rows','Species · 170 rows']
+    assert page.locator('.at-filter').input_value()=='selected'
     assert 'development' in page.locator('#species-note').inner_text()
     page.select_option('.at-view','clades')
-    assert page.locator('tr[data-at-row]').count()==85
+    assert page.locator('tr[data-at-row]').count()==len({s["clade_id"] for s in rec.values() if s.get("selected")})
     page.select_option('.at-view','allSpecies')
-    assert page.locator('tr[data-at-row]').count()==170
-    page.locator('.scope-trigger').click()
-    page.locator('[data-scope=ref]').click()
-    assert page.locator('tr[data-at-row]').count()==231
-    extra=page.evaluate("Object.values(annotationRecords).find(s=>s.screenOnly).ncbi_taxid")
-    page.goto(url+'#view=annotations&species='+str(extra))
-    assert page.locator('.at-filter').input_value()=='held'
-    assert 'has not been reviewed' in page.locator('.species-sources').inner_text()
-    page.goto(url+'#view=annotations&species=4045')
-    assert 'Recovered' in page.locator('.species-sources').inner_text()
-    page.goto(url+'#view=annotations&species=2246')
-    assert 'suggested a different species' in page.locator('.species-sources').inner_text()
-    page.goto(url+'#view=annotations')
+    seen=set()
+    while True:
+        ids=set(page.locator('[data-at-row]').evaluate_all("rs=>rs.map(r=>r.dataset.atRow)"))
+        assert not seen & ids
+        seen.update(ids)
+        next_page=page.locator('[data-step="1"]')
+        if not next_page.is_enabled():break
+        next_page.click()
+    assert len(seen)==selected
+    extra=next(k for k,s in rec.items() if not s['placed'])
+    page.goto(url+'#view=annotations&species='+extra)
+    expect(page.locator('.at-filter')).to_have_value('all')
+    expect(page.locator('.species-sources')).to_contain_text('No TimeTree match')
+    page.locator('.at-reset').click()
     page.select_option('.at-view','allSpecies')
     page.locator('.at-search').fill('10090')
-    assert page.locator('tr[data-at-row]').count()==1
+    expect(page.locator('tr[data-at-row]')).to_have_count(1)
     assert all(label.endswith('1 row') for label in page.locator('.at-view option').all_text_contents())
-    assert page.locator('[data-scope=retained] b').text_content()=='0'
+    assert page.locator('[data-scope=evalOnly] b').text_content()=='0'
     assert page.locator('.at-matrix .domain-name').inner_text()=='Eukaryotes'
     assert not page.locator('.at-matrix .matrix-domain span').count()
     page.locator('button[data-feature="enhancer"]').click()

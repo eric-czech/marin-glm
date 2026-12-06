@@ -55,9 +55,9 @@ with sync_playwright() as p:
     evidence = nav.get_by_role('button',name='Enhancer evidence')
     evidence.click()
     expect(page.locator('.at-info h4').first).to_have_text('Enhancer evidence')
-    button('Holdout coverage & distance matching').click()
-    assert page.locator('.at-reach').evaluate('e => e.open')
-    button('Clade coverage').click()
+    button('ID & OD selections').click()
+    assert page.locator('.at-policy').evaluate('e => e.open')
+    button('Annotation coverage').click()
     expect(page.locator('.at-feature')).to_have_value('enhancer')
     visit('sources&sourceView=papers')
     button('2025').click()
@@ -99,4 +99,4 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
     assert not errors, errors
     browser.close()
-    print('All six sections, scroll tracking, disclosure jumps, filters and mobile sidebar passed.')
+    print('Sections, scroll tracking, disclosure jumps, filters and mobile sidebar passed.')

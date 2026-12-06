@@ -1,6 +1,11 @@
 "use strict";
 (() => {
-  const db = JSON.parse(document.getElementById("catalogue").textContent);
+  const db = catalogueData;
+  const idx=db.coverage.projectIndex;
+  for(const [t,[name,display,alias,id]] of Object.entries(idx.species)){
+    idx.species[t]={name,label:display||name,alias,id:id||'taxid-'+t,key:t,clade_id:annotationRecords[t].clade_id};
+  }
+  annotationAtlas.index=idx;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const index = rows => Object.fromEntries(rows.map(r => [r.id,r]));
@@ -175,7 +180,7 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={taxonomy:"Each mark is a species. Colored bands group ID and OD selections with their excluded relatives. Hover or tap for names, radii and annotations.",annotations:"Twelve functional classes across reviewed species, including ID and OD holdouts.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
+    const descriptions={taxonomy:"Explore the same species and exclusions as in Annotations. Each mark represents one species.",annotations:"Annotation evidence for twelve functional classes, including coverage in ID and OD species.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations","taxonomy"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
