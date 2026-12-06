@@ -115,7 +115,7 @@ inherited as CENO-P denominators.
 
 ## Planning and release eligibility
 
-Planning uses the [functional class registry](../data/support/site/genomic-classes.json) and the [published test selections](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
+Planning uses the [functional class registry](../data/support/site/genomic-classes.json) and the [selected published evaluations](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
 
 The catalogue adapter exposes training-data categories for published studies. It reads vocabulary from `detail_settings` and protocols from `detail_protocols`. Proposed runs are in `evaluation_selections`.
 Source participation and released protocol restrictions remain independent. The

@@ -157,7 +157,7 @@ function renderAnnotations(root,{db,esc}){
       <aside class="at-info" aria-label="Species and feature details"></aside>
     </div>
     <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} clade pairs</summary>
-    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest annotated species outside all exclusions, and useful published tests. A relative can join the same side if it adds evidence without excluding more species.</p>
+    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest annotated species outside all exclusions, and useful published evaluations. A relative can join the same side if it adds evidence without excluding more species.</p>
     <p>Each radius excludes species that split from the selected species less than that many million years ago. OD uses 10 or 5 million years. ID can also exclude just the species. Only verified TimeTree matches have distances. Every selection applies to the entire species.</p>
     <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
     <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Exclusions (TSV)</a></p></details>

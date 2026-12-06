@@ -21,7 +21,7 @@ The tier columns are cumulative and count any positive interval. T4 alone cannot
 
 ## How ID and OD were chosen
 
-Rebuild the [clades](project-taxonomy.md) first. Within each clade, compare species with a verified date and positive T1 or T2 windows. Choose an ID and OD pair with at least one class in common. Prefer stronger evidence on **both** sides, examples spread across each genome, similar distances, and useful published tests. The preference for rare classes is capped at 25%. Silencers get no rarity bonus.
+Rebuild the [clades](project-taxonomy.md) first. Within each clade, compare species with a verified date and positive T1 or T2 windows. Choose an ID and OD pair with at least one class in common. Prefer stronger evidence on **both** sides, examples spread across each genome, similar distances, and useful published evaluations. The preference for rare classes is capped at 25%. Silencers get no rarity bonus.
 
 The [search](../scripts/annotations/selection.py) also weighs the cost of removing labeled neighbors. It revisits each clade against the other exclusions until the choices stabilize. This is a tradeoff, with no guarantee of a global optimum. The [small published run list](evaluation-policy.md) follows the species choices.
 
