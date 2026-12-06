@@ -2,7 +2,7 @@
 
 TimeTree data remain local. Each candidate and admissible radius is compared
 with every opposite-side option in the clade. Revisit clades against the
-current global exclusions. This is a heuristic, not a global optimum.
+species already reserved. This is a heuristic, not a global optimum.
 """
 
 from bisect import bisect_left
@@ -253,7 +253,7 @@ class Panel:
 
         i, o = values(benefit)
         score += i + o
-        # Favor OD exclusions that actually increase distance. A 5 Myr
+        # Favor OD reservations that actually increase distance. A 5 Myr
         # radius is worthwhile only if it improves the overall tradeoff.
         base = np.empty(shape)
         for j, b in enumerate(oa):

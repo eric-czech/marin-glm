@@ -157,10 +157,10 @@ function renderAnnotations(root,{db,esc}){
       <aside class="at-info" aria-label="Species and feature details"></aside>
     </div>
     <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} clade pairs</summary>
-    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest annotated species outside all exclusions, and useful published evaluations. A relative can join the same side if it adds evidence without excluding more species.</p>
-    <p>Each radius excludes species that split from the selected species less than that many million years ago. OD uses 10 or 5 million years. ID can also exclude just the species. Only verified TimeTree matches have distances. Every selection applies to the entire species.</p>
+    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
+    <p>We reserve whole species by holding them out of gLM pretraining and supervised head training. A 10 million year radius also reserves relatives whose split from the selected species was less than 10 million years ago. OD uses 10 or 5 million years. ID can also reserve the selected species alone. We cannot check a radius without a verified TimeTree date. Training membership is undecided.</p>
     <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
-    <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Exclusions (TSV)</a></p></details>
+    <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a></p></details>
   </section>`;
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
   const updatePicker=speciesPicker($('.scope-control'));
@@ -262,10 +262,10 @@ function renderAnnotations(root,{db,esc}){
       <small>${esc(at.trail.slice(0,-1).join(' › '))} · <a href="${taxonomy}">${esc(at.label)} ↗</a></small>
       <h3>${esc(n.name)} <a href="#view=annotations&species=${t}&element=${f}&subset=${speciesScope}" aria-label="Link to this species and feature">↗</a></h3>
       <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI TaxID '+t)}${s.tasks?' · '+matrixQuantity(s.tasks,'published tasks'):''}</small>
-      <p><b>${status(t)}</b>${which?' · '+which:''}${!s.placed?' · No exclusion distance can be measured.':''}</p>
+      <p><b>${status(t)}</b>${which?' · '+which:''}${!s.placed?' · Cannot check the reservation radius.':''}</p>
       ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 annotation.</p>':''}
-      ${s.buffer?.length?`<details><summary>Species inside this radius</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}
-      ${s.selected?`<div class="at-pair">One of the nearest dated species with annotations outside all exclusions · ${jump(s.nearest)}${date(ages?.[t])}
+      ${s.buffer?.length?`<details><summary>Reserved relatives inside this radius</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}
+      ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
       <small>${d.reason?esc(d.reason):'Clade selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
       <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>

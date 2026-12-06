@@ -10,7 +10,7 @@ a = payload("annotation-evidence")
 defs = a["taxonomy"]
 taxa = {int(t):v for t,v in a["species"].items()}
 checks = dict(all=lambda s:True, selected=lambda s:s.get("selected"),
-              excluded=lambda s:s.get("owner"), unplaced=lambda s:not s["placed"],
+              reserved=lambda s:s.get("owner"), unplaced=lambda s:not s["placed"],
               evalOnly=lambda s:not s["annotated"])
 
 
@@ -41,6 +41,12 @@ with sync_playwright() as driver:
     page.locator("[data-home]").click()
     assert page.locator(".tx-group").evaluate_all("gs=>new Set(gs.map(g=>g.dataset.domain)).size")==4
     expect(page.locator(".tx-clade")).to_have_count(len(defs["clades"]))
+    expect(page.locator(".tx-overview")).to_contain_text("reserved")
+    expect(page.locator(".tx-legend")).to_contain_text("Reserved relative")
+    expect(page.locator("#page-description")).to_contain_text("held out of gLM pretraining")
+    page.goto("https://example.org/#view=taxonomy&subset=excluded")
+    expect(page.locator("#tree-scope")).to_have_value("reserved")
+    assert 'subset=reserved' in page.url
     for name,ok in checks.items():
         ids={t:v["clade_id"] for t,v in taxa.items() if ok(v)}
         page.locator(".scope-trigger").click()

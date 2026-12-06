@@ -333,19 +333,19 @@ CASES = {
     STRONG: (
         1,
         ["trna"],
-        "tRNADB-CE accepted this tRNA gene and recorded positive verdicts from Yuko Yamada, Akira Muto and Hachiro Inokuchi. They reviewed disagreements among prediction programs. We give weight to their agreement on this particular gene.",
+        "tRNADB-CE used its own tRNA specialists to resolve disagreements among its prediction programs. Its export records their decisions in three columns for Akira Muto, Hachiro Inokuchi or Yo Kikuchi, and Yuko Yamada. Here all three columns and the database’s final decision say “reliable.” We assign T1 because the provider documents expert agreement about this particular tRNA gene.",
     ),
     POSITIVE: (
         2,
         ["trna"],
-        "tRNADB-CE accepts this tRNA without three recorded positive reviews. When three prediction programs agreed, the database could accept the gene automatically. We credit that decision at T2. Blank verdicts from Yuko Yamada, Akira Muto and Hachiro Inokuchi do not imply a failed review.",
+        "tRNADB-CE could accept a tRNA gene automatically when three programs agreed on its location and anticodon. The database’s own specialists reviewed disagreements. Its reviewer columns are named for Akira Muto, Hachiro Inokuchi or Yo Kikuchi, and Yuko Yamada. Here the final decision is “reliable,” so we use T2. The record lacks the unanimous review we require for T1. Blank fields are normal for automatic approvals.",
     ),
     INTRON: (
         2,
         ["intron"],
         "Internal tRNA intron explicitly placed by tRNADB-CE in a reliable locus. The final tRNA verdict is not an independent assessment of each splice boundary.",
     ),
-    NO: (4, ["trna"], "The final provider verdict is rejected, missing or ambiguous."),
+    NO: (4, ["trna"], "tRNADB-CE publishes candidate tRNA genes alongside accepted ones. Here its final decision is negative, ambiguous or blank. We keep the reason at T4 because the database did not accept the candidate. A blank individual reviewer field is different. An accepted gene can have blank reviewer fields and still qualify for T2."),
     BAD: (
         4,
         ["trna"],
@@ -358,13 +358,13 @@ CASES = {
     ),
 }
 
-NOTES = """tRNADB-CE searches for tRNA genes with three computer programs. In the published procedure, agreement on the location and anticodon could lead to automatic acceptance. The anticodon is the three-base sequence a tRNA uses to recognize a codon.
+NOTES = """How does tRNADB-CE decide? Three computer programs looked for tRNA genes. If they agreed on the location and anticodon, the database could accept the prediction automatically. The anticodon is the three-base sequence a tRNA uses to recognize a codon. When the programs disagreed, the project asked its own specialists in tRNA biology to assess the candidate independently and discuss a final decision.
 
-When the programs disagreed, tRNA researchers Yuko Yamada, Akira Muto and Hachiro Inokuchi assessed the candidates individually, then discussed a final verdict. Blank reviewer fields can be expected for automatic approvals.
+Who reviewed the candidates? The original methods paper names Akira Muto, Hachiro Inokuchi and Yuko Yamada. The release 14.0 table labels the three decision columns Muto, Inokuchi/Kikuchi and Yamada. The middle column can refer to Hachiro Inokuchi or Yo Kikuchi. It does not identify which person supplied a particular verdict. These fields are part of the provider’s review process.
 
-We give T1 when the final verdict and all three recorded judgments are positive. Other reliable calls receive T2. The extra support is documented human review of this particular gene. Harder cases were more likely to reach the panel, so we cannot claim that T1 calls are more accurate than automatic approvals.
+Why distinguish T1 from T2? We first check the provider’s “Final decision.” If the gene was accepted and all three reviewer columns also say “reliable,” the file documents agreement by specialists on that gene (T1). Other accepted genes receive T2, including automatic approvals. Blank individual fields are expected in those cases. The panel often saw harder cases, so we have no basis for claiming its approvals are more accurate. A missing or negative final decision cannot supply a positive label (T4).
 
-We use bacterial, archaeal and fungal records from release 14.0. We choose the reference with the most distinct T1 genes, then the most T1–2 genes. We exclude organelles, plasmids, suppressed projects and ambiguous sequence versions, including both plant sets."""
+We use bacterial, archaeal and fungal records. We choose the reference with the most distinct T1 tRNAs, then the most T1–2 tRNAs. We omit organelles, plasmids, suppressed projects and ambiguous sequence versions, including both plant sets."""
 
 
 def registries():

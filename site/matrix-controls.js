@@ -51,7 +51,7 @@ const annotationSpecies={id:"all",label:"All species",
 const speciesScopes=[
   annotationSpecies,
   {id:"selected",label:"ID & OD selections",note:"Whole species chosen for development (ID) or final evaluation (OD).",match:s=>s.selected},
-  {id:"excluded",label:"All exclusions",note:"Selected species and their close relatives excluded by the ID or OD radius.",match:s=>s.owner},
+  {id:"reserved",label:"All reserved species",note:"Held out of gLM pretraining and head training to protect evaluation. Includes ID and OD selections and relatives within their TimeTree radii.",match:s=>s.owner},
   {id:"unplaced",label:"No TimeTree match",note:"No verified divergence date. These species count in coverage but cannot be assessed against a radius.",match:s=>!s.placed},
   {id:"evalOnly",label:"Published evaluations only",note:"Species in published evaluations without a usable T1–3 annotation for any of the twelve classes.",match:s=>!s.annotated}
 ];
@@ -73,13 +73,13 @@ function syncScope(id){
   }
   history.replaceState(null,'','#'+params);
 }
-const scopeParts=["ID selected","ID relatives","OD selected","OD relatives","No exclusion"];
+const scopeParts=["ID selected","ID relatives","OD selected","OD relatives","Not reserved"];
 function scopePart(s){
   return s.owner?(s.role==="OD"?2:0)+(s.selected?0:1):4;
 }
 function speciesStatus(s){
   return s.selected?s.role+' · '+(s.role==='OD'?'final evaluation':'development'):
-    s.role?s.role+' · excluded relative':!s.placed?'No TimeTree match':'No exclusion';
+    s.role?s.role+' · reserved relative':!s.placed?'Not reserved · no TimeTree match':'Not reserved';
 }
 function speciesPicker(container){
   const select=container.querySelector('select');
@@ -97,7 +97,7 @@ function speciesPicker(container){
   menu.innerHTML=`<div class="scope-head">
     <div class="scope-intro"><strong>Species included</strong> Each species counts once per row. Filters can overlap.</div>
     <div class="scope-line" aria-hidden="true"><div class="scope-name">Filter <b>Total</b></div>
-      <div class="scope-parts"><b>ID · development</b><b>OD · final</b><b>Outside<br>exclusions</b>
+      <div class="scope-parts"><b>ID · development</b><b>OD · final</b><b>Not<br>reserved</b>
         <span>Selected</span><span>Relatives</span><span>Selected</span><span>Relatives</span>
       </div></div></div>
     <div role="listbox" aria-label="Species included"></div>`;

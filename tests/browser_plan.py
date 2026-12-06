@@ -122,7 +122,7 @@ with sync_playwright() as driver:
     for t,s in held.items():
         if s["owner"]==t:continue
         page.locator(f'.pl-cell[data-ncbi-taxid="{t}"]').first.click()
-        expect(page.locator("dialog")).to_contain_text("existing exclusion radius")
+        expect(page.locator("dialog")).to_contain_text("Already reserved within the TimeTree radius")
         page.keyboard.press("Escape")
     headers = page.locator("[data-col]").evaluate_all("rr=>rr.map(r=>r.dataset.col)")
     assert headers == [

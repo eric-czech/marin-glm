@@ -7,13 +7,18 @@ function inTier(e,k){
   if(k==='T123')return inTier(e,'T12')||e.cat==='T3';
   return e.cat===k;
 }
+function ruleFeatures(provider,rule,render=className){
+  const examples=annotationAtlas.providers[provider].examples[rule];
+  return classRegistry.classes.filter(c=>Object.hasOwn(examples,c.id))
+    .map(c=>render(c.id,examples[c.id])).join(' · ');
+}
 function tierDefinitions(esc,counts){
   const cards=annotationAtlas.tiers.map(t=>{
     const ex=t.examples[0],k='T'+t.id;
     const body=`<b>${k} · ${esc(t.name)}</b><span>${esc(t.definition)}</span>`;
     return counts
       ? `<button type="button" data-swatch="${k}" data-tier="${t.id}" aria-controls="tier-cases" aria-pressed="false">${body}<small>${matrixNumber(counts[k])} species · Examples ↓</small></button>`
-      : `<section data-swatch="${k}">${body}<small>${esc(ex.provider)} · ${esc(ex.description)} (${matrixNumber(ex.count)} species)</small></section>`;
+      : `<section data-swatch="${k}">${body}<small><strong>${esc(ex.provider)} · ${esc(ruleFeatures(ex.provider,ex.rule))}</strong><br>${esc(ex.description)} (${matrixNumber(ex.count)} species)</small></section>`;
   }).join('');
   return `<div class="tier-guide">${cards}</div>
     ${counts?'':'<a href="#view=sources&sourceView=providers">More examples and species counts ↗</a>'}
@@ -148,12 +153,12 @@ function renderProviders(root,esc){
     cards.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tier==t.id)));
     panel.innerHTML=`<div role="heading" aria-level="4">${k} examples · ${num(n)} species with ${t.id===4?'excluded records':'evidence at this tier'}</div>
       <div class="case-definition">${esc(t.definition)}</div>
-      <p>Ranked by the number of species with this provider’s rule. Percentages use all ${k} species. Each species counts once per rule across features and assemblies, and can appear under several rules or tiers.</p>
+      <p>Bold labels name the features graded by each rule. One transcript can receive different tiers for its introns, coding sequence and untranslated regions. Examples are ranked by species count. Percentages use all ${k} species. Each species counts once per rule across features and assemblies, and can appear under several rules or tiers.</p>
       ${t.examples.map(e=>{
         const share=e.count*100/n;
         return `<div class="tier-case">
           <a href="#view=sources&amp;sourceView=providers&amp;provider=${encodeURIComponent(e.provider)}" data-rule-link="${esc(e.rule)}" data-source="${esc(e.provider)}">${esc(e.provider)}</a>
-          <span>${esc(e.description)}</span>
+          <span><strong class="case-features">${esc(ruleFeatures(e.provider,e.rule))}</strong><br>${esc(e.description)}</span>
           <div class="case-count"><b>${num(e.count)}</b> · ${share<0.1?'&lt;0.1':share.toFixed(1)}%<i aria-hidden="true" style="--share:${share}%"></i></div>
         </div>`;
       }).join('')}`;
@@ -206,15 +211,15 @@ function renderProviders(root,esc){
     el.insertAdjacentHTML('beforeend',`<div class="provider-body">
       <div class="provider-notes">${d.notes.split('\n\n').map(line=>'<p>'+esc(line)+'</p>').join('')}${d.reference?evidenceLink(esc,d.reference,'Provider methods ↗'):''}
       ${n==='Ensembl'?evidenceLink(esc,'https://jun2026.archive.ensembl.org/info/genome/genebuild/2019_09_macaca_mulatta_gene_annotation.pdf#page=6','Human → macaque methods ↗'):''}
-      ${n==='tRNADB-CE'?evidenceLink(esc,'https://academic.oup.com/nar/article/37/suppl_1/D163/1005613','How the researchers reviewed candidates ↗'):''}
-      ${n==='RefSeq'?evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/refseq/annotation_euk/gnomon/','How Gnomon uses alignments ↗'):''}</div>
+      ${n==='tRNADB-CE'?evidenceLink(esc,'https://academic.oup.com/nar/article/37/suppl_1/D163/1005613','Original review procedure ↗')+' '+evidenceLink(esc,'https://trna.ie.niigata-u.ac.jp/cgi-bin/trnadb/whole_download_alldata_file.cgi?FTYPE=TAB&DTYPE=CMP_ARC&VTYPE=0','Reviewer fields (archaea, ZIP) ↗'):''}
+      ${n==='RefSeq'?evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/refseq/annotation_euk/gnomon/','How Gnomon uses alignments ↗')+' '+evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/genome/annotation_prok/evidence/','Protein family evidence ↗')+' '+evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/nuccore/XM_002041480.2','Chimpanzee transcript ↗'):''}</div>
       <p><a href="${link()}">Highlight ${esc(n)} in Annotations ↗</a></p>
       <div class="provider-release"></div>
       ${n==='Carbon-A'?`<p><b>Three predictions in Arabidopsis thaliana</b> · <a href="${link(3702,'cds')}">Assembly GCA_000001735.2 ↗</a>. Gene 125 is complete and scores 0.955547 (T2). Gene 128 is complete and scores 0.022215 (T3). Gene 126 has no stop codon and its length is not divisible by three. Carbon-A marks it incomplete and leaves its score blank (T4). <a href="https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/README.md">How Carbon-A scores complete genes ↗</a></p>`:''}
-      <h4>Why we assign each tier · select a feature for an example</h4>${rules.map(([key,examples])=>{
+      <h4>Why we assign each tier · select a feature for an example</h4>${rules.map(([key])=>{
         const [reason,url,tier,,version]=evidenceRule(n,key);
-        return `<div class="provider-rule" data-swatch="T${tier}" data-rule="${esc(key)}" tabindex="-1"><b>T${tier}<small>${num(d.ruleCounts[key])} species</small></b><div>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
-          <small>${esc(key)} v${version} · ${Object.entries(examples).map(([f,t])=>`<a href="${link(t,f)}" title="${esc(species[t].name)}">${className(f)}</a>`).join(' · ')}</small></div></div>`;
+        return `<div class="provider-rule" data-swatch="T${tier}" data-rule="${esc(key)}" tabindex="-1"><b>T${tier}<small>${num(d.ruleCounts[key])} species</small></b><div><strong>${ruleFeatures(n,key,(f,t)=>`<a href="${link(t,f)}" title="${esc(species[t].name)}">${esc(className(f))}</a>`)}</strong><br>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
+          <small>${esc(key)} v${version}</small></div></div>`;
       }).join('')}</div>`);
     const t=Number(params.get('species')),rid=params.get('release');
     if(!species[t]||!rid||n!==params.get('provider'))return;

@@ -24,13 +24,13 @@ function renderTaxonomy(root,{db,esc,state}) {
   const annot=(t,f='cds')=>'#view=annotations&species='+t+'&element='+f+'&subset='+speciesScope;
   const percent=(x,n)=>!n?'—':x&&100*x/n<0.1?'<0.1%':(100*x/n).toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   function tally(nodes){
-    const counts=[0,0,0,0,0]; // ID and OD selections and relatives, then species with no exclusion
+    const counts=[0,0,0,0,0]; // ID and OD selections and relatives, then species not reserved
     const ids=nodes.flatMap(c=>c.ids);
     for(const t of ids)counts[records[t].owner?scopePart(records[t]):4]++;
     return {counts,held:ids.length-counts[4],total:ids.length,unknown:ids.reduce((n,t)=>n+!records[t].placed,0)};
   }
   const summary=({held,total,counts,unknown})=>
-    `${num(held)} of ${num(total)} excluded · ${num(counts[4])} with no exclusion${unknown?` (${num(unknown)} lack a TimeTree match)`:``}`;
+    `${num(held)} of ${num(total)} reserved · ${num(counts[4])} not reserved${unknown?` (${num(unknown)} lack a TimeTree match)`:``}`;
   const breakdown=({counts:a})=>'ID '+num(a[0])+' selected + '+num(a[1])+' relatives · OD '+num(a[2])+' selected + '+num(a[3])+' relatives';
   const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}" title="${esc(summary(v)+' · '+breakdown(v))}">${v.counts.map((n,i)=>n?
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
@@ -40,14 +40,14 @@ function renderTaxonomy(root,{db,esc,state}) {
     <div class="tx-controls">
       <div class="scope-control"><label for="tree-scope">Species included</label><select id="tree-scope" class="counted">${speciesScopes.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')}</select></div>
       <label>Branch<select class="tx-branch"><option value="">All branches</option>${branchOptions}</select></label>
-      <label>Clade order<select class="tx-sort"><option>Taxonomy</option><option>Highest % excluded</option></select></label>
+      <label>Clade order<select class="tx-sort"><option>Taxonomy</option><option>Highest % reserved</option></select></label>
       <div class="tx-search"><label>Find in taxonomy<input type="search" placeholder="Clade, species or NCBI ID" autocomplete="off"></label><div class="tx-results" hidden></div></div>
     </div>
     <div class="matrix-notes" id="species-note"></div>
     <div class="tx-overview" aria-live="polite"></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
-      <p>One mark per species in the chosen Annotations subset. Larger colored marks make the exclusions easier to find. The bars show exact proportions. Solid color represents selected species, stripes their excluded relatives, and gray species with no exclusion. Gray includes species whose distance is unknown because TimeTree has no match.</p>
-      <p>Shading connects a selection to the relatives within its TimeTree radius. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
+      <p>One mark per species in the chosen Annotations subset. The bars show the proportion reserved. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations. Gray means not reserved. Training membership is undecided, and we cannot check the radius for species without a verified TimeTree date.</p>
+      <p>Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
       <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
@@ -56,8 +56,8 @@ function renderTaxonomy(root,{db,esc,state}) {
         <span>Group › Clade › Species</span>
         <span class="tx-band" data-role="ID">◆ ● ID · development</span>
         <span class="tx-band" data-role="OD">◆ ● OD · final</span>
-        <span>◆ Selected</span><span>● Relative</span><span><i></i> No exclusion</span>
-        <span class="tx-pct">Bars · % excluded</span>
+        <span>◆ Selected</span><span>● Reserved relative</span><span><i></i> Not reserved</span>
+        <span class="tx-pct">Bars · % reserved</span>
       </div>
       <div class="tx-tree"></div>
     </div>
@@ -165,7 +165,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     members=new Set(sets[subset.value].map(s=>s.ncbi_taxid));
     for(const c of clades)c.ids=c.all.filter(t=>members.has(t));
     const nodes=clades.filter(c=>c.ids.length),v=tally(nodes);
-    q('.tx-overview').innerHTML=`<div>${gap(v)}<strong>${esc(percent(v.held,v.total))} excluded</strong></div>
+    q('.tx-overview').innerHTML=`<div>${gap(v)}<strong>${esc(percent(v.held,v.total))} reserved</strong></div>
       <div><b>${esc(summary(v))}</b><small>${matrixQuantity(nodes.length,'clades')} · ${breakdown(v)}</small></div>`;
     if(!v.total){tree.innerHTML='<p>No species in this subset and branch.</p>';return;}
     const groups=new Map();
@@ -207,17 +207,17 @@ function renderTaxonomy(root,{db,esc,state}) {
       <details class="tx-list"><summary>Species in the tree · ${num(c.ids.length)}</summary>
         ${clusters(c).map(set=>{
           const s=records[set[0]];
-          return `<h4>${s.role?s.role+' · '+(records[s.owner].radius?records[s.owner].radius+' Myr':'species only'):'No exclusion'}</h4>
+          return `<h4>${s.role?s.role+' · '+(records[s.owner].radius?records[s.owner].radius+' Myr':'species only'):'Not reserved'}</h4>
           <div class="tx-chips">${set.map(chip).join('')}</div>`;
         }).join('')}
       </details>
       ${c.decision?.reason?'<p>'+esc(c.decision.reason)+'</p>':''}
       <b>Examples in this view</b><div class="tx-chips">${[...new Set([...def.representatives[k].map(e=>e.ncbi_taxid).filter(t=>members.has(t)),...c.ids])].slice(0,12).map(chip).join('')}</div>
       <details class="tx-mapping"><summary>NCBI mapping</summary><p>${data.ncbi_include.length?mapping(data.ncbi_include):'Explicit species assignments.'}</p>
-        ${data.ncbi_exclude.length?'<p>Excluding '+mapping(data.ncbi_exclude)+'</p>':''}</details>
+        ${data.ncbi_exclude.length?'<p>Assigned to other clades · '+mapping(data.ncbi_exclude)+'</p>':''}</details>
       <h4>Annotation coverage · ${matrixQuantity(c.ids.length,'species')}</h4>
-      <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include relatives.</small>
-      <table><thead><tr><th>Class</th><th>ID</th><th>OD</th><th>No exclusion</th><th>Total</th></tr></thead><tbody>
+      <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include reserved relatives.</small>
+      <table><thead><tr><th>Class</th><th>ID</th><th>OD</th><th>Not reserved</th><th>Total</th></tr></thead><tbody>
       ${fields.map(f=>{
         const ns=[0,0,0];
         for(const t of c.ids)if(best(t,f)){
@@ -233,11 +233,11 @@ function renderTaxonomy(root,{db,esc,state}) {
     detail(m.label,`<em>${esc(m.name)}</em> · ${ncbi(t)}
       <p><button data-inspect="${c.k}">${esc(path(c))} ↗</button></p>
       <b>${status(t)}</b>
-      ${s?.owner?`<p>Excluded from both gLM and head training. ${focal(t)?
-        (s.radius?s.radius+' Myr radius · '+matrixQuantity(shown.length,'relatives')+' shown':'Species only · no exclusion radius') :
-        'Inside the '+records[s.owner].radius+' Myr exclusion radius of '+chip(s.owner)+'.'}</p>`:''}
-      ${shown.length?`<details><summary>Excluded relatives shown in the tree</summary><div class="tx-chips">${shown.map(chip).join('')}</div></details>`:''}
-      ${s.selected?`<p>One of the nearest dated species with annotations outside all exclusions · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
+      ${s?.owner?`<p>Reserved for evaluation. Held out of gLM pretraining and head training. ${focal(t)?
+        (s.radius?s.radius+' Myr radius · '+matrixQuantity(shown.length,'relatives')+' shown':'Only this species is reserved by this selection.') :
+        'Inside the '+records[s.owner].radius+' Myr reservation radius of '+chip(s.owner)+'.'}</p>`:''}
+      ${shown.length?`<details><summary>Reserved relatives shown in the tree</summary><div class="tx-chips">${shown.map(chip).join('')}</div></details>`:''}
+      ${s.selected?`<p>Nearest dated, annotated species not reserved · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
       ${!s.placed?'<p>No verified TimeTree distance. This species cannot be assessed against a radius.</p>':''}
       <h4>Strongest annotation evidence</h4>
       ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
