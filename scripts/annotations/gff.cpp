@@ -29,6 +29,17 @@ struct Model {
        pseudo = false, junction = false, partial = false, gene = false,
        partialCds = false;
 };
+// Other distributors can embed NM_ or NR_ inside an unrelated hashed ID.
+bool refTranscript(const string &s) {
+  auto i = s.rfind("transcript:", 0) == 0 ? size_t(11) : size_t(0);
+  if (s.compare(i, 3, "NM_") && s.compare(i, 3, "NR_")) return false;
+  i += 3;
+  if (i == s.size() || !isdigit((unsigned char)s[i])) return false;
+  while (i < s.size() && isdigit((unsigned char)s[i])) ++i;
+  if (i == s.size()) return true;
+  return s[i] == '.' && i+1 < s.size() &&
+         s.find_first_not_of("0123456789", i+1) == string::npos;
+}
 bool has(const string &s, const string &tag) {
   return s.find(tag) != string::npos;
 }
@@ -43,6 +54,40 @@ string attr(const string &a, const string &key) {
     return "";
   p += key.size() + 2;
   return a.substr(p, a.find('"', p) - p);
+}
+// Support must be attached to this transcript by the submitting pipeline.
+string warehouseSupport(string method, const string &a) {
+  transform(method.begin(), method.end(), method.begin(),
+            [](unsigned char c) { return tolower(c); });
+  if (method == "maker") {
+    string score = attr(a, "_AED");
+    if (score.empty()) return "";
+    char *end = nullptr;
+    double value = strtod(score.c_str(), &end);
+    if (end == score.c_str() + score.size()) {
+      if (value >= 0 && value < .5) return "gwh.aed";
+      if (value == 1) return "gwh.unsupported";
+    }
+  }
+  if (method == "geta") {
+    // Transcript_Ratio measures relative isoform abundance. It can be
+    // 100% even if a single prediction has no alignment evidence.
+    string source = attr(a, "source");
+    for (const string prefix : {"transfrag", "genewise"})
+      if (source.rfind(prefix, 0) == 0 && source.size() > prefix.size() &&
+          isdigit(static_cast<unsigned char>(source[prefix.size()])))
+        return "gwh.geta";
+  }
+  return "";
+}
+// GWH may replace Mt/Pt sequence names with opaque accessions in column 1.
+bool warehouseOrganelle(string name) {
+  transform(name.begin(), name.end(), name.begin(),
+            [](unsigned char c) { return tolower(c); });
+  string root = name.substr(0, name.find_first_of("._-"));
+  return root == "mt" || root == "pt" || root == "chrm" || root == "chrmt" ||
+         root == "chrpt" || root == "mitochondrion" || root == "mitochondrial" ||
+         root == "chloroplast" || root == "plastid";
 }
 string rna(const string &k) {
   if (k == "tRNA" || k == "tRNA_gene")
@@ -67,10 +112,20 @@ vector<string> split(const string &x, char c) {
     }
   return out;
 }
+#include "counts.h"
 int main(int argc, char **argv) {
-  if (argc != 6 && argc != 8)
+  if (argc != 6 && argc != 8 && argc != 9 && argc != 10)
     return 2;
-  const bool tier = argc == 8;
+  const bool tier = argc >= 8, summary = argc >= 9;
+  Counts counts;
+  if (summary) counts.configure(argv[8]);
+  unordered_map<string,string> families;
+  if (argc == 10) {
+    ifstream table(argv[9]);
+    if (!table) return 2;
+    string id, kind;
+    while(table>>id>>kind) families[id]=kind;
+  }
   ofstream meta;
   int serial = 0;
   if (tier)
@@ -125,6 +180,7 @@ int main(int argc, char **argv) {
     vector<Row> out;
     bool bound = !sizes.count(seq);
     Pos length = bound ? extent : sizes[seq];
+    if (summary) counts.begin(seq, length, bound);
     vector<pair<Pos, string>> order;
     for (auto &entry : models)
       order.emplace_back(entry.second.lo, entry.first);
@@ -159,6 +215,11 @@ int main(int argc, char **argv) {
             return;
           if (f == "intron" && x.second - x.first <= 5 && evidence[0] != 'O')
             evidence = "O.microgap";
+          if (summary) {
+            if (!recorded) {++serial;recorded=true;}
+            counts.add(f, x.first, x.second, m.strand, entry.first, serial, evidence);
+            return;
+          }
           if (!recorded) {
             if (m.partial)
               m.flags += ";partial_rna";
@@ -253,18 +314,18 @@ int main(int argc, char **argv) {
               basis = "model.ab";
             else
               basis = "ref.align";
-          } else if (method == "BestRefSeq" || has(acc, "NM_") ||
-                     has(acc, "NR_"))
+          } else if (method == "BestRefSeq" || refTranscript(acc))
             basis = "ref.placement";
           else if (has(method, "cmsearch") || has(method, "tRNAscan") ||
                    has(infer, "INFERNAL") || has(method, "Rfam") ||
                    has(method, "RNAmmer") || has(method, "RFAM"))
             basis = "rna.profile";
-          else if (has(method, "Homology") || has(method, "HMM") ||
+          else if (has(method, "Homology") ||
+                   (has(method, "HMM") && !has(method, "Glimmer") && !has(method, "GeneMark")) ||
                    has(infer, "similar to AA") || has(infer, "protein motif") ||
                    has(infer, "profile:") || m.domain)
             basis = "model.homology";
-          else if (has(method, "GeneMark") || has(method, "Augustus") ||
+          else if (has(method, "GeneMark") || has(method, "GlimmerHMM") || has(method, "Augustus") ||
                    has(infer, "ab initio") || has(method, "Prodigal"))
             basis = "model.ab";
           else if (producer == "JGI" && m.kind.empty())
@@ -282,6 +343,57 @@ int main(int argc, char **argv) {
             basis = "ensembl.align";
           else
             basis = "open.origin";
+          // A submitted model may name its method only in a Note. Use
+          // that method for this model, never the neighboring models.
+          if (basis=="open.origin" && (distributor=="GenBank" || distributor=="RefSeq" || distributor=="Genome Warehouse")) {
+            string notes=m.flags;
+            transform(notes.begin(),notes.end(),notes.begin(),[](unsigned char c){return tolower(c);});
+            set<string> sources;
+            size_t at=0;
+            while ((at=notes.find("source:",at))!=string::npos) {
+              at+=7;
+              sources.insert(notes.substr(at,notes.find_first_of(";%,|~",at)-at));
+            }
+            string tag=sources.size()==1 ? *sources.begin() : "";
+            if (sources.empty() && distributor == "Genome Warehouse") {
+              tag=method;
+              transform(tag.begin(),tag.end(),tag.begin(),[](unsigned char c){return tolower(c);});
+            }
+            if (has(infer,"similar to DNA sequence:") || tag=="miniprot")
+              basis="model.align";
+            else if (distributor=="Genome Warehouse" &&
+                     ((tag.rfind("barrnap:",0)==0 && m.kind=="rrna") ||
+                      (tag=="maker" && m.kind=="trna" && entry.first.rfind("trnascan-",0)==0)))
+              basis="rna.profile";
+            else if (tag=="gemoma")basis="submit.homolog";
+            else if (tag=="augustus" || tag=="genemark.hmm" || tag=="genemark.hmm3" ||
+                     tag=="gmst" || tag=="helixer" || tag=="glimmerhmm" || tag=="genscan" ||
+                     (distributor=="Genome Warehouse" && tag=="transdecoder"))
+              basis="model.ab";
+            else if (tag=="maker" || tag=="evm" || tag=="funannotate" || tag=="braker" || tag=="mikado")
+              basis="submit.build";
+            else if (distributor=="Genome Warehouse" && (tag=="pasa" || tag=="cufflinks" || tag=="exonerate"))
+              basis="model.align";
+            else if (distributor=="Genome Warehouse" && (tag=="braker2" || tag=="braker3" ||
+                     tag=="geta" || tag=="fgenesh++" || tag=="eviann"))
+              basis="submit.build";
+            else if (distributor=="Genome Warehouse" && (tag=="augustus_masked" ||
+                     tag=="augus" || tag=="geneid_v1.4"))
+              basis="model.ab";
+            else if (distributor=="Genome Warehouse" && tag=="." &&
+                     (entry.first.rfind("evm.model.", 0)==0 ||
+                      m.name.rfind("EVM_prediction_", 0)==0))
+              basis="submit.build";
+            else if (distributor=="Genome Warehouse" && tag=="." &&
+                     entry.first.rfind("augustus", 0)==0 && entry.first.size()>8 &&
+                     isdigit(static_cast<unsigned char>(entry.first[8])))
+              basis="model.ab";
+            else if (tag=="liftoff")basis="submit.lift";
+            else if (tag=="isoseq" || tag=="rnaseq")basis="model.align";
+            else if ((tag=="trnascan-se" || tag=="rnammer-1.2" || tag=="barrnap" ||
+                      tag=="aragorn") && (m.kind=="trna" || m.kind=="rrna"))
+              basis="rna.profile";
+          }
           if (validated)
             basis = "ref.valid";
           if (reviewed)
@@ -316,11 +428,22 @@ int main(int argc, char **argv) {
       if (kind.empty() && parent)
         kind = parent->kind;
       if (!kind.empty() && !m.gene) {
+        // Only a family explicitly attached by the submitter can support
+        // a claim. A different whole-RNA class conflicts with the call.
+        string label=basis;
+        size_t at=m.flags.find("RFAM=RF");
+        if (at!=string::npos) {
+          auto ref=families.find(m.flags.substr(at+5,7));
+          if (ref!=families.end()) {
+            if (ref->second!=kind)label="exclude.rna_type";
+            else if(label=="open.origin")label="rna.profile";
+          }
+        }
         if (ex.empty() && m.hi > m.lo)
-          emit(kind, {m.lo, m.hi}, basis);
+          emit(kind, {m.lo, m.hi}, label);
         else
           for (auto x : ex)
-            emit(kind, x, basis);
+            emit(kind, x, label);
       }
       if (m.capped && !m.partial && (m.strand == '+' || m.strand == '-')) {
         Pos start = m.strand == '+' ? m.lo : m.hi - 1;
@@ -391,6 +514,12 @@ int main(int argc, char **argv) {
       if (a.size() == 4)
         sizes[a[1]] = stoll(a[3]);
     }
+    if (distributor == "Genome Warehouse" && line.rfind("#OriSeqID=", 0) == 0) {
+      auto parts = split(line, '\t');
+      if (parts.size() >= 2 && parts[1].rfind("Accession=", 0) == 0 &&
+          warehouseOrganelle(parts[0].substr(10)))
+        excluded.insert(parts[1].substr(10));
+    }
     if (line[0] == '#')
       continue;
     auto v = split(line, '\t');
@@ -415,7 +544,13 @@ int main(int argc, char **argv) {
         organelle = true;
       continue;
     }
+    if (distributor == "Genome Warehouse") {
+      if (k == "five_prime_utr" || k == "5'UTR") k = "five_prime_UTR";
+      if (k == "three_prime_utr" || k == "3'UTR") k = "three_prime_UTR";
+    }
     bool stop = k == "stop_codon";
+    // UCSC's AUGUSTUS GTF includes the stop in its CDS rows.
+    if (stop && distributor == "GenArk AUGUSTUS") continue;
     if (fam == "gtf" && k == "stop_codon")
       k = "CDS";
     bool gene = k == "gene" || k == "ncRNA_gene" || k == "pseudogene";
@@ -434,11 +569,26 @@ int main(int argc, char **argv) {
     if (target.empty())
       target = "missing." + to_string(missing++);
     for (auto name : split(target, ',')) {
+      // NCBI can put multiple protein products directly under a gene.
+      // Join CDS pieces within each product. Distinct products can overlap
+      // without invalidating each other's coordinates.
+      if (tier && k == "CDS" && !p.empty() && models.count(name)) {
+        const auto &g = models.at(name);
+        string protein = attr(a, "protein_id");
+        if (g.gene && !protein.empty() && !g.protein.empty() && protein != g.protein) {
+          string base = name;
+          name += "|" + protein;
+          auto &product = models[name];
+          product.parent = base;
+          product.gene = true;
+        }
+      }
       auto &m = models[name];
       if (m.strand != '.' && v[6][0] != '.' && m.strand != v[6][0])
         m.problem = "O.mapping";
       m.strand = v[6][0];
-      if (attr(a, "pseudo") == "true" || k == "pseudogene")
+      if (attr(a, "pseudo") == "true" || k == "pseudogene" ||
+          (distributor == "Genome Warehouse" && attr(a, "Pseudo") == "TRUE"))
         m.pseudo = true;
       if (!child) {
         m.parent = p;
@@ -448,6 +598,8 @@ int main(int argc, char **argv) {
         for (auto field : {"gene_biotype", "transcript_type", "gene_type",
                            "transcript_biotype", "biotype", "ncrna_class"}) {
           auto type = attr(a, field);
+          if (type=="nontranslating_CDS" || type=="non_translating_CDS")
+            m.problem="O.mapping";
           if (has(type, "pseudo"))
             m.pseudo = true;
           if (!rna(type).empty())
@@ -455,6 +607,14 @@ int main(int argc, char **argv) {
         }
         if (!rna(k).empty())
           m.kind = rna(k);
+        // Only decode an Rfam family already identified on the submitted locus.
+        if (distributor == "Genome Warehouse" && k == "ncRNA" && method == "Rfam") {
+          auto family = families.find(attr(a, "rfam-acc"));
+          if (family != families.end()) {
+            m.flags += ";RFAM=" + family->first;
+            if (m.kind.empty()) m.kind = family->second;
+          }
+        }
         if (!gene && has(attr(a, "experiment"), "cap analysis"))
           m.capped = true;
         if (has(a, "support for all annotated introns"))
@@ -469,6 +629,17 @@ int main(int argc, char **argv) {
            has(a, "unclassified translation discrepancy") ||
            has(a, "artificial frameshift") || has(a, "genome assembly error")))
         m.problem = "O.mapping";
+      m.partialCds |= has(a,"cds_start_NF") || has(a,"cds_end_NF");
+      m.partial |= has(a,"mRNA_start_NF") || has(a,"mRNA_end_NF");
+      if (distributor == "Genome Warehouse" && k == "mRNA") {
+        m.review = warehouseSupport(method, a);
+        for (auto key : {"Integrity", "integrity"}) {
+          auto integrity = attr(a, key);
+          if (integrity == "5prime_partial" || integrity == "3prime_partial" ||
+              integrity == "internal")
+            m.partialCds = true;
+        }
+      }
       if (k == "CDS" && has(a, "partial=true"))
         m.partialCds = true;
       if (k != "exon") {
@@ -481,7 +652,7 @@ int main(int argc, char **argv) {
         string reason;
         if (verified.count(tx) || verified.count(attr(a, "Name")))
           reason = "C.review";
-        if (has(a, "MANE Select") || has(a, "MANE Plus Clinical"))
+        if (has(a, "MANE Select") || has(a, "MANE Plus Clinical") || has(a,"MANE_Select") || has(a,"MANE_Plus_Clinical"))
           reason = "C.mane";
         if (fam == "gtf" && (attr(a, "level") == "1" ||
                              attr(a, "level") == "2" || has(method, "HAVANA")))
@@ -544,7 +715,7 @@ int main(int argc, char **argv) {
               flag = a.substr(off + 5, 7);
           }
           if (string(tag) == "Note" &&
-              (distributor != "GenBank" || !has(flag, "source")))
+              ((distributor != "GenBank" && distributor != "RefSeq") || !has(flag, "source")))
             continue;
           if (!flag.empty() && !has(m.flags, flag))
             m.flags += ";" + string(tag) + "=" + flag;
@@ -568,5 +739,6 @@ int main(int argc, char **argv) {
   if (err != Z_OK && err != Z_STREAM_END)
     return 4;
   flush();
+  if (summary) counts.write();
   return 0;
 }

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A source-audited catalogue of genomic language models, papers, evaluation tasks and protocols.">
-<title>marin-glm — Genomic language model catalogue</title>
+<meta name="description" content="Explore genomic annotations, published model evaluations and species selected for development and final testing.">
+<title>marin-glm · Genomic annotations and evaluations</title>
 <style>/*__STYLE__*/</style>
 </head>
 <body>
@@ -33,7 +33,7 @@
   <div id="section-body">
   <section class="intro">
     <h1 id="page-title">Planning</h1>
-    <p id="page-description">Published tests on reserved species. Use ID during development and OD only for the final model.</p>
+    <p id="page-description">Annotation coverage and related published tests for the selected species. Use ID during development and OD only for the final model.</p>
     <p class="muted" id="coverage"></p>
   </section>
   <section id="eval-view" aria-label="Evaluation explorer">
@@ -72,9 +72,17 @@
   </div>
   <template id="architecture-page">__ARCHITECTURE_HTML__</template>
 </main>
-<footer>Sources reviewed <span id="updated"></span>. Counts and protocols refer to the cited version. Missing published details and release discrepancies are stated in the records. Policy ID/OD describes development and held-out reporting use, not verified pretraining sequence exclusion.</footer>
-<script id="annotation-evidence" type="application/json">__ANNOTATION_JSON__</script>
-<script id="catalogue" type="application/json">__CATALOGUE_JSON__</script>
-<script>/*__SCRIPT__*/</script>
+<footer>Updated <span id="updated"></span> · Counts refer to the cited releases. ID and OD describe planned evaluations.</footer>
+<script id="annotation-evidence" type="application/gzip">__ANNOTATION_JSON__</script>
+<script id="catalogue" type="application/gzip">__CATALOGUE_JSON__</script>
+<script type="module">
+const elements=['catalogue','annotation-evidence'].map(k=>document.getElementById(k));
+const [catalogueData,atlasData]=await Promise.all(elements.map(el=>unpackJSON(el.textContent))).catch(error=>{
+  document.querySelector('main').textContent='The site data could not load. Please reload in a browser with gzip support.';
+  throw error;
+});
+elements.forEach(el=>el.remove());
+/*__SCRIPT__*/
+</script>
 </body>
 </html>

@@ -1,400 +1,618 @@
-ncbi_taxid	species	clade_id	role	case	focal_ncbi_taxid	radius_myr	genome_gap_widened	supplemental_features
-108	Spirosoma linguale	other-bacteroidota	OD	focal	108	10	1	{}
-158	Treponema denticola	spirochetes	OD	focal	158	10	1	{}
-198	Campylobacter hyointestinalis	campylobacterota	ID	focal	198	0	0	{}
-210	Helicobacter pylori	campylobacterota	OD	focal	210	10	1	{}
-212	Helicobacter acinonychis	campylobacterota	OD	relative	210	10	1	{}
-214	Helicobacter felis	campylobacterota	OD	relative	210	10	1	{}
-274	Thermus thermophilus	other-bacteria	ID	focal	274	0	0	{}
-339	Xanthomonas campestris	other-gamma	ID	focal	339	0	0	{}
-492	Neisseria animalis	other-proteobacteria	ID	focal	492	0	0	{}
-536	Chromobacterium violaceum	other-proteobacteria	OD	focal	536	10	1	{}
-668	Aliivibrio fischeri	vibrionales	OD	focal	668	10	1	{}
-688	Aliivibrio logei	vibrionales	OD	relative	668	10	1	{}
-818	Bacteroides thetaiotaomicron	bacteroidia	ID	focal	818	0	0	{}
-1126	Microcystis aeruginosa	cyanobacteria	OD	focal	1126	10	1	{}
-1270	Micrococcus luteus	micrococcales	ID	focal	1270	0	0	{}
-1299	Deinococcus radiodurans	other-bacteria	OD	focal	1299	10	1	{}
-1314	Streptococcus pyogenes	lactic-acid-bacteria	OD	focal	1314	10	1	{}
-1329	Streptococcus canis	lactic-acid-bacteria	OD	relative	1314	10	1	{}
-1358	Lactococcus lactis	lactic-acid-bacteria	ID	focal	1358	0	0	{}
-1502	Clostridium perfringens	clostridia	ID	focal	1502	0	0	{}
-1531	Enterocloster clostridioformis	clostridia	OD	focal	1531	10	1	{}
-1685	Bifidobacterium breve	other-actinobacteria	OD	relative	216816	10	1	{}
-1718	Corynebacterium glutamicum	mycobacteriales	OD	focal	1718	10	1	{}
-2064	Kitasatospora griseola	kitasatosporales	OD	focal	2064	10	1	{}
-2133	Spiroplasma citri	mycoplasmas	ID	focal	2133	0	0	{}
-2148	Acholeplasma laidlawii	mycoplasmas	OD	distance-only	2148	10	0	{}
-2242	Halobacterium salinarum	halobacteria	ID	focal	2242	0	0	{}
-2287	Saccharolobus solfataricus	other-archaea	ID	focal	2287	0	0	{}
-2290	Desulfobacter curvatus	thermodesulfobacteriota	OD	relative	2291	10	1	{}
-2291	Desulfobacter hydrogenophilus	thermodesulfobacteriota	OD	focal	2291	10	1	{}
-2292	Desulfobacter latus	thermodesulfobacteriota	OD	relative	2291	10	1	{}
-2293	Desulfobacter postgatei	thermodesulfobacteriota	OD	relative	2291	10	1	{}
-2850	Phaeodactylum tricornutum	stramenopiles	ID	focal	2850	0	0	{}
-3067	Volvox carteri	green-algae	ID	focal	3067	0	0	{}
-3218	Physcomitrium patens	bryophytes	OD	distance-only	3218	10	0	{}
-3225	Ceratodon purpureus	bryophytes	ID	focal	3225	0	0	{}
-3469	Papaver somniferum	other-eudicots	ID	focal	3469	0	0	{}
-3559	Chenopodium album	other-eudicots	OD	focal	3559	10	1	{}
-3702	Arabidopsis thaliana	mustards	OD	focal	3702	10	1	{}
-3750	Malus domestica	roses	OD	relative	3752	10	1	{}
-3752	Malus sylvestris	roses	OD	focal	3752	10	1	{}
-3847	Glycine max	legumes	OD	focal	3847	10	1	{}
-3848	Glycine soja	legumes	OD	relative	3847	10	1	{}
-3884	Phaseolus lunatus	legumes	ID	relative	3885	10	1	{}
-3885	Phaseolus vulgaris	legumes	ID	focal	3885	10	1	{}
-3886	Phaseolus coccineus	legumes	ID	relative	3885	10	1	{}
-4081	Solanum lycopersicum	nightshades	ID	focal	4081	5	1	{}
-4084	Solanum pimpinellifolium	nightshades	ID	relative	4081	5	1	{}
-4113	Solanum tuberosum	nightshades	OD	focal	4113	5	1	{}
-4121	Ipomoea purpurea	other-asterids	OD	relative	35883	10	1	{}
-4236	Lactuca sativa	daisies	OD	focal	4236	10	1	{}
-4265	Cynara cardunculus	daisies	ID	focal	4265	0	0	{}
-4547	Saccharum officinarum	grasses	ID	relative	4558	10	1	{}
-4558	Sorghum bicolor	grasses	ID	focal	4558	10	1	{}
-4577	Zea mays	grasses	OD	focal	4577	10	1	{}
-4899	Schizosaccharomyces octosporus	other-ascomycetes	OD	focal	4899	10	1	{}
-4932	Saccharomyces cerevisiae	budding-yeasts	ID	focal	4932	10	1	{}
-5059	Aspergillus flavus	eurotiomycetes	OD	relative	5062	10	1	{}
-5062	Aspergillus oryzae	eurotiomycetes	OD	focal	5062	10	1	{}
-5067	Aspergillus parasiticus	eurotiomycetes	OD	relative	5062	10	1	{}
-5270	Mycosarcoma maydis	other-basidiomycetes	ID	focal	5270	0	0	{}
-5334	Schizophyllum commune	agaricomycotina	OD	focal	5334	10	1	{}
-5346	Coprinopsis cinerea	agaricomycotina	ID	focal	5346	0	0	{}
-5580	Aureobasidium pullulans	dothideomycetes	ID	focal	5580	10	1	{}
-5661	Leishmania donovani	discoba	OD	relative	5671	10	1	{}
-5665	Leishmania mexicana	discoba	ID	focal	5665	0	0	{}
-5671	Leishmania infantum	discoba	OD	focal	5671	10	1	{}
-5786	Dictyostelium purpureum	other-eukaryotes	ID	focal	5786	0	0	{}
-5833	Plasmodium falciparum	alveolates	OD	focal	5833	10	1	{}
-5854	Plasmodium reichenowi	alveolates	OD	relative	5833	10	1	{}
-5911	Tetrahymena thermophila	alveolates	ID	focal	5911	0	0	{}
-6131	Acropora palmata	cnidarians	ID	focal	6131	0	0	{}
-6204	Taenia solium	flatworms	OD	relative	60517	10	1	{}
-6206	Taenia saginata	flatworms	OD	relative	60517	10	1	{}
-6207	Taenia crassiceps	flatworms	OD	relative	60517	10	1	{}
-6613	Euprymna scolopes	mollusks	ID	focal	6613	0	0	{}
-6645	Octopus vulgaris	mollusks	OD	relative	37653	10	1	{}
-6669	Daphnia pulex	crustaceans	OD	relative	35523	10	1	{}
-6706	Homarus americanus	crustaceans	ID	focal	6706	0	0	{}
-6945	Ixodes scapularis	other-arthropods	ID	focal	6945	0	0	{}
-7029	Acyrthosiphon pisum	hemiptera	ID	focal	7029	0	0	{}
-7109	Spodoptera littoralis	lepidoptera	OD	relative	69820	10	1	{}
-7748	Lampetra fluviatilis	other-fishes	OD	focal	7748	10	1	{}
-7750	Lampetra planeri	other-fishes	OD	relative	7748	10	1	{}
-7757	Petromyzon marinus	other-fishes	ID	focal	7757	0	0	{}
-7936	Anguilla anguilla	other-ray-finned	OD	focal	7936	10	1	{}
-7938	Anguilla rostrata	other-ray-finned	OD	relative	7936	10	1	{}
-7957	Carassius auratus	otomorpha	OD	focal	7957	10	1	{}
-8017	Oncorhynchus gorbuscha	salmon-relatives	OD	focal	8017	10	1	{}
-8018	Oncorhynchus keta	salmon-relatives	OD	relative	8017	10	1	{}
-8023	Oncorhynchus nerka	salmon-relatives	OD	relative	8017	10	1	{}
-8032	Salmo trutta	salmon-relatives	ID	focal	8032	0	0	{}
-8090	Oryzias latipes	percomorphs	ID	focal	8090	0	0	{}
-8404	Lithobates pipiens	amphibians	ID	focal	8404	0	0	{}
-8407	Rana temporaria	amphibians	OD	distance-only	8407	10	0	{}
-8472	Lepidochelys kempii	reptiles	ID	focal	8472	5	1	{}
-8592	Nerodia sipedon	reptiles	OD	relative	35005	10	1	{}
-8884	Oxyura jamaicensis	fowl	ID	focal	8884	0	0	{}
-9091	Coturnix coturnix	fowl	OD	relative	93934	10	1	{}
-9157	Parus major	perching-birds	OD	focal	9157	10	1	{}
-9238	Pygoscelis adeliae	other-birds	ID	focal	9238	0	0	{}
-9305	Sarcophilus harrisii	other-mammals	ID	focal	9305	0	0	{}
-9482	Mico argentatus	primates	OD	relative	9483	10	1	{}
-9483	Callithrix jacchus	primates	OD	focal	9483	10	1	{}
-9493	Cebuella pygmaea	primates	OD	relative	9483	10	1	{}
-9540	Macaca arctoides	primates	ID	relative	9544	5	1	{}
-9541	Macaca fascicularis	primates	ID	relative	9544	5	1	{}
-9542	Macaca fuscata	primates	ID	relative	9544	5	1	{}
-9544	Macaca mulatta	primates	ID	focal	9544	5	1	{}
-9545	Macaca nemestrina	primates	ID	relative	9544	5	1	{}
-9548	Macaca radiata	primates	ID	relative	9544	5	1	{}
-9551	Macaca assamensis	primates	ID	relative	9544	5	1	{}
-9666	Mustela lutreola	carnivora	OD	relative	9668	10	1	{}
-9668	Mustela putorius	carnivora	OD	focal	9668	10	1	{}
-9685	Felis catus	carnivora	ID	focal	9685	5	1	{}
-9823	Sus scrofa	ungulates-cetaceans	ID	focal	9823	5	1	{}
-9901	Bison bison	ungulates-cetaceans	OD	relative	9913	10	1	{}
-9902	Bison bonasus	ungulates-cetaceans	OD	relative	9913	10	1	{}
-9904	Bos gaurus	ungulates-cetaceans	OD	relative	9913	10	1	{}
-9906	Bos javanicus	ungulates-cetaceans	OD	relative	9913	10	1	{}
-9913	Bos taurus	ungulates-cetaceans	OD	focal	9913	10	1	{}
-9915	Bos indicus	ungulates-cetaceans	OD	relative	9913	10	1	{}
-10089	Mus caroli	glires	OD	relative	10090	10	1	{}
-10090	Mus musculus	glires	OD	focal	10090	10	1	{}
-10093	Mus pahari	glires	OD	relative	10090	10	1	{}
-10096	Mus spretus	glires	OD	relative	10090	10	1	{}
-10103	Mus spicilegus	glires	OD	relative	10090	10	1	{}
-10105	Mus minutoides	glires	OD	relative	10090	10	1	{}
-10112	Mastomys natalensis	glires	OD	relative	10090	10	1	{}
-10116	Rattus norvegicus	glires	ID	focal	10116	0	0	{}
-10224	Saccoglossus kowalevskii	other-invertebrates	ID	focal	10224	0	0	{}
-13469	Cupressus sempervirens	gymnosperms	ID	focal	13469	0	0	{}
-13616	Monodelphis domestica	other-mammals	OD	distance-only	13616	10	0	{}
-13818	Adiantum capillus-veneris	ferns-lycophytes	ID	focal	13818	0	0	{}
-15945	Zea luxurians	grasses	OD	relative	4577	10	1	{}
-25629	Taxus baccata	gymnosperms	OD	distance-only	25629	10	0	{}
-27291	Saccharomyces paradoxus	budding-yeasts	ID	relative	4932	10	1	{}
-27788	Lepidochelys olivacea	reptiles	ID	relative	8472	5	1	{}
-28108	Alteromonas macleodii	alteromonadales	OD	focal	28108	10	1	{}
-28526	Solanum pennellii	nightshades	ID	supplement	4081	5	1	"{""cds"":1}"
-29524	Porphyromonas circumdentaria	bacteroidia	OD	relative	266762	10	1	{}
-29702	Sarga purpureosericea	grasses	ID	relative	4558	10	1	{}
-30023	Drosophila elegans	diptera	OD	focal	30023	10	1	{}
-30025	Drosophila ficusphila	diptera	ID	focal	30025	0	0	{}
-30397	Buteo buteo	other-birds	OD	focal	30397	10	1	{}
-30520	Bos frontalis	ungulates-cetaceans	OD	relative	9913	10	1	{}
-30521	Bos grunniens	ungulates-cetaceans	OD	relative	9913	10	1	{}
-31234	Caenorhabditis remanei	nematodes	ID	focal	31234	0	0	{}
-32201	Carya illinoinensis	other-rosids	ID	focal	32201	0	0	{}
-34858	Hylomyscus alleni	glires	OD	relative	10090	10	1	{}
-34997	Nerodia erythrogaster	reptiles	OD	relative	35005	10	1	{}
-35005	Thamnophis elegans	reptiles	OD	focal	35005	10	1	{}
-35017	Thamnophis saurita	reptiles	OD	relative	35005	10	1	{}
-35019	Thamnophis sirtalis	reptiles	OD	relative	35005	10	1	{}
-35128	Thalassiosira pseudonana	stramenopiles	OD	distance-only	35128	10	0	{}
-35523	Daphnia pulicaria	crustaceans	OD	focal	35523	10	1	{}
-35658	Mastomys coucha	glires	OD	relative	10090	10	1	{}
-35817	Helicobacter heilmannii	campylobacterota	OD	relative	210	10	1	{}
-35883	Ipomoea nil	other-asterids	OD	focal	35883	10	1	{}
-36239	Mustela nivalis	carnivora	OD	relative	9668	10	1	{}
-36240	Mustela sibirica	carnivora	OD	relative	9668	10	1	{}
-36723	Mustela erminea	carnivora	OD	relative	9668	10	1	{}
-37347	Tupaia belangeri	tree-shrews-colugos	ID	focal	37347	0	0	{}
-37653	Octopus bimaculoides	mollusks	OD	focal	37653	10	1	{}
-38033	Chaetomium globosum	sordariomycetes	ID	focal	38033	0	0	{}
-38785	Arabidopsis arenosa	mustards	OD	relative	3702	10	1	{}
-38861	Nuphar pumila	other-angiosperms	ID	focal	38861	0	0	{}
-39631	Azolla caroliniana	ferns-lycophytes	OD	focal	39631	10	1	{}
-40091	Helcococcus kunzii	other-firmicutes	ID	focal	40091	0	0	{}
-40269	Aliivibrio salmonicida	vibrionales	OD	relative	668	10	1	{}
-40843	Macaca tonkeana	primates	ID	relative	9544	5	1	{}
-41058	Aspergillus sojae	eurotiomycetes	OD	relative	5062	10	1	{}
-42229	Prunus avium	roses	ID	focal	42229	0	0	{}
-44015	Glycine tomentella	legumes	OD	relative	3847	10	1	{}
-44689	Dictyostelium discoideum	other-eukaryotes	OD	distance-only	44689	10	0	{}
-44752	Rhodococcus wratislaviensis	mycobacteriales	ID	focal	44752	0	0	{}
-44822	Microcystis viridis	cyanobacteria	OD	relative	1126	10	1	{}
-45249	Arabidopsis suecica	mustards	OD	relative	3702	10	1	{}
-45264	Acropora millepora	cnidarians	OD	focal	45264	10	1	{}
-46634	Aureobasidium melanogenum	dothideomycetes	ID	relative	5580	10	1	{}
-48924	Glycine canescens	legumes	OD	relative	3847	10	1	{}
-51240	Juglans regia	other-rosids	OD	focal	51240	10	1	{}
-51298	Myotis myotis	bats	OD	relative	225400	10	1	{}
-51453	Trichoderma reesei	sordariomycetes	OD	focal	51453	10	1	{}
-52231	Callithrix geoffroyi	primates	OD	relative	9483	10	1	{}
-52232	Mico humeralifer	primates	OD	relative	9483	10	1	{}
-52584	Brachyspira pilosicoli	spirochetes	ID	focal	52584	0	0	{}
-52617	Carassius cuvieri	otomorpha	OD	relative	7957	10	1	{}
-52670	Austrofundulus limnaeus	percomorphs	OD	focal	52670	10	1	{}
-54120	Methanolacinia petrolearia	other-methanobacteriota	ID	focal	54120	0	0	{}
-54600	Macaca nigra	primates	ID	relative	9544	5	1	{}
-54601	Macaca silenus	primates	ID	relative	9544	5	1	{}
-54602	Macaca thibetana	primates	ID	relative	9544	5	1	{}
-55986	Ips typographus	coleoptera	OD	focal	55986	10	1	{}
-56877	Helicobacter bizzozeronii	campylobacterota	OD	relative	210	10	1	{}
-56878	Helicobacter salomonis	campylobacterota	OD	relative	210	10	1	{}
-57378	Callithrix penicillata	primates	OD	relative	9483	10	1	{}
-59689	Arabidopsis lyrata	mustards	OD	supplement	3702	10	1	"{""lncrna"":2}"
-59690	Arabidopsis kamchatica	mustards	OD	relative	3702	10	1	{}
-60311	Austrofundulus transilis	percomorphs	OD	relative	52670	10	1	{}
-60517	Taenia asiatica	flatworms	OD	focal	60517	10	1	{}
-60895	Saccharopolyspora taberi	other-actinobacteria	ID	focal	60895	0	0	{}
-61376	Felis chaus	carnivora	ID	relative	9685	5	1	{}
-61379	Felis nigripes	carnivora	ID	relative	9685	5	1	{}
-61420	Aspergillus caelatus	eurotiomycetes	OD	relative	5062	10	1	{}
-62335	Saccharum spontaneum	grasses	ID	relative	4558	10	1	{}
-62337	Miscanthus sinensis	grasses	ID	relative	4558	10	1	{}
-62890	Solanum habrochaites	nightshades	ID	relative	4081	5	1	{}
-64523	Podila humilis	other-fungi	OD	focal	64523	10	1	{}
-66014	Cymbopogon citratus	grasses	ID	relative	4558	10	1	{}
-69820	Spodoptera litura	lepidoptera	OD	focal	69820	10	1	{}
-70667	Schistocephalus solidus	flatworms	ID	focal	70667	0	0	{}
-71324	Camelina microcarpa	mustards	ID	relative	90675	5	1	{}
-72004	Bos mutus	ungulates-cetaceans	OD	relative	9913	10	1	{}
-75561	Microcystis ichthyoblabe	cyanobacteria	OD	relative	1126	10	1	{}
-75943	Lactuca serriola	daisies	OD	relative	4236	10	1	{}
-75947	Lactuca virosa	daisies	OD	relative	4236	10	1	{}
-75948	Lactuca saligna	daisies	OD	relative	4236	10	1	{}
-77149	Mustela eversmannii	carnivora	OD	relative	9668	10	1	{}
-77151	Mustela nigripes	carnivora	OD	relative	9668	10	1	{}
-77166	Dendroctonus ponderosae	coleoptera	ID	focal	77166	0	0	{}
-78449	Macaca cyclopis	primates	ID	relative	9544	5	1	{}
-79824	Andropogon gerardi	grasses	ID	relative	4558	10	1	{}
-79835	Cymbopogon flexuosus	grasses	ID	relative	4558	10	1	{}
-80852	Aliivibrio wodanis	vibrionales	OD	relative	668	10	1	{}
-81970	Arabidopsis halleri	mustards	OD	relative	3702	10	1	{}
-83816	Methanobrevibacter ruminantium	other-methanobacteriota	OD	focal	83816	10	1	{}
-84753	Moesziomyces antarcticus	other-basidiomycetes	OD	distance-only	84753	10	0	{}
-85431	Taenia hydatigena	flatworms	OD	relative	60517	10	1	{}
-85683	Salisediminibacterium selenitireducens	caryophanales	ID	focal	85683	0	0	{}
-89673	Phyllostomus discolor	bats	ID	focal	89673	0	0	{}
-90383	Macaca maura	primates	ID	relative	9544	5	1	{}
-90387	Macaca leonina	primates	ID	relative	9544	5	1	{}
-90675	Camelina sativa	mustards	ID	focal	90675	5	1	{}
-93934	Coturnix japonica	fowl	OD	focal	93934	10	1	{}
-94034	Taenia multiceps	flatworms	OD	relative	60517	10	1	{}
-94254	Dyadobacter fermentans	other-bacteroidota	ID	focal	94254	0	0	{}
-94328	Zingiber officinale	other-monocots	OD	focal	94328	10	1	{}
-101364	Carassius gibelio	otomorpha	OD	relative	7957	10	1	{}
-103775	Drosophila gunungcola	diptera	OD	relative	30023	10	1	{}
-104628	Helicobacter suis	campylobacterota	OD	relative	210	10	1	{}
-106547	Malus angustifolia	roses	OD	relative	3752	10	1	{}
-106549	Malus baccata	roses	OD	relative	3752	10	1	{}
-106550	Malus coronaria	roses	OD	relative	3752	10	1	{}
-106553	Malus fusca	roses	OD	relative	3752	10	1	{}
-106554	Malus halliana	roses	OD	relative	3752	10	1	{}
-106555	Malus honanensis	roses	OD	relative	3752	10	1	{}
-106556	Malus hupehensis	roses	OD	relative	3752	10	1	{}
-106557	Malus ioensis	roses	OD	relative	3752	10	1	{}
-106559	Malus mandshurica	roses	OD	relative	3752	10	1	{}
-106562	Malus orientalis	roses	OD	relative	3752	10	1	{}
-106564	Malus prunifolia	roses	OD	relative	3752	10	1	{}
-106565	Malus sargentii	roses	OD	relative	3752	10	1	{}
-106566	Malus sieboldii	roses	OD	relative	3752	10	1	{}
-106567	Malus sieversii	roses	OD	relative	3752	10	1	{}
-106568	Malus toringoides	roses	OD	relative	3752	10	1	{}
-106569	Malus transitoria	roses	OD	relative	3752	10	1	{}
-106572	Malus yunnanensis	roses	OD	relative	3752	10	1	{}
-106636	Themeda triandra	grasses	ID	relative	4558	10	1	{}
-109615	Microcystis flos-aquae	cyanobacteria	OD	relative	1126	10	1	{}
-113540	Scleropages formosus	other-ray-finned	ID	focal	113540	0	0	{}
-114398	Parasteatoda tepidariorum	other-arthropods	OD	distance-only	114398	10	0	{}
-114525	Saccharomyces mikatae	budding-yeasts	ID	relative	4932	10	1	{}
-115122	Buteo hemilasius	other-birds	OD	relative	30397	10	1	{}
-115134	Buteo rufinus	other-birds	OD	relative	30397	10	1	{}
-115229	Buteo lagopus	other-birds	OD	relative	30397	10	1	{}
-126156	Psychrobacillus psychrotolerans	caryophanales	OD	focal	126156	10	1	{}
-126157	Psychrobacillus psychrodurans	caryophanales	OD	relative	126156	10	1	{}
-134413	Spodoptera picta	lepidoptera	OD	relative	69820	10	1	{}
-135651	Caenorhabditis brenneri	nematodes	OD	distance-only	135651	10	0	{}
-136217	Curcuma longa	other-monocots	ID	focal	136217	0	0	{}
-138074	Serratia symbiotica	enterobacterales	ID	focal	138074	0	0	{}
-138563	Helicobacter cetorum	campylobacterota	OD	relative	210	10	1	{}
-138912	Malus floribunda	roses	OD	relative	3752	10	1	{}
-142759	Solanum cheesmaniae	nightshades	ID	relative	4081	5	1	{}
-143948	Diuraphis noxia	hemiptera	OD	distance-only	143948	10	0	{}
-144034	Pogonomyrmex barbatus	hymenoptera	OD	focal	144034	10	1	{}
-144036	Pogonomyrmex californicus	hymenoptera	OD	relative	144034	10	1	{}
-147045	Malus micromalus	roses	OD	relative	3752	10	1	{}
-154761	Miscanthus floridulus	grasses	ID	relative	4558	10	1	{}
-156563	Cyanistes caeruleus	perching-birds	ID	focal	156563	0	0	{}
-160053	Schizophyllum fasciatum	agaricomycotina	OD	relative	5334	10	1	{}
-162425	Aspergillus nidulans	eurotiomycetes	ID	focal	162425	0	0	{}
-165727	Acropora selago	cnidarians	OD	relative	45264	10	1	{}
-171605	Vanessa cardui	lepidoptera	ID	focal	171605	0	0	{}
-172263	Solanum bukasovii	nightshades	OD	relative	4113	5	1	{}
-180675	Salvia splendens	other-asterids	ID	focal	180675	0	0	{}
-181119	Pseudopodoces humilis	perching-birds	OD	relative	9157	10	1	{}
-183608	Nerodia floridana	reptiles	OD	relative	35005	10	1	{}
-183675	Miscanthus sacchariflorus	grasses	ID	relative	4558	10	1	{}
-187981	Marinobacter litoralis	pseudomonadales	OD	focal	187981	10	1	{}
-189513	Chrysoperla carnea	other-hexapods	ID	focal	189513	0	0	{}
-190897	Vibrio gallicus	vibrionales	ID	focal	190897	0	0	{}
-192812	Qipengyuania flava	other-alpha	ID	focal	192812	5	1	{}
-197161	Ischnura elegans	other-hexapods	OD	distance-only	197161	10	0	{}
-197345	Psychroflexus tropicus	flavobacteriia	ID	focal	197345	0	0	{}
-203795	Alteromonas marina	alteromonadales	OD	relative	28108	10	1	{}
-204799	Nitratireductor aquibiodomus	hyphomicrobiales	OD	focal	204799	10	1	{}
-208479	Enterocloster bolteae	clostridia	OD	relative	1531	10	1	{}
-216816	Bifidobacterium longum	other-actinobacteria	OD	focal	216816	10	1	{}
-218670	Marinobacter excellens	pseudomonadales	OD	relative	187981	10	1	{}
-221027	Treponema putidum	spirochetes	OD	relative	158	10	1	{}
-223441	Buteo regalis	other-birds	OD	relative	30397	10	1	{}
-224355	Juglans sigillata	other-rosids	OD	relative	51240	10	1	{}
-225400	Myotis davidii	bats	OD	focal	225400	10	1	{}
-230603	Saccharomyces uvarum	budding-yeasts	OD	relative	1080349	10	1	{}
-233316	Alteromonas stellipolaris	alteromonadales	OD	relative	28108	10	1	{}
-242159	Ostreococcus sp. 'lucimarinus'	green-algae	OD	distance-only	242159	10	0	{}
-244218	Mustela strigidorsa	carnivora	OD	relative	9668	10	1	{}
-244255	Macaca siberu	primates	ID	relative	9544	5	1	{}
-251747	Chromobacterium subtsugae	other-proteobacteria	OD	relative	536	10	1	{}
-255984	Qipengyuania aquimaris	other-alpha	OD	focal	255984	10	1	{}
-266762	Porphyromonas gingivicanis	bacteroidia	OD	focal	266762	10	1	{}
-269771	Phycomyces nitens	other-fungi	ID	focal	269771	0	0	{}
-283210	Malus pumila	roses	OD	relative	3752	10	1	{}
-285560	Kitasatospora cinereorecta	kitasatosporales	OD	relative	2064	10	1	{}
-288675	Nymphaea micrantha	other-angiosperms	OD	distance-only	288675	10	0	{}
-291169	Methylophaga muralis	other-gamma	OD	relative	754476	10	1	{}
-291985	Qipengyuania vulgaris	other-alpha	ID	relative	192812	5	1	{}
-294671	Methanobrevibacter olleyae	other-methanobacteriota	OD	relative	83816	10	1	{}
-307959	Sinocyclocheilus rhinocerous	otomorpha	ID	focal	307959	0	0	{}
-311405	Zingiber zerumbet	other-monocots	OD	relative	94328	10	1	{}
-315336	Solanum candolleanum	nightshades	OD	relative	4113	5	1	{}
-315350	Solanum galapagense	nightshades	ID	relative	4081	5	1	{}
-315377	Sus cebifrons	ungulates-cetaceans	ID	relative	9823	5	1	{}
-315421	Alteromonas hispanica	alteromonadales	ID	focal	315421	0	0	{}
-319035	Austrofundulus guajira	percomorphs	OD	relative	52670	10	1	{}
-329937	Helicobacter cynogastricus	campylobacterota	OD	relative	210	10	1	{}
-333367	Enterocloster asparagiformis	clostridia	OD	relative	1531	10	1	{}
-336972	Azolla microphylla	ferns-lycophytes	OD	relative	39631	10	1	{}
-336973	Azolla mexicana	ferns-lycophytes	OD	relative	39631	10	1	{}
-338192	Nitrosopumilus maritimus	other-archaea	OD	distance-only	338192	10	0	{}
-347883	Arabidopsis arenicola	mustards	OD	relative	3702	10	1	{}
-349094	Megasphaera sueciensis	other-firmicutes	OD	focal	349094	10	1	{}
-349095	Megasphaera paucivorans	other-firmicutes	OD	relative	349094	10	1	{}
-355591	Marinobacter vinifirmus	pseudomonadales	OD	relative	187981	10	1	{}
-358742	Enterocloster aldenensis	clostridia	OD	relative	1531	10	1	{}
-358743	Enterocloster citroniae	clostridia	OD	relative	1531	10	1	{}
-370324	Natrinema longum	halobacteria	OD	focal	370324	10	1	{}
-373386	Natrinema ejinorense	halobacteria	OD	relative	370324	10	1	{}
-398036	Alteromonas simiduii	alteromonadales	OD	relative	28108	10	1	{}
-399548	Desulfocurvus vexinensis	thermodesulfobacteriota	ID	focal	399548	0	0	{}
-400682	Amphimedon queenslandica	other-invertebrates	OD	distance-only	400682	10	0	{}
-403935	Streptomyces radiopugnans	kitasatosporales	ID	focal	403935	0	0	{}
-422564	Miscanthus lutarioriparius	grasses	ID	relative	4558	10	1	{}
-427351	Helicobacter baculiformis	campylobacterota	OD	relative	210	10	1	{}
-430679	Nitratireductor kimnyeongensis	hyphomicrobiales	OD	relative	204799	10	1	{}
-432259	Ips nitidus	coleoptera	OD	relative	55986	10	1	{}
-452646	Neogale vison	carnivora	OD	relative	9668	10	1	{}
-460384	Enterocloster lavalensis	clostridia	OD	relative	1531	10	1	{}
-470517	Malus rockii	roses	OD	relative	3752	10	1	{}
-471225	Alteromonas genovensis	alteromonadales	OD	relative	28108	10	1	{}
-482537	Galeopterus variegatus	tree-shrews-colugos	OD	distance-only	482537	10	0	{}
-511998	Aliivibrio finisterrensis	vibrionales	OD	relative	668	10	1	{}
-513223	Microcystis panniformis	cyanobacteria	OD	relative	1126	10	1	{}
-566293	Aliivibrio sifiae	vibrionales	OD	relative	668	10	1	{}
-589873	Alteromonas australica	alteromonadales	OD	relative	28108	10	1	{}
-593909	Mesorhizobium opportunistum	hyphomicrobiales	ID	focal	593909	0	0	{}
-597456	Habropoda laboriosa	hymenoptera	ID	focal	597456	0	0	{}
-604088	Qipengyuania nanhaisediminis	other-alpha	OD	relative	255984	10	1	{}
-623738	Octopus maya	mollusks	OD	relative	37653	10	1	{}
-629747	Microcystis protocystis	cyanobacteria	OD	relative	1126	10	1	{}
-650891	Marinobacter daqiaonensis	pseudomonadales	ID	focal	650891	0	0	{}
-656916	Aspergillus arachidicola	eurotiomycetes	OD	relative	5062	10	1	{}
-662367	Spirosoma endophyticum	other-bacteroidota	OD	relative	108	10	1	{}
-666519	Mico humilis	primates	OD	relative	9483	10	1	{}
-709982	Malus spectabilis	roses	OD	relative	3752	10	1	{}
-715785	Frondihabitans cladoniiphilus	micrococcales	OD	focal	715785	10	1	{}
-720590	Plasmodium billcollinsi	alveolates	OD	relative	5833	10	1	{}
-754476	Methylophaga nitratireducenticrescens	other-gamma	OD	focal	754476	10	1	{}
-762210	Bifidobacterium saguini	other-actinobacteria	OD	relative	216816	10	1	{}
-796890	Gibbsiella dentisursi	enterobacterales	OD	focal	796890	10	1	{}
-798322	Hyparrhenia diplandra	grasses	ID	relative	4558	10	1	{}
-858221	Trichoderma parareesei	sordariomycetes	OD	relative	51453	10	1	{}
-866546	Schizosaccharomyces cryophilus	other-ascomycetes	ID	focal	866546	0	0	{}
-867363	Callithrix kuhlii	primates	OD	relative	9483	10	1	{}
-883134	Bothriochloa decipiens	grasses	ID	relative	4558	10	1	{}
-929813	Gibbsiella quercinecans	enterobacterales	OD	relative	796890	10	1	{}
-979688	Podila clonocystis	other-fungi	OD	relative	64523	10	1	{}
-980427	Deinococcus wulumuqiensis	other-bacteria	OD	relative	1299	10	1	{}
-1047168	Zymoseptoria brevis	dothideomycetes	OD	relative	1047171	10	1	{}
-1047171	Zymoseptoria tritici	dothideomycetes	OD	focal	1047171	10	1	{}
-1072226	Chenopodium opulifolium	other-eudicots	OD	relative	3559	10	1	{}
-1080349	Saccharomyces eubayanus	budding-yeasts	OD	focal	1080349	10	1	{}
-1143241	Malus sikkimensis	roses	OD	relative	3752	10	1	{}
-1268041	Frondihabitans sucicola	micrococcales	OD	relative	715785	10	1	{}
-1334022	Zunongwangia mangrovi	flavobacteriia	OD	focal	1334022	10	1	{}
-1408191	Corynebacterium deserti	mycobacteriales	OD	relative	1718	10	1	{}
-1428165	Sorghum virgatum	grasses	ID	relative	4558	10	1	{}
-1483049	Lampetra auremensis	other-fishes	OD	relative	7748	10	1	{}
-1502297	Zunongwangia atlantica	flavobacteriia	OD	relative	1334022	10	1	{}
-1620816	Halotia branconii	cyanobacteria	ID	focal	1620816	0	0	{}
-1642874	Spodiopogon sagittifolius	grasses	ID	relative	4558	10	1	{}
-2607531	Octopus sinensis	mollusks	OD	relative	37653	10	1	{}
-2826950	Cebuella niveiventris	primates	OD	relative	9483	10	1	{}
-2980405	Malus doumeri	roses	OD	relative	3752	10	1	{}
-3074456	Schizosaccharomyces lindneri	other-ascomycetes	OD	relative	4899	10	1	{}
-3350059	Neogale felipei	carnivora	OD	relative	9668	10	1	{}
-3370370	Neogale frenata	carnivora	OD	relative	9668	10	1	{}
+ncbi_taxid	species	clade_id	role	selected	focal_ncbi_taxid	radius_myr
+23	Shewanella colwelliana	alteromonadales	ID	1	23	0
+48	Archangium gephyra	myxococcota	OD	0	83451	10
+120	Planctopirus limnophila	planctomycetota	OD	1	120	10
+122	Gimesia maris	planctomycetota	ID	1	122	0
+158	Treponema denticola	spirochetes	OD	1	158	10
+195	Campylobacter coli	campylobacterota	ID	0	197	5
+197	Campylobacter jejuni	campylobacterota	ID	1	197	5
+201	Campylobacter lari	campylobacterota	ID	0	197	5
+210	Helicobacter pylori	campylobacterota	OD	1	210	10
+212	Helicobacter acinonychis	campylobacterota	OD	0	210	10
+214	Helicobacter felis	campylobacterota	OD	0	210	10
+251	Psychroflexus gondwanensis	flavobacteriia	OD	0	57029	10
+292	Burkholderia cepacia	burkholderiales	OD	0	95486	10
+293	Brevundimonas diminuta	other-alpha	ID	1	293	0
+297	Hydrogenophilus thermoluteolus	other-proteobacteria	OD	0	85993	10
+337	Burkholderia glumae	burkholderiales	OD	0	95486	10
+339	Xanthomonas campestris	lysobacterales	ID	1	339	0
+483	Neisseria cinerea	neisseriales	ID	0	485	10
+484	Neisseria flavescens	neisseriales	ID	0	485	10
+485	Neisseria gonorrhoeae	neisseriales	ID	1	485	10
+489	Neisseria polysaccharea	neisseriales	ID	0	485	10
+518	Bordetella bronchiseptica	burkholderiales	ID	0	520	5
+519	Bordetella parapertussis	burkholderiales	ID	0	520	5
+520	Bordetella pertussis	burkholderiales	ID	1	520	5
+536	Chromobacterium violaceum	neisseriales	OD	1	536	10
+562	Escherichia coli	enterobacterales	ID	1	562	0
+623	Shigella flexneri	enterobacterales	OD	1	623	10
+727	Haemophilus influenzae	other-gamma	OD	1	727	10
+818	Bacteroides thetaiotaomicron	bacteroidia	ID	1	818	0
+827	Campylobacter ureolyticus	campylobacterota	ID	0	197	5
+880	Maridesulfovibrio salexigens	thermodesulfobacteriota	ID	1	880	0
+907	Megasphaera elsdenii	other-firmicutes	OD	1	907	10
+1061	Rhodobacter capsulatus	rhodobacterales	ID	1	1061	0
+1148	Synechocystis sp. PCC 6803	cyanobacteria	OD	1	1148	10
+1261	Peptostreptococcus anaerobius	clostridia	OD	0	1496	10
+1311	Streptococcus agalactiae	lactic-acid-bacteria	ID	1	1311	0
+1314	Streptococcus pyogenes	lactic-acid-bacteria	OD	1	1314	10
+1329	Streptococcus canis	lactic-acid-bacteria	OD	0	1314	10
+1396	Bacillus cereus	bacillaceae	ID	1	1396	0
+1496	Clostridioides difficile	clostridia	OD	1	1496	10
+1540	Metaclostridioides mangenotii	clostridia	OD	0	1496	10
+1541	Terrisporobacter mayombei	clostridia	OD	0	1496	10
+1638	Listeria ivanovii	caryophanales	OD	0	1642	10
+1639	Listeria monocytogenes	caryophanales	ID	1	1639	0
+1640	Listeria seeligeri	caryophanales	OD	0	1642	10
+1642	Listeria innocua	caryophanales	OD	1	1642	10
+1655	Actinomyces naeslundii	other-actinobacteria	ID	1	1655	0
+1656	Actinomyces viscosus	other-actinobacteria	OD	0	544580	10
+1685	Bifidobacterium breve	bifidobacteriales	OD	0	216816	10
+1717	Corynebacterium diphtheriae	mycobacteriales	ID	1	1717	0
+1718	Corynebacterium glutamicum	mycobacteriales	OD	1	1718	10
+2002	Streptosporangium amethystogenes	streptosporangiales	ID	1	2002	0
+2047	Rothia dentocariosa	micrococcales	OD	0	172042	10
+2208	Methanosarcina barkeri	methanomicrobia	ID	1	2208	0
+2209	Methanosarcina mazei	methanomicrobia	OD	1	2209	10
+2242	Halobacterium salinarum	halobacteria	ID	1	2242	0
+2336	Thermotoga maritima	other-bacteria	ID	1	2336	0
+2850	Phaeodactylum tricornutum	diatoms	OD	1	2850	10
+3067	Volvox carteri	green-algae	ID	1	3067	0
+3218	Physcomitrium patens	bryophytes	ID	1	3218	0
+3420	Tasmannia lanceolata	other-angiosperms	OD	1	3420	10
+3467	Eschscholzia californica	other-eudicots	ID	1	3467	0
+3498	Morus alba	other-rosids	OD	0	981085	10
+3559	Chenopodium album	caryophyllales	OD	1	3559	10
+3634	Gossypium barbadense	malvales	OD	0	3635	10
+3635	Gossypium hirsutum	malvales	OD	1	3635	10
+3649	Carica papaya	other-rosids	ID	1	3649	0
+3656	Cucumis melo	cucurbits	OD	0	3659	10
+3659	Cucumis sativus	cucurbits	OD	1	3659	10
+3702	Arabidopsis thaliana	mustards	ID	1	3702	0
+3707	Brassica juncea	mustards	OD	0	3708	10
+3708	Brassica napus	mustards	OD	1	3708	10
+3711	Brassica rapa	mustards	OD	0	3708	10
+3712	Brassica oleracea	mustards	OD	0	3708	10
+3767	Pyrus pyrifolia	roses	OD	0	225117	10
+3821	Cajanus cajan	legumes	ID	1	3821	0
+3884	Phaseolus lunatus	legumes	OD	0	3885	10
+3885	Phaseolus vulgaris	legumes	OD	1	3885	10
+3886	Phaseolus coccineus	legumes	OD	0	3885	10
+3983	Manihot esculenta	malpighiales	OD	1	3983	10
+4045	Apium graveolens	other-asterids	ID	1	4045	0
+4113	Solanum tuberosum	nightshades	OD	1	4113	5
+4120	Ipomoea batatas	other-asterids	OD	0	35885	10
+4155	Erythranthe guttata	lamiales	ID	1	4155	5
+4161	Erythranthe tilingii	lamiales	ID	0	4155	5
+4182	Sesamum indicum	lamiales	OD	1	4182	10
+4236	Lactuca sativa	daisies	OD	1	4236	10
+4265	Cynara cardunculus	daisies	ID	1	4265	0
+4424	Brasenia schreberi	other-angiosperms	ID	1	4424	0
+4442	Camellia sinensis	ericales	OD	1	4442	10
+4443	Camellia japonica	ericales	OD	0	4442	10
+4558	Sorghum bicolor	grasses	OD	1	4558	5
+4577	Zea mays	grasses	ID	1	4577	0
+4615	Ananas comosus	other-monocots	OD	1	4615	10
+4686	Asparagus officinalis	asparagales	ID	1	4686	0
+4787	Phytophthora infestans	oomycetes	ID	1	4787	0
+4896	Schizosaccharomyces pombe	other-ascomycetes	ID	1	4896	0
+4926	Pichia membranifaciens	pichia	ID	1	4926	0
+4932	Saccharomyces cerevisiae	saccharomycetes	OD	1	4932	10
+5016	Bipolaris maydis	dothideomycetes	OD	0	45130	10
+5017	Bipolaris zeicola	dothideomycetes	OD	0	45130	10
+5141	Neurospora crassa	sordariomycetes	ID	0	40127	10
+5142	Neurospora intermedia	sordariomycetes	ID	0	40127	10
+5143	Neurospora africana	sordariomycetes	ID	0	40127	10
+5270	Mycosarcoma maydis	other-basidiomycetes	ID	1	5270	0
+5322	Pleurotus ostreatus	agaricales	OD	1	5322	10
+5323	Pleurotus eryngii	agaricales	OD	0	5322	10
+5762	Naegleria gruberi	discoba	ID	1	5762	0
+5786	Dictyostelium purpureum	other-eukaryotes	OD	1	5786	10
+5827	Plasmodium cynomolgi	alveolates	OD	0	5855	5
+5833	Plasmodium falciparum	alveolates	ID	1	5833	0
+5855	Plasmodium vivax	alveolates	OD	1	5855	5
+5859	Plasmodium simium	alveolates	OD	0	5855	5
+6131	Acropora palmata	cnidarians	ID	1	6131	0
+6204	Taenia solium	flatworms	OD	0	60517	10
+6206	Taenia saginata	flatworms	OD	0	60517	10
+6207	Taenia crassiceps	flatworms	OD	0	60517	10
+6239	Caenorhabditis elegans	nematodes	OD	1	6239	10
+6454	Haliotis rufescens	gastropods	OD	1	6454	10
+6613	Euprymna scolopes	mollusks	ID	1	6613	0
+6645	Octopus vulgaris	mollusks	OD	0	2607531	10
+6669	Daphnia pulex	crustaceans	OD	0	35523	10
+6850	Limulus polyphemus	other-arthropods	OD	1	6850	10
+6853	Tachypleus tridentatus	other-arthropods	ID	1	6853	0
+6932	Pholcus phalangioides	arachnids	ID	1	6932	0
+7111	Trichoplusia ni	lepidoptera	ID	1	7111	0
+7113	Helicoverpa zea	lepidoptera	OD	1	7113	10
+7165	Anopheles gambiae	mosquitoes	OD	0	7173	10
+7173	Anopheles arabiensis	mosquitoes	OD	1	7173	10
+7368	Haematobia irritans	diptera	ID	1	7368	0
+7375	Lucilia cuprina	diptera	OD	1	7375	10
+7446	Vespa mandarinia	hymenoptera	ID	1	7446	0
+7654	Lytechinus variegatus	echinoderms	ID	1	7654	0
+7748	Lampetra fluviatilis	other-fishes	OD	1	7748	10
+7750	Lampetra planeri	other-fishes	OD	0	7748	10
+7757	Petromyzon marinus	other-fishes	ID	1	7757	0
+7955	Danio rerio	otomorpha	ID	1	7955	0
+8022	Oncorhynchus mykiss	salmon-relatives	OD	1	8022	10
+8030	Salmo salar	salmon-relatives	ID	1	8030	0
+8081	Poecilia reticulata	killifish	ID	1	8081	0
+8128	Oreochromis niloticus	cichlids	OD	1	8128	10
+8142	Oreochromis tanganicae	cichlids	OD	0	8128	10
+8218	Gymnodraco acuticeps	percomorphs	ID	1	8218	0
+8323	Triturus cristatus	amphibians	ID	1	8323	0
+8324	Lissotriton vulgaris	amphibians	OD	1	8324	10
+8472	Lepidochelys kempii	reptiles	OD	1	8472	10
+8962	Aquila chrysaetos	hawks	ID	1	8962	0
+9054	Phasianus colchicus	fowl	ID	1	9054	0
+9091	Coturnix coturnix	fowl	OD	0	93934	10
+9157	Parus major	perching-birds	OD	1	9157	10
+9228	Psittacula krameri	parrots	OD	0	232653	10
+9233	Aptenodytes forsteri	other-birds	OD	0	9234	10
+9234	Aptenodytes patagonicus	other-birds	OD	1	9234	10
+9258	Ornithorhynchus anatinus	other-mammals	ID	1	9258	0
+9305	Sarcophilus harrisii	marsupials	ID	1	9305	0
+9540	Macaca arctoides	primates	OD	0	9544	5
+9541	Macaca fascicularis	primates	OD	0	9544	5
+9542	Macaca fuscata	primates	OD	0	9544	5
+9544	Macaca mulatta	primates	OD	1	9544	5
+9545	Macaca nemestrina	primates	OD	0	9544	5
+9551	Macaca assamensis	primates	OD	0	9544	5
+9606	Homo sapiens	primates	ID	1	9606	0
+9666	Mustela lutreola	carnivora	OD	0	9668	5
+9668	Mustela putorius	carnivora	OD	1	9668	5
+9685	Felis catus	carnivora	ID	1	9685	0
+9777	Trichechus inunguis	other-mammals	OD	0	9778	10
+9778	Trichechus manatus	other-mammals	OD	1	9778	10
+9823	Sus scrofa	ungulates-cetaceans	ID	1	9823	5
+9901	Bison bison	ungulates-cetaceans	OD	0	9913	10
+9904	Bos gaurus	ungulates-cetaceans	OD	0	9913	10
+9906	Bos javanicus	ungulates-cetaceans	OD	0	9913	10
+9913	Bos taurus	ungulates-cetaceans	OD	1	9913	10
+9915	Bos indicus	ungulates-cetaceans	OD	0	9913	10
+10089	Mus caroli	glires	OD	0	10090	10
+10090	Mus musculus	glires	OD	1	10090	10
+10093	Mus pahari	glires	OD	0	10090	10
+10096	Mus spretus	glires	OD	0	10090	10
+10103	Mus spicilegus	glires	OD	0	10090	10
+10105	Mus minutoides	glires	OD	0	10090	10
+10112	Mastomys natalensis	glires	OD	0	10090	10
+10116	Rattus norvegicus	glires	ID	1	10116	0
+13249	Rhodnius prolixus	hemiptera	OD	1	13249	10
+13469	Cupressus sempervirens	gymnosperms	ID	1	13469	0
+13616	Monodelphis domestica	marsupials	OD	1	13616	10
+13632	Lucilia sericata	diptera	OD	0	7375	10
+23211	Pyrus communis	roses	ID	1	23211	0
+27291	Saccharomyces paradoxus	saccharomycetes	OD	0	4932	10
+27322	Metschnikowia bicuspidata	serinales	OD	1	27322	10
+27788	Lepidochelys olivacea	reptiles	OD	0	8472	10
+28080	Campylobacter upsaliensis	campylobacterota	ID	0	197	5
+28095	Burkholderia gladioli	burkholderiales	OD	0	95486	10
+28898	Campylobacter helveticus	campylobacterota	ID	0	197	5
+28985	Kluyveromyces lactis	saccharomycetes	ID	1	28985	0
+28995	Pleurotus pulmonarius	agaricales	OD	0	5322	10
+29058	Helicoverpa armigera	lepidoptera	OD	1	7113	10
+29359	Asaccharospora irregularis	clostridia	OD	0	1496	10
+29433	Moraxella ovis	moraxellales	ID	1	29433	0
+29555	Mycoplasmopsis canis	mycoplasmas	OD	0	171284	10
+29710	Dioscorea cayenensis	other-monocots	ID	1	29710	0
+29729	Gossypium arboreum	malvales	OD	0	3635	10
+29730	Gossypium raimondii	malvales	OD	0	3635	10
+29780	Mangifera indica	sapindales	ID	1	29780	0
+29829	Lipomyces starkeyi	budding-yeasts	ID	1	29829	0
+29879	Neurospora discreta	sordariomycetes	ID	0	40127	10
+30023	Drosophila elegans	fruit-flies	OD	1	30023	10
+30025	Drosophila ficusphila	fruit-flies	ID	1	30025	0
+30066	Anopheles merus	mosquitoes	OD	0	7173	10
+30069	Anopheles stephensi	mosquitoes	ID	1	30069	0
+30397	Buteo buteo	hawks	OD	1	30397	10
+30520	Bos frontalis	ungulates-cetaceans	OD	0	9913	10
+30521	Bos grunniens	ungulates-cetaceans	OD	0	9913	10
+30962	Oncorhynchus clarkii	salmon-relatives	OD	0	8022	10
+31870	Colletotrichum graminicola	sordariomycetes	OD	0	1173701	10
+32201	Carya illinoinensis	fagales	ID	1	32201	0
+32509	Perissodus microlepis	cichlids	ID	1	32509	5
+33129	Phaseolus acutifolius	legumes	OD	0	3885	10
+33412	Zerene cesonia	butterflies	ID	1	33412	0
+33528	Gambusia affinis	killifish	OD	1	33528	10
+34061	Moraxella cuniculi	moraxellales	OD	1	34061	10
+34273	Gossypium thurberi	malvales	OD	0	3635	10
+34274	Gossypium herbaceum	malvales	OD	0	3635	10
+34275	Gossypium mustelinum	malvales	OD	0	3635	10
+34276	Gossypium darwinii	malvales	OD	0	3635	10
+34277	Gossypium tomentosum	malvales	OD	0	3635	10
+34278	Gossypium sturtianum	malvales	OD	0	3635	10
+34280	Gossypium longicalyx	malvales	OD	0	3635	10
+34281	Gossypium trilobum	malvales	OD	0	3635	10
+34282	Gossypium gossypioides	malvales	OD	0	3635	10
+34284	Gossypium turneri	malvales	OD	0	3635	10
+34285	Gossypium harknessii	malvales	OD	0	3635	10
+34286	Gossypium klotzschianum	malvales	OD	0	3635	10
+34287	Gossypium davidsonii	malvales	OD	0	3635	10
+34288	Gossypium laxum	malvales	OD	0	3635	10
+34289	Gossypium lobatum	malvales	OD	0	3635	10
+34290	Gossypium aridum	malvales	OD	0	3635	10
+34291	Gossypium schwendimanii	malvales	OD	0	3635	10
+34315	Eucalyptus microcorys	myrtales	OD	0	71139	10
+34316	Eucalyptus camaldulensis	myrtales	OD	0	71139	10
+34317	Eucalyptus globulus	myrtales	OD	0	71139	10
+34465	Ganoderma resinaceum	agaricomycotina	ID	1	34465	0
+34470	Pleurotus djamor	agaricales	OD	0	5322	10
+34690	Anopheles melas	mosquitoes	OD	0	7173	10
+34691	Anopheles quadriannulatus	mosquitoes	OD	0	7173	10
+34858	Hylomyscus alleni	glires	OD	0	10090	10
+35128	Thalassiosira pseudonana	diatoms	ID	1	35128	0
+35523	Daphnia pulicaria	crustaceans	OD	1	35523	10
+35658	Mastomys coucha	glires	OD	0	10090	10
+35688	Porphyridium purpureum	red-algae	ID	1	35688	0
+35814	Bordetella holmesii	burkholderiales	ID	0	520	5
+35817	Helicobacter heilmannii	campylobacterota	OD	0	210	10
+35882	Ipomoea cordatotriloba	other-asterids	OD	0	35885	10
+35884	Ipomoea trifida	other-asterids	OD	0	35885	10
+35885	Ipomoea triloba	other-asterids	OD	1	35885	10
+36094	Haliotis discus	gastropods	OD	0	6454	10
+36239	Mustela nivalis	carnivora	OD	0	9668	5
+36841	Terrisporobacter glycolicus	clostridia	OD	0	1496	10
+37273	Gambusia holbrooki	killifish	OD	0	33528	10
+37653	Octopus bimaculoides	mollusks	OD	0	2607531	10
+37657	Silene latifolia	caryophyllales	ID	1	37657	5
+39305	Erpobdella octoculata	annelids	ID	1	39305	0
+39879	Silene dioica	caryophyllales	ID	0	37657	5
+40125	Bipolaris victoriae	dothideomycetes	OD	0	45130	10
+40127	Neurospora tetrasperma	sordariomycetes	ID	1	40127	10
+41899	Burkholderia plantarii	burkholderiales	OD	0	95486	10
+42275	Vanessa atalanta	butterflies	OD	1	42275	10
+43355	Crossiella cryophila	pseudonocardiales	OD	0	130796	10
+43661	Shewanella benthica	alteromonadales	OD	1	43661	10
+43675	Rothia mucilaginosa	micrococcales	OD	0	172042	10
+44933	Halomonas cupida	oceanospirillales	OD	0	1178482	10
+45130	Bipolaris sorokiniana	dothideomycetes	OD	1	45130	10
+45264	Acropora millepora	cnidarians	OD	1	45264	10
+46472	Aspergillus versicolor	eurotiomycetes	ID	1	46472	0
+47600	Gossypium anomalum	malvales	OD	0	3635	10
+47602	Gossypium stocksii	malvales	OD	0	3635	10
+47621	Gossypium australe	malvales	OD	0	3635	10
+47622	Gossypium bickii	malvales	OD	0	3635	10
+47633	Gossypium rotundifolium	malvales	OD	0	3635	10
+49224	Trichoderma hamatum	hypocreales	OD	0	63577	10
+49266	Fucus vesiculosus	stramenopiles	OD	0	87148	10
+49451	Nicotiana attenuata	nightshades	ID	1	49451	0
+49899	Thermococcus profundus	other-methanobacteriota	OD	0	311400	10
+49900	Thermococcus stetteri	other-methanobacteriota	OD	0	311400	10
+51240	Juglans regia	fagales	OD	1	51240	10
+51298	Myotis myotis	bats	OD	1	51298	10
+51362	Mycoplasmopsis adleri	mycoplasmas	ID	1	51362	0
+51930	Tortispora caseinolytica	budding-yeasts	OD	1	51930	10
+52226	Mitsuokella multacida	other-firmicutes	ID	1	52226	0
+52229	Hallella seregens	bacteroidia	OD	0	310514	10
+52288	Plasmodium inui	alveolates	OD	0	5855	5
+52969	Ascophyllum nodosum	stramenopiles	ID	1	52969	0
+53952	Thermococcus peptonophilus	other-methanobacteriota	OD	0	311400	10
+54600	Macaca nigra	primates	OD	0	9544	5
+54601	Macaca silenus	primates	OD	0	9544	5
+54602	Macaca thibetana	primates	OD	0	9544	5
+55513	Pistacia vera	sapindales	OD	1	55513	10
+55802	Thermococcus barophilus	other-methanobacteriota	ID	1	55802	0
+55986	Ips typographus	coleoptera	OD	1	55986	10
+56877	Helicobacter bizzozeronii	campylobacterota	OD	0	210	10
+56878	Helicobacter salomonis	campylobacterota	OD	0	210	10
+57029	Psychroflexus torquis	flavobacteriia	OD	1	57029	10
+57074	Psittacula derbiana	parrots	OD	0	232653	10
+59560	Phallusia mammillata	other-invertebrates	OD	1	59560	10
+60217	Shewanella violacea	alteromonadales	OD	0	43661	10
+60517	Taenia asiatica	flatworms	OD	1	60517	10
+60550	Burkholderia pyrrocinia	burkholderiales	OD	0	95486	10
+60552	Burkholderia vietnamiensis	burkholderiales	OD	0	95486	10
+60894	Saccharopolyspora spinosa	pseudonocardiales	ID	1	60894	0
+61624	Paenibacillus mucilaginosus	paenibacillaceae	ID	1	61624	0
+63577	Trichoderma atroviride	hypocreales	OD	1	63577	10
+64176	Podarcis muralis	reptiles	ID	1	64176	0
+64185	Oncorhynchus gilae	salmon-relatives	OD	0	8022	10
+64571	Lobosporangium transversale	other-fungi	ID	1	64571	0
+64638	Pleurotus salmoneostramineus	agaricales	OD	0	5322	10
+66219	Lachnoclostridium phytofermentans	clostridia	ID	1	66219	0
+67240	Pohlia cruda	bryophytes	OD	1	67240	10
+67352	Kitasatospora purpeofusca	kitasatosporales	ID	1	67352	0
+67593	Phytophthora sojae	oomycetes	OD	1	67593	10
+69181	Brassica cretica	mustards	OD	0	3708	10
+69968	Macrococcus bovicus	staphylococcaceae	OD	0	198483	10
+70667	Schistocephalus solidus	flatworms	ID	1	70667	0
+70786	Haplotaxodon microlepis	cichlids	ID	0	32509	5
+71139	Eucalyptus grandis	myrtales	OD	1	71139	10
+71617	Tolypocladium ophioglossoides	hypocreales	ID	1	71617	0
+72004	Bos mutus	ungulates-cetaceans	OD	0	9913	10
+72490	Rhodnius robustus	hemiptera	OD	0	13249	10
+73031	Perna viridis	bivalves	ID	1	73031	0
+74109	Photobacterium profundum	vibrionales	OD	1	74109	10
+75352	Megalobrama amblycephala	otomorpha	OD	1	75352	10
+75943	Lactuca serriola	daisies	OD	0	4236	10
+75947	Lactuca virosa	daisies	OD	0	4236	10
+75948	Lactuca saligna	daisies	OD	0	4236	10
+77151	Mustela nigripes	carnivora	OD	0	9668	5
+77166	Dendroctonus ponderosae	coleoptera	ID	1	77166	0
+78259	Scardovia inopinata	bifidobacteriales	ID	1	78259	0
+78449	Macaca cyclopis	primates	OD	0	9544	5
+81475	Frateuria aurantia	lysobacterales	OD	1	81475	10
+81824	Monosiga brevicollis	other-eukaryotes	ID	1	81824	0
+83450	Archangium minus	myxococcota	OD	0	83451	10
+83451	Archangium violaceum	myxococcota	OD	1	83451	10
+84753	Moesziomyces antarcticus	other-basidiomycetes	OD	1	84753	10
+85431	Taenia hydatigena	flatworms	OD	0	60517	10
+85993	Hydrogenophilus hirschii	other-proteobacteria	OD	1	85993	10
+87148	Fucus serratus	stramenopiles	OD	1	87148	10
+87673	Eucalyptus lansdowneana	myrtales	OD	0	71139	10
+87883	Burkholderia multivorans	burkholderiales	OD	0	95486	10
+87886	Oreochromis grahami	cichlids	OD	0	8128	10
+88036	Selaginella moellendorffii	ferns-lycophytes	OD	1	88036	10
+88688	Caulobacter segnis	other-alpha	OD	1	88688	10
+88731	Pinus tabuliformis	gymnosperms	OD	1	88731	10
+89152	Peptacetobacter hiranonis	clostridia	OD	0	1496	10
+89968	Hymenobacter gelipurpurascens	cytophagia	OD	0	748197	10
+90387	Macaca leonina	primates	OD	0	9544	5
+93934	Coturnix japonica	fowl	OD	1	93934	10
+94034	Taenia multiceps	flatworms	OD	0	60517	10
+94219	Dendrobium nobile	asparagales	OD	0	906689	10
+94328	Zingiber officinale	zingiberales	OD	1	94328	10
+94624	Bordetella petrii	burkholderiales	ID	0	520	5
+95485	Burkholderia stabilis	burkholderiales	OD	0	95486	10
+95486	Burkholderia cenocepacia	burkholderiales	OD	1	95486	10
+98342	Pleurotus citrinopileatus	agaricales	OD	0	5322	10
+98349	Pleurotus sapidus	agaricales	OD	0	5322	10
+98922	Myotis daubentonii	bats	ID	1	98922	0
+99020	Eucalyptus urophylla	myrtales	OD	0	71139	10
+100756	Hericium coralloides	agaricomycotina	OD	1	100756	5
+100859	Vanellus vanellus	shorebirds	ID	1	100859	0
+101162	Bipolaris oryzae	dothideomycetes	OD	0	45130	10
+101201	Trichoderma asperellum	hypocreales	OD	0	63577	10
+101571	Burkholderia ubonensis	burkholderiales	OD	0	95486	10
+102211	Benincasa hispida	cucurbits	ID	1	102211	0
+103690	Nostoc sp. PCC 7120 = FACHB-418	cyanobacteria	ID	1	103690	0
+103775	Drosophila gunungcola	fruit-flies	OD	0	30023	10
+103837	Nonomuraea roseoviolacea	streptosporangiales	OD	1	103837	10
+104357	Hohenbuehelia grisea	agaricales	OD	0	5322	10
+104628	Helicobacter suis	campylobacterota	OD	0	210	10
+105697	Mucor piriformis	other-fungi	OD	1	105697	10
+106335	Hibiscus syriacus	malvales	ID	1	106335	0
+109328	Leptotrichia trevisanii	other-bacteria	OD	0	157687	10
+111955	Sulfurisphaera tokodaii	thermoproteota	OD	1	111955	10
+113567	Actinoplanes italicus	micromonosporales	OD	0	403638	10
+114398	Parasteatoda tepidariorum	arachnids	OD	1	114398	10
+114525	Saccharomyces mikatae	saccharomycetes	OD	0	4932	10
+115122	Buteo hemilasius	hawks	OD	0	30397	10
+115134	Buteo rufinus	hawks	OD	0	30397	10
+115229	Buteo lagopus	hawks	OD	0	30397	10
+115781	Desulfotignum balticum	thermodesulfobacteriota	OD	1	115781	10
+118141	Megalops cyprinoides	other-ray-finned	ID	1	118141	0
+124290	Osmia excavata	bees	OD	0	1437190	10
+126797	Athene noctua	other-birds	ID	1	126797	0
+129314	Colletotrichum falcatum	sordariomycetes	OD	0	1173701	10
+130081	Galdieria sulphuraria	red-algae	OD	1	130081	10
+130796	Crossiella equi	pseudonocardiales	OD	1	130796	10
+135208	Hericium alpestre	agaricomycotina	OD	0	100756	5
+136037	Zootermopsis nevadensis	other-hexapods	ID	1	136037	0
+136217	Curcuma longa	zingiberales	ID	1	136217	0
+137520	Hypomesus transpacificus	other-ray-finned	OD	0	182223	10
+138563	Helicobacter cetorum	campylobacterota	OD	0	210	10
+142615	Dendrobium officinale	asparagales	OD	0	906689	10
+143948	Diuraphis noxia	hemiptera	ID	1	143948	0
+144034	Pogonomyrmex barbatus	ants	OD	1	144034	10
+144036	Pogonomyrmex californicus	ants	OD	0	144034	10
+147913	Camellia fascicularis	ericales	OD	0	4442	10
+147926	Camellia nitidissima	ericales	OD	0	4442	10
+148566	Lygodium microphyllum	ferns-lycophytes	ID	1	148566	0
+152480	Burkholderia ambifaria	burkholderiales	OD	0	95486	10
+154293	Dendrobium huoshanense	asparagales	OD	0	906689	10
+155764	Eucalyptus viminalis	myrtales	OD	0	71139	10
+155892	Caulobacter vibrioides	other-alpha	OD	0	88688	10
+156563	Cyanistes caeruleus	perching-birds	ID	1	156563	0
+156980	Arthrobacter woluwensis	micrococcales	ID	1	156980	0
+157687	Leptotrichia wadei	other-bacteria	OD	1	157687	10
+159291	Alkalispirochaeta americana	spirochetes	ID	1	159291	0
+159417	Clavelina lepadiformis	other-invertebrates	ID	1	159417	0
+159981	Taenia martis	flatworms	OD	0	60517	10
+161589	Syngnathus rostellatus	percomorphs	OD	0	161592	10
+161592	Syngnathus typhle	percomorphs	OD	1	161592	10
+162425	Aspergillus nidulans	eurotiomycetes	OD	1	162425	10
+165450	Sinohyriopsis cumingii	bivalves	OD	1	165450	10
+165727	Acropora selago	cnidarians	OD	0	45264	10
+167799	Sclerolinum brattstromi	annelids	OD	1	167799	10
+167846	Plecodus straeleni	cichlids	ID	0	32509	5
+171284	Mycoplasmopsis cynos	mycoplasmas	OD	1	171284	10
+171959	Sorghum x drummondii	grasses	OD	0	4558	5
+172042	Rothia aeria	micrococcales	OD	1	172042	10
+172263	Solanum bukasovii	nightshades	OD	0	4113	5
+178133	Rhodamnia argentea	myrtales	ID	1	178133	0
+180498	Jatropha curcas	malpighiales	ID	1	180498	0
+181119	Pseudopodoces humilis	perching-birds	OD	0	9157	10
+182223	Hypomesus nipponensis	other-ray-finned	OD	1	182223	10
+182298	Camellia granthamiana	ericales	OD	0	4442	10
+183809	Eucalyptus albens	myrtales	OD	0	71139	10
+183827	Eucalyptus guilfoylei	myrtales	OD	0	71139	10
+183836	Eucalyptus marginata	myrtales	OD	0	71139	10
+183838	Eucalyptus melliodora	myrtales	OD	0	71139	10
+183847	Eucalyptus polyanthemos	myrtales	OD	0	71139	10
+190898	Desulfotignum phosphitoxidans	thermodesulfobacteriota	OD	0	115781	10
+191188	Morus macroura	other-rosids	OD	0	981085	10
+192812	Qipengyuania flava	sphingomonadales	OD	1	192812	10
+194366	Culter alburnus	otomorpha	OD	0	75352	10
+197575	Haemophilus aegyptius	other-gamma	OD	0	727	10
+198483	Macrococcus brunensis	staphylococcaceae	OD	1	198483	10
+198806	Calidris pugnax	shorebirds	OD	1	198806	10
+202752	Listeria londonensis	caryophanales	OD	0	1642	10
+215200	Peptostreptococcus russellii	clostridia	OD	0	1496	10
+216816	Bifidobacterium longum	bifidobacteriales	OD	1	216816	10
+217090	Paenibacillus pasadenensis	paenibacillaceae	OD	1	217090	10
+220686	Neobacillus vireti	bacillaceae	OD	0	220687	10
+220687	Neobacillus novalis	bacillaceae	OD	1	220687	10
+221027	Treponema putidum	spirochetes	OD	0	158	10
+223441	Buteo regalis	hawks	OD	0	30397	10
+224355	Juglans sigillata	fagales	OD	0	51240	10
+225117	Pyrus x bretschneideri	roses	OD	1	225117	10
+225400	Myotis davidii	bats	OD	0	51298	10
+229049	Morus mongolica	other-rosids	OD	0	981085	10
+230827	Ripartites tricholoma	agaricales	ID	1	230827	0
+232620	Psittacula himalayana	parrots	OD	0	232653	10
+232633	Psittacula longicauda	parrots	OD	0	232653	10
+232641	Psittacula roseata	parrots	OD	0	232653	10
+232642	Psittacula columboides	parrots	OD	0	232653	10
+232645	Psittacula cyanocephala	parrots	OD	0	232653	10
+232653	Psittacula echo	parrots	OD	1	232653	10
+232655	Psittacula eupatria	parrots	OD	0	232653	10
+242159	Ostreococcus sp. 'lucimarinus'	green-algae	OD	1	242159	10
+242750	Hallella bergensis	bacteroidia	OD	0	310514	10
+248361	Morus indica	other-rosids	OD	0	981085	10
+251747	Chromobacterium subtsugae	neisseriales	OD	0	536	10
+252302	Oceanicola granulosus	rhodobacterales	OD	0	390641	10
+253017	Impatiens glandulifera	ericales	ID	1	253017	0
+258050	Kitasatospora gansuensis	kitasatosporales	OD	1	258050	10
+260714	Campylobacter insulaenigrae	campylobacterota	ID	0	197	5
+261299	Intestinibacter bartlettii	clostridia	OD	0	1496	10
+261448	Coptis teeta	other-eudicots	OD	0	261450	10
+261450	Coptis chinensis	other-eudicots	OD	1	261450	10
+262077	Marinobacter daepoensis	pseudomonadales	ID	1	262077	0
+263419	Ancherythroculter nigrocauda	otomorpha	OD	0	75352	10
+266810	Photobacterium lipolyticum	vibrionales	OD	0	74109	10
+266952	Qipengyuania gaetbuli	sphingomonadales	ID	1	266952	0
+270351	Methylobacterium aquaticum	hyphomicrobiales	OD	1	270351	10
+281687	Caenorhabditis japonica	nematodes	ID	1	281687	0
+285545	Kitasatospora atroaurantiaca	kitasatosporales	OD	0	258050	10
+291602	Kribbella lupini	propionibacteriales	OD	1	291602	10
+291816	Chanodichthys mongolicus	otomorpha	OD	0	75352	10
+291985	Qipengyuania vulgaris	sphingomonadales	OD	0	192812	10
+295242	Agelas conifera	sponges	OD	1	295242	10
+296050	Camellia brevistyla	ericales	OD	0	4442	10
+299339	Haplotaxodon trifasciatus	cichlids	ID	0	32509	5
+300844	Sesamum alatum	lamiales	OD	0	4182	10
+307658	Monomorium pharaonis	ants	ID	1	307658	0
+309349	Pyrus ussuriensis	roses	OD	0	225117	10
+310514	Hallella multisaccharivorax	bacteroidia	OD	1	310514	10
+311400	Thermococcus kodakarensis	other-methanobacteriota	OD	1	311400	10
+311405	Zingiber zerumbet	zingiberales	OD	0	94328	10
+312539	Acidianus sulfidivorans	thermoproteota	ID	1	312539	0
+313630	Agelas clathrodes	sponges	ID	1	313630	0
+315336	Solanum candolleanum	nightshades	OD	0	4113	5
+315377	Sus cebifrons	ungulates-cetaceans	ID	0	9823	5
+317577	Deinococcus ficus	deinococcota	OD	1	317577	10
+319928	Camellia pitardii	ericales	OD	0	4442	10
+320787	Cyclobacterium amurskyense	cytophagia	ID	1	320787	0
+323754	Lissotriton montandoni	amphibians	OD	0	8324	10
+326768	Aechmea fasciata	other-monocots	OD	0	4615	10
+329937	Helicobacter cynogastricus	campylobacterota	OD	0	210	10
+332953	Halovivax asiaticus	halobacteria	OD	0	387341	10
+334116	Vanessa tameamea	butterflies	OD	0	42275	10
+337941	Trichoderma koningiopsis	hypocreales	OD	0	63577	10
+338192	Nitrosopumilus maritimus	other-archaea	OD	1	338192	10
+341694	Peptostreptococcus stomatis	clostridia	OD	0	1496	10
+342113	Burkholderia oklahomensis	burkholderiales	OD	0	95486	10
+342668	Pseudogymnoascus verrucosus	other-ascomycetes	OD	1	342668	10
+354355	Niastella yeongjuensis	other-bacteroidota	OD	0	354356	10
+354356	Niastella koreensis	other-bacteroidota	OD	1	354356	10
+363852	Pedobacter ginsengisoli	sphingobacteriia	ID	1	363852	0
+374106	Campylobacter cuniculorum	campylobacterota	ID	0	197	5
+381830	Salinicoccus siamensis	staphylococcaceae	ID	1	381830	0
+385388	Camellia oleifera	ericales	OD	0	4442	10
+387341	Halovivax ruber	halobacteria	OD	1	387341	10
+390641	Wenxinia marina	rhodobacterales	OD	1	390641	10
+390989	Actinocatenispora sera	micromonosporales	ID	1	390989	0
+394092	Hyalangium gracile	myxococcota	ID	1	394092	0
+396994	Cucumis hystrix	cucurbits	OD	0	3659	10
+398673	Trichoderma gamsii	hypocreales	OD	0	63577	10
+398743	Zunongwangia profunda	flavobacteriia	ID	1	398743	0
+400727	Pomacea canaliculata	gastropods	ID	1	400727	0
+403638	Actinoplanes couchii	micromonosporales	OD	1	403638	10
+409979	Perissodus eccentricus	cichlids	ID	0	32509	5
+412861	Paenibacillus humicus	paenibacillaceae	OD	0	217090	10
+418699	Azoarcus olearius	other-proteobacteria	ID	1	418699	0
+423350	Mucilaginibacter gracilis	sphingobacteriia	OD	0	423351	10
+423351	Mucilaginibacter paludis	sphingobacteriia	OD	1	423351	10
+425635	Calidris pygmaea	shorebirds	OD	0	198806	10
+427351	Helicobacter baculiformis	campylobacterota	OD	0	210	10
+432259	Ips nitidus	coleoptera	OD	0	55986	10
+434234	Pistacia atlantica	sapindales	OD	0	55513	10
+434235	Pistacia integerrima	sapindales	OD	0	55513	10
+441921	Neodiprion lecontei	hymenoptera	OD	1	441921	10
+441929	Neodiprion pinetum	hymenoptera	OD	0	441921	10
+442969	Ameyamaea chiangmaiensis	acetobacterales	OD	1	442969	10
+444053	Tanticharoenia sakaeratensis	acetobacterales	OD	0	442969	10
+449520	Campylobacter canadensis	campylobacterota	ID	0	197	5
+450940	Camellia chekiangoleosa	ericales	OD	0	4442	10
+452215	Plecodus elaviae	cichlids	ID	0	32509	5
+452216	Perissodus multidentatus	cichlids	ID	0	32509	5
+452217	Plecodus paradoxus	cichlids	ID	0	32509	5
+452569	Eucalyptus cladocalyx	myrtales	OD	0	71139	10
+452574	Eucalyptus pumila	myrtales	OD	0	71139	10
+460523	Ogataea polymorpha	pichia	OD	1	460523	10
+468914	Deinococcus altitudinis	deinococcota	ID	1	468914	0
+468923	Sclerolinum contortum	annelids	OD	0	167799	10
+470453	Moraxella pluranimalium	moraxellales	OD	0	34061	10
+473952	Osmia lignaria	bees	OD	0	1437190	10
+475662	Halomonas beimenensis	oceanospirillales	ID	1	475662	0
+475979	Marinobacter lacisalsi	pseudomonadales	OD	0	578215	10
+478098	Manihot glaziovii	malpighiales	OD	0	3983	10
+482957	Burkholderia lata	burkholderiales	OD	0	95486	10
+488446	Burkholderia latens	burkholderiales	OD	0	95486	10
+488447	Burkholderia contaminans	burkholderiales	OD	0	95486	10
+488546	Campylobacter peloridis	campylobacterota	ID	0	197	5
+488729	Burkholderia metallica	burkholderiales	OD	0	95486	10
+488730	Burkholderia arboris	burkholderiales	OD	0	95486	10
+488731	Burkholderia seminalis	burkholderiales	OD	0	95486	10
+488732	Burkholderia diffusa	burkholderiales	OD	0	95486	10
+497724	Campylobacter subantarcticus	campylobacterota	ID	0	197	5
+505711	Andalucia godoyi	discoba	OD	1	505711	10
+519440	Deinococcus aquatilis	deinococcota	OD	0	317577	10
+522485	Campylobacter avium	campylobacterota	ID	0	197	5
+529704	Frateuria terrea	lysobacterales	OD	0	81475	10
+542719	Camellia crapnelliana	ericales	OD	0	4442	10
+544580	Actinomyces oris	other-actinobacteria	OD	1	544580	10
+553611	Photobacterium leiognathi	vibrionales	ID	1	553611	0
+554406	Leptotrichia hongkongensis	other-bacteria	OD	0	157687	10
+563172	Ferruginibacter lapsinanis	other-bacteroidota	ID	1	563172	0
+578215	Marinobacter zhanjiangensis	pseudomonadales	OD	1	578215	10
+588809	Neurospora hispaniola	sordariomycetes	ID	0	40127	10
+593909	Mesorhizobium opportunistum	hyphomicrobiales	ID	1	593909	0
+600645	Aeromonas piscicola	other-gamma	ID	1	600645	0
+623738	Octopus maya	mollusks	OD	0	2607531	10
+627157	Eucalyptus paniculata	myrtales	OD	0	71139	10
+655981	Pseudogymnoascus destructans	other-ascomycetes	OD	0	342668	10
+717740	Hyphopichia burtonii	serinales	ID	1	717740	0
+748197	Hymenobacter yonginensis	cytophagia	OD	1	748197	10
+762210	Bifidobacterium saguini	bifidobacteriales	OD	0	216816	10
+869952	Cucumis variabilis	cucurbits	OD	0	3659	10
+879612	Megasphaera indica	other-firmicutes	OD	0	907	10
+881201	Eucalyptus coolabah	myrtales	OD	0	71139	10
+906689	Dendrobium catenatum	asparagales	OD	1	906689	10
+913948	Kribbella endophytica	propionibacteriales	OD	0	291602	10
+933992	Chanodichthys erythropterus	otomorpha	OD	0	75352	10
+981085	Morus notabilis	other-rosids	OD	1	981085	10
+996641	Kribbella amoyensis	propionibacteriales	ID	1	996641	0
+1005962	Ogataea parapolymorpha	pichia	OD	0	460523	10
+1031542	Campylobacter volucris	campylobacterota	ID	0	197	5
+1036677	Methanosarcina soligelidi	methanomicrobia	OD	0	2209	10
+1042127	Aureobasidium subglaciale	dothideomycetes	ID	1	1042127	0
+1072226	Chenopodium opulifolium	caryophyllales	OD	0	3559	10
+1159213	Peptostreptococcus canis	clostridia	OD	0	1496	10
+1173701	Colletotrichum sublineola	sordariomycetes	OD	1	1173701	10
+1178482	Halomonas huangheensis	oceanospirillales	OD	1	1178482	10
+1187852	Methylobacterium tarhaniae	hyphomicrobiales	OD	0	270351	10
+1207504	Burkholderia pseudomultivorans	burkholderiales	OD	0	95486	10
+1232801	Amphibalanus amphitrite	crustaceans	ID	1	1232801	0
+1282669	Eucalyptus polybractea	myrtales	OD	0	71139	10
+1286190	Gluconacetobacter takamatsuzukensis	acetobacterales	ID	1	1286190	0
+1288392	Moraxella porci	moraxellales	OD	0	34061	10
+1291556	Nonomuraea fuscirosea	streptosporangiales	OD	0	103837	10
+1408191	Corynebacterium deserti	mycobacteriales	OD	0	1718	10
+1428165	Sorghum virgatum	grasses	OD	0	4558	5
+1437190	Osmia bicornis	bees	OD	1	1437190	10
+1447782	Wenxinia saemankumensis	rhodobacterales	OD	0	390641	10
+1458532	Morus yunnanensis	other-rosids	OD	0	981085	10
+1518534	Anopheles coluzzii	mosquitoes	OD	0	7173	10
+1529436	Anneissia japonica	echinoderms	OD	1	1529436	10
+1582439	Nitrosopumilus piranensis	other-archaea	ID	1	1582439	0
+1810919	Aspergillus mulundensis	eurotiomycetes	OD	0	162425	10
+1840588	Camellia lanceoleosa	ericales	OD	0	4442	10
+2448451	Nomia melanderi	bees	ID	1	2448451	0
+2489341	Strigops habroptila	parrots	ID	1	2489341	0
+2566988	Micrasema longulum	other-hexapods	OD	1	2566988	10
+2607531	Octopus sinensis	mollusks	OD	1	2607531	10

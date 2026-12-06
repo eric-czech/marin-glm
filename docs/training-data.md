@@ -117,8 +117,7 @@ inherited as CENO-P denominators.
 
 Planning uses the [functional class registry](../data/support/site/genomic-classes.json) and the [published test selections](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
 
-Database tables: `training_stages`, `training_groups`, `training_components`,
-`protocol_training_components`, `protocol_collections`, and `policy_selections`.
+The catalogue adapter exposes training-data categories for published studies. It reads vocabulary from `detail_settings` and protocols from `detail_protocols`. Proposed runs are in `evaluation_selections`.
 Source participation and released protocol restrictions remain independent. The
 catalogue distinguishes human Borzoi 32-bp target/fold arms from native NTv3 1-bp
 comparisons even though neither is selected in the current small policy.

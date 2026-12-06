@@ -6,7 +6,6 @@ from pathlib import Path
 from collections import Counter
 import json
 import gzip
-import re
 import sqlite3
 import unittest
 from urllib.parse import urlparse
@@ -160,8 +159,8 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(all(r['label_transform_checks']['log10_1_plus_tpm_max_abs_error']<1e-12 for r in regressions))
     def test_site_embeds_database_export(self):
         html=(ROOT/'index.html').read_text()
-        raw=html.split('<script id="catalogue" type="application/json">',1)[1].split('</script>',1)[0]
-        data=json.loads(raw)
+        from site_payload import payload
+        data=payload("catalogue")
         self.assertEqual(len(data['tasks']),self.db.execute('SELECT COUNT(*) FROM tasks').fetchone()[0])
         self.assertIn('gpnstar',{m['id'] for m in data['models']})
         self.assertNotIn('__CATALOGUE_JSON__',html)
@@ -438,7 +437,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_policy_has_explicit_protocol_and_variant_ownership(self):
         selections=self.db.execute('SELECT * FROM policy_selections').fetchall()
-        self.assertEqual(len(selections),6)
+        self.assertEqual(len(selections),8)
         for s in selections:
             self.assertIn(s['distribution'],{'ID','OD'})
             self.assertTrue(json.loads(s['evidence_urls_json']))

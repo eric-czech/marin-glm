@@ -77,18 +77,16 @@ def build_index(coverage, atlas):
         for t in members[uid]:
             row = rows["focus-"+str(t)] if t in special else rest
             p, pos = picks.get(t,({},0))
-            key = species[t]["atlas_key"]
-            if not key and species[t]["scientific_name"] in atlas["species"]:
-                key = species[t]["scientific_name"]
-            ev = atlas["species"].get(key,{})
+            key = str(t)
+            ev = atlas["species"][key]
             order = [p.get("tier",3),pos if p else -ev.get("tasks",0),t]
             add(t,species[t]["scientific_name"],key,row,parent,uid,label(t),order,p.get("alias",""))
-            row["screen"] = row.get("screen",0) + ("G" in species[t]["evidence"])
+
     # A source that specifies a lineage, a non-species target or synthetic DNA
     # remains at that resolution. It never contributes to named species counts.
     misc = {}
     for rid, legacy in old.items():
-        if legacy["kind"]=="species":
+        if legacy["kind"]=="species" or rid in leaf_ids.values():
             continue
         kind = legacy["kind"]
         lineage = [n["label"] for n in legacy["indexPath"]]
@@ -126,8 +124,7 @@ def check_slices(payload, atlas):
     for s in payload["policy_selections"]:
         tid = s["species_ncbi_taxid"]
         rec = records.get(tid, {})
-        if (rec.get("owner") != tid or rec.get("role") != s["distribution"]
-                or rec["role"] == "OD" and not rec["active"]):
+        if not rec.get("selected") or rec.get("role") != s["distribution"]:
             raise ValueError("Published species role disagrees with atlas: " + s["id"])
         if not any(a["protocol"] == s["protocol_id"] and s["evaluation_id"] in a["collections"]
                    for m in tasks[s["task_id"]]["mappings"] if m.get("speciesId") == tid

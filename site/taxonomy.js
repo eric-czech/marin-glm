@@ -1,7 +1,7 @@
 "use strict";
 
 // The tree projects project branches into seven groups. A kingdom is a rail, never another node.
-let taxonomySearch;
+
 function renderTaxonomy(root,{db,esc,state}) {
   const atlas=annotationAtlas, def=atlas.taxonomy, fields=atlas.features;
   const idx=db.coverage.projectIndex, records=annotationRecords, num=matrixNumber;
@@ -9,64 +9,46 @@ function renderTaxonomy(root,{db,esc,state}) {
   const species=t=>idx.species[t], label=t=>species(t).label;
   const focal=t=>records[t].owner===t;
   const groupName=k=>k==='other-eukaryotes'?'Other eukaryotes':branches[k].label;
+  let members=new Set();
+  const relatives=t=>(records[t]?.buffer||[]).filter(id=>members.has(id));
   const lookup=new Map();
   const clades=idx.clades.filter(c=>c.clade_id).map(c=>{
     const k=c.clade_id, path=branches[c.branch], ancestry=[...path.ancestors,c.branch];
     const kingdom=ancestry[0], group=kingdom==='eukaryotes'?ancestry[1]:kingdom;
-    const node={...c,k,group,kingdom,ancestry,decision:atlas.decisions[k]};
+    const node={...c,all:c.ids,ids:[],k,group,kingdom,ancestry,decision:atlas.decisions[k]};
     lookup.set(k,node);
     return node;
   });
-  const best=(t,f)=>records[t]?.features[f]?.find(e=>inTier(e,'T123'))?.cat;
+  const best=(t,f)=>strongestAnnotation(records[t].features[f]||[])?.cat;
   const ncbi=(id,title)=>`<a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${id}" target="_blank" rel="noopener">${esc(title||'NCBI TaxID '+id)} ↗</a>`;
-  const annot=(t,f='cds')=>'#view=annotations&species='+t+'&element='+f;
+  const annot=(t,f='cds')=>'#view=annotations&species='+t+'&element='+f+'&subset='+speciesScope;
   const percent=(x,n)=>!n?'—':x&&100*x/n<0.1?'<0.1%':(100*x/n).toLocaleString('en-US',{maximumFractionDigits:1})+'%';
-  const pools={
-    reviewed:'Reviewed genomes',dated:'All dated genomes',head:'With T1 windows',headPlus:'With T1 or T2 windows'
-  };
-  const tips={
-    reviewed:'Reviewed species in the dated genome pool before exclusions.',
-    dated:'Includes unreviewed, unreserved genomes beyond the species drawn here.',
-    head:'Reviewed genome candidates with counted T1 windows on a named assembly for at least one class.',
-    headPlus:'Reviewed genome candidates with counted T1 or T2 windows on a named assembly for at least one class.'
-  };
-  // Temporarily clear ownership to apply the exact Annotations head criteria *before* reservation.
-  const qualifies=(s,p)=>s.genome&&(p==='dated'||(!s.screenOnly&&
-    (p==='reviewed'||speciesScopes.find(o=>o.id===p).match({...s,owner:null}))));
-  function tally(nodes,p){
-    const counts=[0,0,0,0,0]; // scopePart order: ID focal / relatives, OD focal / relatives, retained
+  function tally(nodes){
+    const counts=[0,0,0,0,0]; // ID and OD selections and relatives, then species with no exclusion
     const ids=nodes.flatMap(c=>c.ids);
-    for(const t of ids)if(qualifies(records[t],p))counts[scopePart(records[t])]++;
-    const held=counts.slice(0,4).reduce((a,b)=>a+b,0);
-    if(p==='dated')counts[4]=nodes.reduce((n,c)=>n+(c.decision?.dated||0),0)-held;
-    return {counts,held,total:held+counts[4]};
+    for(const t of ids)counts[records[t].owner?scopePart(records[t]):4]++;
+    return {counts,held:ids.length-counts[4],total:ids.length,unknown:ids.reduce((n,t)=>n+!records[t].placed,0)};
   }
-  const summary=({held,total,counts})=>total?
-    `${num(held)} of ${num(total)} held out · ID ${num(counts[0]+counts[1])} · OD ${num(counts[2]+counts[3])} · ${num(counts[4])} retained`:'No species in this pool';
-  const breakdown=({counts:a})=>'ID '+num(a[0])+' focal + '+num(a[1])+' relatives · OD '+num(a[2])+' focal + '+num(a[3])+' relatives';
+  const summary=({held,total,counts,unknown})=>
+    `${num(held)} of ${num(total)} excluded · ${num(counts[4])} with no exclusion${unknown?` (${num(unknown)} lack a TimeTree match)`:``}`;
+  const breakdown=({counts:a})=>'ID '+num(a[0])+' selected + '+num(a[1])+' relatives · OD '+num(a[2])+' selected + '+num(a[3])+' relatives';
   const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}" title="${esc(summary(v)+' · '+breakdown(v))}">${v.counts.map((n,i)=>n?
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
-  function status(t){
-    const s=records[t];
-    if(s.supplement)return s.role+'+ · selected relative';
-    if(focal(t))return s.role+(s.role==='OD'&&!s.active?' · distance only':' · focal');
-    if(s.role)return s.role+' · relative';
-    return s.genome?'Retained':s.placed?'Outside pool':'Unplaced';
-  }
+  const status=t=>speciesStatus(records[t]);
   const branchOptions=Object.entries(branches).map(([b,path])=>`<option value="${b}">${esc(path.path.join(' › '))}</option>`).join('');
   root.innerHTML=`<section class="tx">
     <div class="tx-controls">
-      <label>Measure gaps among<select class="tx-pool">${Object.entries(pools).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+      <div class="scope-control"><label for="tree-scope">Species included</label><select id="tree-scope" class="counted">${speciesScopes.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')}</select></div>
       <label>Branch<select class="tx-branch"><option value="">All branches</option>${branchOptions}</select></label>
-      <label>Clade order<select class="tx-sort"><option>Taxonomy</option><option>Largest gap in group</option></select></label>
+      <label>Clade order<select class="tx-sort"><option>Taxonomy</option><option>Highest % excluded</option></select></label>
       <div class="tx-search"><label>Find in taxonomy<input type="search" placeholder="Clade, species or NCBI ID" autocomplete="off"></label><div class="tx-results" hidden></div></div>
     </div>
+    <div class="matrix-notes" id="species-note"></div>
     <div class="tx-overview" aria-live="polite"></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
-      <p>Each mark is one reviewed or reserved species. Within a clade, each colored band groups a focal diamond with the relatives excluded by its radius. Unreserved species follow in gray. Hollow marks fall outside the chosen pool. The tree and the reservations stay the same across pools.</p>
-      <p>The bars show the share of the chosen pool held out. Solid ID and OD segments count focal species, hatching counts their relatives and gray counts retained species. All dated genomes includes many unreviewed candidates beyond the species drawn here. No training mixture is fixed.</p>
-      <p>Radii are thresholds in millions of years (Myr), applied to TimeTree 6 divergence. Branch lengths carry no time scale. A distance-only OD species has no extra genome inside the radius. Selected relatives contribute specific features without extending the radius.</p>
-      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree. Search also covers the wider species registry.</p>
+      <p>One mark per species in the chosen Annotations subset. Larger colored marks make the exclusions easier to find. The bars show exact proportions. Solid color represents selected species, stripes their excluded relatives, and gray species with no exclusion. Gray includes species whose distance is unknown because TimeTree has no match.</p>
+      <p>Shading connects a selection to the relatives within its TimeTree radius. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
+      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
       <div class="tx-legend">
@@ -74,8 +56,8 @@ function renderTaxonomy(root,{db,esc,state}) {
         <span>Group › Clade › Species</span>
         <span class="tx-band" data-role="ID">◆ ● ID · development</span>
         <span class="tx-band" data-role="OD">◆ ● OD · final</span>
-        <span>◆ Focal</span><span>● Relative</span><span><i></i> Unreserved</span><span>○ Outside pool</span>
-        <span class="tx-pct">Bars · % held out</span>
+        <span>◆ Selected</span><span>● Relative</span><span><i></i> No exclusion</span>
+        <span class="tx-pct">Bars · % excluded</span>
       </div>
       <div class="tx-tree"></div>
     </div>
@@ -83,7 +65,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     <dialog class="tx-dialog" aria-labelledby="tx-title"><form method="dialog"><button aria-label="Close">×</button></form><article></article></dialog>
   </section>`;
   const tx=root.querySelector('.tx'),q=sel=>tx.querySelector(sel);
-  const tip=q('.tx-tip'),tree=q('.tx-tree'),pool=q('.tx-pool'),branch=q('.tx-branch'),sort=q('.tx-sort');
+  const tip=q('.tx-tip'),tree=q('.tx-tree'),branch=q('.tx-branch'),sort=q('.tx-sort');
   const dialog=q('dialog'),search=q('input'),results=q('.tx-results');
   // The key wraps on phones. Keep the current group immediately below it while scrolling.
   const key=q('.tx-legend');
@@ -91,42 +73,101 @@ function renderTaxonomy(root,{db,esc,state}) {
     if(!key.isConnected)observer.disconnect();
     else tree.style.setProperty('--key-height',key.offsetHeight+'px');
   }).observe(key);
-  let registry;
-  // Keep every reservation together even when some members are outside the selected pool.
+  const subset=q('#tree-scope'),picker=speciesPicker(q('.scope-control'));
+  const params=new URLSearchParams(location.hash.slice(1));
+  subset.value=initialScope(params,records[Number(state.ncbi_taxid||state.taxid)]);
   function clusters(c){
-    const rest=c.ids.filter(t=>!records[t].owner);
-    const sets=c.decision?['ID','OD'].map(r=>{
-      const t=c.decision[r];
-      return [t,...records[t].buffer];
-    }):[];
+    const rest=[],groups=new Map();
+    for(const t of c.ids){
+      const s=records[t];
+      if(!s.owner){rest.push(t);continue;}
+      if(!groups.has(s.owner))groups.set(s.owner,[]);
+      groups.get(s.owner).push(t);
+    }
+    const sets=[...groups.entries()].sort(([l],[r])=>records[l].role.localeCompare(records[r].role)||l-r)
+      .map(([owner,ids])=>ids.sort((l,r)=>Number(r===owner)-Number(l===owner)||Number(records[r].selected)-Number(records[l].selected)));
     if(rest.length)sets.push(rest);
     return sets;
   }
   function cladeRow(c,v){
     const title=path(c)+' · '+summary(v);
-    const marks=clusters(c).map((set,j)=>set.map((t,i)=>{
-      const s=records[t],inside=!!qualifies(s,pool.value);
-      const hint=label(t)+' · '+status(t)+(inside?'':' · outside selected pool');
-      return `<button class="tx-leaf${i===0?' start':''}${i===set.length-1?' end':''}" data-species="${t}" data-spec="${t}"
-        data-role="${s.role||''}" data-focal="${focal(t)}" data-inside="${inside}"
-        tabindex="${i||j?-1:0}" aria-label="${esc(hint)}"></button>`;
-    }).join('')).join('');
     return `<div class="tx-clade" data-clade="${c.k}">
       <button class="tx-title" data-inspect="${c.k}" title="${esc(title)}">${esc(c.label)}</button>
-      <div class="tx-leaves" role="group" aria-label="${esc(c.label)} species">${marks}</div>
+      <canvas class="tx-marks" tabindex="0" role="button" aria-label="${esc(title)}. Arrow keys browse species. Enter opens details."></canvas>
       <button class="tx-impact" tabindex="-1" data-inspect="${c.k}" title="${esc(title)}" aria-label="${esc(title)}">
-        ${v.total?gap(v)+'<b>'+esc(percent(v.held,v.total))+'</b>':'—'}</button>
+        ${gap(v)}<b>${esc(percent(v.held,v.total))}</b></button>
     </div>`;
   }
+  // Mark area is deliberately unequal. Only the trailing bars encode fractions.
+  function paint(canvas,w,c){
+    const scale=window.devicePixelRatio||1;
+    const points=[], bands=[];
+    let x=0,y=0;
+    for(const ids of clusters(c)){
+      const role=records[ids[0]].role;
+      if(!role){
+        if(x>w*.55){y+=12;x=0;}
+        const step=Math.max(2,Math.min(8,Math.sqrt(16*(w-x)/ids.length)));
+        const cols=Math.max(1,Math.floor((w-x)/step)),lines=Math.ceil(ids.length/cols);
+        const offset=Math.max(0,6-lines*step/2);
+        ids.forEach((t,i)=>points.push({t,x:x+(i%cols+.5)*step,y:y+offset+(Math.floor(i/cols)+.5)*step,
+                                         size:step,cols}));
+        continue;
+      }
+      if(x&&x+10*ids.length>w){x=0;y+=12;}
+      let a=x;
+      for(const t of ids){
+        const size=records[t].selected?12:8;
+        if(x+size>w){bands.push({a,x,y,role});x=a=0;y+=12;}
+        points.push({t,x:x+size/2,y:y+6,size,cols:1});x+=size;
+      }
+      bands.push({a,x,y,role});x+=3;
+    }
+    let h=12;
+    for(const p of points)h=Math.max(h,p.y+p.size/2);
+    h=Math.ceil(h);
+    canvas.width=Math.round(w*scale);
+    canvas.height=Math.round(h*scale);
+    canvas.style.height=h+'px';
+    canvas.points=points;
+    const g=canvas.getContext('2d');
+    g.scale(canvas.width/w,canvas.height/h);
+    for(const {a,x,y,role} of bands){
+      g.fillStyle=role==='ID'?'#d3eeeb':'#fae2cf';
+      g.beginPath();g.roundRect(a,y,x-a,12,3);g.fill();
+    }
+    for(const {x,y,t,size} of points){
+      const s=records[t];
+      g.fillStyle=s.role==='ID'?'#087981':s.role==='OD'?'#b55024':'#82978c';
+      g.beginPath();
+      if(s.selected){
+        g.moveTo(x,y-5);g.lineTo(x+5,y);g.lineTo(x,y+5);g.lineTo(x-5,y);
+      }else g.arc(x,y,size*.35,0,2*Math.PI);
+      g.fill();
+    }
+  }
+  function resize(){
+    const columns=[...tree.querySelectorAll('canvas')].map(c=>[c,c.getBoundingClientRect().width]);
+    for(const [canvas,w] of columns)if(w)paint(canvas,w,lookup.get(canvas.parentElement.dataset.clade));
+  }
+  let previousWidth;
+  new ResizeObserver((_,observer)=>{
+    if(!tree.isConnected){observer.disconnect();return;}
+    if(previousWidth!==tree.clientWidth){previousWidth=tree.clientWidth;resize();}
+  }).observe(tree);
   function draw(){
-    hideTip();
-    const p=pool.value,nodes=clades.filter(c=>!branch.value||c.ancestry.includes(branch.value));
-    const ids=nodes.flatMap(c=>c.ids),held=ids.filter(t=>records[t].owner),v=tally(nodes,p);
-    const n=held.filter(focal).length,reviewed=ids.filter(t=>!records[t].screenOnly).length;
-    q('.tx-overview').innerHTML=`<div>${gap(v)}<strong>${v.total?esc(percent(v.held,v.total))+' held out':'Empty pool'}</strong></div>
-      <div><b>${esc(summary(v))}</b><small>${tips[p]}</small></div>
-      <div><b>${num(held.length)} reserved · ${num(n)} focal · ${num(held.length-n)} relatives</b>
-      <small>${num(nodes.length)} clades · ${num(ids.length)} marks · ${num(reviewed)} reviewed · ${num(held.length-v.held)} reserved outside pool</small></div>`;
+    hideTip();results.hidden=true;
+    const scope=clades.filter(c=>!branch.value||c.ancestry.includes(branch.value)).flatMap(c=>c.all.map(t=>records[t]));
+    const sets=Object.fromEntries(speciesScopes.map(s=>[s.id,scope.filter(s.match)]));
+    syncScope(subset.value);
+    const note=picker(sets);
+    q('#species-note').innerHTML=esc(note)+' <a href="#view=annotations&subset='+subset.value+(branch.value?'&branch='+branch.value:'')+'">Annotations ↗</a>';
+    members=new Set(sets[subset.value].map(s=>s.ncbi_taxid));
+    for(const c of clades)c.ids=c.all.filter(t=>members.has(t));
+    const nodes=clades.filter(c=>c.ids.length),v=tally(nodes);
+    q('.tx-overview').innerHTML=`<div>${gap(v)}<strong>${esc(percent(v.held,v.total))} excluded</strong></div>
+      <div><b>${esc(summary(v))}</b><small>${matrixQuantity(nodes.length,'clades')} · ${breakdown(v)}</small></div>`;
+    if(!v.total){tree.innerHTML='<p>No species in this subset and branch.</p>';return;}
     const groups=new Map();
     for(const c of nodes){
       if(!groups.has(c.group))groups.set(c.group,[]);
@@ -134,8 +175,8 @@ function renderTaxonomy(root,{db,esc,state}) {
     }
     tree.classList.toggle('tx-wide',groups.size>1);
     tree.innerHTML=[...groups].map(([g,list])=>{
-      const totals=tally(list,p),domain=groupName(list[0].kingdom);
-      const rows=list.map(c=>[c,tally([c],p)]);
+      const totals=tally(list),domain=groupName(list[0].kingdom);
+      const rows=list.map(c=>[c,tally([c])]);
       const fraction=v=>v.total?v.held/v.total:-1;
       if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
       return `<div class="tx-group domain-name" data-domain="${esc(domain)}" data-branch="${g}">
@@ -146,9 +187,10 @@ function renderTaxonomy(root,{db,esc,state}) {
         ${rows.map(([c,v])=>cladeRow(c,v)).join('')}
       </div>`;
     }).join('');
+    resize();
   }
   const path=c=>branches[c.branch].path.concat(c.label).join(' › ');
-  const entry=t=>species(t)||registry?.byTaxid.get(t);
+  const entry=species;
   const chip=t=>`<button data-spec="${t}">${esc(entry(t).label)}</button>`;
   function detail(title,body) {
     hideTip();
@@ -157,112 +199,128 @@ function renderTaxonomy(root,{db,esc,state}) {
     dialog.scrollTop=0;
   }
   function inspect(k){
-    const c=lookup.get(k),data=def.clades[k],review=c.ids.filter(t=>!records[t].screenOnly);
-    const v=tally([c],pool.value);
+    const c=lookup.get(k),data=def.clades[k];
+    const v=tally([c]);
     const mapping=ids=>ids.map(id=>ncbi(id,def.ncbi_taxa[id])).join(' · ');
     detail(c.label,`<small>${esc(path(c))}</small><p>${esc(data.description)}</p>
-      <b>${pools[pool.value]}</b><p>${summary(v)}${v.total?`<small>${breakdown(v)}</small>`:''}</p>
-      <details class="tx-list"><summary>Species in the tree · ${c.ids.length}</summary>
+      <p>${summary(v)}${v.total?`<small>${breakdown(v)}</small>`:''}</p>
+      <details class="tx-list"><summary>Species in the tree · ${num(c.ids.length)}</summary>
         ${clusters(c).map(set=>{
           const s=records[set[0]];
-          return `<h4>${s.role?s.role+' · '+(s.radius?s.radius+' Myr':'species only'):'Unreserved'}</h4>
+          return `<h4>${s.role?s.role+' · '+(records[s.owner].radius?records[s.owner].radius+' Myr':'species only'):'No exclusion'}</h4>
           <div class="tx-chips">${set.map(chip).join('')}</div>`;
         }).join('')}
       </details>
-      <b>Representative species</b><div class="tx-chips">${def.representatives[k].map(e=>chip(e.ncbi_taxid)).join('')}</div>
+      ${c.decision?.reason?'<p>'+esc(c.decision.reason)+'</p>':''}
+      <b>Examples in this view</b><div class="tx-chips">${[...new Set([...def.representatives[k].map(e=>e.ncbi_taxid).filter(t=>members.has(t)),...c.ids])].slice(0,12).map(chip).join('')}</div>
       <details class="tx-mapping"><summary>NCBI mapping</summary><p>${data.ncbi_include.length?mapping(data.ncbi_include):'Explicit species assignments.'}</p>
         ${data.ncbi_exclude.length?'<p>Excluding '+mapping(data.ncbi_exclude)+'</p>':''}</details>
-      <h4>Annotation coverage · ${num(review.length)} reviewed species</h4>
-      <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include relatives. Outside counts unreserved species outside the dated pool. These counts cover the entire clade regardless of the gap setting.</small>
-      <table><thead><tr><th>Class</th><th>ID</th><th>OD</th><th>Retained</th><th>Outside</th><th>Total</th></tr></thead><tbody>
+      <h4>Annotation coverage · ${matrixQuantity(c.ids.length,'species')}</h4>
+      <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include relatives.</small>
+      <table><thead><tr><th>Class</th><th>ID</th><th>OD</th><th>No exclusion</th><th>Total</th></tr></thead><tbody>
       ${fields.map(f=>{
-        const ns=[0,0,0,0];
-        for(const t of review)if(best(t,f)){
+        const ns=[0,0,0];
+        for(const t of c.ids)if(best(t,f)){
           const i=scopePart(records[t]);
-          ns[i<4?Math.floor(i/2):i-2]++;
+          ns[i<4?Math.floor(i/2):2]++;
         }
         return '<tr><th>'+className(f)+'</th>'+[...ns,ns.reduce((a,b)=>a+b,0)].map(v=>'<td>'+num(v)+'</td>').join('')+'</tr>';
       }).join('')}</tbody></table>`);
   }
   function showSpecies(t){
     const m=entry(t),s=records[t],c=lookup.get(m.clade_id||m.clade);
-    const dated=s?s.genome:registry?.byTaxid.get(t)?.dated;
-    const n=s?.buffer?.filter(id=>qualifies(records[id],pool.value)).length;
+    const shown=relatives(t);
     detail(m.label,`<em>${esc(m.name)}</em> · ${ncbi(t)}
       <p><button data-inspect="${c.k}">${esc(path(c))} ↗</button></p>
-      <b>${s?status(t):dated?'Retained':dated===false?'Outside dated pool':'Registry species'}</b>
-      ${s?'<small>'+pools[pool.value]+' · '+(qualifies(s,pool.value)?'counted in bar':'outside this pool')+'</small>':''}
-      ${s?.owner?`<p>Excluded from both gLM and head training${dated?'':', outside the dated genome pool'}. ${focal(t)?
-        (s.radius?s.radius+' Myr radius · '+matrixQuantity(s.buffer.length,'relatives')+' ('+n+' in the chosen pool)':'Species only · no exclusion radius') :
+      <b>${status(t)}</b>
+      ${s?.owner?`<p>Excluded from both gLM and head training. ${focal(t)?
+        (s.radius?s.radius+' Myr radius · '+matrixQuantity(shown.length,'relatives')+' shown':'Species only · no exclusion radius') :
         'Inside the '+records[s.owner].radius+' Myr exclusion radius of '+chip(s.owner)+'.'}</p>`:''}
-      ${s?.buffer?.length?`<details><summary>Relatives excluded with this species</summary><div class="tx-chips">${s.buffer.map(chip).join('')}</div></details>`:''}
-      ${s?.supplement?'<p>Additional evaluation for '+Object.keys(s.supplement).map(className).join(', ')+'.</p>':''}
-      ${s&&!s.screenOnly?`<h4>Strongest annotation evidence</h4><small>Choose a class to see its providers and assemblies in Annotations.</small>
-        <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`:
-        '<p>No annotation review in this project.</p>'}`);
+      ${shown.length?`<details><summary>Excluded relatives shown in the tree</summary><div class="tx-chips">${shown.map(chip).join('')}</div></details>`:''}
+      ${s.selected?`<p>One of the nearest dated species with annotations outside all exclusions · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
+      ${!s.placed?'<p>No verified TimeTree distance. This species cannot be assessed against a radius.</p>':''}
+      <h4>Strongest annotation evidence</h4>
+      ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
+      <small>Choose a class to see providers and assemblies in Annotations.</small>
+      <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`);
   }
   function reveal(c,t){
     if(branch.value&&!c.ancestry.includes(branch.value)){
       branch.value='';
       draw();
     }
-    const el=q('[data-species="'+t+'"]')||q('.tx-title[data-inspect="'+c.k+'"]');
+    const row=tree.querySelector('[data-clade="'+c.k+'"]');
+    const el=row?.querySelector(t?'canvas':'.tx-title');
+    if(el&&t)el.current=el.points.findIndex(p=>p.t===t);
     if(el){
       el.scrollIntoView({block:'center'});
       el.focus({preventScroll:true});
     }
   }
+  const cursor=document.createElement('span');
+  cursor.className='tx-cursor';cursor.hidden=true;
+  tx.append(cursor);
   let preview;
   function hideTip(){
-    tip.hidden=true;
+    tip.hidden=cursor.hidden=true;
     preview?.removeAttribute('aria-describedby');
     preview=null;
   }
-  function peek(b){
-    if(!b||dialog.open)return;
-    hideTip();
-    const t=Number(b.dataset.species),s=records[t],origin=records[s.owner];
+  function peek(b,i){
+    const point=b?.points?.[i];
+    if(!point||dialog.open){hideTip();return;}
+    if(preview===b&&b.current===i)return;
+    hideTip();b.current=i;
+    const t=point.t,s=records[t],origin=records[s.owner];
     const radius=origin?.radius?origin.radius+' Myr':'Species only';
-    const note=origin?(focal(t)?radius+' · '+matrixQuantity(s.buffer.length,'relatives'):
+    const note=origin?(focal(t)?radius+' · '+matrixQuantity(relatives(t).length,'relatives')+' shown':
       radius+' · '+label(s.owner)):'';
     tip.innerHTML=`<strong>${esc(label(t))}</strong>
       ${label(t)!==species(t).name?'<em>'+esc(species(t).name)+'</em>':''}
       <span data-role="${s.role||''}">${status(t)}${note?' · '+esc(note):''}</span>
-      ${b.dataset.inside==='false'?'<small>Outside the chosen pool</small>':''}
-      ${s.screenOnly?'<small>Genome screen only · no annotation review</small>':
-        '<div>'+fields.map(f=>`<span>${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></span>`).join('')+'</div>'}`;
+      <div>${fields.map(f=>`<span>${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></span>`).join('')}</div>`;
     preview=b;
     b.setAttribute('aria-describedby','tx-tip');
     tip.hidden=false;
     const a=b.getBoundingClientRect(),area=tx.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-    tip.style.left=Math.max(6,Math.min(a.left-w/2,document.documentElement.clientWidth-w-6))-area.left+'px';
-    tip.style.top=(a.top>=h+14?a.top-h-10:Math.max(4,Math.min(a.bottom+10,innerHeight-h-6)))-area.top+'px';
+    const x=a.left+point.x,y=a.top+point.y;
+    cursor.style.cssText='left:'+(x-area.left)+'px;top:'+(y-area.top)+'px;width:'+(point.size+4)+'px';
+    cursor.hidden=false;
+    tip.style.left=Math.max(6,Math.min(x-w/2,document.documentElement.clientWidth-w-6))-area.left+'px';
+    tip.style.top=(y>=h+20?y-h-16:Math.max(4,Math.min(y+16,innerHeight-h-6)))-area.top+'px';
   }
-  tree.onpointerover=e=>{if(e.pointerType!=='touch')peek(e.target.closest('.tx-leaf'));};
+  function hit(e){
+    const b=e.target;
+    if(!b.points)return -1;
+    let closest=-1,distance=Infinity;
+    for(let i=0;i<b.points.length;i++){
+      const p=b.points[i],d=(p.x-e.offsetX)**2+(p.y-e.offsetY)**2;
+      if(d<distance&&d<=Math.max(32,p.size**2)){distance=d;closest=i;}
+    }
+    return closest;
+  }
+  tree.onpointermove=e=>{if(e.pointerType!=='touch')peek(e.target,hit(e));};
   tree.onpointerout=hideTip;
+  tree.onclick=e=>{
+    if(e.target.points){
+      const i=hit(e);
+      if(i>=0)showSpecies(e.target.points[i].t);
+      else inspect(e.target.parentElement.dataset.clade);
+    }
+  };
   tree.addEventListener('focusin',e=>{
-    const b=e.target.closest('.tx-leaf');
-    if(!b)return;
-    b.parentElement.querySelector('[tabindex="0"]').tabIndex=-1;
-    b.tabIndex=0;
-    if(b.matches(':focus-visible'))peek(b);
+    if(e.target.matches('canvas:focus-visible'))peek(e.target,e.target.current||0);
   });
   tree.addEventListener('focusout',hideTip);
   tree.onkeydown=e=>{
     if(e.key==='Escape')hideTip();
-    const b=e.target.closest('.tx-leaf');
-    if(!b)return;
-    const next={ArrowLeft:b.previousElementSibling,ArrowRight:b.nextElementSibling,
-      Home:b.parentElement.firstChild,End:b.parentElement.lastChild}[e.key];
-    if(next){e.preventDefault();next.focus();}
+    const b=e.target,i=b.current||0,row=b.points?.[i];
+    if(!row)return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();showSpecies(row.t);return;}
+    const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-row.cols,ArrowDown:i+row.cols,Home:0,End:b.points.length-1}[e.key];
+    if(next!=null){e.preventDefault();peek(b,Math.min(Math.max(next,0),b.points.length-1));}
   };
-  async function fullRegistry(){
-    if(!registry&&location.protocol!=='file:'){
-      taxonomySearch??=import('./taxonomy/registry.mjs?pool=1').then(m=>m.loadRegistry()).catch(()=>{taxonomySearch=null;});
-      registry=await taxonomySearch;
-    }
-  }
-  let timer;
+  const examples=new Map(Object.values(def.representatives).flat().map(e=>[e.ncbi_taxid,e]));
   function matches(value){
     const hits=[];
     function add(names,rank,attr,title,note){
@@ -270,13 +328,10 @@ function renderTaxonomy(root,{db,esc,state}) {
       if(text.some(n=>n.includes(value)))hits.push({
         score:rank+(text.includes(value)?0:text.some(n=>n.startsWith(value))?10:20),attr,title,note});
     }
-    for(const c of clades)add([c.label],0,'data-inspect="'+c.k+'"',c.label,'Clade · '+groupName(c.group));
-    for(const [key,r] of registry?.byTaxid||Object.entries(idx.species)){
-      const t=Number(key);
-      if(registry&&t!==r.ncbi_taxid)continue;
-      const c=lookup.get(r.clade_id||r.clade);
-      if(!c)continue;
-      add([r.name,r.label,t,r.display_ncbi_taxid,species(t)?.alias],r.tier||2,'data-spec="'+t+'"',r.label,
+    for(const c of clades)if(c.ids.length)add([c.label],0,'data-inspect="'+c.k+'"',c.label,'Clade · '+groupName(c.group));
+    for(const t of members){
+      const r=species(t),c=lookup.get(r.clade_id),example=examples.get(t);
+      add([r.name,r.label,t,example?.display_ncbi_taxid,r.alias],example?.tier||3,'data-spec="'+t+'"',r.label,
           (r.name!==r.label?r.name+' · ':'')+c.label);
     }
     return hits.sort((a,b)=>a.score-b.score).slice(0,10).map(h=>
@@ -285,14 +340,7 @@ function renderTaxonomy(root,{db,esc,state}) {
   search.onfocus=search.oninput=()=>{
     const value=search.value.trim().toLowerCase();
     results.hidden=!value;
-    clearTimeout(timer);
-    if(!value)return;
-    results.textContent='Searching…';
-    timer=setTimeout(async()=>{
-      await fullRegistry();
-      if(value===search.value.trim().toLowerCase())
-        results.innerHTML=(matches(value)||'No matches')+(!registry?'<small>Full registry unavailable. Searching embedded species only.</small>':'');
-    },120);
+    if(value)results.innerHTML=matches(value)||'No match in the tree';
   };
   q('.tx-search').addEventListener('focusout',e=>{
     if(!e.currentTarget.contains(e.relatedTarget))results.hidden=true;
@@ -319,22 +367,27 @@ function renderTaxonomy(root,{db,esc,state}) {
         const m=spec&&entry(Number(spec));
         reveal(lookup.get(k||m.clade_id||m.clade),Number(spec));
       }
-      if(k)inspect(k);else showSpecies(Number(spec));
+      if(k)inspect(k);else{
+        const t=Number(spec);
+        if(!members.has(t)){
+          if(!speciesScopes.find(s=>s.id===subset.value).match(records[t]))subset.value='all';
+          branch.value='';draw();reveal(lookup.get(records[t].clade_id),t);
+        }
+        showSpecies(t);
+      }
     }
   };
-  for(const select of [pool,branch,sort])select.onchange=()=>draw();
+  for(const select of [branch,sort,subset])select.onchange=()=>draw();
   const legacy=state.clade||state.unit,selected=lookup.get(def.redirects.clades[legacy]||legacy);
   branch.value=def.redirects.branches[state.branch]||state.branch||'';
   if(branch.selectedIndex<0)branch.value='';
   draw();
   const taxid=Number(state.ncbi_taxid||state.taxid);
-  if(taxid)fullRegistry().then(()=>{
-    const r=registry?.byTaxid.get(taxid)||species(taxid);
-    if(tx.isConnected&&r){
-      const t=r.ncbi_taxid||taxid;
-      reveal(lookup.get(r.clade_id||r.clade),t);
-      showSpecies(t);
-    }
-  });
-  else if(selected){reveal(selected);inspect(selected.k);}
+  const mapped=records[taxid]?taxid:[...examples.values()].find(e=>e.display_ncbi_taxid===taxid)?.ncbi_taxid;
+  if(mapped){
+    if(!members.has(mapped)){subset.value='all';branch.value='';draw();}
+    reveal(lookup.get(species(mapped).clade_id),mapped);
+    showSpecies(mapped);
+  }
+  else if(selected?.ids.length){reveal(selected);inspect(selected.k);}
 }

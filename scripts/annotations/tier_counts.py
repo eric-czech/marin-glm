@@ -58,13 +58,14 @@ def unpack(table):
     )
 
 
-def summarize(t, tiers, examples=True):
+def summarize(t, tiers, examples=True, redirects=None):
     data = unpack(t)
     seq, sgn, start, end, length, bound, record = (
         data[k] for k in ("seq", "strand", "start", "end", "length", "lower", "record")
     )
     feature, features = data["feature"]
     basis, reasons = data["basis"]
+    reasons = [(redirects or {}).get(r,r) for r in reasons]
     tier = np.array([tiers[r] or 0 for r in reasons], dtype=np.int8)[basis]
     invalid = (start < 0) | (end <= start) | (end > length)
     if np.any((tier > 0) & (tier < 4) & invalid):

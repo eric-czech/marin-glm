@@ -147,6 +147,24 @@ class GffEvidence(unittest.TestCase):
             },
         )
 
+    def test_refseq_accession_must_be_the_transcript_id(self):
+        for acc in ("ENSB:NM_abc", "NM_x123.1", "ENSB:NR_123.4", "NM_123.4q", "NM_123.4"):
+            rows = [
+                ("provider", "mRNA", 4, 63, "ID=X;transcript_id=" + acc),
+                ("provider", "CDS", 4, 63, "Parent=X"),
+            ]
+            self.assertEqual(("cds", "ref.placement") in self.tier_rows(rows), acc == "NM_123.4")
+
+    def test_separate_products_directly_under_a_gene(self):
+        rows = [
+            ("BestRefSeq", "gene", 1, 90, "ID=G"),
+            ("BestRefSeq", "CDS", 1, 81, "Parent=G;protein_id=NP_A.1"),
+            ("BestRefSeq", "CDS", 1, 60, "Parent=G;protein_id=NP_B.1"),
+        ]
+        result = self.tier_rows(rows)
+        self.assertNotIn(("cds", "open.frame"), result)
+        self.assertIn(("cds", "ref.placement"), result)
+
     def test_native_carbon_confidence(self):
         for value, rule in [
             ("0.1", "carbon.pass"),

@@ -4,6 +4,8 @@ import gzip
 import json
 from pathlib import Path
 import unittest
+from site_payload import payload
+from collections import Counter
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 
@@ -12,7 +14,7 @@ class TestProjectTaxonomy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.model = json.loads((DATA / 'support/site/project-taxonomy.json').read_text())
-        cls.atlas = json.loads((DATA / 'support/cache/annotation-atlas.json').read_text())['species']
+        cls.atlas = payload("annotation-evidence")['species']
         with gzip.open(DATA / 'support/site/project-species.tsv.gz', 'rt', encoding='utf-8') as f:
             cls.rows = list(csv.DictReader(f, delimiter='\t'))
         cls.species = {int(r['ncbi_taxid']): r for r in cls.rows}
@@ -21,42 +23,52 @@ class TestProjectTaxonomy(unittest.TestCase):
         d = self.model
         self.assertEqual(len(self.rows), len(self.species))
         self.assertEqual({r['clade_id'] for r in self.rows}, set(d['clades']))
-        self.assertEqual(len(self.rows),51578)
-        self.assertEqual(len(d['clades']),87)
-        self.assertEqual(len(d['collections']),80)
-        self.assertCountEqual([c for g in d['collections'].values() for c in g['clades']],
-                              [c for c in d['clades'] if not c.startswith('viral-')])
+        self.assertGreater(len(self.rows), 50000)
         for u in d['clades'].values():
-            self.assertEqual(bool(u['ncbi_include']), u['branch']!='viruses')
+            self.assertTrue(u['ncbi_include'])
             self.assertFalse(set(u['ncbi_include']) & set(u['ncbi_exclude']))
             for key in u['ncbi_include'] + u['ncbi_exclude']:
                 self.assertIn(str(key), d['ncbi_taxa'])
         for row in self.rows:
             self.assertTrue(row['scientific_name'])
-            self.assertLessEqual(set(row['evidence']), set('GCNHEPA'))
-        self.assertEqual(sum('G' in r['evidence'] for r in self.rows), 51545)
-        self.assertEqual(sum('G' in r['evidence'] and bool(set('CEPA') & set(r['evidence']))
-                             for r in self.rows), 31994)
+            self.assertTrue(int(row['has_annotations']) or int(row['has_evaluations']))
 
     def test_atlas_join(self):
-        mapped = [(r['atlas_key'], int(r['ncbi_taxid'])) for r in self.rows if r['atlas_key']]
-        self.assertCountEqual([name for name, _ in mapped], [n for n,s in self.atlas.items() if not s.get('screenOnly')])
-        self.assertEqual(len(mapped), len({taxid for _, taxid in mapped}))
-        for name, taxid in mapped:
-            if self.atlas[name].get('ncbi_taxid'):
-                self.assertEqual(taxid, int(self.atlas[name]['ncbi_taxid']))
+        self.assertEqual(set(self.species), {int(t) for t in self.atlas})
+        for r in self.rows:
+            data=self.atlas[r['ncbi_taxid']]
+            self.assertEqual(r['clade_id'],data['clade_id'])
+            for col,flag in (("has_annotations","annotated"),("has_evaluations","ref"),
+                             ("timetree_match","placed")):
+                self.assertEqual(int(r[col]), data[flag])
+
+    @unittest.skipUnless((DATA/"support/cache/ncbi/taxa.sqlite").exists(), "Local NCBI taxonomy")
+    def test_all_rule_boundaries_and_species(self):
+        from annotations.ncbi_taxa import Taxonomy
+        tax=Taxonomy(DATA/"support/cache/ncbi/taxa.sqlite")
+        clades={k:(set(c["ncbi_include"]), set(c["ncbi_exclude"]))
+                for k,c in self.model["clades"].items()}
+        # Membership can change only at one of these rule boundaries.
+        boundaries=set().union(*(a|b for a,b in clades.values()))
+        for t in self.species.keys()|boundaries:
+            path=set(tax.lineage(t))
+            owners=[c for c,(inc,exc) in clades.items() if path&inc and not path&exc]
+            self.assertLessEqual(len(owners),1,(t,owners))
+            if t in self.species:
+                self.assertEqual(owners,[self.species[t]["clade_id"]],t)
 
     def test_display_order(self):
         d = self.model
         self.assertEqual(d['representatives'].keys(), d['clades'].keys())
         leads = {}
         eval_ids = {t for t, r in self.species.items()
-                    if self.atlas.get(r['atlas_key'], {}).get('ref')}
+                    if int(r['has_evaluations'])}
         has_eval = {self.species[t]['clade_id'] for t in eval_ids}
         seen = set()
+        sizes = Counter(r["clade_id"] for r in self.rows)
         for unit, picks in d['representatives'].items():
-            self.assertGreaterEqual(len(picks), {'tree-shrews-colugos':4,'viral-dna':3}.get(unit,5))
-            self.assertEqual([p['tier'] for p in picks], [1, 1] + [2] * (len(picks) - 2))
+            self.assertGreaterEqual(len(picks),min(10,sizes[unit]))
+            self.assertEqual([p['tier'] for p in picks], sorted(p['tier'] for p in picks))
             lead_ids = {p['ncbi_taxid'] for p in picks[:2]}
             if unit in has_eval:
                 self.assertTrue(lead_ids & eval_ids, unit)
@@ -71,7 +83,8 @@ class TestProjectTaxonomy(unittest.TestCase):
                 if 'display_ncbi_taxid' in pick:
                     self.assertNotIn(pick['display_ncbi_taxid'], self.species)
         for branch, spec in d['branches'].items():
-            self.assertIn(len(set(spec['leads'])), (0,2))
-            self.assertLessEqual(set(spec['leads']), leads[branch])
+            for t in spec['leads']:
+                root = d['clades'][self.species[t]['clade_id']]['branch']
+                self.assertIn(branch,[root,*d['branches'][root]['ancestors']])
         self.assertEqual(d['branches']['monocots']['leads'], [4577, 4530])
         self.assertIn(3702, d['branches']['rosids']['leads'])

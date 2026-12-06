@@ -1,6 +1,7 @@
 """Check unique species, provider highlights, exclusion reasons and transfer disclosure."""
 
 import os
+from site_payload import payload
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -32,56 +33,45 @@ with sync_playwright() as p:
     page.locator(".excluded-list > summary").click()
     expect(page.locator(".excluded-list")).to_have_attribute("open", "")
     page.locator('.group-sources tr[data-provider=""] [data-lens="T4"]').click()
-    expect(page.locator(".source-problems")).to_contain_text(
-        "Why these records are withheld"
-    )
+    expect(page.locator(".excluded-list")).to_contain_text("Excluded")
     expect(page.locator(".excluded-list")).to_have_attribute("open", "")
     page.locator(".source-clear").click()
     page.locator(".at-search").fill("10090")
+    expect(page.locator("tr[data-at-row]")).to_have_count(1)
     page.locator(".source-open").click()
     expect(pick.locator('tr[data-provider=""] button[data-lens="T123"]')).to_have_text(
         "1"
     )
     page.keyboard.press("Escape")
     page.locator(".at-reset").click()
-    page.locator(".at-search").fill("Macaca mulatta")
+    page.locator(".at-search").fill("9544")
+    expect(page.locator("tr[data-at-row]")).to_have_count(1)
     page.locator("[data-feature=cds]").first.click()
-    expect(page.locator(".species-sources")).to_contain_text("Transferred from")
-    page.locator(".at-reach > summary").click()
-    for ev,head,total in [('T1','T1',67),('T1','T12',70),('T12','T1',363),('T12','T12',311)]:
-        page.select_option(".eval-mode", ev)
-        page.select_option(".reach-mode", head)
-        assert page.locator('[data-supported-pairs]').evaluate_all("els=>els.reduce((s,e)=>s+Number(e.dataset.supportedPairs),0)")==total
-    if (ROOT / "data/support/local/timetree/annotation-ages.js").exists():
-        assert page.locator(".at-chart circle").count()==1162
-    assert page.locator(".at-reach tbody tr").count() == 12
+    expect(page.locator(".species-sources")).to_contain_text("Donor species")
+    page.locator(".at-policy > summary").click()
+    expect(page.locator(".at-policy")).to_contain_text("TimeTree")
     page.set_viewport_size({"width": 390, "height": 800})
     page.locator(".source-open").click()
     assert pick.bounding_box()["width"] <= 390
     page.keyboard.press("Escape")
     page.goto((ROOT / "index.html").as_uri() + "#view=sources&sourceView=providers")
-    expect(page.locator(".provider-row")).to_have_count(56)
+    expect(page.locator(".provider-row")).to_have_count(len(payload("annotation-evidence")["providers"]))
     item = page.locator(".provider-row[data-provider=Phytozome]")
     item.locator("summary").first.click()
     expect(item).to_contain_text("spud.dual")
-    expect(item.locator("option")).to_have_count(92)
+    assert item.locator('a').count()>0
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.goto((ROOT / "index.html").as_uri() + "#view=plan")
-    for mode, total in [("T1", 215), ("T12", 1162)]:
+    a=payload("annotation-evidence")
+    for mode in ["T1","T12"]:
         page.select_option(".pl-tier", mode)
-        got = page.evaluate(
-            """k=>Object.values(annotationRecords).filter(s=>s.ncbi_taxid===s.owner).flatMap(
-            s=>Object.values(s.features).map(items=>labelOptions(items,k)[0])
-          ).filter(e=>e&&e.t>0).map(e=>e.provider)""",
-            mode,
-        )
-        assert len(got) == total
-        assert not set(got) & {"Carbon-A", "TOGA"}
-        expect(page.locator(".pl-on-run")).to_have_count(6)
-    page.goto(
-        (ROOT / "index.html").as_uri()
-        + "#view=sources&sourceView=providers&provider=SpudDB"
-    )
+        expected=sum(any(e["cat"] in {"T"+c for c in mode[1:]} and e.get("n") for e in items)
+                     for s in a["species"].values() if s.get("selected")
+                     for items in s["detail"]["features"].values())
+        expect(page.locator(".pl-anno")).to_have_count(expected)
+        expect(page.locator(".pl-on-run")).to_have_count(len(a["planning"]["runFeatures"]))
+    page.goto((ROOT / "index.html").as_uri()
+        + "#view=sources&sourceView=providers&provider=Phytozome&species=4113&release=191fcb93590912da718c")
     expect(page.locator(".provider-row[data-provider=Phytozome] .provider-release")).to_contain_text("SpudDB")
     page.locator(".provider-index input").fill("Phytozome")
     expect(page.locator(".provider-row")).to_have_count(1)

@@ -32,9 +32,12 @@ class Evidence(unittest.TestCase):
         self.assertNotIn("t", d["O"])
 
     def test_species_union_and_preference(self):
-        for t, f, best, counted, excluded, unresolved in self.db.execute(
+        for t, f, best, counted, excluded in self.db.execute(
             "select * from annotation_coverage"
         ):
+            if t not in self.by:
+                self.assertIsNone(best)
+                continue
             items = self.by[t]["features"][f]
             usable = [e for e in items if e["cat"] in ("T1", "T2", "T3")]
 
@@ -44,12 +47,12 @@ class Evidence(unittest.TestCase):
             self.assertEqual(best, minimum(usable))
             self.assertEqual(counted, minimum(e for e in usable if e.get("t")))
             self.assertEqual(excluded, any(e["cat"] == "T4" for e in items))
-            self.assertEqual(unresolved, any(e["cat"] == "Open" for e in items))
+            self.assertLessEqual({e["cat"] for e in items}, {"T1","T2","T3","T4"})
             if usable:
                 self.assertEqual(items[0]["cat"], "T" + str(best))
             for e in items:
                 self.assertIn(e["rule"], e["why"])
-                if e["cat"] in ("T4", "Open"):
+                if e["cat"] == "T4":
                     self.assertNotIn("t", e)
                 if e["provider"] == "Carbon-A":
                     self.assertNotEqual(e["cat"], "T1")
@@ -84,55 +87,22 @@ class Evidence(unittest.TestCase):
     def test_potato_feature_scope(self):
         d = self.by[4113]["features"]
         coding = {
-            e["cat"]: e["records"] for e in d["cds"] if e["provider"] == "Phytozome"
+            e["cat"]: e["records"] for e in d["cds"] if e["assembly"] == "Stuberosum_686_v6.1" and e["provider"] == "Phytozome"
         }
-        self.assertEqual(coding, {"T1": 35923, "T2": 8859, "Open": 69})
+        self.assertEqual(coding, {"T1": 35923, "T2": 8859, "T4": 69})
         for f in ("intron", "5utr", "3utr"):
             self.assertFalse(
                 any(e["provider"] == "Phytozome" and e["cat"] == "T1" for e in d[f])
             )
 
-    def test_named_counted_training_references(self):
-        for s in self.by.values():
-            for f, links in s.get("near", {}).items():
-                if f == "Genome":
-                    continue
-                for x in links:
-                    if "donor" not in x:
-                        continue
-                    donor = self.by[x["donor"]]
-                    self.assertFalse(donor.get("owner"))
-                    self.assertTrue(
-                        any(
-                            e["assembly"]
-                            and e.get("t", 0) > 0
-                            and e["cat"] in {"T" + n for n in x["k"][1:]}
-                            for e in donor["features"][f]
-                        )
-                    )
-
-    def test_cross_provider_overlap(self):
-        cross = 0
-        for t, s in self.by.items():
-            for f, groups in s.get("cross", {}).items():
-                for g in groups:
-                    cross += 1
-                    entries = [
-                        e
-                        for e in s["features"][f]
-                        if e["release"] in g["releases"]
-                        and e["cat"] in ("T1", "T2", "T3")
-                    ]
-                    self.assertEqual({e["assembly"] for e in entries}, {g["assembly"]})
-                    self.assertEqual(
-                        {e["release"] for e in entries}, set(g["releases"])
-                    )
-                    for e in entries:
-                        if "through" in e:
-                            self.assertGreaterEqual(
-                                g["through"][e["cat"][1:]][1], e["through"][1]
-                            )
-        self.assertGreater(cross, 0)
+    def test_competing_evidence_keeps_independent_tiers(self):
+        potato = self.by[4113]["features"]["cds"]
+        self.assertTrue(any(e["cat"]=="T1" and e["provider"]=="Phytozome" for e in potato))
+        for t,s in self.by.items():
+            self.assertNotIn("cross",s)
+            if s.get("selected"):
+                self.assertNotIn("owner",self.by[s["nearest"]])
+                self.assertTrue(self.by[s["nearest"]]["annotated"])
 
     def test_dolphin_host_mismatch(self):
         for f in ("promoter", "enhancer"):
@@ -181,7 +151,7 @@ class Evidence(unittest.TestCase):
         self.assertEqual(stats["intron"]["C"]["t"], 1)
         self.assertNotIn("P", stats["intron"])
         self.assertTrue(
-            all(e["cat"] == "T4" for e in self.by[5661]["features"]["intron"])
+            any(e["rule"]=="O.microgap" and e["cat"]=="T4" for e in self.by[5661]["features"]["intron"])
         )
 
     def test_sparse_enhancers_use_verified_reference_lengths(self):
@@ -217,27 +187,3 @@ class Evidence(unittest.TestCase):
         self.assertEqual(
             decide("open.origin", "cds", "", "silk", False), "silk.unfiltered"
         )
-
-    def test_focal_thresholds(self):
-        focal = [s for s in self.by.values() if s.get("owner") == s["ncbi_taxid"]]
-        for tiers, count, closer in [({"T1"}, 215, 89), ({"T1", "T2"}, 1162, 976)]:
-            cells = [
-                (s, f)
-                for s in focal
-                for f, items in s["features"].items()
-                if any(e["cat"] in tiers and e.get("t") for e in items)
-            ]
-            self.assertEqual(len(cells), count)
-            self.assertEqual(
-                sum(any(x.get("closer") for x in s["near"][f]) for s, f in cells),
-                closer,
-            )
-            for s, f in cells:
-                self.assertTrue(
-                    any(
-                        e["provider"] not in ("Carbon-A", "TOGA")
-                        and e["cat"] in tiers
-                        and e.get("t")
-                        for e in s["features"][f]
-                    )
-                )

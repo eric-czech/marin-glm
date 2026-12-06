@@ -138,3 +138,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .provider-rule{display:grid;grid-template-columns:6em 1fr;font-size:13px;border-top:1px solid #dbe5de;padding:9px 0}
 .provider-rule small,.provider-release small{color:var(--muted);font-size:12px;margin-block:3px}
 @media(max-width:950px){.provider-row>summary{grid-template-columns:repeat(5,1fr)}.provider-row>summary>b,.provider-row>summary>span{grid-column:1/-1}}
+
+.at-pages:not([hidden]){display:flex;align-items:center;gap:.8rem;justify-content:center;padding:.45rem;font-size:.9em}
+.at-pages button{color:var(--ink);background:var(--panel);border:1px solid #bac8c2;border-radius:.4rem;padding:.24rem .65rem}
+.at-pages button:disabled{opacity:.55}
