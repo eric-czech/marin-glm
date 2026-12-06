@@ -94,13 +94,12 @@
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
     if(!state.featureDetail&&state.cellFeature&&db.coverage.features.some(f=>f.id===state.cellFeature))state.featureDetail="individual";
     delete state.status;
-    if(state.view==="data")state.view="models";
     if(["projects","models","papers"].includes(state.view)){state.sourceView=state.view;state.view="sources";}
     if(!["projects","models","papers","providers"].includes(state.sourceView))state.sourceView="models";
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
     state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
-    if(!["evaluations","annotations","taxonomy","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
+    if(!["evaluations","annotations","taxonomy","data","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
     if(state.taxonDetail==='units')state.taxonDetail='clades';
@@ -180,14 +179,17 @@
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
-    const titles={taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
+    const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
+    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
-    $("coverage").hidden=["plan","architecture","annotations","taxonomy"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
+    $("coverage").hidden=["plan","architecture","annotations","taxonomy","data"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
       subpages=[['models','Models'],['papers','Papers'],['projects','Projects'],['providers','Annotations']].map(([id,name])=>({id,name,href:'#view=sources&sourceView='+id}));
+    }else if(state.view==='data'){
+      current='volume';label='Data';
+      subpages=[{id:current,name:'Windows and tokens',href:'#view=data'}];
     }else if(state.view==='taxonomy'){
       current='tree';label='Taxonomy';
       subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
@@ -431,6 +433,7 @@
     if(state.paper)$('other-view').querySelector(`[data-paper-id="${CSS.escape(state.paper)}"]`)?.scrollIntoView({block:'nearest'});
   }
   function renderOther(){
+    if(state.view==='data'){renderData($('other-view'));return;}
     if(state.view==='taxonomy'){renderTaxonomy($('other-view'),{db,esc,state});return;}
     if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc});return;}
     if(state.view==="architecture"){
