@@ -697,7 +697,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   <div id="section-body">
   <section class="intro">
     <h1 id="page-title">Planning</h1>
-    <p id="page-description">Annotation coverage and related published tests for the selected species. Use ID during development and OD only for the final model.</p>
+    <p id="page-description">Annotation coverage and related published evaluations for the selected species. Use ID during development and OD only for the final model.</p>
     <p class="muted" id="coverage"></p>
   </section>
   <section id="eval-view" aria-label="Evaluation explorer">
@@ -749,7 +749,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
     <li><b>Nucleotide supervision.</b> When locations are available, use errors at labeled bases to improve the shared sequence features. Give rare and abundant labels equal weight within each window. At inference, local scores can disagree with the window call and cannot override it.</li>
     <li><b>Phylogenetic influence.</b> Use an external embedding of each species’ evolutionary relationships to interpret DNA patterns. Allow that influence to be reduced or disabled for poorly represented lineages.</li>
     <li><b>Prevalence and sampling.</b> Allow post-training adjustment of how often feature combinations occur across species and window lengths. Keep estimates of natural prevalence separate from sampling targets that favor rare features.</li>
-    <li><b>Cross-species evaluation.</b> Use held-out development species to compare binary predictions for each feature. Reserve test lineages for the final comparison. Exclude both groups from pretraining and classifier training. The distance used for planning is to the nearest species with T1–3 annotations outside all exclusions, among species matched to TimeTree. No training dataset is defined. Use negatives only where coverage is reliable. See <a href="#view=annotations">Annotations</a> for the holdouts.</li>
+    <li><b>Cross-species evaluation.</b> Use held-out development species to compare binary predictions for each feature. Reserve OD species for the final comparison. Exclude both groups from pretraining and classifier training. The distance used for planning is to the nearest species with T1–3 annotations outside all exclusions, among species matched to TimeTree. No training dataset is defined. Use negatives only where coverage is reliable. See <a href="#view=annotations">Annotations</a> for the holdouts.</li>
   </ul>
 
   <h3>Model implementation</h3>
@@ -1157,7 +1157,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
     <li><b>Scaling under the inference budget.</b> At each training budget, compare model sizes and token counts at equal training FLOPs (IsoFLOP). Expect to overtrain smaller, faster models by using more tokens than would be compute-optimal for their size. Include these runs when fitting scaling laws to estimate the gains from longer training at fixed screening cost.</li>
     <li><b>Objective mix.</b> Vary the fraction r of training examples used for CLM and use the rest for MLM. Compare at equal training compute, since bidirectional examples require two passes through each sequence layer.</li>
     <li><b>Layer mix.</b> Vary the proportion of NSA layers independently of r. Use the all-Mamba core as the screening baseline. Test whether gains from sparse attention justify its inference cost.</li>
-    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for each of the 12 functional classes with usable labels. Within each task, give each feature equal weight in the summary and report <code class="feature-label">neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve held-out test clades for the final comparison.</li>
+    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for each of the 12 functional classes with usable labels. Within each task, give each feature equal weight in the summary and report <code class="feature-label">neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve OD species for the final comparison.</li>
   </ul>
 </article>
 </template>
@@ -1924,7 +1924,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
     ];
     const tests=[
       {id:'',label:'All selections',note:'All ID and OD species, including additional selections inside existing exclusion radii.'},
-      {id:'yes',label:'With published coverage',note:'Species with a test mapped to at least one feature, including tests outside the run list.'},
+      {id:'yes',label:'With published coverage',note:'Species with a published evaluation mapped to at least one feature. Includes evaluations outside the run list.'},
       {id:'run',label:'On the run list',note:'Species with at least one checked protocol below. All their published coverage stays visible.'}
     ];
     const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
@@ -1947,7 +1947,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       <div class="coverage-legends pl-legend"></div>
       <div class="at-caption pl-summary" role="status"></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
-        <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
+        <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published evaluations"></table></div>
       </div>
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
@@ -2070,7 +2070,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         if((threshold==='T1'?t1:t12)&&matches(t,f).length)both++;
       }
       const positiveCells=threshold==='T1'?first:second;
-      q('.pl-gain').textContent=`${matrixNumber(positiveCells)} species × feature cells with ${threshold==='T1'?'T1':'T1–2'} windows · ${matrixNumber(both)} also have published tests · T2 adds ${matrixNumber(second-first)} cells over T1`;
+      q('.pl-gain').textContent=`${matrixNumber(positiveCells)} species × feature cells with ${threshold==='T1'?'T1':'T1–2'} windows · ${matrixNumber(both)} also have published evaluations · T2 adds ${matrixNumber(second-first)} cells over T1`;
       const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
       const covered=[...visible].filter(t=>coverage.has(t)).length;
       const combinations=groups.reduce((n,g)=>n+Object.keys(g.species).filter(t=>visible.has(+t)).length,0);
@@ -2109,7 +2109,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <small>${esc(db.coverage.modes[meta[g.id].mode])} · ${status} · ${esc(task._collectionNames.join(' · '))}</small>
         ${scope(g,t,f,true)}
         ${g.evidence?link(g.evidence,'Source'):''}
-        ${sample?`<p>Test rows · ${sample.positive} positive · ${sample.negative} negative · ${link(sample.lookup||'https://www.uniprot.org/taxonomy?query=mnemonic%3A'+sample.tag,sample.tag)} · ${link(g.release,'Pinned release')}</p>${sample.note?`<p>${esc(sample.note)}</p>`:''}`:''}
+        ${sample?`<p>Test split · ${sample.positive} positive · ${sample.negative} negative · ${link(sample.lookup||'https://www.uniprot.org/taxonomy?query=mnemonic%3A'+sample.tag,sample.tag)} · ${link(g.release,'Pinned release')}</p>${sample.note?`<p>${esc(sample.note)}</p>`:''}`:''}
         <details><summary>Task ID and scope</summary><code>${esc(g.id)}</code>
           <p>${esc(task.description)}</p><p>${esc(task.limitations)}</p></details>`;
     }
@@ -2133,7 +2133,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
         ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tasks')}</p>`:''}
         ${groups.map(g=>testDetails(t,g,c.id)).join('')}
-        ${tests.map(v=>`<h4>Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
+        ${tests.map(v=>`<h4>Selected published evaluation</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length?'<h4>Largest coverage at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
         ${sources.map((v,i)=>{
           const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));
@@ -2484,7 +2484,7 @@ function renderAnnotations(root,{db,esc}){
       <aside class="at-info" aria-label="Species and feature details"></aside>
     </div>
     <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} clade pairs</summary>
-    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest annotated species outside all exclusions, and useful published tests. A relative can join the same side if it adds evidence without excluding more species.</p>
+    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest annotated species outside all exclusions, and useful published evaluations. A relative can join the same side if it adds evidence without excluding more species.</p>
     <p>Each radius excludes species that split from the selected species less than that many million years ago. OD uses 10 or 5 million years. ID can also exclude just the species. Only verified TimeTree matches have distances. Every selection applies to the entire species.</p>
     <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
     <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Exclusions (TSV)</a></p></details>
@@ -3441,7 +3441,7 @@ function createSectionSidebar() {
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={taxonomy:"Explore the same species and exclusions as in Annotations. Each mark represents one species.",annotations:"Annotation evidence for twelve functional classes, including coverage in ID and OD species.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published tests on held-out species."};
+    const descriptions={taxonomy:"Explore the same species and exclusions as in Annotations. Each mark represents one species.",annotations:"Annotation evidence for twelve functional classes, including coverage in ID and OD species.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Functional annotations and related published evaluations on held-out species."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations","taxonomy"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';

@@ -157,7 +157,7 @@ with sync_playwright() as driver:
                 actual_counts[taxid,f] = int(count[1].replace(",",""))
         assert actual_counts == expected_counts
         common = {(t, f) for t, f, _ in initial if expected_counts.get((t, f), 0) > 0}
-        expect(page.locator(".pl-gain")).to_contain_text(f"{len(common):,} also have published tests")
+        expect(page.locator(".pl-gain")).to_contain_text(f"{len(common):,} also have published evaluations")
     check_window_counts({"T1","T2"})
     page.select_option(".pl-tier","T1")
     check_window_counts({"T1"})
@@ -194,6 +194,7 @@ with sync_playwright() as driver:
         assert rows.count() == sum(s["role"]==side for s in held.values())
     page.select_option(".pl-stage", "")
     page.select_option(".pl-published", "yes")
+    expect(page.locator("#pl-species-note")).to_contain_text("published evaluation mapped to at least one feature")
     assert rows.count()==published
     assert markers()==initial
     page.select_option(".pl-published", "run")

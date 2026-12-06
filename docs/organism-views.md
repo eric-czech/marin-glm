@@ -1,6 +1,6 @@
 # Organism views
 
-Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and related published tests separately for ID above OD. Each selected species has a single ID or OD role for all its features, including species chosen from within an existing radius. Published symbols are independent of the annotation tier. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
+Evaluations, Planning and Annotations share the three row views below. Annotations has twelve fixed functional columns. Planning defaults to Species. Paired rows show positive windows and related published evaluations separately for ID above OD. Each selected species has a single ID or OD role for all its features, including species chosen from within an existing radius. Published symbols are independent of the annotation tier. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Ancestors span rows. Point to a row to read its path.
 
 | Row layout | Resolution |
 |---|---|

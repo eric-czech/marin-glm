@@ -1,10 +1,10 @@
-# Published tests in Planning
+# Published evaluations in Planning
 
 [Planning](https://eric-czech.github.io/marin-glm/#view=plan) uses the whole-species [ID and OD assignments](annotation-policy.md). A cell shows the number of regions and positive 2,048 bp windows from the single reference release with the most counted windows at the chosen cutoff. Ties favor T1. Click to compare releases. The count can switch references between cutoffs. It is a measure of available positive coverage.
 
 ## Published coverage
 
-At the T1–2 cutoff, **187 species × feature cells** have both positive windows and at least one published test. They span 78 species. Another seven cells have published tests without positive windows at this cutoff.
+At the T1–2 cutoff, **187 species × feature cells** have both positive windows and at least one published evaluation. They span 78 species. Another seven cells have published evaluations without positive windows at this cutoff.
 
 Each symbol links to a task in the species’ [Evaluations cells](https://eric-czech.github.io/marin-glm/#view=evaluations&taxonDetail=allSpecies&featureDetail=individual). The [published column mapping](../data/support/site/planning-features.json) is the only feature filter. Each distinct task ID appears once per destination cell, including reused tests, pooled studies, generation tasks and tasks with restricted inputs. Annotation cutoffs and run-list choices never remove these markers.
 
@@ -32,4 +32,4 @@ ID informs development. OD is for the final model with a fixed protocol. For ben
 
 The pinned leaf files have one sorghum training sequence matching a test sequence in reverse orientation. Drop that fitting row, leaving 19,982. Checking both orientations found no other exact match between partitions or between maize and sorghum.
 
-The maize and sorghum [lncRNA tests](https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna) assign opposite labels to some identical sequences. Planning preserves the published task and explains the conflicts. It is outside the run list. No evaluation scores are claimed for the proposed model.
+The maize and sorghum [lncRNA evaluations](https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna) assign opposite labels to some identical sequences. Planning preserves the published task and explains the conflicts. It is outside the run list. No evaluation scores are claimed for the proposed model.

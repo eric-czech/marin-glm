@@ -20,7 +20,7 @@
 
 Three views cover recurring queries.
 
-- **`primary_species` is the site population.** Use it to count species. It includes species with T1–T3 coordinates on an identified reference or named membership in a published test. `species` also holds external and historical identities for provenance.
+- **`primary_species` is the site population.** Use it to count species. It includes species with T1–T3 coordinates on an identified reference or named membership in a published evaluation. `species` also holds external and historical identities for provenance.
 - `branch_clades` lists the clades below each branch, including nested branches.
 - `annotation_coverage` gives the best evidence tier and best tier with positive complete windows per species and feature. Exclusions can coexist with stronger evidence.
 
@@ -35,7 +35,7 @@ The `detail_` prefix separates supporting tables in the same database.
 | External mapping and site configuration | `ncbi_taxa`, `ncbi_clade_rules`, `settings` |
 | Evidence and stored files | `transfers`, `assets`, `documents`, `citations`, `field_citations`, `resources` |
 | Publications | `papers`, `models`, `model_runs`, `projects`, `project_reviews` |
-| Test details | `protocols`, `variants`, `populations`, `evaluation_categories` |
+| Evaluation details | `protocols`, `variants`, `populations`, `evaluation_categories` |
 | Catalogue evidence | `reviews`, `limitations`, `findings` |
 
 `evaluation_feature_map` in `detail_settings` connects published feature columns to Planning. Short lists and metadata specific to an individual record use JSON. A null count is unknown.

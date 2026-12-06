@@ -12,7 +12,7 @@ Evidence from an independent provider never promotes a tier. A donor entry can d
 
 ## Scope of the census
 
-The major releases were searched independently of the earlier species list. For large assembly archives the unit of discovery was the named species and gene build. The survey favors primary annotated references and checks alternatives when a species has no usable evidence. It does not count every sequenced strain or every historic version. A named hybrid or established study strain can have its own species-rank NCBI TaxID, as with Phytozome’s sugarcane reference. Keep it under that identity. Unidentified isolates, mixed samples, hybrids assigned to just one parent and organelle-only annotations do not establish species coverage. Distinguish a published test’s species membership from the availability of labels.
+The major releases were searched independently of the earlier species list. For large assembly archives the unit of discovery was the named species and gene build. The survey favors primary annotated references and checks alternatives when a species has no usable evidence. It does not count every sequenced strain or every historic version. A named hybrid or established study strain can have its own species-rank NCBI TaxID, as with Phytozome’s sugarcane reference. Keep it under that identity. Unidentified isolates, mixed samples, hybrids assigned to just one parent and organelle-only annotations do not establish species coverage. Distinguish a published evaluation’s species membership from the availability of labels.
 
 | Provider | Evidence used |
 |---|---|

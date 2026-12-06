@@ -1,6 +1,6 @@
 # marin-glm
 
-An atlas of genomic annotation evidence and published tests, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
+An atlas of genomic annotation evidence and published evaluations, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
 
 [Public site](https://eric-czech.github.io/marin-glm/) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits)
 
@@ -123,6 +123,6 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 ## Planning and navigation
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) shows [related published tests](docs/evaluation-policy.md) on ID and OD species and marks the smaller run list. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning shows derived label coverage for focal species and selected relatives with published test symbols in the same twelve feature columns. The [class registry](data/support/site/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) shows [related published evaluations](docs/evaluation-policy.md) on ID and OD species and marks the smaller run list. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning shows derived label coverage for focal species and selected relatives with symbols for published evaluations in the same twelve feature columns. The [class registry](data/support/site/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
 
 Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. All main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.

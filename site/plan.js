@@ -96,7 +96,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
     ];
     const tests=[
       {id:'',label:'All selections',note:'All ID and OD species, including additional selections inside existing exclusion radii.'},
-      {id:'yes',label:'With published coverage',note:'Species with a test mapped to at least one feature, including tests outside the run list.'},
+      {id:'yes',label:'With published coverage',note:'Species with a published evaluation mapped to at least one feature. Includes evaluations outside the run list.'},
       {id:'run',label:'On the run list',note:'Species with at least one checked protocol below. All their published coverage stays visible.'}
     ];
     const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
@@ -119,7 +119,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       <div class="coverage-legends pl-legend"></div>
       <div class="at-caption pl-summary" role="status"></div>
       <div class="at-main"><div class="project-trail"></div><div class="at-scroll plan-matrix-wrap" tabindex="0" role="region" aria-label="Selected species coverage">
-        <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published tests"></table></div>
+        <table class="at-matrix plan-matrix feature-grid" aria-label="Selected species, annotation coverage and published evaluations"></table></div>
       </div>
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
@@ -242,7 +242,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         if((threshold==='T1'?t1:t12)&&matches(t,f).length)both++;
       }
       const positiveCells=threshold==='T1'?first:second;
-      q('.pl-gain').textContent=`${matrixNumber(positiveCells)} species × feature cells with ${threshold==='T1'?'T1':'T1–2'} windows · ${matrixNumber(both)} also have published tests · T2 adds ${matrixNumber(second-first)} cells over T1`;
+      q('.pl-gain').textContent=`${matrixNumber(positiveCells)} species × feature cells with ${threshold==='T1'?'T1':'T1–2'} windows · ${matrixNumber(both)} also have published evaluations · T2 adds ${matrixNumber(second-first)} cells over T1`;
       const ids=rows.filter(r=>record(r.ids[0]).role==='ID').length;
       const covered=[...visible].filter(t=>coverage.has(t)).length;
       const combinations=groups.reduce((n,g)=>n+Object.keys(g.species).filter(t=>visible.has(+t)).length,0);
@@ -281,7 +281,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <small>${esc(db.coverage.modes[meta[g.id].mode])} · ${status} · ${esc(task._collectionNames.join(' · '))}</small>
         ${scope(g,t,f,true)}
         ${g.evidence?link(g.evidence,'Source'):''}
-        ${sample?`<p>Test rows · ${sample.positive} positive · ${sample.negative} negative · ${link(sample.lookup||'https://www.uniprot.org/taxonomy?query=mnemonic%3A'+sample.tag,sample.tag)} · ${link(g.release,'Pinned release')}</p>${sample.note?`<p>${esc(sample.note)}</p>`:''}`:''}
+        ${sample?`<p>Test split · ${sample.positive} positive · ${sample.negative} negative · ${link(sample.lookup||'https://www.uniprot.org/taxonomy?query=mnemonic%3A'+sample.tag,sample.tag)} · ${link(g.release,'Pinned release')}</p>${sample.note?`<p>${esc(sample.note)}</p>`:''}`:''}
         <details><summary>Task ID and scope</summary><code>${esc(g.id)}</code>
           <p>${esc(task.description)}</p><p>${esc(task.limitations)}</p></details>`;
     }
@@ -305,7 +305,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
         <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
         ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tasks')}</p>`:''}
         ${groups.map(g=>testDetails(t,g,c.id)).join('')}
-        ${tests.map(v=>`<h4>Selected published test</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
+        ${tests.map(v=>`<h4>Selected published evaluation</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length?'<h4>Largest coverage at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
         ${sources.map((v,i)=>{
           const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));
