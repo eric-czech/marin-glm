@@ -600,7 +600,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 
 #content:has(#other-view:not([hidden]) .tx){display:block}
 #content:has(#other-view:not([hidden]) .tx) #section-sidebar{display:none}
-.tx{position:relative;container-type:inline-size;--id:#087981;--od:#b55024;--rest:#888b90;--unmapped:#470a96;--twig:#adc2b9;--chalk:#f4f7f5;font-size:13px;font-variant-numeric:tabular-nums}
+.tx{position:relative;container-type:inline-size;--id:#087981;--od:#b55024;--rest:#1d3171;--unmapped:#8e8e8e;--twig:#adc2b9;--chalk:#f4f7f5;font-size:13px;font-variant-numeric:tabular-nums}
 .tx button:where(:not(.scope-trigger,.scope-line)){background:none;color:inherit;border:0;padding:0;font:inherit;text-align:left}
 .tx button:hover:not(.scope-trigger,.scope-line){text-decoration:underline;text-underline-offset:3px}
 .tx small{display:block;font-size:12px;color:var(--muted);font-weight:400}
@@ -2862,8 +2862,8 @@ function renderTaxonomy(root,{db,esc,state}) {
     <div class="tx-overview" aria-live="polite"></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
       <p>One mark per species in the chosen Annotations subset. The bars show the proportion reserved. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
-      <p>A purple square means we could not match the species in the project’s TimeTree data. We cannot tell whether it falls inside a reservation radius. All other marks have a TimeTree match. Gray circles fall outside every radius under the current TimeTree estimates. Neither gray nor purple species are reserved. Training membership is undecided.</p>
-      <p>Within each clade, gray circles and purple squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
+      <p>Blue circles mark species that TimeTree places outside every reservation radius. Gray squares mark species without a TimeTree match. Recovering a match would let us check whether the species falls inside a radius. Gray says nothing about annotation quality. Neither group is reserved, and training membership is undecided.</p>
+      <p>Within each clade, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
       <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
