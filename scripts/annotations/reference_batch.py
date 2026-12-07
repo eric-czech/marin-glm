@@ -85,6 +85,7 @@ def _placements(db, record):
             raise ValueError(f"Duplicate or changed source evidence {key} in {release}")
         accepted = 0
         original_parts = 0
+        missing = 0
         for decision in group["decisions"]:
             n = decision["source_part_assertions"]
             kept = decision["accepted_part_assertions"]
@@ -95,19 +96,26 @@ def _placements(db, record):
                 or n != kept + t4 + lost
             ):
                 raise ValueError(f"Source parts do not reconcile for {key}")
-            if lost:
-                raise ValueError(
-                    f"Native manifest has unexplained coordinate losses for {key}"
-                )
             if t4 != (n if tier == 4 else 0):
                 raise ValueError(
                     f"Source exclusions disagree with original evidence tier for {key}"
                 )
             accepted += kept
             original_parts += n
-            totals.update({"original": n, "accepted": kept, "t4": t4})
+            missing += lost
+            totals.update({"original": n, "accepted": kept, "t4": t4, "lost": lost})
+        reasons = group.get("loss_reasons", {})
+        loss_file = group.get("loss_file")
+        if sum(reasons.values()) != missing or bool(loss_file) != bool(missing):
+            raise ValueError(f"Manifest has unexplained coordinate losses for {key}")
+        if missing and loss_file != record.get("loss_file"):
+            raise ValueError(f"Source loss file disagrees with readback for {key}")
         if tier <= 3:
-            placements.append(Placement(key, accepted, original_parts, digest, {}))
+            placement = Placement(
+                key, accepted, original_parts, digest, reasons, loss_file
+            )
+            placement_detail(placement)
+            placements.append(placement)
     expected = (
         record["original_part_assertions"],
         record["usable_part_assertions"],
@@ -116,7 +124,8 @@ def _placements(db, record):
     )
     if (
         remaining
-        or (totals["original"], totals["accepted"], totals["t4"], 0) != expected
+        or (totals["original"], totals["accepted"], totals["t4"], totals["lost"])
+        != expected
     ):
         raise ValueError(
             f"Missing evidence groups or unreconciled totals for {release}"
@@ -152,6 +161,18 @@ def _native_inputs(manifest):
             raise ValueError(
                 f"Native export and independent readback disagree for {identifier}"
             )
+        loss_file = None
+        if result["unplaced_eligible_parts"]:
+            loss_sha = result["placement_loss_sha256"]
+            name = f"placement-detail/{loss_sha}.parquet"
+            if (
+                result["placement_loss_file"] != name
+                or check["placement_loss_file"] != name
+                or check["placement_loss_sha256"] != loss_sha
+                or check["placement_loss_rows"] != result["unplaced_eligible_parts"]
+            ):
+                raise ValueError(f"Placement loss readback differs for {identifier}")
+            loss_file = catalog_path(name)
         selection = {
             "ncbi_taxid": taxid,
             "assembly_id": assembly,
@@ -178,6 +199,7 @@ def _native_inputs(manifest):
                 "usable_part_assertions": result["accepted_part_assertions"],
                 "omitted_source_tier4": result["original_t4_parts"],
                 "omitted_during_placement": result["unplaced_eligible_parts"],
+                "loss_file": loss_file,
             }
         )
     return assemblies.values(), annotations

@@ -85,6 +85,26 @@ class NativePlacements(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexplained coordinate losses"):
             _placements(self.db, self.record)
 
+    def test_same_accession_with_a_source_only_molecule(self):
+        group = self.record["evidence_by_feature_and_tier"][0]
+        group["decisions"][0].update(
+            accepted_part_assertions=9, unplaced_positive_parts=1
+        )
+        self.record.update(
+            usable_part_assertions=9, omitted_during_placement=1, loss_file="receipt"
+        )
+        group.update(
+            loss_reasons={"ambiguous reverse placement": 1}, loss_file="receipt"
+        )
+        (p,) = _placements(self.db, self.record)
+        self.assertEqual(
+            (p.source_parts, p.accepted, p.dropped, p.loss_file),
+            (10, 9, {"ambiguous reverse placement": 1}, "receipt"),
+        )
+        group["loss_file"] = "some-other-file"
+        with self.assertRaisesRegex(ValueError, "loss file disagrees"):
+            _placements(self.db, self.record)
+
 
 class ReconciledInputs(unittest.TestCase):
     def setUp(self):
