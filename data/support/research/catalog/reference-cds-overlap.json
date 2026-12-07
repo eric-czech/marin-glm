@@ -14,6 +14,34 @@
     "target_report_sha256": "94a6e8aa89e098462fd8284e79120a450317860ba20399544f3cf41b8c1f007e"
   },
   {
+    "ncbi_taxid": 41492,
+    "source": "GCA_965601635.1",
+    "target": "GCA_965601635.2",
+    "release": "cc10915e3d382def739a",
+    "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/965/601/635/1/ensembl/2025_12/geneset/genes.gff3.gz",
+    "source_sha256": "03ec675df83a0e4e1aeef56df098c0f8124e31781d4e82a353ae77e6704dbffb",
+    "raw_cds": 208876,
+    "raw_cds_not_verified_on_target": 8479,
+    "cds_through_t2": 155411,
+    "shared_nuclear_molecules": 9,
+    "source_report_sha256": "d9a905ec0ef7ae888ca8e919f3698804da232afad131fd0de2be9889091fbc5a",
+    "target_report_sha256": "a9f25df516869b16eeb31f22837de7af27c9e6d68930d6472e2ac63c12e326d0"
+  },
+  {
+    "ncbi_taxid": 53005,
+    "source": "GCA_965636905.1",
+    "target": "GCA_965636905.2",
+    "release": "78cd602be7e8e4923f5d",
+    "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/965/636/905/1/ensembl/2025_11/geneset/genes.gff3.gz",
+    "source_sha256": "de9f74e11ddd1ff223c77e1306b9c726b21bbeac26f2095a4b5a911cd99edaf7",
+    "raw_cds": 282548,
+    "raw_cds_not_verified_on_target": 555,
+    "cds_through_t2": 237414,
+    "shared_nuclear_molecules": 12,
+    "source_report_sha256": "adc4db92e28e79a65bfaf17e6e909cac72477cdfd5fdf56305eb2708fbd81ba7",
+    "target_report_sha256": "74eac939b870db84af88846de208f2518397f40bc96cc2354c976e042e0c4867"
+  },
+  {
     "ncbi_taxid": 82595,
     "source": "GCA_905404145.2",
     "target": "GCA_905404145.1",
@@ -126,6 +154,20 @@
     "target_report_sha256": "efe8163b61a31fb429924a4fae6ca02d1db7584d3992c42d1b371dbf254777b8"
   },
   {
+    "ncbi_taxid": 203270,
+    "source": "GCA_965233575.1",
+    "target": "GCA_965233575.2",
+    "release": "2cd959bc546eab38c7fb",
+    "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/965/233/575/1/ensembl/2025_11/geneset/genes.gff3.gz",
+    "source_sha256": "e59431bfc8457d503edf98e50479f8e19b3c6b0fa8a951b8e99738fb0722b4b9",
+    "raw_cds": 367257,
+    "raw_cds_not_verified_on_target": 1066,
+    "cds_through_t2": 254054,
+    "shared_nuclear_molecules": 14,
+    "source_report_sha256": "eee0fdc45dea77ce19ba1fa79efdbe8aeb834a15990624544e86e1c6fd0abc50",
+    "target_report_sha256": "eb73b52ef68de96f46268bf62c19f331c0bc0b9902bd7af88c269c34e5d3c70a"
+  },
+  {
     "ncbi_taxid": 301037,
     "source": "GCA_910589475.2",
     "target": "GCA_910589475.1",
@@ -138,6 +180,20 @@
     "shared_nuclear_molecules": 31,
     "source_report_sha256": "97cf9783dc3b42d43504a4f76b97651a106fd4f7287bde438e8498fd73e957ad",
     "target_report_sha256": "717a309a0c8c3e235cf38dca08ea795d21de399f928264ec2eab40ab7ba6dbd1"
+  },
+  {
+    "ncbi_taxid": 335185,
+    "source": "GCA_965213365.1",
+    "target": "GCA_965213365.2",
+    "release": "a1deeff24f16a1a828df",
+    "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/965/213/365/1/ensembl/2025_07/geneset/genes.gff3.gz",
+    "source_sha256": "47f3cf8232efb227737ed51991907a5baa8845c5ef46a0af32463bbced6a2a54",
+    "raw_cds": 187355,
+    "raw_cds_not_verified_on_target": 758,
+    "cds_through_t2": 163022,
+    "shared_nuclear_molecules": 9,
+    "source_report_sha256": "7e1303d5818aeb91812ee6b70ec6c33163751b86c0348f4de0a846ea2be8077d",
+    "target_report_sha256": "72ed333aa39930a56d22fc4cd839302f747ff8826eab349b7014d45403710f85"
   },
   {
     "ncbi_taxid": 361423,

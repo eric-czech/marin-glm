@@ -319,6 +319,13 @@ def read_choices(path):
 
 
 def measured_direct_coverage(db, path):
+    """Bound native T1/T2 CDSs without guessing which records have a given tier.
+
+    From the original checked GFF, subtract every CDS outside a verified shared
+    primary molecule, including uncertain source names, from the catalog's total
+    T1/T2 CDS intervals. Even if *all* those outside records qualified, the
+    remainder must already have coordinates on the volume-first assembly.
+    """
     result = defaultdict(dict)
     for row in json.loads(path.read_text()):
         t, target, rid = row["ncbi_taxid"], row["target"], row["release"]
@@ -362,12 +369,10 @@ def run(db, audit):
     for r in rows(audit / "specialist-fasta-final.tsv.gz"):
         if r["result"] == "matched genome":
             specialist[int(r["taxid"])].add(r["assembly"])
-    availability = {
-        int(t): r
-        for t, r in json.loads(
-            (audit.parent / "reference-release/assembly-availability.json").read_text()
-        ).items()
-    }
+    with gzip.open(
+        project.RESEARCH / "catalog/reference-availability.json.gz", "rt"
+    ) as h:
+        availability = {int(t): r for t, r in json.load(h).items()}
     measured = measured_direct_coverage(
         db, project.RESEARCH / "catalog/reference-cds-overlap.json"
     )
@@ -397,18 +402,26 @@ def run(db, audit):
             for a in builds
             if archive.get(a, {}).get("ftp", "").startswith("https://")
         } | specialist[taxid]
-        if baseline[taxid] not in eligible:
-            r = availability[taxid]
-            if r["baseline"] != baseline[taxid]:
+        r = availability.get(taxid)
+        if r:
+            if r["assembly_id"] != baseline[taxid]:
                 raise ValueError(
                     f"Archive review does not match the volume-first baseline for {taxid}"
                 )
             if r["eligible"]:
                 eligible.add(baseline[taxid])
+            else:
+                eligible.discard(baseline[taxid])
+            alternatives = r["available_alternatives"]
+            eligible.update(
+                a["assembly_id"] for a in alternatives if a["as_annotation_source"]
+            )
             if not eligible:
-                eligible.update(
-                    entry["assembly"] for entry in r["available_alternatives"]
-                )
+                eligible.update(a["assembly_id"] for a in alternatives)
+        elif baseline[taxid] not in eligible:
+            raise ValueError(
+                f"Missing source-availability evidence for baseline {baseline[taxid]}"
+            )
         chosen, reason = choose(
             baseline[taxid], builds, eligible, identity, prefer, measured[taxid]
         )

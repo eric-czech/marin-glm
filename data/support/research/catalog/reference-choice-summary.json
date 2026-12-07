@@ -1,0 +1,37 @@
+{
+  "annotated_species": 59974,
+  "reference_choices_sha256": "afee04fe7800afccde730ea51c2040be0575f9e1685e1bf6e70d1cf1e51e11d4",
+  "counts": {
+    "retained volume-first reference": 58857,
+    "changed source build": 1091,
+    "changed after original accession unavailable": 32,
+    "changed with >2 nonidentical NCBI group labels": 41,
+    "changed to documented alternate without native annotation": 17,
+    "changed to provider-named assembly": 29,
+    "no eligible reference": 9
+  },
+  "decision_reasons": {
+    "substantial evidence already direct": 20988,
+    "one source build": 35406,
+    "additional genome comparisons": 1367,
+    "no eligible substantial alternative": 1086,
+    "protect native T1/T2": 1076,
+    "best available reference by native volume": 14,
+    "no T1/T2": 28,
+    "no available reference": 9
+  },
+  "versioned_T3_only_screen": {
+    "changed": 275,
+    "retained": 214
+  },
+  "shared_reference_checks": {
+    "species": 29,
+    "providers": {
+      "Ensembl": 28,
+      "Carbon-A": 1
+    },
+    "minimum_guaranteed_direct_CDSs": 62370,
+    "maximum_guaranteed_direct_CDSs": 299673
+  },
+  "lungfish_assembly": "GCF_019279795.1"
+}
