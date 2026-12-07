@@ -219,6 +219,14 @@ CREATE TABLE detail_resources (
   availability TEXT NOT NULL CHECK(availability IN ('public','restricted','not-released','not-retrieved')),
   evidence_id TEXT NOT NULL REFERENCES detail_citations(id), notes TEXT NOT NULL
 );
+CREATE TABLE detail_data_licenses (
+  id INTEGER PRIMARY KEY,
+  release_id TEXT REFERENCES releases(id),
+  resource_uri TEXT CHECK(resource_uri IS NULL OR length(trim(resource_uri))>0),
+  scope TEXT NOT NULL, terms TEXT NOT NULL, policy_url TEXT NOT NULL, condition TEXT,
+  CHECK((release_id IS NOT NULL) <> (resource_uri IS NOT NULL)),
+  UNIQUE(release_id,policy_url), UNIQUE(resource_uri,policy_url)
+);
 CREATE TABLE detail_field_citations (
   entity_table TEXT NOT NULL, entity_id TEXT NOT NULL, field TEXT NOT NULL,
   evidence_id TEXT NOT NULL REFERENCES detail_citations(id), note TEXT,
