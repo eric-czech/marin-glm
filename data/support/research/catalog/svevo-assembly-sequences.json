@@ -1,4 +1,6 @@
 {
+  "ncbi_taxid": 4571,
+  "primary_product": "ncbi_genomic_fasta",
   "species": "Triticum turgidum (durum wheat cv. Svevo)",
   "assembly_accession": "GCA_900231445.1",
   "assembly_products": {
@@ -6,7 +8,10 @@
       "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/231/445/GCA_900231445.1_Svevo.v1/GCA_900231445.1_Svevo.v1_genomic.fna.gz",
       "compressed_file_sha256": "4a9847345fc4cd5a34210ab49e2cdeb1827715dbd49b8664e9c15c9ca9b37c2e",
       "upstream_md5": "322844388d80f69846e3f29678a50929",
-      "bytes": 3003016911
+      "sequence_manifest_sha256": "e067ca4651a0d2ba1fa378834c7da0b99cde83859ad49534f3336f5c47c75e67",
+      "bytes": 3003016911,
+      "molecules": 14,
+      "total_bases": 9964338633
     },
     "ensembl_genomic_fasta": {
       "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/genome/unmasked.fa.bgz",
@@ -38,5 +43,13 @@
   "source_annotation_url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/geneset/genes.gff3.gz",
   "source_annotation_sha256": "ce3478872c88ec839e8b6ba169a62570bbd4fa2a796bfba47dbe70b98b3e1874",
   "assembly_paper": "https://www.nature.com/articles/s41588-019-0381-3.pdf",
-  "interpretation": "All 14 named chromosome sequences match. The Ensembl file also contains unassigned scaffolds concatenated into one sequence. Neither the count of exactly 100 N bases nor the count of at least 100 N bases between sequence stretches recovers the published number of scaffold joins."
+  "interpretation": "All 14 named chromosome sequences match. The Ensembl file also contains unassigned scaffolds concatenated into one sequence. Neither the count of exactly 100 N bases nor the count of at least 100 N bases between sequence stretches recovers the published number of scaffold joins.",
+  "annotation_placement": {
+    "provider": "Ensembl",
+    "source_release_id": "24e5bdd8f580fdd60219",
+    "eligible_parts_placed": 2253439,
+    "eligible_parts_unplaced": 47335,
+    "original_t4_parts": 3069,
+    "provenance": "https://huggingface.co/datasets/eczech/marin-glm-annotations/resolve/213741d6b6175feb590fd9dca078497bcee186ca/provenance/b6868a6bf04cbd71f2c2c4b9b728dc2176fa765dc4e3b7e5e065a73ee8bcb1aa.json.gz"
+  }
 }
