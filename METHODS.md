@@ -25,6 +25,8 @@ The goal is to keep as many distinct eligible intervals as possible on their nat
 
 A primary reference identifies the exact upstream file, its assembly version, the file checksum and the versioned sequence inventory with lengths. A release directory, species name or matching contig length alone does not establish identity. Taxonomy and evidence availability remain visible for species without a pinned reference.
 
+The assembly accession alone can conceal differences between providers’ sequence files. For durum wheat Svevo 1.0, the lengths and sequence checksums of all 14 named chromosomes match between NCBI and Ensembl. Ensembl also supplies a 499 Mb sequence called `Un` under the same accession. The authors constructed it by joining 126,526 unassigned scaffolds. Matching a provider’s coordinate on that sequence does not establish that a genomic window crossing a scaffold junction is contiguous DNA. [Durum wheat assembly methods](https://doi.org/10.1038/s41588-019-0381-3)
+
 The genome checksum covers the complete provider FASTA. For feature counts we use primary genomic coordinates, including unlocalized and unplaced primary scaffolds. A provider can also include alternate representations of a locus, patches or non-nuclear sequences in the same FASTA. The project excludes labels on those explicitly identified sequences. After a lift, check the destination as well as the source. A unique reciprocal placement can still land on an alternate haplotype.
 
 ## Placement and record provenance
