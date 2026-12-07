@@ -33,12 +33,14 @@ The `detail_` prefix separates supporting tables in the same database.
 | Area | Table names after `detail_` |
 |---|---|
 | External mapping and site configuration | `ncbi_taxa`, `ncbi_clade_rules`, `settings` |
-| Evidence and stored files | `transfers`, `assets`, `documents`, `citations`, `field_citations`, `resources` |
+| Evidence and stored files | `transfers`, `assets`, `documents`, `citations`, `field_citations`, `resources`, `data_licenses` |
 | Publications | `papers`, `models`, `model_runs`, `projects`, `project_reviews` |
 | Evaluation details | `protocols`, `variants`, `populations`, `evaluation_categories` |
 | Catalogue evidence | `reviews`, `limitations`, `findings` |
 
 `evaluation_feature_map` in `detail_settings` connects published feature columns to Planning. Short lists and metadata specific to an individual record use JSON. A null count is unknown.
+
+`detail_data_licenses` records unusual reuse or redistribution terms for a specific resource. A catalogued annotation release is identified by its `releases.id`. For other sequence, evaluation or data resources, `resource_uri` identifies the exact version, for example a versioned DOI. Each entry states which material the terms cover, cites the policy and records any condition that changes its applicability. The notes are independent of evidence tiers, coordinate placement and site counts.
 
 ## Adding evidence
 
