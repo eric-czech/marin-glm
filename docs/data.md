@@ -57,6 +57,14 @@ Keep source identity, reference version, method, decision, input digest and the 
 
 Public exports omit restricted TimeTree observations. The private report and age lookup only apply to the matching selection. With the saved exports and matching NCBI dump, run `PYTHONPATH=scripts python -m annotations.placements` to verify the species crosswalk.
 
+### Recovering files on another machine
+
+The checked-in database locates bulk data in the public `eczech/marin-glm-annotations` dataset and its private companion `eczech/marin-glm-annotations-private`. Both use the same file layout. In `detail_assets`, `path` gives the path under this checkout, `hub_url` pins the exact dataset revision and file, and `sha256` and `bytes` identify the content. `external_url` preserves the upstream source when known. A shared assembly sequence dictionary occupies one file. Release manifests identify every release that uses it.
+
+List registered paths, sizes and pinned URLs from a fresh checkout with `python scripts/hub_store.py list`. A prefix narrows the listing, for example `python scripts/hub_store.py list timetree/v6`. To keep a local copy, run `uv run --with huggingface_hub python scripts/hub_store.py restore <path-or-prefix>`. Private files require an account with access. For a one-file analysis, `hub_store.staged_file` supplies the file in a context manager and removes a temporary download as soon as the caller finishes. Copies already under `data/support/local/` are preserved. Site builds can run offline.
+
+For new data, validate the file locally, determine its redistribution terms, then run `uv run --with huggingface_hub python scripts/hub_store.py publish inventory.json`. Each inventory entry supplies `local_path`, `remote_path`, `visibility` (public or private), `sha256`, `bytes` and, when it belongs to one catalog release, `release_id`. Upload in batches that fit the worker's available disk, allowing space for the largest file and its analysis intermediates. The publisher verifies the dataset's visibility and the file's size and checksum at the returned immutable commit. It compares SHA-256 for large-file objects and the locally computed Git blob ID for ordinary files. Upload verification reads metadata only. Commit the updated database to Git before discarding worker staging. Irreplaceable private inputs also have an independent project-local copy.
+
 ## Data page
 
 The four rows use the primary species in Taxonomy. ID and OD each include all reserved relatives. The two remaining groups are species outside every reservation radius according to TimeTree and species without a TimeTree match. A species with no qualifying annotation contributes zero. Published evaluations supply no windows. Potential training is a size estimate for annotated DNA only.

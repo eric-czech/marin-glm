@@ -139,7 +139,7 @@ CREATE TABLE detail_transfers(release_id TEXT REFERENCES releases, feature_id TE
   donor_ncbi_taxid INTEGER REFERENCES species, scope TEXT NOT NULL, reference TEXT NOT NULL,
   UNIQUE(release_id,feature_id,donor_ncbi_taxid,scope));
 CREATE TABLE detail_assets(path TEXT PRIMARY KEY, release_id TEXT REFERENCES releases, sha256 TEXT NOT NULL,
-  bytes INTEGER NOT NULL, access TEXT NOT NULL, external_url TEXT);
+  bytes INTEGER NOT NULL, access TEXT NOT NULL, external_url TEXT, hub_url TEXT);
 CREATE TABLE detail_documents (
   id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL,
   url TEXT NOT NULL, version TEXT, retrieved TEXT, sha256 TEXT,
