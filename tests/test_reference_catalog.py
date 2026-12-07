@@ -249,6 +249,27 @@ class ReferenceCatalogTests(unittest.TestCase):
         with self.database() as db:
             stage_release(db, **self.spec(files=files))
 
+    def test_strand_and_source_identity_checked_in_annotation_rows(self):
+        for change, error in [
+            ({"strand": "."}, "Invalid feature strand"),
+            ({"strand": None}, "Missing provenance"),
+            ({"record_id": "   "}, "Empty source record identifier"),
+            ({"record_id": None}, "Missing provenance"),
+        ]:
+            files = self.make_files([[self.rows[0] | change, *self.rows[1:]]])
+            with self.subTest(change=change), self.database() as db:
+                with self.assertRaisesRegex(ValueError, error):
+                    stage_release(db, **self.spec(files=files))
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+        rows = [
+            self.rows[0] | {"strand": "-", "parent_id": None},
+            self.rows[1] | {"strand": "unknown"},
+            self.rows[2],
+        ]
+        files = self.make_files([rows])
+        with self.database() as db:
+            stage_release(db, **self.spec(files=files))
+
     def test_distribution_choice_distinguishes_svevo_products_under_the_same_accession(
         self,
     ):

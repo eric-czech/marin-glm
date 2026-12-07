@@ -557,12 +557,26 @@ def verify_release_files(db, project_root):
                 lengths, forbidden = checks[taxid, assembly]
                 for batch in parquet.iter_batches(
                     row_groups=[group],
-                    columns=[*keys, "sequence", "start", "end"],
+                    columns=[*keys, "sequence", "start", "end", "strand", "record_id"],
                     batch_size=65536,
                 ):
                     if any(column.null_count for column in batch.columns):
                         raise ValueError(
                             f"Missing provenance or assembly key in {path} group {group}"
+                        )
+                    strands = pc.cast(batch.column("strand"), pa.string())
+                    if not pc.all(
+                        pc.is_in(strands, value_set=pa.array(["+", "-", "unknown"]))
+                    ).as_py():
+                        raise ValueError(
+                            f"Invalid feature strand in {path} group {group}"
+                        )
+                    record_ids = pc.cast(batch.column("record_id"), pa.large_string())
+                    if pc.any(
+                        pc.equal(pc.utf8_trim_whitespace(record_ids), "")
+                    ).as_py():
+                        raise ValueError(
+                            f"Empty source record identifier in {path} group {group}"
                         )
                     table = pa.Table.from_batches([batch])
                     start, end = batch.column("start"), batch.column("end")
