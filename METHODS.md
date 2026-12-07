@@ -25,6 +25,8 @@ The goal is to keep as many distinct eligible intervals as possible on their nat
 
 A primary reference identifies the exact upstream file, its assembly version, the file checksum and the versioned sequence inventory with lengths. A release directory, species name or matching contig length alone does not establish identity. Taxonomy and evidence availability remain visible for species without a pinned reference.
 
+The genome checksum covers the complete provider FASTA. For feature counts we use primary genomic coordinates, including unlocalized and unplaced primary scaffolds. A provider can also include alternate representations of a locus, patches or non-nuclear sequences in the same FASTA. The project excludes labels on those explicitly identified sequences. After a lift, check the destination as well as the source. A unique reciprocal placement can still land on an alternate haplotype.
+
 ## Placement and record provenance
 
 Coordinates in accepted files are zero-based and half-open. A one-base feature at position 1 in GFF occupies the interval [0, 1). Verified identical molecules permit direct placement. Otherwise an assembly alignment must support an unambiguous placement on the target. Known feature strand reverses when the alignment reverses. Unknown strand stays unknown.

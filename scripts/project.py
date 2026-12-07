@@ -449,6 +449,22 @@ def reference_volumes(db):
                                 AND json_type(context,'$.reference_features') IS NOT 'object' LIMIT 1""").fetchone()
     if incomplete:
         raise ValueError(f"Missing measured feature counts for reference species {incomplete[0]}")
+    if __package__:
+        from .hub_store import unpack
+    else:
+        from hub_store import unpack
+    pins = db.cursor()
+    pins.row_factory = sqlite3.Row
+    for row in pins.execute("""
+        WITH files(path,digest) AS (
+            SELECT path,sha256 FROM annotation_files
+            UNION SELECT sequence_manifest_path,sequence_manifest_sha256 FROM assemblies
+                  WHERE sequence_manifest_path IS NOT NULL)
+        SELECT f.path,f.digest,a.sha256,a.access,a.hub_url FROM files f
+        LEFT JOIN detail_assets a ON a.path=f.path"""):
+        if row["access"] not in ("hf-public","hf-private") or row["digest"] != row["sha256"]:
+            raise ValueError(f"Reference file has no matching immutable storage location: {row['path']}")
+        unpack(row)
     return release, envelope["groups"]
 
 
@@ -465,6 +481,7 @@ def atlas(db):
                  placed=bool(r["timetree_match"]), annotated=bool(r["has_annotations"]),
                  ref=bool(r["has_evaluations"]))
         if exact:
+            s.pop("reference_omission", None)
             s["referenceFeatures"] = s.pop("reference_features", {})
             s["referenceAssembly"] = r["primary_assembly_id"]
             if r["reference_omission_reason"]:

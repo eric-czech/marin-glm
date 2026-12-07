@@ -6,6 +6,46 @@ import pyarrow.compute as pc
 from annotations.data_windows import WIDTHS
 
 
+def nonprimary_sequences(manifest):
+    """Return sequence IDs explicitly identified as ALT, patch or non-nuclear.
+
+    Providers can supply a sequence role, an assembly unit, both or neither.
+    Unknown roles carry no implication about eligibility.
+    """
+    role_names = [
+        name
+        for name in ("assembly_role", "sequence_role", "assembly_unit")
+        if name in manifest.schema_arrow.names
+    ]
+    excluded = set()
+    if role_names:
+        for batch in manifest.iter_batches(columns=["sequence", *role_names]):
+            disallowed = None
+            for name in role_names:
+                labels = pc.utf8_lower(pc.cast(batch.column(name), pa.string()))
+                matches = pc.is_in(
+                    labels,
+                    value_set=pa.array(
+                        [
+                            "alt-scaffold",
+                            "fix-patch",
+                            "novel-patch",
+                            "patches",
+                            "non-nuclear",
+                        ]
+                    ),
+                )
+                matches = pc.or_(
+                    matches,
+                    pc.fill_null(pc.starts_with(labels, "alt_ref_loci_"), False),
+                )
+                disallowed = (
+                    matches if disallowed is None else pc.or_(disallowed, matches)
+                )
+            excluded.update(batch.column("sequence").filter(disallowed).to_pylist())
+    return excluded
+
+
 def _mark(tiles, first, last, tier):
     """Mark inclusive ranges on the smallest grid, merging overlapping long ranges."""
     single = first == last

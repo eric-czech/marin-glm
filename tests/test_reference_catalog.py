@@ -1,6 +1,7 @@
 """Independent fixture checks for the public reference-catalog contract."""
 
 import hashlib
+import json
 import sqlite3
 import sys
 import tempfile
@@ -26,7 +27,7 @@ DIGEST = "a" * 64
 REVISION = "b" * 40
 
 
-def database():
+def empty_catalog():
     con = sqlite3.connect(":memory:")
     con.executescript((ROOT / "data/schema.sql").read_text())
     con.executescript("""
@@ -79,6 +80,74 @@ class ReferenceCatalogTests(unittest.TestCase):
             self.row(1, "intron"),
         ]
         self.files = self.make_files([self.rows])
+        self.receipt = self.receipt_file(
+            [
+                {
+                    "ncbi_taxid": 2,
+                    "reason": "No verified reference",
+                    "findings": [
+                        {
+                            "releases": {"r2": "v1"},
+                            "source": "https://example.org/builds/v1",
+                            "finding": "The provider names v1 but publishes only the v2 reference genome.",
+                        }
+                    ],
+                }
+            ]
+        )
+        self.loss_files = {}
+        for third_loss in (0, 2):
+            rows = []
+            for taxid, feature, n in [
+                (1, "cds", 2),
+                (1, "intron", 1),
+                (3, "cds", third_loss),
+            ]:
+                rows.extend(
+                    self.row(taxid, feature)
+                    | {"reason": "alignment gap", "record_id": f"r-{i}"}
+                    for i in range(n)
+                )
+            sink = pa.BufferOutputStream()
+            pq.write_table(pa.Table.from_pylist(rows), sink)
+            self.loss_files[third_loss] = self.detail_file(
+                "placement-detail", "parquet", sink.getvalue().to_pybytes()
+            )
+
+    def detail_file(self, directory, suffix, data):
+        digest = hashlib.sha256(data).hexdigest()
+        relative = f"data/support/local/references/{directory}/{digest}.{suffix}"
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return relative
+
+    def receipt_file(self, rows):
+        return self.detail_file("reconciliation", "json", json.dumps(rows).encode())
+
+    def database(self):
+        import hub_store
+
+        db = empty_catalog()
+        db.execute("UPDATE releases SET sha256=?", (DIGEST,))
+        for path in (self.root / "data/support/local/references").glob("*/*"):
+            name = f"{path.parent.name}/{path.name}"
+            db.execute(
+                """INSERT INTO detail_assets(path,access,sha256,bytes,hub_url)
+                         VALUES(?, 'hf-private', ?, ?, ?)""",
+                (
+                    str(path.relative_to(self.root)),
+                    path.stem,
+                    path.stat().st_size,
+                    hub_store.locator("private", REVISION, name),
+                ),
+            )
+        db.execute(
+            "INSERT INTO detail_settings VALUES ('reference_omissions',?)",
+            (json.dumps([self.receipt]),),
+        )
+        db.commit()
+        return db
 
     def write_parquet(self, kind, groups):
         buf = pa.BufferOutputStream()
@@ -136,7 +205,6 @@ class ReferenceCatalogTests(unittest.TestCase):
             "release_date": "2026-12-07",
             "references": self.primary,
             "files": self.files,
-            "omissions": [(2, "No verified reference")],
             "evidence_counts": [(11, 2), (12, 1), (31, 0)],
         }
         spec = values | overrides
@@ -144,6 +212,7 @@ class ReferenceCatalogTests(unittest.TestCase):
         # These input counts represent original source parts before placement.
         # The same locus may occur under multiple source records.
         inputs = {11: 4, 12: 2, 31: 2, 13: 1, 21: 2}
+        detail = self.loss_files[0 if dict(pairs).get(31) == 2 else 2]
         spec.setdefault(
             "placements",
             [
@@ -153,11 +222,55 @@ class ReferenceCatalogTests(unittest.TestCase):
                     inputs[id],
                     DIGEST,
                     {"alignment gap": inputs[id] - n} if inputs[id] > n else {},
+                    detail if inputs[id] > n else None,
                 )
                 for id, n in pairs
             ],
         )
         return spec
+
+    def test_only_known_nonprimary_target_sequences_prevent_staging(self):
+        # KI270803.1 is the alternate GRCh38 sequence hit by real hg19 regulatory assertions.
+        for accession, role, unit, reject in [
+            ("KI270803.1", "alt-scaffold", "ALT_REF_LOCI_1", True),
+            ("fix", "fix-patch", None, True),
+            ("novel", "novel-patch", None, True),
+            ("mitochondrion", "assembled-molecule", "non-nuclear", True),
+            ("KI270706.1", "unlocalized-scaffold", "Primary Assembly", False),
+            ("unit-only", None, "ALT_REF_LOCI_2", True),
+            ("without-metadata", None, None, False),
+        ]:
+            with self.subTest(accession=accession):
+                values = {"sequence": [accession, "unused-alt"], "length": [12, 10]}
+                if role is not None:
+                    values["assembly_role"] = [role, "alt-scaffold"]
+                if unit is not None:
+                    values["assembly_unit"] = [unit, "ALT_REF_LOCI_1"]
+                self.seq_path, self.seq_digest = self.write_parquet(
+                    "sequences", [pa.table(values)]
+                )
+                references = [self.assembly(1), self.assembly(3)]
+                files = self.make_files(
+                    [[r | {"sequence": accession} for r in self.rows]]
+                )
+                with self.database() as db:
+                    kw = self.spec(references=references, files=files)
+                    if reject:
+                        with self.assertRaisesRegex(
+                            ValueError, "Accepted interval on nonprimary sequence"
+                        ):
+                            stage_release(db, **kw)
+                        self.assertEqual(
+                            db.execute("PRAGMA user_version").fetchone()[0], 6
+                        )
+                    else:
+                        stage_release(db, **kw)
+                        self.assertEqual(
+                            db.execute(
+                                "SELECT sum(intervals) FROM annotation_files"
+                            ).fetchone()[0],
+                            3,
+                        )
 
     def test_reference_files_loaded_only_while_their_bytes_are_needed(self):
         from types import SimpleNamespace
@@ -166,7 +279,7 @@ class ReferenceCatalogTests(unittest.TestCase):
         import hub_store
         from annotations.reference_totals import store_window_totals
 
-        with database() as db:
+        with self.database() as db:
             blobs = {}
             for relative in (self.seq_path, self.files[0].path):
                 path = self.root / relative
@@ -174,17 +287,6 @@ class ReferenceCatalogTests(unittest.TestCase):
                     self.root / "data/support/local/references"
                 ).as_posix()
                 blobs[name] = path.read_bytes()
-                db.execute(
-                    """INSERT INTO detail_assets
-                       (path,release_id,sha256,bytes,access,external_url,hub_url)
-                       VALUES (?,NULL,?,?,'hf-private',NULL,?)""",
-                    (
-                        relative,
-                        path.stem,
-                        len(blobs[name]),
-                        hub_store.locator("private", REVISION, name),
-                    ),
-                )
                 path.unlink()
             calls = []
             cache = (self.root / "data/support/cache/hub").resolve()
@@ -256,7 +358,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             summarize_species,
         )
 
-        with database() as db:
+        with self.database() as db:
             stage_release(db, **self.spec())
 
             def deny_policy(action, arg1, arg2, dbname, trigger):
@@ -287,7 +389,7 @@ class ReferenceCatalogTests(unittest.TestCase):
         import project
         from annotations.reference_totals import store_window_totals
 
-        with database() as db:
+        with self.database() as db:
             db.execute("INSERT INTO detail_settings VALUES ('window_counts','{}')")
             stage_release(db, **self.spec())
             with self.assertRaisesRegex(ValueError, "no measured window totals"):
@@ -296,6 +398,18 @@ class ReferenceCatalogTests(unittest.TestCase):
             release, actual = project.reference_volumes(db)
             self.assertEqual(actual, totals)
             self.assertEqual(release["version"], "1")
+            with db:
+                db.execute(
+                    "UPDATE detail_assets SET hub_url=replace(hub_url,?,'main') WHERE path=?",
+                    (REVISION, self.seq_path),
+                )
+                with self.assertRaises(ValueError):
+                    project.reference_volumes(db)
+                db.execute(
+                    "DELETE FROM detail_assets WHERE path=?", (self.files[0].path,)
+                )
+                with self.assertRaisesRegex(ValueError, "no matching immutable"):
+                    project.reference_volumes(db)
             import json
 
             measured = json.loads(
@@ -310,8 +424,73 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no measured window totals"):
                 project.reference_volumes(db)
 
+    def test_only_catalog_vetted_omissions_can_reconcile_species(self):
+        # A coordinate-processing job cannot make all its outstanding work disappear.
+        with self.database() as db:
+            db.execute("DELETE FROM detail_settings WHERE key='reference_omissions'")
+            with self.assertRaisesRegex(ValueError, "missing reference decision"):
+                stage_release(db, **self.spec(references=[], files=[], placements=[]))
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
+
+        checked = {
+            "releases": {"r2": "v1"},
+            "source": "https://archive.example/builds/one",
+            "finding": "Only v2 is available.",
+        }
+        genuine = {
+            "ncbi_taxid": 2,
+            "reason": "No verified reference",
+            "findings": [checked],
+        }
+        for changed in (
+            genuine | {"reason": "unprocessed"},
+            genuine | {"reason": "pending file"},
+            genuine | {"findings": [checked | {"releases": {"r1": "v1"}}]},
+            genuine | {"findings": [checked | {"source": ""}]},
+            genuine | {"findings": [checked | {"releases": {"r2": "wrong-build"}}]},
+            genuine | {"findings": [checked | {"finding": ""}]},
+            genuine | {"ncbi_taxid": 4},
+        ):
+            with self.subTest(changed=changed):
+                self.receipt = self.receipt_file([changed])
+                with self.database() as db, self.assertRaises(ValueError):
+                    stage_release(db, **self.spec())
+        self.receipt = self.receipt_file([genuine])
+        with self.database() as db:
+            stage_release(db, **self.spec())
+            # A new release invalidates the old omission even on an offline site build.
+            db.execute(
+                "INSERT INTO releases(id,ncbi_taxid,provider_id,name,producer,url,assembly_id) VALUES('r2-new',2,'p','another','p','source','v1')"
+            )
+            db.execute("""INSERT INTO annotation_evidence(id,ncbi_taxid,release_id,feature_id,tier_id,decision_id,regions,context)
+                          VALUES(22,2,'r2-new','cds',2,'yes',1,'{}')""")
+            with self.assertRaisesRegex(ValueError, "does not cover source"):
+                validate_release(db)
+
+    def test_measured_loss_requires_original_fingerprint_and_matching_source_parts(
+        self,
+    ):
+        zero = self.spec()["placements"][-1]
+        for changed in (
+            zero._replace(source_sha256="c" * 64),
+            zero._replace(loss_file=None),
+            zero._replace(loss_file=self.loss_files[0]),
+            zero._replace(dropped={"unprocessed": 2}),
+        ):
+            with (
+                self.subTest(changed=changed),
+                self.database() as db,
+                self.assertRaises(ValueError),
+            ):
+                measurements = self.spec()["placements"]
+                stage_release(db, **self.spec(placements=[*measurements[:-1], changed]))
+        with self.database() as db:
+            db.execute("UPDATE annotation_evidence SET regions=5 WHERE id=31")
+            with self.assertRaisesRegex(ValueError, "smaller than"):
+                stage_release(db, **self.spec())
+
     def test_dispositions_and_source_counts(self):
-        with database() as db:
+        with self.database() as db:
             stage_release(db, **self.spec())
             self.assertEqual(
                 list(
@@ -347,11 +526,11 @@ class ReferenceCatalogTests(unittest.TestCase):
         ):
             with (
                 self.subTest(changed=changed),
-                database() as db,
+                self.database() as db,
                 self.assertRaises(ValueError),
             ):
                 stage_release(db, **self.spec(placements=[*original[:-1], changed]))
-        with database() as db:
+        with self.database() as db:
             stage_release(db, **self.spec())
             self.assertEqual(
                 db.execute("""SELECT json_extract(context,'$.reference_placement.source_parts')
@@ -366,8 +545,6 @@ class ReferenceCatalogTests(unittest.TestCase):
         f = self.files[0]
         cases = [
             self.spec(references=[self.assembly(1, "v2"), self.assembly(3)]),
-            self.spec(omissions=[]),
-            self.spec(omissions=[(2, "omitted"), (5, "omitted")]),
             self.spec(evidence_counts=[(11, 2), (12, 1)]),
             self.spec(evidence_counts=[(11, 2), (12, 1), (31, 0), (31, 0)]),
             self.spec(evidence_counts=[(11, 2), (12, 1), (13, 0), (31, 0)]),
@@ -397,7 +574,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             self.spec(release_date="2026-02-30"),
         ]
         for i, kwargs in enumerate(cases):
-            with self.subTest(i=i), database() as db:
+            with self.subTest(i=i), self.database() as db:
                 with self.assertRaises((ValueError, sqlite3.IntegrityError)):
                     stage_release(db, **kwargs)
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
@@ -419,7 +596,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             {"release_id": None},
         ]
         for change in bad_patches:
-            with self.subTest(change=change), database() as db:
+            with self.subTest(change=change), self.database() as db:
                 rows = [self.rows[0] | change, *self.rows[1:]]
                 files = self.make_files([rows], claims=[(1, "v1", 3)])
                 with self.assertRaises(ValueError):
@@ -427,12 +604,12 @@ class ReferenceCatalogTests(unittest.TestCase):
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
         # Swapped counts per feature keep the implied species total unchanged.
         with (
-            database() as db,
+            self.database() as db,
             self.assertRaisesRegex(ValueError, "Physical assertion count"),
         ):
             stage_release(db, **self.spec(evidence_counts=[(11, 1), (12, 2), (31, 0)]))
         with (
-            database() as db,
+            self.database() as db,
             self.assertRaisesRegex(ValueError, "Missing or duplicate column"),
         ):
             metadata_only = [
@@ -442,7 +619,7 @@ class ReferenceCatalogTests(unittest.TestCase):
 
     def test_tampering_and_unadvertised_row_group(self):
         f = self.files[0]
-        with database() as db:
+        with self.database() as db:
             files = self.make_files([self.rows, [self.row(3, "cds")]])
             with self.assertRaisesRegex(ValueError, "Physical row-group count"):
                 stage_release(db, **self.spec(files=files[:1]))
@@ -455,7 +632,7 @@ class ReferenceCatalogTests(unittest.TestCase):
                 path.write_bytes(original)
 
     def test_shared_shard_and_atomic_refresh(self):
-        with database() as db:
+        with self.database() as db:
             files = self.make_files([self.rows, [self.row(3, "cds")] * 2])
             stage_release(
                 db,
@@ -487,7 +664,7 @@ class ReferenceCatalogTests(unittest.TestCase):
     def test_role_and_publication_policy_independence(self):
         snapshots = []
         for role in ("ID", "OD", None):
-            with database() as db:
+            with self.database() as db:
                 if role:
                     db.execute("UPDATE holdouts SET role=?", (role,))
                 else:

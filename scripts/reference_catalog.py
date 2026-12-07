@@ -8,6 +8,7 @@ counts are computed separately after taking their union on each reference.
 import hashlib
 import json
 import re
+import sqlite3
 from collections import Counter
 from contextlib import contextmanager
 from datetime import date
@@ -35,6 +36,7 @@ class Placement(NamedTuple):
     source_parts: int
     source_sha256: str
     dropped: dict[str, int]
+    loss_file: str | None = None
 
 
 def placement_detail(result):
@@ -61,7 +63,12 @@ def placement_detail(result):
         raise ValueError(
             f"Source parts do not reconcile for evidence {result.evidence_id}"
         )
+    if bool(result.dropped) != bool(result.loss_file):
+        raise ValueError(
+            f"Measured losses need a source-part detail file for evidence {result.evidence_id}"
+        )
     return {
+        **({"loss_file": result.loss_file} if result.loss_file else {}),
         "source_sha256": result.source_sha256,
         "source_parts": result.source_parts,
         "dropped": result.dropped,
@@ -208,19 +215,255 @@ def _verified_artifact(db, root, relative, digest, kind):
             yield stream
 
 
+# Only the input catalog can authorize a species omission. A processing batch
+# must never supply an explanation for a species it has yet to process.
+OMISSION_REASONS = {"No verified reference", "Catalog only by project scope"}
+
+
+def _registered_detail(db, path, directory, suffix):
+    if not isinstance(path, str) or not re.fullmatch(
+        rf"data/support/local/references/{directory}/[0-9a-f]{{64}}\.{suffix}", path
+    ):
+        raise ValueError(f"Invalid {directory} evidence path: {path!r}")
+    from hub_store import unpack
+
+    cursor = db.cursor()
+    cursor.row_factory = sqlite3.Row
+    row = cursor.execute("SELECT * FROM detail_assets WHERE path=?", (path,)).fetchone()
+    if (
+        row is None
+        or row["sha256"] != Path(path).stem
+        or row["access"] not in ("hf-public", "hf-private")
+    ):
+        raise ValueError(f"Unregistered {directory} evidence file: {path}")
+    unpack(row)
+    return row["sha256"]
+
+
+@contextmanager
+def _detail_file(db, root, path, directory, suffix):
+    from hub_store import staged_file
+
+    checksum = _registered_detail(db, path, directory, suffix)
+    with staged_file(db, root, path) as local, local.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != checksum:
+            raise ValueError(f"SHA-256 mismatch for {path}")
+        stream.seek(0)
+        yield stream
+
+
+def _omission_paths(db):
+    row = db.execute(
+        "SELECT value FROM detail_settings WHERE key='reference_omissions'"
+    ).fetchone()
+    paths = json.loads(row[0]) if row else []
+    if (
+        not isinstance(paths, list)
+        or any(not isinstance(p, str) for p in paths)
+        or len(paths) != len(set(paths))
+    ):
+        raise ValueError("Expected distinct, registered reference omission receipts")
+    for path in paths:
+        _registered_detail(db, path, "reconciliation", "json")
+    return paths
+
+
+def _apply_omissions(db, root):
+    """A cited finding must identify every affected positive source release."""
+    for path in _omission_paths(db):
+        with _detail_file(db, root, path, "reconciliation", "json") as stream:
+            entries = json.load(stream)
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"Empty or invalid reference omission receipt: {path}")
+        for entry in entries:
+            taxid, reason, findings = (
+                entry["ncbi_taxid"],
+                entry["reason"],
+                entry["findings"],
+            )
+            if (
+                type(taxid) is not int
+                or reason not in OMISSION_REASONS
+                or not isinstance(findings, list)
+                or not findings
+            ):
+                raise ValueError(f"Invalid terminal reference finding in {path}")
+            releases = {}
+            for f in findings:
+                url = urlsplit(f["source"])
+                candidates, detail = f["releases"], f["finding"]
+                if (
+                    url.scheme != "https"
+                    or not url.hostname
+                    or not url.path.strip("/")
+                    or not isinstance(detail, str)
+                    or not detail.strip()
+                    or not isinstance(candidates, dict)
+                    or not candidates
+                    or any(
+                        not rid or not isinstance(assembly, str) or not assembly
+                        for rid, assembly in candidates.items()
+                    )
+                ):
+                    raise ValueError(
+                        f"Missing source, candidates or finding for species {taxid}"
+                    )
+                if any(
+                    rid in releases and assembly != releases[rid]
+                    for rid, assembly in candidates.items()
+                ):
+                    raise ValueError(
+                        f"Inconsistent assembly in omission receipt for species {taxid}"
+                    )
+                releases.update(candidates)
+            packed = json.dumps(
+                {"path": path, "releases": releases}, separators=(",", ":")
+            )
+            cur = db.execute(
+                """UPDATE species SET reference_omission_reason=?,
+                   context=json_set(coalesce(context,'{}'),'$.reference_omission',json(?))
+                   WHERE ncbi_taxid=? AND primary_assembly_id IS NULL AND reference_omission_reason IS NULL""",
+                (reason, packed, taxid),
+            )
+            if cur.rowcount != 1:
+                raise ValueError(f"Unknown species or conflicting omission for {taxid}")
+
+
+def _validate_omissions(db):
+    paths = set(_omission_paths(db))
+    checked = {}
+    for taxid, reason, path, releases in db.execute(
+        """SELECT ncbi_taxid,reference_omission_reason,
+           json_extract(context,'$.reference_omission.path'),
+           json_extract(context,'$.reference_omission.releases')
+           FROM species WHERE reference_omission_reason IS NOT NULL
+           OR json_type(context,'$.reference_omission') IS NOT NULL"""
+    ):
+        if reason not in OMISSION_REASONS or path not in paths or not releases:
+            raise ValueError(f"Missing vetted omission for species {taxid}")
+        checked[taxid] = json.loads(releases)
+        if not isinstance(checked[taxid], dict) or not checked[taxid]:
+            raise ValueError(f"Missing source assemblies for species {taxid}")
+    for t, rid, assembly in db.execute(
+        """SELECT DISTINCT e.ncbi_taxid,e.release_id,r.assembly_id FROM annotation_evidence e
+           JOIN releases r ON r.id=e.release_id JOIN species s ON s.ncbi_taxid=e.ncbi_taxid
+           WHERE s.reference_omission_reason IS NOT NULL AND e.tier_id BETWEEN 1 AND 3
+           AND e.regions>0 AND r.assembly_id IS NOT NULL"""
+    ):
+        if checked[t].pop(rid, None) != assembly:
+            raise ValueError(
+                f"Reference omission does not cover source {rid} for species {t}"
+            )
+    if any(checked.values()):
+        raise ValueError(
+            "Reference omission includes a release outside its species' eligible sources"
+        )
+
+
+def _source_fingerprints(db):
+    """Use only original releases or retained source ledgers as the input identity."""
+    known = {}
+    for rid, digest in db.execute("""
+        SELECT id,sha256 FROM releases WHERE sha256 IS NOT NULL
+        UNION ALL SELECT release_id,sha256 FROM detail_assets WHERE release_id IS NOT NULL
+          AND (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%')
+    """):
+        known.setdefault(rid, set()).add(digest)
+    return known
+
+
+def _verify_loss_files(db, root):
+    """Require per-source-part evidence for measured losses, including measured zeros."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    source_keys = ["ncbi_taxid", "assembly_id", "release_id", "feature_id", "tier_id"]
+    for path, rows in groupby(
+        db.execute("""
+        SELECT json_extract(e.context,'$.reference_placement.loss_file') AS file,
+               e.ncbi_taxid,r.assembly_id,e.release_id,e.feature_id,e.tier_id,
+               json_extract(e.context,'$.reference_placement.dropped')
+        FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
+        WHERE json_type(e.context,'$.reference_placement.loss_file')='text'
+        ORDER BY file
+    """),
+        key=lambda row: row[0],
+    ):
+        expected = Counter(
+            {
+                (*row[1:6], reason): count
+                for row in rows
+                for reason, count in json.loads(row[6]).items()
+            }
+        )
+        physical = Counter()
+        with _detail_file(db, root, path, "placement-detail", "parquet") as stream:
+            columns = [
+                *source_keys,
+                "reason",
+                "sequence",
+                "start",
+                "end",
+                "strand",
+                "record_id",
+            ]
+            parquet = pq.ParquetFile(stream)
+            if set(columns) - set(parquet.schema_arrow.names):
+                raise ValueError(
+                    f"Loss detail lacks original coordinates, identity or reason: {path}"
+                )
+            for batch in parquet.iter_batches(columns=columns, batch_size=65536):
+                if any(col.null_count for col in batch.columns):
+                    raise ValueError(f"Incomplete original part in loss detail: {path}")
+                start, end, strand = (
+                    batch.column(key) for key in ("start", "end", "strand")
+                )
+                if (
+                    not pa.types.is_integer(start.type)
+                    or not pa.types.is_integer(end.type)
+                    or pc.any(pc.less(start, 0)).as_py()
+                    or pc.any(pc.less_equal(end, start)).as_py()
+                    or not pc.all(
+                        pc.is_in(
+                            pc.cast(strand, pa.string()),
+                            value_set=pa.array(["+", "-", "unknown"]),
+                        )
+                    ).as_py()
+                ):
+                    raise ValueError(
+                        f"Invalid original coordinates or strand in loss detail: {path}"
+                    )
+                keys = [*source_keys, "reason"]
+                counts = (
+                    pa.Table.from_batches([batch])
+                    .group_by(keys, use_threads=False)
+                    .aggregate([("record_id", "count")])
+                )
+                for row in counts.to_pylist():
+                    physical[tuple(row[k] for k in keys)] += row["record_id_count"]
+        if physical != expected:
+            raise ValueError(
+                f"Physical placement losses disagree with source reconciliation: {path}"
+            )
+
+
 def verify_release_files(db, project_root):
     """Read the bytes only when staging. A public catalog build requires no shards."""
     import pyarrow as pa
     import pyarrow.parquet as pq
+    from annotations.reference_windows import nonprimary_sequences
 
     root = Path(project_root).resolve(strict=True)
-    for (
-        path,
-        digest,
-    ) in db.execute("""SELECT DISTINCT sequence_manifest_path,sequence_manifest_sha256
-                                   FROM assemblies WHERE sequence_manifest_path IS NOT NULL"""):
-        with _verified_artifact(db, root, path, digest, "sequences"):
-            pass
+    excluded_by_reference = {}
+    dictionaries = db.execute("""SELECT sequence_manifest_path,sequence_manifest_sha256,ncbi_taxid,id
+                       FROM assemblies WHERE sequence_manifest_path IS NOT NULL ORDER BY 1,2""")
+    for (path, digest), rows in groupby(dictionaries, key=lambda r: (r[0], r[1])):
+        with _verified_artifact(db, root, path, digest, "sequences") as stream:
+            excluded = nonprimary_sequences(pq.ParquetFile(stream))
+        if excluded:
+            for _, _, taxid, assembly in rows:
+                excluded_by_reference[taxid, assembly] = excluded
     decisions = dict(db.execute("SELECT id,tier_id FROM annotation_decisions"))
 
     @lru_cache(maxsize=8192)
@@ -282,9 +525,21 @@ def verify_release_files(db, project_root):
                     raise ValueError(
                         f"Physical row count disagrees with {path} group {group}"
                     )
+                forbidden = excluded_by_reference.get((taxid, assembly))
                 for batch in parquet.iter_batches(
-                    row_groups=[group], columns=keys, batch_size=65536
+                    row_groups=[group],
+                    columns=[*keys, "sequence"] if forbidden else keys,
+                    batch_size=65536,
                 ):
+                    if forbidden:
+                        used = forbidden.intersection(
+                            batch.column("sequence").unique().to_pylist()
+                        )
+                        if used:
+                            raise ValueError(
+                                f"Accepted interval on nonprimary sequence {min(used)} of {assembly}"
+                            )
+
                     if any(column.null_count for column in batch.columns):
                         raise ValueError(
                             f"Missing provenance or assembly key in {path} group {group}"
@@ -322,6 +577,8 @@ def verify_release_files(db, project_root):
         raise ValueError(
             "The files contain evidence outside the accepted catalog evidence"
         )
+
+    _verify_loss_files(db, root)
 
 
 def validate_release(db):
@@ -371,8 +628,10 @@ def validate_release(db):
         row = db.execute(query + " LIMIT 1").fetchone()
         if row is not None:
             raise ValueError(f"{reason}: {row[0]}")
-    for evidence_id, count, raw in db.execute("""
-        SELECT id,reference_intervals,json_extract(context,'$.reference_placement')
+    _validate_omissions(db)
+    source_digests = _source_fingerprints(db)
+    for evidence_id, release, count, regions, raw in db.execute("""
+        SELECT id,release_id,reference_intervals,regions,json_extract(context,'$.reference_placement')
         FROM annotation_evidence WHERE reference_intervals IS NOT NULL"""):
         if raw is None:
             raise ValueError(
@@ -381,6 +640,17 @@ def validate_release(db):
         detail = json.loads(raw)
         if not isinstance(detail, dict):
             raise TypeError(f"Invalid source reconciliation for evidence {evidence_id}")
+        if detail.get("source_sha256") not in source_digests.get(release, ()):
+            raise ValueError(
+                f"Source fingerprint differs from the catalog for evidence {evidence_id}"
+            )
+        original_parts = detail.get("source_parts")
+        if type(original_parts) is not int or original_parts < regions:
+            raise ValueError(
+                f"Source census is smaller than the catalog's distinct regions for evidence {evidence_id}"
+            )
+        if detail.get("loss_file") is not None:
+            _registered_detail(db, detail["loss_file"], "placement-detail", "parquet")
         placement_detail(
             Placement(
                 evidence_id,
@@ -388,6 +658,7 @@ def validate_release(db):
                 detail.get("source_parts"),
                 detail.get("source_sha256"),
                 detail.get("dropped"),
+                detail.get("loss_file"),
             )
         )
     for row in db.execute("""SELECT a.fasta_url,a.fasta_sha256,a.sequence_manifest_path,
@@ -410,14 +681,14 @@ def stage_release(
     version,
     release_date,
     references,
-    omissions,
     files,
     placements,
 ):
     """Atomically replace the reference release on a staging catalog.
 
     references and files contain PrimaryAssembly and AnnotationFile tuples.
-    omissions contains (taxid, reason). Each Placement reconciles all eligible
+    Approved omissions come from the input catalog (see _apply_omissions).
+    Each Placement reconciles all eligible
     source parts to accepted assertions and reason-specific losses. A measured
     zero requires a positive source census and a reason for every missing part.
     Catalog-only evidence is absent from that iterable. Existing source evidence is never replaced.
@@ -434,7 +705,9 @@ def stage_release(
                 raise ValueError(f"Reference release {version} has already been staged")
             db.execute("DELETE FROM annotation_files")
             db.execute(
-                "UPDATE species SET primary_assembly_id=NULL,reference_omission_reason=NULL"
+                """UPDATE species SET primary_assembly_id=NULL,reference_omission_reason=NULL,
+                   context=json_remove(context,'$.reference_omission')
+                   WHERE primary_assembly_id IS NOT NULL OR reference_omission_reason IS NOT NULL"""
             )
             db.execute("""UPDATE assemblies SET fasta_url=NULL,fasta_sha256=NULL,
                        sequence_manifest_path=NULL,sequence_manifest_sha256=NULL WHERE fasta_url IS NOT NULL""")
@@ -465,17 +738,7 @@ def stage_release(
                 raise ValueError(
                     f"Reference {assembly} is not registered to species {t}"
                 )
-        for t, reason in omissions:
-            if not isinstance(reason, str) or not reason.strip():
-                raise ValueError(f"Missing reference omission reason for {t}")
-            cursor = db.execute(
-                """UPDATE species SET reference_omission_reason=?
-                                WHERE ncbi_taxid=? AND reference_omission_reason IS NULL
-                                AND primary_assembly_id IS NULL""",
-                (reason, t),
-            )
-            if cursor.rowcount != 1:
-                raise ValueError(f"Unknown species or conflicting omission for {t}")
+        _apply_omissions(db, Path(project_root).resolve(strict=True))
         db.executemany("INSERT INTO annotation_files VALUES (?,?,?,?,?,?)", files)
         for result in placements:
             detail = placement_detail(result)
