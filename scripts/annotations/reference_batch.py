@@ -305,12 +305,26 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
         catalog_assembly = release.get(
             "source_assembly_alias", release["source_assembly_id"]
         )
-        if source is None or tuple(source) != (
+        if source is None or tuple(source[:3]) != (
             taxid,
             catalog_assembly,
             release["source_url"],
-            release["source_sha256"],
         ):
+            raise ValueError(f"Source identity differs for {rid}")
+        digest = release["source_sha256"]
+        if source[3] is None:
+            # Multi-file sources can have a pinned record ledger instead of a single upstream digest.
+            known = db.execute(
+                """SELECT 1 FROM detail_assets WHERE release_id=? AND sha256=?
+                   AND (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%')
+                   LIMIT 1""",
+                (rid, digest),
+            ).fetchone()
+            if known is None:
+                raise ValueError(
+                    f"Source identity differs for {rid}: unregistered record ledger"
+                )
+        elif source[3] != digest:
             raise ValueError(f"Source identity differs for {rid}")
         if catalog_assembly != release["source_assembly_id"]:
             crosswalk = release["provider_assembly_table"]["row"]

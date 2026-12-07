@@ -112,6 +112,7 @@ class ReconciledInputs(unittest.TestCase):
         self.addCleanup(self.db.close)
         self.db.executescript("""
             CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256);
+            CREATE TABLE detail_assets(release_id,sha256,path);
             CREATE TABLE annotation_evidence(id,release_id,feature_id,tier_id,regions);
             INSERT INTO annotation_evidence VALUES (41,'original','cds',2,8);
         """)
@@ -187,6 +188,35 @@ class ReconciledInputs(unittest.TestCase):
             "GCF_3.1"
         )
         with self.assertRaisesRegex(ValueError, "crosswalk"):
+            self.load()
+
+    def test_multifile_source_requires_its_own_registered_record_ledger(self):
+        self.db.execute("update releases set sha256=NULL")
+        digest = self.release["source_sha256"]
+        self.db.executemany(
+            "insert into detail_assets values(?,?,?)",
+            [
+                ("elsewhere", digest, "data/support/local/evidence/another.parquet"),
+                (
+                    "original",
+                    digest,
+                    "data/support/local/references/annotations/output.parquet",
+                ),
+            ],
+        )
+        with self.assertRaisesRegex(ValueError, "unregistered record ledger"):
+            self.load()
+        self.db.execute(
+            "insert into detail_assets values(?,?,?)",
+            (
+                "original",
+                digest,
+                "data/support/local/evidence/provider/original.parquet",
+            ),
+        )
+        self.assertEqual(self.load().placements[0].source_sha256, digest)
+        self.db.execute("update releases set sha256=?", ("f" * 64,))
+        with self.assertRaisesRegex(ValueError, "Source identity"):
             self.load()
 
     def test_counts_do_not_substitute_for_source_identity(self):
