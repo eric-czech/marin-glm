@@ -1,0 +1,411 @@
+"""Independent fixture checks for the public reference-catalog contract."""
+
+import hashlib
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from reference_catalog import (
+    AnnotationFile,
+    PrimaryAssembly,
+    Placement,
+    artifact_path,
+    migrate,
+    stage_release,
+    validate_release,
+)
+
+DIGEST = "a" * 64
+REVISION = "b" * 40
+
+
+def database():
+    con = sqlite3.connect(":memory:")
+    con.executescript((ROOT / "data/schema.sql").read_text())
+    con.executescript("""
+        INSERT INTO branches VALUES ('b',NULL,'Branch',0);
+        INSERT INTO clades VALUES ('c','b','Clade','',0);
+        INSERT INTO species(ncbi_taxid,scientific_name,clade_id)
+        VALUES (1,'One','c'),(2,'Two','c'),(3,'Three','c'),(4,'Published only','c'),(5,'Registry only','c');
+        INSERT INTO assemblies VALUES (1,'v1','Build'),(2,'v1','Build'),(3,'v1','Build'),(2,'v2','Other build');
+        INSERT INTO providers VALUES ('p','Provider','',NULL);
+        INSERT INTO releases(id,provider_id,ncbi_taxid,assembly_id,name,producer,url)
+        VALUES ('r1','p',1,'v1','First','p','source'),('r2','p',2,'v1','Second','p','source'),
+               ('r3','p',3,'v1','Third','p','source');
+        INSERT INTO functional_classes VALUES ('cds','CDS','transcript',1,''),
+                                              ('intron','Intron','transcript',2,'');
+        INSERT INTO evidence_tiers VALUES (2,'T2','','[]'),(4,'T4','','[]');
+        INSERT INTO annotation_decisions VALUES ('yes',1,2,'{}','',''),('no',1,4,'{}','',''),('alternate',1,2,'{}','',''),('unrelated',1,2,'{}','','');
+        INSERT INTO annotation_evidence(id,ncbi_taxid,feature_id,release_id,tier_id,decision_id,regions,context)
+        VALUES (11,1,'cds','r1',2,'yes',4,'{"why":{"yes":1,"alternate":1}}'),(12,1,'intron','r1',2,'yes',1,'{}'),
+               (21,2,'cds','r2',2,'yes',2,'{}'),(31,3,'cds','r3',2,'yes',1,'{}'),
+               (13,1,'cds','r1',4,'no',0,'{}');
+        INSERT INTO detail_documents(id,title,kind,url,retrieved) VALUES ('d','Source','paper','url','2026-12-01');
+        INSERT INTO detail_citations VALUES ('c','d','loc','url','paper','source','2026-12-01');
+        INSERT INTO tasks VALUES ('[]','[]','[]','[]','[]','{}',0,'t','t','d','target','','type','basis','public','c',NULL,'','');
+        INSERT INTO task_targets VALUES (4,'[]','target','t',NULL,'paper','c','{}','','','','{}');
+        INSERT INTO holdout_policies VALUES ('p','Policy');
+        INSERT INTO holdouts VALUES (1,1,'p','ID',5,1);
+    """)
+    con.commit()
+    return con
+
+
+class ReferenceCatalogTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        table = pa.table(
+            {
+                "sequence": ["chrA"],
+                "length": [12],
+                "upper_case_sequence_sha256": [DIGEST],
+                "assembly_role": ["Primary"],
+            }
+        )
+        self.seq_path, self.seq_digest = self.write_parquet("sequences", [table])
+        self.primary = [self.assembly(1), self.assembly(3)]
+        self.rows = [
+            self.row(1, "cds"),
+            self.row(1, "cds", rule="alternate"),
+            self.row(1, "intron"),
+        ]
+        self.files = self.make_files([self.rows])
+
+    def write_parquet(self, kind, groups):
+        buf = pa.BufferOutputStream()
+        with pq.ParquetWriter(buf, groups[0].schema) as writer:
+            for g in groups:
+                writer.write_table(g)
+        data = buf.getvalue().to_pybytes()
+        digest = hashlib.sha256(data).hexdigest()
+        relative = artifact_path(kind, digest)
+        dest = self.root / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        return relative, digest
+
+    def assembly(self, t, a="v1"):
+        return PrimaryAssembly(
+            t,
+            a,
+            f"https://example.org/releases/one/{t}/{a}.fa.gz",
+            DIGEST,
+            self.seq_path,
+            self.seq_digest,
+        )
+
+    def row(self, t, feature, rule="yes"):
+        return {
+            "ncbi_taxid": t,
+            "assembly_id": "v1",
+            "release_id": f"r{t}",
+            "feature_id": feature,
+            "tier_id": 2,
+            "decision_id": rule,
+            "sequence": "chrA",
+            "start": 1,
+            "end": 5,
+            "strand": "+",
+            "record_id": "fixture",
+            "parent_id": "fixture-parent",
+        }
+
+    def make_files(self, groups, claims=None):
+        tables = [pa.Table.from_pylist(group) for group in groups]
+        path, digest = self.write_parquet("annotations", tables)
+        if claims is None:
+            claims = [(g[0]["ncbi_taxid"], g[0]["assembly_id"], len(g)) for g in groups]
+        return [
+            AnnotationFile(path, index, t, a, digest, n)
+            for index, (t, a, n) in enumerate(claims)
+        ]
+
+    def spec(self, **overrides):
+        values = {
+            "project_root": self.root,
+            "version": "1",
+            "release_date": "2026-12-07",
+            "references": self.primary,
+            "files": self.files,
+            "omissions": [(2, "No verified reference")],
+            "evidence_counts": [(11, 2), (12, 1), (31, 0)],
+        }
+        spec = values | overrides
+        pairs = spec.pop("evidence_counts")
+        # These input counts represent original source parts before placement.
+        # The same locus may occur under multiple source records.
+        inputs = {11: 4, 12: 2, 31: 2, 13: 1, 21: 2}
+        spec.setdefault(
+            "placements",
+            [
+                Placement(
+                    id,
+                    n,
+                    inputs[id],
+                    DIGEST,
+                    {"alignment gap": inputs[id] - n} if inputs[id] > n else {},
+                )
+                for id, n in pairs
+            ],
+        )
+        return spec
+
+    def test_window_summary_joins_roles_after_measurement(self):
+        from annotations.reference_totals import (
+            reference_counts,
+            summarize_species,
+            store_window_totals,
+        )
+
+        with database() as db:
+            stage_release(db, **self.spec())
+
+            def deny_policy(action, arg1, arg2, dbname, trigger):
+                blocked = action == sqlite3.SQLITE_READ and arg1 in (
+                    "holdouts",
+                    "evaluation_selections",
+                    "detail_data_licenses",
+                )
+                return sqlite3.SQLITE_DENY if blocked else sqlite3.SQLITE_OK
+
+            db.set_authorizer(deny_policy)
+            counts = list(reference_counts(db, self.root))
+            db.set_authorizer(None)
+            first = store_window_totals(db, self.root)
+            self.assertEqual(first["ID"]["2"]["counts"]["8192"], [1, 12])
+            self.assertEqual(first["unmapped"]["3"]["total_species"], 3)
+            self.assertEqual(first["unmapped"]["3"]["species"], 0)
+            db.execute("UPDATE holdouts SET role='OD'")
+            self.assertEqual(counts, list(reference_counts(db, self.root)))
+            changed = summarize_species(db, counts)
+            self.assertEqual(changed["OD"]["2"]["counts"], first["ID"]["2"]["counts"])
+            with self.assertRaisesRegex(ValueError, "Missing window counts"):
+                summarize_species(db, counts[:1])
+            with self.assertRaisesRegex(ValueError, "repeated reference species"):
+                summarize_species(db, counts + counts)
+
+    def test_dispositions_and_source_counts(self):
+        with database() as db:
+            stage_release(db, **self.spec())
+            self.assertEqual(
+                list(
+                    db.execute(
+                        "SELECT id,regions,reference_intervals FROM annotation_evidence ORDER BY id"
+                    )
+                ),
+                [(11, 4, 2), (12, 1, 1), (13, 0, None), (21, 2, None), (31, 1, 0)],
+            )
+            self.assertEqual(
+                list(db.execute("SELECT ncbi_taxid FROM primary_species ORDER BY 1")),
+                [(1,), (2,), (3,), (4,)],
+            )
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM annotation_files").fetchone(), (1,)
+            )
+            # Site builds can validate catalog metadata with no private data on disk.
+            (self.root / self.files[0].path).unlink()
+            (self.root / self.seq_path).unlink()
+            validate_release(db)
+            migrate(db)
+            with self.assertRaisesRegex(ValueError, "already been staged"):
+                stage_release(db, **self.spec())
+
+    def test_zero_requires_every_original_part_to_be_accounted_for(self):
+        original = self.spec()["placements"]
+        zero = original[-1]
+        for changed in (
+            zero._replace(source_parts=0, dropped={}),
+            zero._replace(dropped={}),
+            zero._replace(dropped={"": 2}),
+            zero._replace(source_sha256="missing"),
+        ):
+            with (
+                self.subTest(changed=changed),
+                database() as db,
+                self.assertRaises(ValueError),
+            ):
+                stage_release(db, **self.spec(placements=[*original[:-1], changed]))
+        with database() as db:
+            stage_release(db, **self.spec())
+            self.assertEqual(
+                db.execute("""SELECT json_extract(context,'$.reference_placement.source_parts')
+                                         FROM annotation_evidence WHERE id=31""").fetchone(),
+                (2,),
+            )
+            db.execute("UPDATE annotation_evidence SET context='{}' WHERE id=31")
+            with self.assertRaisesRegex(ValueError, "Missing source reconciliation"):
+                validate_release(db)
+
+    def test_manifest_and_evidence_completeness(self):
+        f = self.files[0]
+        cases = [
+            self.spec(references=[self.assembly(1, "v2"), self.assembly(3)]),
+            self.spec(omissions=[]),
+            self.spec(omissions=[(2, "omitted"), (5, "omitted")]),
+            self.spec(evidence_counts=[(11, 2), (12, 1)]),
+            self.spec(evidence_counts=[(11, 2), (12, 1), (31, 0), (31, 0)]),
+            self.spec(evidence_counts=[(11, 2), (12, 1), (13, 0), (31, 0)]),
+            self.spec(evidence_counts=[(11, 2), (12, 1), (21, 0), (31, 0)]),
+            self.spec(files=[f._replace(row_group=1)]),
+            self.spec(files=[f._replace(intervals=4)]),
+            self.spec(files=[f._replace(assembly_id="v2")]),
+            self.spec(files=[f._replace(ncbi_taxid=2)]),
+            self.spec(
+                references=[
+                    self.assembly(1)._replace(fasta_sha256="0"),
+                    self.assembly(3),
+                ]
+            ),
+            self.spec(
+                references=[
+                    self.assembly(1)._replace(
+                        fasta_url=f"https://huggingface.co/datasets/o/d/resolve/main/f/resolve/{REVISION}/x.fa"
+                    ),
+                    self.assembly(3),
+                ]
+            ),
+            self.spec(files=[f._replace(path="../escape")]),
+            self.spec(
+                files=[f._replace(path=f"https://example.org/{f.sha256}.parquet")]
+            ),
+            self.spec(release_date="2026-02-30"),
+        ]
+        for i, kwargs in enumerate(cases):
+            with self.subTest(i=i), database() as db:
+                with self.assertRaises((ValueError, sqlite3.IntegrityError)):
+                    stage_release(db, **kwargs)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
+                self.assertIsNone(
+                    db.execute(
+                        "SELECT 1 FROM sqlite_master WHERE name='annotation_files'"
+                    ).fetchone()
+                )
+
+    def test_correct_species_total_can_conceal_wrong_provenance(self):
+        bad_patches = [
+            {"release_id": "r2"},
+            {"ncbi_taxid": 3},
+            {"feature_id": "intron"},
+            {"tier_id": 3},
+            {"assembly_id": "v2"},
+            {"decision_id": "no"},
+            {"decision_id": "unrelated"},
+            {"release_id": None},
+        ]
+        for change in bad_patches:
+            with self.subTest(change=change), database() as db:
+                rows = [self.rows[0] | change, *self.rows[1:]]
+                files = self.make_files([rows], claims=[(1, "v1", 3)])
+                with self.assertRaises(ValueError):
+                    stage_release(db, **self.spec(files=files))
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
+        # Swapped counts per feature keep the implied species total unchanged.
+        with (
+            database() as db,
+            self.assertRaisesRegex(ValueError, "Physical assertion count"),
+        ):
+            stage_release(db, **self.spec(evidence_counts=[(11, 1), (12, 2), (31, 0)]))
+        with (
+            database() as db,
+            self.assertRaisesRegex(ValueError, "Missing or duplicate column"),
+        ):
+            metadata_only = [
+                {k: v for k, v in row.items() if k != "start"} for row in self.rows
+            ]
+            stage_release(db, **self.spec(files=self.make_files([metadata_only])))
+
+    def test_tampering_and_unadvertised_row_group(self):
+        f = self.files[0]
+        with database() as db:
+            files = self.make_files([self.rows, [self.row(3, "cds")]])
+            with self.assertRaisesRegex(ValueError, "Physical row-group count"):
+                stage_release(db, **self.spec(files=files[:1]))
+            for relative in (f.path, self.seq_path):
+                path = self.root / relative
+                original = path.read_bytes()
+                path.write_bytes(original + b"altered")
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    stage_release(db, **self.spec())
+                path.write_bytes(original)
+
+    def test_shared_shard_and_atomic_refresh(self):
+        with database() as db:
+            files = self.make_files([self.rows, [self.row(3, "cds")] * 2])
+            stage_release(
+                db,
+                **self.spec(files=files, evidence_counts=[(11, 2), (12, 1), (31, 2)]),
+            )
+            with self.assertRaisesRegex(ValueError, "checksum or row-group"):
+                stage_release(
+                    db,
+                    **self.spec(
+                        version="2",
+                        files=[files[0], files[1]._replace(sha256="b" * 64)],
+                        evidence_counts=[(11, 2), (12, 1), (31, 2)],
+                    ),
+                )
+            self.assertEqual(
+                db.execute(
+                    "SELECT count(*),sum(intervals) FROM annotation_files"
+                ).fetchone(),
+                (2, 5),
+            )
+            stage_release(db, **self.spec(version="2"))
+            self.assertEqual(
+                db.execute(
+                    "SELECT count(*),sum(intervals) FROM annotation_files"
+                ).fetchone(),
+                (1, 3),
+            )
+
+    def test_role_and_publication_policy_independence(self):
+        snapshots = []
+        for role in ("ID", "OD", None):
+            with database() as db:
+                if role:
+                    db.execute("UPDATE holdouts SET role=?", (role,))
+                else:
+                    db.execute("DELETE FROM holdouts")
+                if role:
+                    db.execute(
+                        """INSERT INTO detail_data_licenses(release_id,scope,terms,policy_url)
+                               VALUES ('r1','publication',?,'https://example.org/policy')""",
+                        ("summary only" if role == "OD" else "public",),
+                    )
+                db.set_authorizer(
+                    lambda op, tbl, col, name, origin: (
+                        sqlite3.SQLITE_DENY
+                        if op == sqlite3.SQLITE_READ
+                        and (
+                            tbl in {"holdouts", "evaluation_selections"}
+                            or ("licen" in (tbl or "").lower())
+                        )
+                        else sqlite3.SQLITE_OK
+                    )
+                )
+                stage_release(db, **self.spec())
+                snapshots.append(
+                    tuple(
+                        tuple(db.execute(q))
+                        for q in (
+                            "SELECT ncbi_taxid,primary_assembly_id,reference_omission_reason FROM species ORDER BY 1",
+                            "SELECT * FROM annotation_files ORDER BY path,row_group",
+                            "SELECT id,reference_intervals FROM annotation_evidence ORDER BY id",
+                        )
+                    )
+                )
+        self.assertEqual(snapshots[0], snapshots[1])
+        self.assertEqual(snapshots[0], snapshots[2])
+
+
+if __name__ == "__main__":
+    unittest.main()
