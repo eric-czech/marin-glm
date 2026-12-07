@@ -56,7 +56,12 @@ def validate(db):
         or db.execute("PRAGMA foreign_key_check").fetchone()
     ):
         raise ValueError("Invalid project database")
-    if db.execute("PRAGMA user_version").fetchone()[0] != 6:
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version == 7:
+        from reference_catalog import validate_release
+        validate_release(db)
+        reference_volumes(db)
+    elif version != 6:
         raise ValueError("Unexpected project schema")
     tree = taxonomy(db)
     members = dict(db.execute("select ncbi_taxid,clade_id from primary_species"))
@@ -419,8 +424,29 @@ def planning(db, coverage):
     return dict(featureMap=rules, tasks=list(tasks.values()), runFeatures=run)
 
 
+def reference_volumes(db):
+    """Reference matrices and window totals must all describe the same release."""
+    release = config(db, "reference_release")
+    envelope = db.execute("SELECT value FROM detail_settings WHERE key='window_counts'").fetchone()
+    if envelope is None:
+        raise ValueError("The reference release has no measured window totals")
+    envelope = json.loads(envelope[0])
+    if envelope.get("referenceRelease") != release or set(envelope.get("groups", {})) != {
+        "ID", "OD", "outside", "unmapped"
+    }:
+        raise ValueError("The measured window totals do not identify the current reference release")
+    incomplete = db.execute("""SELECT ncbi_taxid FROM species WHERE primary_assembly_id IS NOT NULL
+                                AND json_type(context,'$.reference_features') IS NOT 'object' LIMIT 1""").fetchone()
+    if incomplete:
+        raise ValueError(f"Missing measured feature counts for reference species {incomplete[0]}")
+    return release, envelope["groups"]
+
+
 def atlas(db):
     a = config(db, "atlas")
+    exact = db.execute("PRAGMA user_version").fetchone()[0] == 7
+    if exact:
+        a["referenceRelease"], a["volumes"] = reference_volumes(db)
     by = {}
     for r in db.execute("""SELECT s.*,p.has_annotations,p.has_evaluations FROM species s
                            JOIN primary_species p USING(ncbi_taxid) ORDER BY ncbi_taxid"""):
@@ -428,6 +454,11 @@ def atlas(db):
         s.update(ncbi_taxid=r["ncbi_taxid"], clade_id=r["clade_id"], features={},
                  placed=bool(r["timetree_match"]), annotated=bool(r["has_annotations"]),
                  ref=bool(r["has_evaluations"]))
+        if exact:
+            s["referenceFeatures"] = s.pop("reference_features", {})
+            s["referenceAssembly"] = r["primary_assembly_id"]
+            if r["reference_omission_reason"]:
+                s["referenceOmissionReason"] = r["reference_omission_reason"]
         by[r["ncbi_taxid"]] = s
     for r in db.execute("SELECT * FROM holdouts ORDER BY ncbi_taxid"):
         t, owner = r["ncbi_taxid"], r["focal_ncbi_taxid"]
@@ -467,6 +498,12 @@ def atlas(db):
         if r["ncbi_taxid"] not in by:
             continue
         item = json.loads(r["context"])
+        if exact:
+            item["accepted"] = r["reference_intervals"]
+            # Counts by loss reason are enough for the website. Original hashes stay in SQLite.
+            receipt = item.pop("reference_placement", None)
+            if receipt and receipt["dropped"]:
+                item["dropped"] = receipt["dropped"]
         if r["regions"] is not None:
             item["unit"] = "regions"
         item.update(m=r["name"], u=r["url"])
@@ -536,9 +573,12 @@ def compact_atlas(a):
         seen_rules = set()
         for f, items in detail["features"].items():
             compact_items = []
+            accepted = {(e["provider"],e["cat"]) for e in items if (e.get("accepted") or 0)>0}
             for e in items:
                 p, rid = e["provider"], e["release"]
                 key = (p, e["cat"])
+                if "referenceRelease" in a:
+                    key = (*key, key in accepted)
                 code = symbols.setdefault(key, len(symbols))
                 if code not in compact_items:
                     compact_items.append(code)
@@ -581,7 +621,8 @@ def compact_atlas(a):
             if a["rules"][rule][2] != tier["id"]:
                 raise ValueError(f"Wrong evidence tier for {p} / {rule}")
         tier["examples"].sort(key=lambda case: -case["count"])
-    a["symbols"] = [dict(provider=p, cat=c) for p, c in symbols]
+    a["symbols"] = [dict(provider=key[0], cat=key[1], **({"accepted":key[2]} if len(key)==3 else {}))
+                    for key in symbols]
     a["shards"] = []
     for i, shard in enumerate(shards):
         raw = compact(shard).encode()

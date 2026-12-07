@@ -193,6 +193,33 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "repeated reference species"):
                 summarize_species(db, counts + counts)
 
+    def test_new_release_can_only_use_its_own_site_counts(self):
+        import project
+        from annotations.reference_totals import store_window_totals
+
+        with database() as db:
+            db.execute("INSERT INTO detail_settings VALUES ('window_counts','{}')")
+            stage_release(db, **self.spec())
+            with self.assertRaisesRegex(ValueError, "no measured window totals"):
+                project.reference_volumes(db)
+            totals = store_window_totals(db, self.root)
+            release, actual = project.reference_volumes(db)
+            self.assertEqual(actual, totals)
+            self.assertEqual(release["version"], "1")
+            import json
+
+            measured = json.loads(
+                db.execute("SELECT context FROM species WHERE ncbi_taxid=1").fetchone()[
+                    0
+                ]
+            )
+            self.assertEqual(
+                measured["reference_features"]["cds"], [[0, 0], [1, 0], [1, 0]]
+            )
+            stage_release(db, **self.spec(version="2"))
+            with self.assertRaisesRegex(ValueError, "no measured window totals"):
+                project.reference_volumes(db)
+
     def test_dispositions_and_source_counts(self):
         with database() as db:
             stage_release(db, **self.spec())

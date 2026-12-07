@@ -1,4 +1,5 @@
 """Match every visible tree mark to the annotation matrix, also in the public build."""
+import os
 from pathlib import Path
 from collections import Counter
 from urllib.parse import urlparse
@@ -22,7 +23,7 @@ def serve(route):
 
 
 with sync_playwright() as driver:
-    browser = driver.chromium.launch()
+    browser = driver.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHROMIUM_CHANNEL'))
     page = browser.new_page(viewport={"width":1240,"height":820})
     page.route("https://example.org/**", serve)
     errors=[]
@@ -48,7 +49,10 @@ with sync_playwright() as driver:
     missing = [v for v in taxa.values() if not v["placed"]]
     outside = [v for v in taxa.values() if v["placed"] and not v.get("owner")]
     assert all(not v.get("owner") for v in missing)
-    supported = sum(any(a["symbols"][i]["cat"] in ("T1", "T2") for items in v["features"].values()
+    if a.get("referenceRelease"):
+        supported = sum(any(bands[1][0] for bands in v.get("referenceFeatures", {}).values()) for v in missing)
+    else:
+        supported = sum(any(a["symbols"][i]["cat"] in ("T1", "T2") for items in v["features"].values()
                         for i in items) for v in missing)
     overview = page.locator(".tx-overview")
     expect(overview).to_contain_text(f"{len(outside):,} outside all radii")
@@ -106,7 +110,10 @@ with sync_playwright() as driver:
         page.select_option(".at-view","clades")
         rows=page.locator("[data-at-row]").evaluate_all("""rows=>Object.fromEntries(rows.map(
             r=>[r.dataset.atRow.slice(6),Array.from(r.querySelectorAll("[data-feature]"),e=>Number(e.innerText)||0)]))""")
-        counts=Counter((k,f) for t,k in ids.items() for f,items in taxa[t]["features"].items()
+        if a.get("referenceRelease"):
+            counts=Counter((k,f) for t,k in ids.items() for f,bands in taxa[t].get("referenceFeatures",{}).items() if bands[2][0])
+        else:
+            counts=Counter((k,f) for t,k in ids.items() for f,items in taxa[t]["features"].items()
                        if any(a["symbols"][i]["cat"]!="T4" for i in items))
         assert {k:[counts[k,f] for f in a["features"]] for k in set(ids.values())}==rows
         page.goto("https://example.org/#view=taxonomy&subset="+name)

@@ -247,7 +247,8 @@ def build(test_data=False, source=None):
     atlas["registry"]=project.classes(snapshot)
     atlas["planning"]=plan
     atlas["taxonomy"]=project.taxonomy(snapshot)
-    atlas["volumes"]=project.config(snapshot,"window_counts")
+    if "referenceRelease" not in atlas:
+        atlas["volumes"]=project.config(snapshot,"window_counts")
     if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
         raise ValueError("Annotation columns must be in classifier order.")
     # Layout and mapping records are expanded for compatibility. The

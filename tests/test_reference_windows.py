@@ -78,6 +78,27 @@ class ReferenceWindows(unittest.TestCase):
                 result["all"] if key is None else result["features"][key], expected
             )
 
+    def test_planning_loci_and_complete_windows(self):
+        import sqlite3
+        from annotations.reference_regions import index_regions, planning_counts
+
+        rows = [
+            (42, "a", "cds", 0, 2048, 1),
+            (42, "a", "cds", 0, 2048, 3),
+            (42, "a", "cds", 0, 2048, 2),
+            (42, "a", "cds", 2047, 2049, 2),
+            (42, "a", "cds", 4096, 4100, 2),
+            (42, "b", "intron", 0, 4, 3),
+        ]
+        b = batch(rows).append_column(
+            "strand", pa.array(["+", "+", "-", "unknown", "+", "+"])
+        )
+        with sqlite3.connect(":memory:") as cache:
+            list(index_regions(cache, [b, b], ["a", "b"], ["cds", "intron"]))
+            result = planning_counts(cache, ["cds", "intron"], [4100, 14])
+        self.assertEqual(result["cds"], [[1, 1], [4, 2], [4, 2]])
+        self.assertEqual(result["intron"], [[0, 0], [0, 0], [1, 0]])
+
     def test_blank_and_singleton_contigs(self):
         for lengths in ({}, {"a": 1}):
             empty = count_species_windows(

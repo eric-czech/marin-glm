@@ -1,5 +1,6 @@
 """Check the focal-species union, both annotation measures and scoped published tasks."""
 
+import os
 import json
 import re
 from site_payload import payload,features
@@ -63,7 +64,7 @@ def projected_markers(page):
 
 
 with sync_playwright() as driver:
-    b = driver.chromium.launch()
+    b = driver.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHROMIUM_CHANNEL'))
     page = b.new_page(viewport={"width": 1280, "height": 920})
     page.set_default_timeout(5000)
     errors = []
@@ -121,7 +122,13 @@ with sync_playwright() as driver:
     page.keyboard.press("Escape")
     for t,s in held.items():
         if s["owner"]==t:continue
-        page.locator(f'.pl-cell[data-ncbi-taxid="{t}"]').first.click()
+        inspectable = page.locator(f'.pl-cell[data-ncbi-taxid="{t}"]')
+        if not inspectable.count():
+            assert atlas.get("referenceRelease") and not any(
+                bands[1][0] for bands in s.get("referenceFeatures", {}).values()
+            ) and not any(t == int(mapped) for mapped, _, _ in initial)
+            continue
+        inspectable.first.click()
         expect(page.locator("dialog")).to_contain_text("Already reserved within the TimeTree radius")
         page.keyboard.press("Escape")
     headers = page.locator("[data-col]").evaluate_all("rr=>rr.map(r=>r.dataset.col)")
@@ -144,6 +151,12 @@ with sync_playwright() as driver:
     def check_window_counts(cats):
         expected_counts = {}
         for taxid in held:
+            if atlas.get("referenceRelease"):
+                tier = 1 if cats == {"T1"} else 2
+                for f,bands in held[taxid].get("referenceFeatures",{}).items():
+                    regions,windows = bands[tier-1]
+                    if regions: expected_counts[str(taxid),f] = windows
+                continue
             for f, entries in features(taxid).items():
                 available = [(e.get("through") or [None,e.get("t")])[1]
                              for e in entries if e["cat"] in cats and e.get("t") is not None]
@@ -232,12 +245,17 @@ with sync_playwright() as driver:
         "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)")
     page.locator(".pl-search").fill("10090")
     assert rows.count() == 1
-    page.locator('[data-plan-feature="silencer"]').click()
-    source = features(10090)["silencer"][0]
-    expect(page.locator("dialog")).to_contain_text(f"{source['n']:,} distinct intervals")
-    expect(page.locator("dialog")).to_contain_text(f"{source['t']:,} positive 2-kb windows")
+    field = "cds" if atlas.get("referenceRelease") else "silencer"
+    page.locator(f'[data-plan-feature="{field}"]').click()
+    if atlas.get("referenceRelease"):
+        n,w = held[10090].get("referenceFeatures",{}).get(field,[[0,0]]*3)[1]
+    else:
+        source = features(10090)[field][0]
+        n,w = source["n"],source["t"]
+    expect(page.locator("dialog")).to_contain_text(f"{n:,} distinct intervals")
+    expect(page.locator("dialog")).to_contain_text(f"{w:,} positive 2-kb windows")
     page.locator('dialog a[href^="#view=annotations"]').click()
-    expect(page.locator(".at-feature")).to_have_value("silencer")
+    expect(page.locator(".at-feature")).to_have_value(field)
     expect(page.locator(".at-species")).to_have_value("10090")
     assert page.locator("th[data-col]").count() == 12
     page.locator(".at-reset").click()

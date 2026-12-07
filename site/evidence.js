@@ -54,7 +54,7 @@ function sourceBreakdown(ids,items){
 }
 
 function sourceTable(rows,esc,focus){
-  const heads=['T123','T12',...evidenceTypes];
+  const heads=['T123','T12',...(hasReferenceRelease?evidenceTypes.slice(0,3):evidenceTypes)];
   const head=k=>({T123:'1–3',T12:'1+2'})[k]||k;
   return `<div class="sources-scroll"><table class="source-counts"><thead><tr><th>Provider</th>${heads.map(cat=>'<th title="'+tierName(cat)+'">'+head(cat)+'</th>').join('')}</tr></thead>
     <tbody>${rows.map(([name,r])=>`<tr data-provider="${esc(name)}"><th scope="row">${esc(name||'All providers')}</th>${heads.map(cat=>{
@@ -104,8 +104,9 @@ function evidenceCard(e,esc){
   return `<div class="source-card" data-evidence="${e.cat}">
     <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${e.release}">${esc(e.provider)}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
     <div>${evidenceLink(esc,e.u,e.m)}</div>
-    <div class="source-values">${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
-    ${total&&e.cat!=='T1'?`<small>Through ${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
+     ${hasReferenceRelease?`<div><b>${acceptedEvidence(e)?matrixNumber(e.accepted)+' accepted source assertions on the project reference':e.accepted===0?'Provider only · 0 assertions placed on the project reference':'Provider only · no reference placement available'}</b></div>`:''}
+    <div class="source-values">${hasReferenceRelease?'Original provider counts · ':''}${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
+    ${total&&e.cat!=='T1'?`<small>${hasReferenceRelease?'Provider totals through ':'Through '}${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
     ${why.map(([id,n])=>{
       const [reason,url,, ,version]=evidenceRule(e.provider,id);
       return `<small>${n!=null?'<b>'+matrixNumber(n)+'</b> '+(e.records!=null?'placements':esc(e.unit||'intervals'))+' · ':''}${esc(reason)}${url?' '+evidenceLink(esc,url,'Basis ↗'):''}
@@ -137,7 +138,7 @@ function renderProviders(root,esc){
   const count=sourceBreakdown(Object.keys(annotationRecords),t=>Object.values(annotationRecords[t].features).flat());
   const totals=count[0][1],num=matrixNumber;
   root.innerHTML=`<div class="provider-index">
-    <h3>Evidence tiers</h3><p>Choose a tier to see common reasons for assigning it. Each provider is assessed on its own evidence, including work it adopted.</p>
+    <h3>Evidence tiers</h3><p>${hasReferenceRelease?'These counts describe original provider evidence. Annotations shows which records were placed on the project reference. ':''}Choose a tier to see common reasons for assigning it. Each provider is assessed on its own evidence, including work it adopted.</p>
     ${tierDefinitions(esc,totals)}
     <div id="tier-cases" class="tier-cases" aria-live="polite" data-outline="Tier examples"></div>
     <h3>Providers by coverage</h3>

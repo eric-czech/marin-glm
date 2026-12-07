@@ -60,6 +60,18 @@ const className=id=>classById[id].display_name;
 
 
 const defaultAnnotationTier='T123';
+const hasReferenceRelease=annotationAtlas.referenceRelease!=null;
+const acceptedEvidence=e=>e.cat!=='T4'&&e.accepted>0;
+function referenceFeature(species,feature,tier){
+  return species.referenceFeatures?.[feature]?.[tier-1]||[0,0];
+}
+function bestReferenceTier(species,feature,cutoff=3){
+  const bands=species.referenceFeatures?.[feature];
+  if(bands)for(let i=0;i<cutoff;i++)if(bands[i][0]>0)return 'T'+(i+1);
+}
+function referenceCoverageText([regions,windows]){
+  return matrixNumber(regions)+' distinct intervals · '+matrixNumber(windows)+' positive 2-kb windows';
+}
 const strongestAnnotation=(items,match=e=>inTier(e,defaultAnnotationTier))=>items.find(match);
 
 function featureGroupHeaders(columns,esc){
@@ -112,8 +124,15 @@ function renderAnnotations(root,{db,esc}){
   let menuRows=[],page=0,request=0;
   const includes=inTier;
   const matches=e=>(!focus.provider||e.provider===focus.provider)&&includes(e,focus.cat);
-  const has=(t,f,mode)=>evidence(t,f).some(e=>includes(e,mode));
-  const relevant=(t,f)=>evidence(t,f).some(matches);
+  // Cumulative coverage comes from the physical union. A named provider or an individual
+  // tier uses the placement of that provider's own assertions, including overlapping ones.
+  const available=(t,f)=>hasReferenceRelease?evidence(t,f).filter(acceptedEvidence):evidence(t,f);
+  function best(t,f,cat,provider=''){
+    const cutoff={T1:1,T12:2,T123:3}[cat];
+    if(hasReferenceRelease&&cutoff&&!provider)return bestReferenceTier(records[t],f,cutoff);
+    return strongestAnnotation(available(t,f),e=>includes(e,cat)&&(!provider||e.provider===provider))?.cat;
+  }
+  const relevant=(t,f)=>best(t,f,focus.cat,focus.provider);
   const sourceTitle=()=>[focus.provider||'All providers',tierName(focus.cat)].join(' · ');
 
   const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
@@ -145,7 +164,7 @@ function renderAnnotations(root,{db,esc}){
     <details class="tier-help"><summary>Tier definitions &amp; examples</summary>${tierDefinitions(esc)}</details>
     <dialog class="source-picker" aria-label="Highlight annotation sources">
       <header><b>Highlight a source</b><button class="source-close" type="button" aria-label="Close">×</button></header>
-      <p>Choose a count to highlight that provider and tier. 1+2 and 1–3 include multiple tiers. T4 shows excluded evidence only. Each number counts distinct species in the current filters across all features. Columns and providers overlap.</p>
+      <p>Choose a count to highlight that provider and tier. 1+2 and 1–3 include multiple tiers. ${hasReferenceRelease?'Counts include only providers with accepted annotations on the project reference.':'T4 shows excluded evidence only.'} Each number counts distinct species in the current filters across all features. Columns and providers overlap.</p>
       <input type="search" placeholder="Find a provider" aria-label="Find a provider">
       <div class="source-options"></div>
     </dialog>
@@ -157,9 +176,9 @@ function renderAnnotations(root,{db,esc}){
       <aside class="at-info" aria-label="Species and feature details"></aside>
     </div>
     <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} clade pairs</summary>
-    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
+    <p>${hasReferenceRelease?'The ID and OD selections used the original provider annotations. Reference placement does not change those assignments.':'Development (ID) and final evaluation (OD) species share counted T1 or T2 labels.'} We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
     <p>We reserve whole species by holding them out of gLM pretraining and supervised head training. A 10 million year radius also reserves relatives whose split from the selected species was less than 10 million years ago. OD uses 10 or 5 million years. ID can also reserve the selected species alone. We cannot check a radius without a verified TimeTree date. Training membership is undecided.</p>
-    <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
+    <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${hasReferenceRelease?cases.filter(id=>records[id].role==='ID'&&fields.some(f=>referenceFeature(records[id],f,1)[1]>0&&referenceFeature(records[records[id].peer],f,1)[1]>0)).length:a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
     <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a></p></details>
   </section>`;
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
@@ -199,12 +218,12 @@ function renderAnnotations(root,{db,esc}){
       ['Rows',rowNote(view,rows),'at-row-note'],['Species',speciesNote,'species-note'],
       ['Columns',fields.length+' functional classes.']
     ]);
-    menuRows=sourceBreakdown(ids,q=>Object.values(records[q].features).flat());
+    menuRows=sourceBreakdown(ids,q=>Object.values(records[q].features).flat().filter(e=>!hasReferenceRelease||acceptedEvidence(e)));
     const focused=!!focus.provider||focus.cat!==defaultAnnotationTier;
     const total=menuRows.find(([p])=>p===focus.provider)?.[1][focus.cat]||0;
     $('.source-open').textContent=(focused?sourceTitle():'All providers · T1–3')+' · '+num(total)+' species ▾';
     $('.source-clear').hidden=!focused;
-    $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':'with T1–3 evidence.')+' The strip shows each species once at its strongest matching tier. Select a cell for providers, assemblies and T4 exclusions.';
+    $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':(hasReferenceRelease?'with T1–3 annotations placed on their project reference.':'with T1–3 evidence.'))+' The strip shows each species once at its strongest matching tier. Select a cell for providers, assemblies and T4 exclusions.';
     const limit=200,pages=$('.at-pages');
     if(target)page=Math.max(0,Math.floor(rows.findIndex(r=>r.ids.includes(target))/limit));
     page=Math.max(0,Math.min(page,Math.ceil(rows.length/limit)-1));
@@ -223,10 +242,9 @@ function renderAnnotations(root,{db,esc}){
           const bins={T1:0,T2:0,T3:0,T4:0};
           let total=0,n=0;
           for(const q of ids){
-            const entries=evidence(q,x);
-            if(entries.some(e=>inTier(e,focus.cat)))total++;
-            const best=strongestAnnotation(entries,matches);
-            if(best){bins[best.cat]++;n++;}
+            if(best(q,x,focus.cat))total++;
+            const tier=best(q,x,focus.cat,focus.provider);
+            if(tier){bins[tier]++;n++;}
           }
           const label=r.label+' · '+className(x);
           const parts=Object.entries(bins).filter(v=>v[1]);
@@ -249,14 +267,14 @@ function renderAnnotations(root,{db,esc}){
     const n=meta(t),at=clade(t);
     const which=focal(t)?(s.radius?s.radius+' Myr radius · '+matrixQuantity(s.buffer?.length||0,'relatives'):'Species only'):
       own?'Within '+own.radius+' Myr of '+jump(s.owner):'';
-    const breakdown=sourceBreakdown(choices,q=>evidence(q,f));
+    const breakdown=sourceBreakdown(choices,q=>available(q,f));
     const totals=breakdown[0]?.[1];
     const group=rows.find(row=>row.id===current);
     const taxonomy=`#view=taxonomy&taxid=${t}&subset=${speciesScope}`;
     info.innerHTML=`<div class="source-detail">
       <section class="group-sources"><h3>${esc(group?.label||name(t))} · ${className(f)}</h3>
-        ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> species with T1–3 evidence · ${num(totals.T4)} with T4 records.</p>
-        ${sourceTable(breakdown,esc,focus)}<small>Select a count to highlight its source. Species can appear under multiple tiers and providers. 1–3 and 1+2 count each species once.</small>`:'<p>No evidence for this feature.</p>'}
+        ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> ${hasReferenceRelease?'species with T1–3 annotations on the project reference.':'species with T1–3 evidence · '+num(totals.T4)+' with T4 records.'}</p>
+        ${sourceTable(breakdown,esc,focus)}<small>Select a count to highlight its source. Species can appear under multiple tiers and providers. 1–3 and 1+2 count each species once.</small>`:(hasReferenceRelease?'<p>No annotations placed on the project reference for this feature.</p>':'<p>No evidence for this feature.</p>')}
       </section>
       <section class="species-sources"><div class="at-pick"><select aria-label="Species in selected row" class="at-species">${choices.map(q=>option(q,name(q)+(records[q].role?' · '+status(q):'')+(relevant(q,f)?' ✓':''))).join('')}</select><select aria-label="Feature" class="at-feature">${fields.map(x=>option(x,className(x))).join('')}</select></div>
       <small>${esc(at.trail.slice(0,-1).join(' › '))} · <a href="${taxonomy}">${esc(at.label)} ↗</a></small>
@@ -268,9 +286,9 @@ function renderAnnotations(root,{db,esc}){
       ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
       <small>${d.reason?esc(d.reason):'Clade selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
-      <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
+      <h4>${className(f)} evidence</h4>${hasReferenceRelease?'<p><b>Project reference · T1–3</b><br>'+referenceCoverageText(referenceFeature(s,f,3))+'</p>':''}<small>${esc(classById[f].definition)}</small>
       <div class="at-evidence" aria-live="polite">Loading provider records…</div>
-      <small>Window counts use one reference at a time. Releases can overlap. Transfers are shown when documented.</small>
+      <small>${hasReferenceRelease?'The project total counts overlapping providers once. Provider counts refer to each source’s original assembly.':'Window counts use one reference at a time. Releases can overlap.'} Transfers are shown when documented.</small>
       </section></div>`;
     $('.at-species').value=t;$('.at-feature').value=f;
     mark();
@@ -279,6 +297,13 @@ function renderAnnotations(root,{db,esc}){
       if(nonce!==request||!panel.isConnected)return;
       const items=features[f]||[],excluded=items.filter(e=>e.cat==='T4'),usable=items.filter(e=>e.cat!=='T4');
       const cards=items=>items.sort((l,r)=>Number(matches(r))-Number(matches(l))).map(e=>evidenceCard(e,esc)).join('');
+      if(hasReferenceRelease){
+        const accepted=usable.filter(acceptedEvidence),providerOnly=usable.filter(e=>!acceptedEvidence(e));
+        const extra=(rows,label)=>rows.length?`<details class="excluded-list" ${!accepted.length?'open':''}><summary>${label} · ${rows.length}</summary>${cards(rows)}</details>`:'';
+        $('.at-evidence').innerHTML=cards(accepted)+extra(providerOnly,'Provider only')+extra(excluded,'T4 · Excluded')||
+          '<p>No provider records for this feature.</p>';
+        return;
+      }
       const problem=focus.cat==='T4';
       const other=excluded.length?`<details class="excluded-list" ${problem||!usable.length?'open':''}><summary>T4 · ${matrixQuantity(excluded.length,'excluded assessments')}</summary>${cards(excluded)}</details>`:'';
       const ok=usable.length?cards(usable):'<p>No usable annotations for this feature.</p>';
@@ -294,7 +319,7 @@ function renderAnnotations(root,{db,esc}){
   function options(){
     const query=picker.querySelector('input').value.trim().toLowerCase();
     const list=menuRows.filter(([p])=>!p||p.toLowerCase().includes(query));
-    $('.source-options').innerHTML=list.length?sourceTable(list,esc,focus)+(list.length===1&&query?'<p>No matching providers.</p>':''):'<p>No evidence for these species.</p>';
+    $('.source-options').innerHTML=list.length?sourceTable(list,esc,focus)+(list.length===1&&query?'<p>No matching providers.</p>':''):(hasReferenceRelease?'<p>No matching providers with annotations on the project reference.</p>':'<p>No evidence for these species.</p>');
   }
   $('.source-open').onclick=()=>{
     picker.querySelector('input').value='';options();picker.showModal();picker.querySelector('input').focus();

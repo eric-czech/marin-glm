@@ -439,6 +439,9 @@ def stage_release(
                 """UPDATE annotation_evidence SET reference_intervals=NULL,
                    context=json_remove(context,'$.reference_placement') WHERE reference_intervals IS NOT NULL"""
             )
+        db.execute("DELETE FROM detail_settings WHERE key='window_counts'")
+        db.execute("""UPDATE species SET context=json_remove(context,'$.reference_features')
+                   WHERE json_type(context,'$.reference_features') IS NOT NULL""")
         for t, assembly, url, sha, seq, seq_sha in references:
             if not isinstance(assembly, str) or not assembly.strip():
                 raise ValueError(f"Missing primary assembly for {t}")

@@ -19,14 +19,15 @@ function renderTaxonomy(root,{db,esc,state}) {
     lookup.set(k,node);
     return node;
   });
-  const best=(t,f)=>strongestAnnotation(records[t].features[f]||[])?.cat;
+  const best=(t,f)=>hasReferenceRelease?bestReferenceTier(records[t],f):strongestAnnotation(records[t].features[f]||[])?.cat;
   const ncbi=(id,title)=>`<a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${id}" target="_blank" rel="noopener">${esc(title||'NCBI TaxID '+id)} ↗</a>`;
   const annot=(t,f='cds')=>'#view=annotations&species='+t+'&element='+f+'&subset='+speciesScope;
   const percent=(x,n)=>!n?'—':x&&100*x/n<0.1?'<0.1%':(100*x/n).toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   // Reservation requires a TimeTree match. Mapping status is independent of annotation tier.
   const part=t=>records[t].placed?scopePart(records[t]):5;
   const unmappedWithSupport=new Set(Object.values(records).filter(s=>!s.placed&&
-    Object.values(s.features).some(items=>items.some(e=>inTier(e,'T12')))).map(s=>s.ncbi_taxid));
+    (hasReferenceRelease?Object.values(s.referenceFeatures||{}).some(bands=>bands[1][0]>0):
+      Object.values(s.features).some(items=>items.some(e=>inTier(e,'T12'))))).map(s=>s.ncbi_taxid));
   function tally(nodes){
     const counts=[0,0,0,0,0,0];
     let total=0, supported=0;
@@ -47,7 +48,7 @@ function renderTaxonomy(root,{db,esc,state}) {
   const rateCells=(v,head=false)=>`<span class="tx-rates">${head?'<span>Reserved</span><span>Unmapped</span>':''}
     ${rates(v).map(x=>'<b>'+esc(x)+'</b>').join('')}</span>`;
   const mappingNote=({counts:a,supported})=>a[5]?
-    `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 evidence for at least one feature.`:'';
+    `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 ${hasReferenceRelease?'annotations on their project reference':'evidence'} for at least one feature.`:'';
   const breakdown=({counts:a})=>'ID '+num(a[0])+' selected + '+num(a[1])+' relatives · OD '+num(a[2])+' selected + '+num(a[3])+' relatives';
   const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}" title="${esc(summary(v)+' · '+breakdown(v))}">${v.counts.map((n,i)=>n?
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
@@ -64,10 +65,10 @@ function renderTaxonomy(root,{db,esc,state}) {
     <div class="matrix-notes" id="species-note"></div>
     <div class="tx-overview" aria-live="polite"></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
-      <p>One mark per species in the chosen Annotations subset. Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
+      <p>One mark per species in the chosen Annotations subset.${hasReferenceRelease?' Species with only provider records or published evaluations keep their marks.':''} Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
       <p>Blue circles mark species that TimeTree places outside every reservation radius. Gray squares mark species without a TimeTree match. Recovering a match would let us check whether the species falls inside a radius. Gray says nothing about annotation quality. Neither group is reserved, and training membership is undecided.</p>
       <p>Within each clade, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
-      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
+      <p>Hover over a species for its strongest tier per class across providers${hasReferenceRelease?' on its project reference':' and assemblies'}, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
       <div class="tx-legend">
@@ -240,7 +241,7 @@ function renderTaxonomy(root,{db,esc,state}) {
       <details class="tx-mapping"><summary>NCBI mapping</summary><p>${data.ncbi_include.length?mapping(data.ncbi_include):'Explicit species assignments.'}</p>
         ${data.ncbi_exclude.length?'<p>Assigned to other clades · '+mapping(data.ncbi_exclude)+'</p>':''}</details>
       <h4>Annotation coverage · ${matrixQuantity(c.ids.length,'species')}</h4>
-      <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include reserved relatives. Without a TimeTree match, the radius cannot be checked.</small>
+      <small>Species with T1–3 evidence, counted once per class ${hasReferenceRelease?'on the project reference':'across assemblies'}. ID and OD include reserved relatives. Without a TimeTree match, the radius cannot be checked.</small>
       <table><thead><tr><th>Class</th><th>ID</th><th>OD</th><th>Outside<br>all radii</th><th>No TimeTree<br>match</th><th>Total</th></tr></thead><tbody>
       ${fields.map(f=>{
         const ns=[0,0,0,0];
@@ -263,7 +264,7 @@ function renderTaxonomy(root,{db,esc,state}) {
       ${shown.length?`<details><summary>Reserved relatives shown in the tree</summary><div class="tx-chips">${shown.map(chip).join('')}</div></details>`:''}
       ${s.selected?`<p>Nearest dated, annotated species not reserved · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
       ${!s.placed?'<p>This species is not reserved. Without a TimeTree match we cannot tell whether it falls inside a reservation radius.</p>':''}
-      <h4>Strongest annotation evidence</h4>
+      <h4>Strongest annotation evidence${hasReferenceRelease?' on the project reference':''}</h4>
       ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
       <small>Choose a class to see providers and assemblies in Annotations.</small>
       <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`);

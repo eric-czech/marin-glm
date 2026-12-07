@@ -1,15 +1,19 @@
 """Build exact Data-page totals from the internal reference files."""
 
 import json
+import sqlite3
+import tempfile
 from collections import defaultdict
+from contextlib import closing
 from itertools import groupby
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 from annotations.data_windows import WIDTHS
+from annotations.reference_regions import index_regions, planning_counts
 from annotations.reference_windows import count_species_windows
-from reference_catalog import _verified_artifact, validate_release
+from reference_catalog import _transaction, _verified_artifact, validate_release
 
 
 def _annotation_batches(root, manifest):
@@ -22,6 +26,7 @@ def _annotation_batches(root, manifest):
                     "ncbi_taxid",
                     "assembly_id",
                     "sequence",
+                    "strand",
                     "start",
                     "end",
                     "feature_id",
@@ -68,13 +73,21 @@ def reference_counts(db, project_root):
             (taxid,),
         )
 
-        counts = count_species_windows(
-            taxid,
-            lengths,
-            feature_ids,
-            _annotation_batches(root, manifest),
-            assembly_id=assembly,
-        )
+        scratch = root / "data/support/cache"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with (
+            tempfile.TemporaryDirectory(dir=scratch) as temporary,
+            closing(sqlite3.connect(Path(temporary) / "regions.sqlite")) as cache,
+        ):
+            indexed = index_regions(
+                cache, _annotation_batches(root, manifest), list(lengths), feature_ids
+            )
+            counts = count_species_windows(
+                taxid, lengths, feature_ids, indexed, assembly_id=assembly
+            )
+            counts["reference_features"] = planning_counts(
+                cache, feature_ids, list(lengths.values())
+            )
         yield taxid, counts
 
 
@@ -123,10 +136,30 @@ def summarize_species(db, counts):
 def store_window_totals(db, project_root):
     """Replace the legacy estimate only after the complete reference aggregate passes."""
     validate_release(db)
-    counts = summarize_species(db, reference_counts(db, project_root))
-    db.execute(
-        """INSERT INTO detail_settings(key,value) VALUES ('window_counts',?)
-        ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
-        (json.dumps(counts, separators=(",", ":")),),
-    )
+
+    def measured():
+        for taxid, result in reference_counts(db, project_root):
+            db.execute(
+                """UPDATE species SET context=json_set(coalesce(context,'{}'),
+                       '$.reference_features',json(?)) WHERE ncbi_taxid=?""",
+                (
+                    json.dumps(result["reference_features"], separators=(",", ":")),
+                    taxid,
+                ),
+            )
+            yield taxid, result
+
+    with _transaction(db):
+        counts = summarize_species(db, measured())
+        release = json.loads(
+            db.execute(
+                "SELECT value FROM detail_settings WHERE key='reference_release'"
+            ).fetchone()[0]
+        )
+        envelope = {"referenceRelease": release, "groups": counts}
+        db.execute(
+            """INSERT INTO detail_settings(key,value) VALUES ('window_counts',?)
+                   ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
+            (json.dumps(envelope, separators=(",", ":")),),
+        )
     return counts
