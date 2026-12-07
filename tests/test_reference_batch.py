@@ -1,10 +1,16 @@
+import copy
 import sqlite3
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from annotations.reference_batch import _placements
+from annotations.reference_batch import (
+    _placements,
+    combine_batches,
+    load_reconciled_batch,
+)
 
 
 class NativePlacements(unittest.TestCase):
@@ -78,3 +84,92 @@ class NativePlacements(unittest.TestCase):
         d.update(accepted_part_assertions=9, unplaced_positive_parts=1)
         with self.assertRaisesRegex(ValueError, "unexplained coordinate losses"):
             _placements(self.db, self.record)
+
+
+class ReconciledInputs(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.db.executescript("""
+            CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256);
+            CREATE TABLE annotation_evidence(id,release_id,feature_id,tier_id,regions);
+            INSERT INTO annotation_evidence VALUES (41,'original','cds',2,8);
+        """)
+        digest = "a" * 64
+        self.db.execute(
+            "INSERT INTO releases VALUES('original',3,'alias','url',?)", (digest,)
+        )
+        self.group = {
+            "id": 41,
+            "accepted": 10,
+            "eligible_parts": 10,
+            "feature_id": "cds",
+            "tier_id": 2,
+        }
+        self.release = {
+            "release_id": "original",
+            "ncbi_taxid": 3,
+            "source_assembly_alias": "alias",
+            "source_assembly_id": "GCF_1.1",
+            "assembly_id": "GCF_2.1",
+            "source_url": "url",
+            "source_sha256": digest,
+            "source_eligible_parts": 10,
+            "accepted": 10,
+            "evidence": [self.group],
+            "provider_assembly_table": {
+                "row": {"Assembly name": "alias", "NCBI accession / source": "GCF_1.1"}
+            },
+        }
+        self.inputs = {
+            "references": [],
+            "files": [
+                {
+                    "path": "file",
+                    "row_group": 0,
+                    "ncbi_taxid": 3,
+                    "assembly_id": "GCF_2.1",
+                    "sha256": "b" * 64,
+                    "intervals": 10,
+                }
+            ],
+            "placements": [
+                {
+                    "evidence_id": 41,
+                    "accepted": 10,
+                    "source_parts": 10,
+                    "source_sha256": digest,
+                    "dropped": {},
+                }
+            ],
+        }
+
+    def load(self):
+        with patch(
+            "annotations.reference_batch._read_manifest",
+            side_effect=[{"stage_inputs": self.inputs}, {"releases": [self.release]}],
+        ):
+            return load_reconciled_batch(self.db, ".", "private", summary_name="public")
+
+    def test_reference_alias_and_duplicate_batches(self):
+        batch = self.load()
+        self.assertEqual(combine_batches([batch, batch]), batch)
+        other = copy.deepcopy(batch)
+        other.files[0] = other.files[0]._replace(intervals=11)
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            combine_batches([batch, other])
+
+    def test_unverified_alias_and_coordinates_on_wrong_reference(self):
+        self.inputs["files"][0]["assembly_id"] = "GCF_9.1"
+        with self.assertRaisesRegex(ValueError, "target assembly"):
+            self.load()
+        self.release["provider_assembly_table"]["row"]["NCBI accession / source"] = (
+            "GCF_3.1"
+        )
+        with self.assertRaisesRegex(ValueError, "crosswalk"):
+            self.load()
+
+    def test_counts_do_not_substitute_for_source_identity(self):
+        self.release["source_sha256"] = "d" * 64
+        with self.assertRaisesRegex(ValueError, "Source identity"):
+            self.load()

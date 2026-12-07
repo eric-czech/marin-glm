@@ -1,4 +1,4 @@
-"""Read native-coordinate annotation batches from their pinned provenance manifests.
+"""Read verified annotation batches from their pinned provenance and reconciliation files.
 
 An input manifest describes one or more completed provider releases, each with one
 annotation Parquet. Other providers for the same species may still be outstanding.
@@ -21,6 +21,7 @@ from reference_catalog import (
     PrimaryAssembly,
     _verified_artifact,
     artifact_path,
+    placement_detail,
 )
 
 
@@ -148,7 +149,9 @@ def _native_inputs(manifest):
             or result["source_part_assertions"]
             != result["source_eligible_part_assertions"] + result["original_t4_parts"]
         ):
-            raise ValueError(f"Native export and independent readback disagree for {identifier}")
+            raise ValueError(
+                f"Native export and independent readback disagree for {identifier}"
+            )
         selection = {
             "ncbi_taxid": taxid,
             "assembly_id": assembly,
@@ -158,45 +161,53 @@ def _native_inputs(manifest):
         }
         if assemblies.setdefault(taxid, selection) != selection:
             raise ValueError(f"Conflicting primary references for species {taxid}")
-        annotations.append({
-            "release_id": identifier,
-            "ncbi_taxid": taxid,
-            "assembly_id": assembly,
-            "provider": result["provider_id"],
-            "source_annotation": {
-                "url": result["source_annotation_url"],
-                "compressed_file_sha256": result["source_annotation_file_sha256"],
-            },
-            "annotation_file": release["annotation_path"],
-            "annotation_file_sha256": result["normalized_file_sha256"],
-            "evidence_by_feature_and_tier": result["groups"],
-            "original_part_assertions": result["source_part_assertions"],
-            "usable_part_assertions": result["accepted_part_assertions"],
-            "omitted_source_tier4": result["original_t4_parts"],
-            "omitted_during_placement": result["unplaced_eligible_parts"],
-        })
+        annotations.append(
+            {
+                "release_id": identifier,
+                "ncbi_taxid": taxid,
+                "assembly_id": assembly,
+                "provider": result["provider_id"],
+                "source_annotation": {
+                    "url": result["source_annotation_url"],
+                    "compressed_file_sha256": result["source_annotation_file_sha256"],
+                },
+                "annotation_file": release["annotation_path"],
+                "annotation_file_sha256": result["normalized_file_sha256"],
+                "evidence_by_feature_and_tier": result["groups"],
+                "original_part_assertions": result["source_part_assertions"],
+                "usable_part_assertions": result["accepted_part_assertions"],
+                "omitted_source_tier4": result["original_t4_parts"],
+                "omitted_during_placement": result["unplaced_eligible_parts"],
+            }
+        )
     return assemblies.values(), annotations
 
 
-def load_native_batch(db, project_root, manifest_name):
-    """Read the catalog-pinned manifest; inspect each physical shard one at a time."""
-    root = Path(project_root).resolve()
-    manifest_path = catalog_path(manifest_name)
+def _read_manifest(db, root, manifest_name):
+    relative = catalog_path(manifest_name)
     metadata = db.execute(
         "SELECT sha256,bytes FROM detail_assets WHERE path=? AND hub_url IS NOT NULL",
-        (manifest_path,),
+        (relative,),
     ).fetchone()
     if metadata is None:
         raise ValueError(f"No pinned manifest for {manifest_name}")
-    with staged_file(db, root, manifest_path) as path, path.open("rb") as stream:
+    with staged_file(db, root, relative) as path, path.open("rb") as stream:
         if (
             path.stat().st_size != metadata[1]
             or hashlib.file_digest(stream, "sha256").hexdigest() != metadata[0]
         ):
             raise ValueError(f"Manifest checksum mismatch for {manifest_name}")
         stream.seek(0)
-        with gzip.GzipFile(fileobj=stream) as decoded:
-            manifest = json.load(decoded)
+        if Path(relative).suffix == ".gz":
+            with gzip.GzipFile(fileobj=stream) as decoded:
+                return json.load(decoded)
+        return json.load(stream)
+
+
+def load_native_batch(db, project_root, manifest_name):
+    """Read the catalog-pinned manifest; inspect each physical shard one at a time."""
+    root = Path(project_root).resolve()
+    manifest = _read_manifest(db, root, manifest_name)
     assemblies, annotations = _native_inputs(manifest)
     refs = [_reference(a) for a in assemblies]
     reference_keys = {ref.ncbi_taxid: ref.assembly_id for ref in refs}
@@ -231,3 +242,124 @@ def load_native_batch(db, project_root, manifest_name):
             )
         placements.extend(placed)
     return Batch(refs, files, placements)
+
+
+def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None):
+    """Match the staged rows to the producer's pinned counts and original catalog releases."""
+    root = Path(project_root).resolve()
+    manifest = _read_manifest(db, root, manifest_name)
+    stage = manifest["stage_inputs"]
+    refs = [PrimaryAssembly(**row) for row in stage["references"]]
+    files = [AnnotationFile(**row) for row in stage["files"]]
+    placements = [Placement(**row) for row in stage["placements"]]
+    expected = {}
+    summary_sha = manifest.get("public_summary_sha256")
+    if summary_sha:
+        summaries = db.execute(
+            """SELECT path FROM detail_assets WHERE sha256=? AND hub_url IS NOT NULL
+               AND path LIKE 'data/support/local/references/reconciliation/%'""",
+            (summary_sha,),
+        ).fetchall()
+        if len(summaries) != 1:
+            raise ValueError("Missing or ambiguous pinned source reconciliation")
+        companion = str(
+            Path(summaries[0][0]).relative_to("data/support/local/references")
+        )
+        if summary_name is not None and summary_name != companion:
+            raise ValueError(
+                "Explicit source summary differs from the one identified by its producer"
+            )
+        summary_name = companion
+    elif summary_name is None:
+        raise ValueError("Supply the pinned companion source summary for this manifest")
+    summary = _read_manifest(db, root, str(summary_name))
+    target_rows = Counter()
+    for release in summary["releases"]:
+        rid = release["release_id"]
+        taxid = release["ncbi_taxid"]
+        source = db.execute(
+            "SELECT ncbi_taxid,assembly_id,url,sha256 FROM releases WHERE id=?", (rid,)
+        ).fetchone()
+        catalog_assembly = release.get(
+            "source_assembly_alias", release["source_assembly_id"]
+        )
+        if source is None or tuple(source) != (
+            taxid,
+            catalog_assembly,
+            release["source_url"],
+            release["source_sha256"],
+        ):
+            raise ValueError(f"Source identity differs for {rid}")
+        if catalog_assembly != release["source_assembly_id"]:
+            crosswalk = release["provider_assembly_table"]["row"]
+            if (
+                crosswalk.get("Assembly name"),
+                crosswalk.get("NCBI accession / source"),
+            ) != (catalog_assembly, release["source_assembly_id"]):
+                raise ValueError(f"Provider assembly crosswalk differs for {rid}")
+        catalog = {
+            row[0]: row[1:]
+            for row in db.execute(
+                "SELECT id,feature_id,tier_id FROM annotation_evidence WHERE release_id=? AND tier_id<=3 AND regions>0",
+                (rid,),
+            )
+        }
+        parts = 0
+        accepted = 0
+        for group in release["evidence"]:
+            eid = group["id"]
+            if eid in expected or tuple(catalog.pop(eid, ())) != (
+                group["feature_id"],
+                group["tier_id"],
+            ):
+                raise ValueError(f"Duplicate or inconsistent evidence in {rid}")
+            expected[eid] = (
+                group["accepted"],
+                group["eligible_parts"],
+                release["source_sha256"],
+            )
+            accepted += group["accepted"]
+            parts += group["eligible_parts"]
+        if (
+            catalog
+            or parts != release["source_eligible_parts"]
+            or accepted != release["accepted"]
+        ):
+            raise ValueError(f"Incomplete source accounting for {rid}")
+        target_rows[taxid, release["assembly_id"]] += accepted
+    if len(placements) != len(expected):
+        raise ValueError("Reconciliation and staging have different evidence counts")
+    for result in placements:
+        placement_detail(result)
+        if expected.pop(result.evidence_id, None) != (
+            result.accepted,
+            result.source_parts,
+            result.source_sha256,
+        ):
+            raise ValueError(f"Staged counts differ for evidence {result.evidence_id}")
+    observed = Counter()
+    for file in files:
+        observed[file.ncbi_taxid, file.assembly_id] += file.intervals
+    if observed != target_rows:
+        raise ValueError(
+            "Staged row totals disagree with the target assembly or the source counts"
+        )
+    return Batch(refs, files, placements)
+
+
+def combine_batches(batches):
+    """Union overlapping manifests; conflicting versions must be resolved before staging."""
+    refs, groups, placements = {}, {}, {}
+
+    def keep(rows, key, item):
+        if rows.setdefault(key, item) != item:
+            raise ValueError(f"Conflicting reference-release inputs for {key}")
+
+    for batch in batches:
+        for ref in batch.references:
+            keep(refs, ref.ncbi_taxid, ref)
+        for group in batch.files:
+            keep(groups, (group.path, group.row_group), group)
+        for result in batch.placements:
+            keep(placements, result.evidence_id, result)
+    return Batch(list(refs.values()), list(groups.values()), list(placements.values()))
