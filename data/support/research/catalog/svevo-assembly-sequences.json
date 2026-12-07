@@ -1,0 +1,42 @@
+{
+  "species": "Triticum turgidum (durum wheat cv. Svevo)",
+  "assembly_accession": "GCA_900231445.1",
+  "assembly_products": {
+    "ncbi_genomic_fasta": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/231/445/GCA_900231445.1_Svevo.v1/GCA_900231445.1_Svevo.v1_genomic.fna.gz",
+      "compressed_file_sha256": "4a9847345fc4cd5a34210ab49e2cdeb1827715dbd49b8664e9c15c9ca9b37c2e",
+      "upstream_md5": "322844388d80f69846e3f29678a50929",
+      "bytes": 3003016911
+    },
+    "ensembl_genomic_fasta": {
+      "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/genome/unmasked.fa.bgz",
+      "provider_md5": "ab859c6b5f2ccde009c57305663989b0",
+      "checksum_url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/genome/md5sum.txt",
+      "index_url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/genome/unmasked.fa.bgz.fai",
+      "index_sha256": "11cfe9edb84779a3b4a22655c6ec4f551248db911f24f56363b59e85806a2944",
+      "molecules": 15,
+      "total_bases": 10463058104
+    }
+  },
+  "named_chromosomes_with_matching_length_and_digest": 14,
+  "published_scaffolds_in_Un": 126526,
+  "expected_joins": 126525,
+  "Un_length": 498719471,
+  "Un_uppercase_md5": "22596436a31695b96f552cdf5caf952a",
+  "Un_uppercase_sha256": "5e60226e5ddc69efbe1084d68751b4f137cc1e65da4ac55afb6c77d35eb4e488",
+  "Un_refget_url": "https://www.ensembl.org/data/refget/sequence/22596436a31695b96f552cdf5caf952a",
+  "measured_N_runs": {
+    "exactly_100_N": 126545,
+    "at_least_100_N": 142955,
+    "all_N_gaps": 146580
+  },
+  "Ensembl_T2_source_parts_on_Un": {
+    "5utr": 1,
+    "cds": 26492,
+    "intron": 20842
+  },
+  "source_annotation_url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/geneset/genes.gff3.gz",
+  "source_annotation_sha256": "ce3478872c88ec839e8b6ba169a62570bbd4fa2a796bfba47dbe70b98b3e1874",
+  "assembly_paper": "https://www.nature.com/articles/s41588-019-0381-3.pdf",
+  "interpretation": "All 14 named chromosome sequences match. The Ensembl file also contains unassigned scaffolds concatenated into one sequence. Neither the count of exactly 100 N bases nor the count of at least 100 N bases between sequence stretches recovers the published number of scaffold joins."
+}
