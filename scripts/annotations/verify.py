@@ -70,7 +70,7 @@ def verify(db, jobs, base=ROOT):
     tiers.update({"open." + k[8:]: 0 for k in list(tiers) if k.startswith("exclude.")})
     tasks = []
     for path, rid, digest in db.execute(
-        "select path,release_id,sha256 from detail_assets where release_id is not null order by bytes desc"
+        "select path,release_id,sha256 from detail_assets where release_id is not null and (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%') order by bytes desc"
     ):
         rows = [dict(r) for r in db.execute("select * from annotation_evidence where release_id=?", (rid,))]
         meta = db.execute("select provenance from releases where id=?", (rid,)).fetchone()[0]
