@@ -300,7 +300,8 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
         rid = release["release_id"]
         taxid = release["ncbi_taxid"]
         source = db.execute(
-            "SELECT ncbi_taxid,assembly_id,url,sha256 FROM releases WHERE id=?", (rid,)
+            "SELECT ncbi_taxid,assembly_id,url,sha256,provenance FROM releases WHERE id=?",
+            (rid,),
         ).fetchone()
         catalog_assembly = release.get(
             "source_assembly_alias", release["source_assembly_id"]
@@ -311,8 +312,15 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             release["source_url"],
         ):
             raise ValueError(f"Source identity differs for {rid}")
-        digest = release["source_sha256"]
+        if release["source_sha256"] != source[3]:
+            raise ValueError(f"Source identity differs for {rid}")
+        digest = source[3]
         if source[3] is None:
+            digest = release.get("ledger_sha256")
+            if release.get("provider_input_files") != json.loads(source[4] or "{}").get(
+                "inputs", {}
+            ):
+                raise ValueError(f"Provider input files differ for {rid}")
             # Multi-file sources can have a pinned record ledger instead of a single upstream digest.
             known = db.execute(
                 """SELECT 1 FROM detail_assets WHERE release_id=? AND sha256=?
@@ -324,8 +332,6 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
                 raise ValueError(
                     f"Source identity differs for {rid}: unregistered record ledger"
                 )
-        elif source[3] != digest:
-            raise ValueError(f"Source identity differs for {rid}")
         if catalog_assembly != release["source_assembly_id"]:
             crosswalk = release["provider_assembly_table"]["row"]
             if (
@@ -352,7 +358,7 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             expected[eid] = (
                 group["accepted"],
                 group["eligible_parts"],
-                release["source_sha256"],
+                digest,
             )
             accepted += group["accepted"]
             parts += group["eligible_parts"]

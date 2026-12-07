@@ -1,4 +1,5 @@
 import copy
+import json
 import sqlite3
 import sys
 import unittest
@@ -111,14 +112,14 @@ class ReconciledInputs(unittest.TestCase):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
         self.db.executescript("""
-            CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256);
+            CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256,provenance);
             CREATE TABLE detail_assets(release_id,sha256,path);
             CREATE TABLE annotation_evidence(id,release_id,feature_id,tier_id,regions);
             INSERT INTO annotation_evidence VALUES (41,'original','cds',2,8);
         """)
         digest = "a" * 64
         self.db.execute(
-            "INSERT INTO releases VALUES('original',3,'alias','url',?)", (digest,)
+            "INSERT INTO releases VALUES('original',3,'alias','url',?,'{}')", (digest,)
         )
         self.group = {
             "id": 41,
@@ -193,6 +194,13 @@ class ReconciledInputs(unittest.TestCase):
     def test_multifile_source_requires_its_own_registered_record_ledger(self):
         self.db.execute("update releases set sha256=NULL")
         digest = self.release["source_sha256"]
+        files = {"https://provider.example/input.bed": "c" * 64}
+        self.db.execute(
+            "update releases set provenance=?", (json.dumps({"inputs": files}),)
+        )
+        self.release.update(
+            source_sha256=None, ledger_sha256=digest, provider_input_files=files
+        )
         self.db.executemany(
             "insert into detail_assets values(?,?,?)",
             [
@@ -215,6 +223,10 @@ class ReconciledInputs(unittest.TestCase):
             ),
         )
         self.assertEqual(self.load().placements[0].source_sha256, digest)
+        self.release["provider_input_files"] = {}
+        with self.assertRaisesRegex(ValueError, "Provider input files"):
+            self.load()
+        self.release["provider_input_files"] = files
         self.db.execute("update releases set sha256=?", ("f" * 64,))
         with self.assertRaisesRegex(ValueError, "Source identity"):
             self.load()
