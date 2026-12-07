@@ -204,6 +204,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             "version": "1",
             "release_date": "2026-12-07",
             "references": self.primary,
+            "assembly_choices": {1: "v1", 2: "v1", 3: "v1"},
             "files": self.files,
             "evidence_counts": [(11, 2), (12, 1), (31, 0)],
         }
@@ -540,6 +541,23 @@ class ReferenceCatalogTests(unittest.TestCase):
             db.execute("UPDATE annotation_evidence SET context='{}' WHERE id=31")
             with self.assertRaisesRegex(ValueError, "Missing source reconciliation"):
                 validate_release(db)
+
+    def test_pins_must_consume_complete_assembly_choices(self):
+        from annotations.reference_choice import write_choices
+
+        path = self.root / "choices.tsv.gz"
+        write_choices(path, {1: "v1", 2: None, 3: "v1"})
+        with self.database() as db:
+            stage_release(db, **self.spec(assembly_choices=path))
+        for choices, message in [
+            ({1: "v2", 2: "v1", 3: "v1"}, "disagrees with primary choice"),
+            ({1: "v1", 3: "v1"}, "exactly the annotated species"),
+            ({1: "v1", 2: "v1", 3: "v1", 4: "v1"}, "exactly the annotated species"),
+        ]:
+            with self.subTest(choices=choices), self.database() as db:
+                with self.assertRaisesRegex(ValueError, message):
+                    stage_release(db, **self.spec(assembly_choices=choices))
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
 
     def test_manifest_and_evidence_completeness(self):
         f = self.files[0]

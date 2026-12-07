@@ -681,12 +681,15 @@ def stage_release(
     version,
     release_date,
     references,
+    assembly_choices,
     files,
     placements,
 ):
     """Atomically replace the reference release on a staging catalog.
 
     references and files contain PrimaryAssembly and AnnotationFile tuples.
+    assembly_choices is the generated reference_choice TSV path or its species-to-assembly map.
+    Every pinned FASTA must match that selection, including when staging a new release.
     Approved omissions come from the input catalog (see _apply_omissions).
     Each Placement reconciles all eligible
     source parts to accepted assertions and reason-specific losses. A measured
@@ -694,6 +697,10 @@ def stage_release(
     Catalog-only evidence is absent from that iterable. Existing source evidence is never replaced.
     Register any new validated build in assemblies before staging.
     """
+    if isinstance(assembly_choices, (str, Path)):
+        from annotations.reference_choice import read_choices
+
+        assembly_choices = read_choices(Path(assembly_choices))
     meta = _metadata(version, release_date)
     with _transaction(db):
         migrate(db)
@@ -718,7 +725,21 @@ def stage_release(
         db.execute("DELETE FROM detail_settings WHERE key='window_counts'")
         db.execute("""UPDATE species SET context=json_remove(context,'$.reference_features')
                    WHERE json_type(context,'$.reference_features') IS NOT NULL""")
+        annotated = {
+            row[0]
+            for row in db.execute(
+                "SELECT DISTINCT ncbi_taxid FROM annotation_evidence WHERE tier_id<=3 AND regions>0"
+            )
+        }
+        if set(assembly_choices) != annotated:
+            raise ValueError(
+                "Assembly choices do not cover exactly the annotated species"
+            )
         for t, assembly, url, sha, seq, seq_sha in references:
+            if assembly_choices.get(t) != assembly:
+                raise ValueError(
+                    f"Pinned assembly disagrees with primary choice for species {t}"
+                )
             if not isinstance(assembly, str) or not assembly.strip():
                 raise ValueError(f"Missing primary assembly for {t}")
             cursor = db.execute(
