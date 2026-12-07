@@ -1,0 +1,44 @@
+{
+  "annotated_species": 59974,
+  "reference_choices_sha256": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
+  "counts": {
+    "retained volume-first reference": 58859,
+    "changed source build": 1090,
+    "changed after original accession unavailable": 30,
+    "changed with >2 nonidentical NCBI group labels": 40,
+    "changed to documented alternate without native annotation": 16,
+    "changed to provider-named assembly": 28,
+    "no eligible reference": 9
+  },
+  "decision_reasons": {
+    "substantial evidence already direct": 20989,
+    "one source build": 35407,
+    "additional genome comparisons": 1367,
+    "no eligible substantial alternative": 1085,
+    "protect native T1/T2": 1076,
+    "best available reference by native volume": 13,
+    "no T1/T2": 28,
+    "no available reference": 9
+  },
+  "versioned_T3_only_screen": {
+    "changed": 275,
+    "retained": 214
+  },
+  "shared_reference_checks": {
+    "species": 29,
+    "providers": {
+      "Ensembl": 28,
+      "Carbon-A": 1
+    },
+    "minimum_guaranteed_direct_CDSs": 62370,
+    "maximum_guaranteed_direct_CDSs": 299673
+  },
+  "lungfish_assembly": "GCF_019279795.1",
+  "evidence_footprint": {
+    "minimum_distinct_native_T1_or_T2_intervals_per_switched_species": 127,
+    "maximum_direct_T1_or_T2_intervals_in_one_old_release_and_class": 99,
+    "maximum_direct_positive_2048bp_windows_in_one_old_release_and_class": 92,
+    "two_source_groups": 1045,
+    "three_source_groups_with_identity_route": 31
+  }
+}
