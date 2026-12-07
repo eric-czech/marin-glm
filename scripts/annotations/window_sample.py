@@ -78,7 +78,7 @@ def sample(db, path):
     for t, a, rid, p, h, prov in db.execute("""
         SELECT r.ncbi_taxid,r.assembly_id,r.id,d.path,d.sha256,r.provenance
         FROM releases r JOIN detail_assets d ON r.id=d.release_id
-        WHERE EXISTS (SELECT 1 FROM annotation_evidence e WHERE e.release_id=r.id AND tier_id<=3)
+        WHERE (d.path LIKE 'data/support/local/evidence/%' OR d.path LIKE 'data/support/local/annotations/%') AND EXISTS (SELECT 1 FROM annotation_evidence e WHERE e.release_id=r.id AND tier_id<=3)
         ORDER BY r.ncbi_taxid,r.id"""):
         sources[t, a].append((rid, p, h, json.loads(prov).get("redirects", {})))
     tiers = dict(db.execute("select id,tier_id from annotation_decisions"))

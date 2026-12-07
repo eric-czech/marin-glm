@@ -23,7 +23,7 @@ For full validation install PyArrow and NumPy, run `python scripts/build.py --te
 
 ## Record structure
 
-The [compressed project database](data/project.sqlite.gz) is authoritative. See the [data dictionary](docs/data.md) and [schema](data/schema.sql). GitHub Pages serves the generated HTML, evidence detail files and public registries. One task corresponds to a dataset and prediction target. Variants and protocols retain sample, split and scoring details. Source-specific field names below also describe the expanded in-memory representation used by older research scripts.
+The [compressed project database](data/project.sqlite.gz) is authoritative. It also records the pinned Hugging Face locations and checksums of bulk release files. [Finding and restoring data on another machine](docs/data.md#recovering-files-on-another-machine). See the [data dictionary](docs/data.md) and [schema](data/schema.sql). GitHub Pages serves the generated HTML, evidence detail files and public registries. One task corresponds to a dataset and prediction target. Variants and protocols retain sample, split and scoring details. Source-specific field names below also describe the expanded in-memory representation used by older research scripts.
 
 ## Evidence and source limits
 

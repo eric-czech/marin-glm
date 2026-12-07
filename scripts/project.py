@@ -121,6 +121,16 @@ def validate(db):
           where not exists(select 1 from json_each(e.context,'$.why') where key=e.decision_id)""",
         "unlocated asset": """select 1 from detail_assets where access='local' and path not like 'data/support/local/%' """,
     }
+    if __package__:
+        from .hub_store import unpack
+    else:
+        from hub_store import unpack
+
+    for row in db.execute("SELECT * FROM detail_assets WHERE hub_url IS NOT NULL OR access LIKE 'hf-%'"):
+        unpack(row)
+        if (len(row["sha256"]) != 64 or any(c not in "0123456789abcdef" for c in row["sha256"])
+                or row["bytes"] < 0):
+            raise ValueError(f"Invalid registered file digest or size: {row['path']}")
     for name, sql in checks.items():
         if db.execute(sql + " LIMIT 1").fetchone():
             raise ValueError(name)

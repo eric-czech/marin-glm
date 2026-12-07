@@ -141,7 +141,7 @@ def legacy(root):
             rel = dict(source)
             id = rel["id"]
             assert rel["sha256"] == sha256
-            key = db.execute("select path from detail_assets where release_id=?", [id]).fetchone()[0]
+            key = db.execute("select path from detail_assets where release_id=? and (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%')", [id]).fetchone()[0]
             table = pq.read_table(Path(root) / key)
             altered = False
             decisions = []
