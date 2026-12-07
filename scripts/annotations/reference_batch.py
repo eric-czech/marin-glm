@@ -123,6 +123,61 @@ def _placements(db, record):
     return placements
 
 
+def _native_inputs(manifest):
+    """Recover the same reference and evidence records from either pinned native export."""
+    if "releases" not in manifest:
+        return manifest["assemblies"], manifest["annotations"]
+    assemblies = {}
+    annotations = []
+    for release in manifest["releases"]:
+        result = release["source_counts"]
+        check = release["file_readback"]
+        reference = release["reference"]
+        taxid = release["ncbi_taxid"]
+        identifier = release["source_release_id"]
+        assembly = release["assembly_id"]
+        if (
+            identifier != result["source_release_id"]
+            or identifier != check["release_id"]
+            or taxid != result["source_ncbi_taxid"]
+            or taxid != reference["ncbi_taxid"]
+            or assembly != result["source_assembly_id"]
+            or assembly != reference["assembly_id"]
+            or check["accepted_rows"] != result["accepted_part_assertions"]
+            or check["interval_sha256"] != result["normalized_file_sha256"]
+            or result["source_part_assertions"]
+            != result["source_eligible_part_assertions"] + result["original_t4_parts"]
+        ):
+            raise ValueError(f"Native export and independent readback disagree for {identifier}")
+        selection = {
+            "ncbi_taxid": taxid,
+            "assembly_id": assembly,
+            "sequence_file": release["sequence_dictionary_path"],
+            "sequence_file_sha256": reference["sequence_manifest_sha256"],
+            "genomic_fasta": reference["products"]["genomic_fasta"],
+        }
+        if assemblies.setdefault(taxid, selection) != selection:
+            raise ValueError(f"Conflicting primary references for species {taxid}")
+        annotations.append({
+            "release_id": identifier,
+            "ncbi_taxid": taxid,
+            "assembly_id": assembly,
+            "provider": result["provider_id"],
+            "source_annotation": {
+                "url": result["source_annotation_url"],
+                "compressed_file_sha256": result["source_annotation_file_sha256"],
+            },
+            "annotation_file": release["annotation_path"],
+            "annotation_file_sha256": result["normalized_file_sha256"],
+            "evidence_by_feature_and_tier": result["groups"],
+            "original_part_assertions": result["source_part_assertions"],
+            "usable_part_assertions": result["accepted_part_assertions"],
+            "omitted_source_tier4": result["original_t4_parts"],
+            "omitted_during_placement": result["unplaced_eligible_parts"],
+        })
+    return assemblies.values(), annotations
+
+
 def load_native_batch(db, project_root, manifest_name):
     """Read the catalog-pinned manifest; inspect each physical shard one at a time."""
     root = Path(project_root).resolve()
@@ -142,14 +197,15 @@ def load_native_batch(db, project_root, manifest_name):
         stream.seek(0)
         with gzip.GzipFile(fileobj=stream) as decoded:
             manifest = json.load(decoded)
-    refs = [_reference(a) for a in manifest["assemblies"]]
+    assemblies, annotations = _native_inputs(manifest)
+    refs = [_reference(a) for a in assemblies]
     reference_keys = {ref.ncbi_taxid: ref.assembly_id for ref in refs}
     if len(reference_keys) != len(refs):
         raise ValueError("More than one reference reported for a species")
     files = []
     placements = []
     releases = set()
-    for record in manifest["annotations"]:
+    for record in annotations:
         release, taxid, assembly = (
             record["release_id"],
             record["ncbi_taxid"],
