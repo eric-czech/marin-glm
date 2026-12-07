@@ -43,5 +43,13 @@
   "source_annotation_url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/geneset/genes.gff3.gz",
   "source_annotation_sha256": "ce3478872c88ec839e8b6ba169a62570bbd4fa2a796bfba47dbe70b98b3e1874",
   "assembly_paper": "https://www.nature.com/articles/s41588-019-0381-3.pdf",
-  "interpretation": "All 14 named chromosome sequences match. The Ensembl file also contains unassigned scaffolds concatenated into one sequence. Neither the count of exactly 100 N bases nor the count of at least 100 N bases between sequence stretches recovers the published number of scaffold joins."
+  "interpretation": "All 14 named chromosome sequences match. The Ensembl file also contains unassigned scaffolds concatenated into one sequence. Neither the count of exactly 100 N bases nor the count of at least 100 N bases between sequence stretches recovers the published number of scaffold joins.",
+  "annotation_placement": {
+    "provider": "Ensembl",
+    "source_release_id": "24e5bdd8f580fdd60219",
+    "eligible_parts_placed": 2253439,
+    "eligible_parts_unplaced": 47335,
+    "original_t4_parts": 3069,
+    "provenance": "https://huggingface.co/datasets/eczech/marin-glm-annotations/resolve/213741d6b6175feb590fd9dca078497bcee186ca/provenance/b6868a6bf04cbd71f2c2c4b9b728dc2176fa765dc4e3b7e5e065a73ee8bcb1aa.json.gz"
+  }
 }
