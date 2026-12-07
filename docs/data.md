@@ -59,7 +59,22 @@ Public exports omit restricted TimeTree observations. The private report and age
 
 The four rows use the primary species in Taxonomy. ID and OD each include all reserved relatives. The two remaining groups are species outside every reservation radius according to TimeTree and species without a TimeTree match. A species with no qualifying annotation contributes zero. Published evaluations supply no windows. Potential training is a size estimate for annotated DNA only.
 
-**One reference per species.** Prefer a build with evidence at the stricter cutoff (T1 for evaluation, T1–2 for potential training). Then prefer the most classes at the broader cutoff, then the most at the stricter cutoff. Break ties by RefSeq accession, then by accession string. This keeps the same build for both thresholds and all widths. Include every qualifying release on it. Treat explicit provider aliases, unambiguous build names and matching GenBank/RefSeq accession stems with the same build name as the same reference for estimation. Other builds are never added. No coordinates are lifted. The alternative shown on the page ranks class breadth first. A second sensitivity calculation prefers the largest measured lower bound on bases at 131,072 bp.
+### Choosing a reference assembly
+
+An assembly is a particular build of a species’ genome. Each annotation locates a feature by sequence name and coordinates within that build. For the Data page, the selected assembly serves as the species’ reference for placing and counting windows. Providers can contribute different annotations on the same reference.
+
+We rank assemblies that carry qualifying annotations for the species. The strict and broad cutoffs are T1 and T1–2 for reserved species, and T1–2 and T1–3 for potential training species. The criteria below are applied in order.
+
+1. Prefer an assembly with at least one feature class at the strict cutoff. This keeps the species represented when the reader switches to stricter evidence.
+2. Among the remaining candidates, prefer the assembly with the most distinct feature classes at the broad cutoff, counting across providers.
+3. If tied, prefer the assembly with more classes at the strict cutoff.
+4. For a remaining tie, prefer a RefSeq assembly accession (`GCF_`). If still tied, take the last assembly identifier in lexicographic order to make the choice reproducible.
+
+For example, climbing fern (*Lygodium microphyllum*) is an ID species. On `GCF_053477565.2`, CDS and introns have T1 evidence, and nine classes have T1–2 evidence. On the FernBase v1.1.9 build, CDS and introns have T2 evidence only. The first criterion selects `GCF_053477565.2`.
+
+The choice stays fixed across cutoffs and window sizes. Treat explicit provider aliases, unambiguous build names and paired GenBank/RefSeq accessions with a matching numeric stem and build name as the same reference for estimation. Include every qualifying provider mapped to that reference. The page counts how many species have a qualifying class only on a different assembly. The alternative shown on the page ranks class breadth first. A second sensitivity calculation prefers the largest measured lower bound on bases at 131,072 bp.
+
+### Counting and estimation
 
 **Target counts.** Start a grid at zero on each chromosome or contig. Take the union of occupied tiles over providers, features, strands and isoforms. Count every positive tile once. Count all its bases, including flanking DNA, and truncate at the end of the contig. Different loci and different species count separately even if their sequences are identical.
 
@@ -67,8 +82,27 @@ The four rows use the primary species in Taxonomy. ID and OD each include all re
 
 Estimate the additional coverage from 16 nearby measured profiles, weighted by inverse squared distance with a small constant. A profile summarizes the amount and density of annotation, hits at both stored grid sizes, relative coverage of the feature groups, repeated coverage and the organism group. Identical class-count profiles contribute once. The responses are observed multiples of the minima for windows and bases separately. Enforce nesting across cutoffs and widths, measured lower bounds and available assembly limits. Viruses lack a local calibration sample. For them, approximate a densely annotated sequence with one additional half-tile of 1,024 bp beyond the minimum. This assumption is especially weak for segmented genomes.
 
-**Checks.** Eight folds held out entire project clades. Among 3,869 profiles with known lengths, the sum of absolute prediction errors divided by the sum of measured values was 2.7%, 6.7% and 30% for window counts and 2.6%, 3.0% and 9.0% for tokens, in order of increasing width. Profiles can share species. These are sample diagnostics before targeted corrections. They do not give confidence intervals for all species. Few local unions cover several providers. Short contigs can make the count of long examples especially uncertain.
+### Checks on the largest uncertainties
 
-**Storage.** Two entries in `detail_settings` retain the results and evidence. `window_counts` contains the table, minima and alternative-reference totals. `window_checks` records direct counts for two newts, Chinese pine and climbing fern, measured subsets and primary chromosome limits for human and mouse, and NCBI assembly sizes and scaffold counts for 460 references. In a small sample of potential training species drawn in proportion to estimated volume, enforcing physical limits reduced the 1,048,576-bp window estimates by 11% outside the radii and 16% among unmapped species. Token estimates fell by about 5% in each group. These are average relative changes in the sample. We apply limits only when measured for that reference. One unrecognized sequence label in the local human subset is recorded separately. The site rebuild needs neither network access nor local ledgers.
+**Fragmented assemblies.** A short contig with a qualifying annotation contributes one example even if it is far shorter than the requested window. We checked assembly sizes and scaffold counts for 460 references. In a sample of potential training species, we drew references in proportion to estimated window count or token volume and applied the physical limits of each assembly. At 1,048,576 bp, this reduced estimated window counts by 11% for species with a TimeTree match and 16% for those without one. Estimated tokens fell by about 5% in each group. These percentages describe the sampled species. The published totals apply the corrections to the individual assemblies we checked.
+
+**Large evaluation genomes.** We independently recounted overlapping annotations on the chosen references for four species that contributed heavily to the ID or OD estimate. The table gives billions of single-base tokens at T1–2 and 1,048,576 bp.
+
+| Species | Split | Estimated tokens before check | Tokens counted directly |
+|---|---|---:|---:|
+| Great crested newt | ID | 17.82B | 17.52B |
+| Smooth newt | OD | 17.60B | 17.92B |
+| Chinese pine | OD | 19.89B | 23.21B |
+| Climbing fern | ID | 4.91B | 4.63B |
+
+The Data page uses the direct counts at both evaluation cutoffs and all three window sizes. For human and mouse, local annotations supplied lower bounds and primary chromosome lengths supplied upper bounds.
+
+**Reference choice.** At 131,072 bp and the default cutoffs, prioritizing class coverage when choosing a reference increased estimated tokens by 0.1% for evaluations and 0.6% for potential training. The effect on class representation was larger. In 124 of the 608 evaluation species with qualifying annotations, at least one class appeared only on another assembly.
+
+**Error on held-out clades.** Eight folds held out entire project clades. Among 3,869 profiles with known lengths, the sum of absolute prediction errors divided by the sum of measured values was 2.7%, 6.7% and 30% for window counts and 2.6%, 3.0% and 9.0% for tokens, in order of increasing width. Profiles can share species. These results describe the measured sample before targeted corrections.
+
+### Storage and recalculation
+
+Two entries in `detail_settings` retain the results and evidence. `window_counts` contains the table, minima and alternative-reference totals. `window_checks` records the recounts, the physical limits used for each checked reference and their provenance. One unrecognized sequence label in the local human subset is recorded separately.
 
 For local recalculation, set `PYTHONPATH=scripts` and run `python -m annotations.window_sample`, `python -m annotations.window_estimates` and `python -m annotations.window_report` with NumPy, PyArrow and SciPy. Per-species decisions and estimates are in `data/support/local/window-estimates.parquet`. Calibration and comparison data are in `data/support/cache/`. Review `window_counts.json` there before updating the corresponding database setting.

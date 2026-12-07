@@ -24,15 +24,15 @@ function renderData(root){
       ${choices('trainTier','Potential training evidence',[2,3],['T1 + T2','T1 + T2 + T3'],3)}
     </form>
     <div class="volume-table" aria-live="polite"></div>
-    <p>Species counts show how many in each <a href="#view=taxonomy">Taxonomy</a> group meet the cutoff. Without a TimeTree match, distance to the reserved species is unknown.</p>
+    <p>Species counts show how many in each <a href="#view=taxonomy">Taxonomy</a> group meet the cutoff. Within potential training, matched species fall outside every reservation radius according to TimeTree. For unmatched species the distance is unknown.</p>
     <p><b>How we count.</b> Tile each chromosome or contig from its first base. Count each window once if any qualifying annotation overlaps it. Count every base in that window, including flanking DNA. Keep short final windows without padding.</p>
-    <p><b>How we estimate.</b> Use all providers on one fixed reference assembly per species. Prefer evidence at the stricter cutoff, then the most classes. Where coordinates or lengths are missing, estimate the union from comparable measured annotations. Short contigs make long-window counts less certain. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#data-page">Method and checks ↗</a></p>
+    <p><b>How we estimate.</b> The assembly chosen for each species serves as its reference for counting windows across providers. Prefer a build with evidence at the stricter cutoff, then the one covering the most classes. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#choosing-a-reference-assembly">Assembly selection and example ↗</a> Where coordinates or lengths are missing, estimate the union from comparable measured annotations. In a sample of potential training species, applying assembly limits reduced estimated 1,048,576-bp window counts by 11% for matched species and 16% for unmatched species. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#checks-on-the-largest-uncertainties">Checks on the largest uncertainties ↗</a></p>
     <p class="volume-note"></p>
   </section>`;
   const form=root.querySelector('form');
   const groupsForDisplay=[
     ['Derived evaluations','evalTier',[['ID','ID + relatives'],['OD','OD + relatives']]],
-    ['Potential training','trainTier',[['outside','Outside all radii'],['unmapped','No TimeTree match']]]
+    ['Potential training','trainTier',[['outside','Has TimeTree match'],['unmapped','No TimeTree match']]]
   ];
   const show=()=>{
     const settings=new FormData(form);
