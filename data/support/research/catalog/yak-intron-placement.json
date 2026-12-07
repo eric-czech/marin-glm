@@ -1,0 +1,100 @@
+{
+  "species": "Domestic yak (Bos grunniens)",
+  "source_release": "auA_005887515.3",
+  "provider": "GenArk AUGUSTUS, T3",
+  "source_assembly": "GCA_005887515.3",
+  "source_genome_sha256": "07d36bdd49f926627f6b9003e4554d3b4b5c29f002f56203aabb5adbd5a095a3",
+  "target_assembly": "GCF_055505025.1",
+  "target_genome_sha256": "2232cde7cc56910d2f158b5facfb6611bc944f6155a727e386c44c829143972b",
+  "assembly_alignments": [
+    {
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/remap/Bos_grunniens/3.2/GCA_005887515.3_BosGru3.1/GCF_055505025.1_Bosgru_T2T1.0/GCA_005887515.3-GCF_055505025.1.gff",
+      "uncompressed_sha256": "5f0f14095c6f83a58fb8a4bcde187e90249ae9b35b94b23e6736427f5e33c994",
+      "file": "GCA_005887515.3-GCF_055505025.1.gff.gz"
+    },
+    {
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/remap/Bos_grunniens/3.2/GCF_055505025.1_Bosgru_T2T1.0/GCA_005887515.3_BosGru3.1/GCF_055505025.1-GCA_005887515.3.gff",
+      "uncompressed_sha256": "045e8184849f801846a1e9666ccf77a9ea207ab7a3ab194096cfbb26d6fff74a",
+      "file": "GCF_055505025.1-GCA_005887515.3.gff.gz"
+    }
+  ],
+  "strict_rule": "The entire intron must map continuously on a gap-free alignment and map uniquely back to the original interval.",
+  "eligible_source_introns": {
+    "assertions": 238045,
+    "loci": 184166,
+    "transcripts": 18983
+  },
+  "lost_under_strict_rule": {
+    "assertions": 139806,
+    "distinct_source_loci": 115732,
+    "affected_transcripts": 18113
+  },
+  "junction_comparison": "Compare splice junctions on two complete deposited genomes. Require a single forward and reverse alignment in which every tested base has one placement, with the same nucleotide and strand on return; the two bases inside each intron plus two adjoining exonic bases on each side must be contiguous. In the strictest comparison, scan the full intron in both genomes for any character outside A/C/G/T. The genomic interior may still differ in length or sequence. All window counts are hypothetical, and no accepted intervals were changed.",
+  "both_junctions_match": {
+    "loci": 72720,
+    "model_parts": 86798,
+    "transcripts": 16416
+  },
+  "fully_called_in_both_assemblies": 72712,
+  "unresolved_sequence_anywhere": 8,
+  "matched_junction_motifs": "GT-AG on both assemblies for all motif-matching candidates",
+  "baseline_releases": {
+    "carbon.GCA_005887515.3": {
+      "provider": "Carbon-A",
+      "physical_sha256": "6e757df090bd49aef445047311990500a9cfd362dc2505251cb4ba8a5a34c547"
+    },
+    "cc2a1149aa27a7929fb4": {
+      "provider": "RefSeq",
+      "physical_sha256": "aa9f19659b720aa1ca0d4973a8f81d067cce512e3ba988c3d805adcb33773a6a"
+    },
+    "auA_005887515.3": {
+      "provider": "GenArk AUGUSTUS",
+      "physical_sha256": "edbc2fc5698d48e21e3c59aa4b8f406f29a062525407ede9bfe6e01125206d18"
+    }
+  },
+  "exact_locus_matching_and_window_grid": "Same target sequence accession, zero-based start, exclusive end and strand. GenArk AUGUSTUS is itself included as a baseline for the all-provider comparison. These comparisons are restricted to the physically normalized releases named below. Recovered candidate introns would be T3. Windows aggregate all T1-T3 on a contig-aligned, nonoverlapping grid.",
+  "comparison_with_baseline": {
+    "distinct_candidate_target_loci": 72712,
+    "matches_by_existing_release_tier": {
+      "auA_005887515.3|T3": 0,
+      "cc2a1149aa27a7929fb4|T1": 34192,
+      "cc2a1149aa27a7929fb4|T2": 4976
+    },
+    "absent_from_other_providers": 36669,
+    "absent_from_all_normalized_including_strict_source": 36669,
+    "windows": {
+      "8192": {
+        "intron_before": 186930,
+        "intron_added": 20480,
+        "any_feature_before": 199314,
+        "any_feature_added": 13499
+      },
+      "131072": {
+        "intron_before": 16540,
+        "intron_added": 416,
+        "any_feature_before": 17370,
+        "any_feature_added": 9
+      },
+      "1048576": {
+        "intron_before": 2489,
+        "intron_added": 4,
+        "any_feature_before": 2516,
+        "any_feature_added": 0
+      }
+    }
+  },
+  "independent_checks": {
+    "junction_loci_replayed": 322,
+    "per_base_lookups": 5338,
+    "junction_disagreements": 0,
+    "full_intervals": {
+      "independent_method": "Direct regex scanning each entire source and target candidate interval in the two archived FASTAs, independently of indexed N runs, alignment block parsing, or other introns. Compare the full set of target keys.",
+      "input_loci": 72720,
+      "excluded_source": 8,
+      "excluded_target": 0,
+      "excluded_both": 0,
+      "exact_clean": 72712,
+      "target_coordinate_set_disagreements": 0
+    }
+  }
+}
