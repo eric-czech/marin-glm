@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from reference_catalog import (
     AnnotationFile,
-    PrimaryAssembly,
     Placement,
+    PrimaryAssembly,
     artifact_path,
     migrate,
     stage_release,
@@ -159,11 +159,101 @@ class ReferenceCatalogTests(unittest.TestCase):
         )
         return spec
 
+    def test_reference_files_loaded_only_while_their_bytes_are_needed(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        import hub_store
+        from annotations.reference_totals import store_window_totals
+
+        with database() as db:
+            blobs = {}
+            for relative in (self.seq_path, self.files[0].path):
+                path = self.root / relative
+                name = path.relative_to(
+                    self.root / "data/support/local/references"
+                ).as_posix()
+                blobs[name] = path.read_bytes()
+                db.execute(
+                    """INSERT INTO detail_assets
+                       (path,release_id,sha256,bytes,access,external_url,hub_url)
+                       VALUES (?,NULL,?,?,'hf-private',NULL,?)""",
+                    (
+                        relative,
+                        path.stem,
+                        len(blobs[name]),
+                        hub_store.locator("private", REVISION, name),
+                    ),
+                )
+                path.unlink()
+            calls = []
+            cache = (self.root / "data/support/cache/hub").resolve()
+
+            def restore(api, *, repo_id, private, revision, asset):
+                self.assertEqual(
+                    (repo_id, private, revision),
+                    (hub_store.REPOS["private"], True, REVISION),
+                )
+                self.assertTrue(asset.local_path.is_relative_to(cache))
+                self.assertFalse(
+                    any(cache.rglob("*.parquet")), "previous file still occupies disk"
+                )
+                asset.local_path.write_bytes(blobs[asset.remote_path])
+                calls.append(asset.remote_path)
+                return asset.local_path
+
+            with (
+                patch.dict(
+                    sys.modules, {"huggingface_hub": SimpleNamespace(HfApi=object)}
+                ),
+                patch("hub_assets.restore_asset", side_effect=restore),
+            ):
+                stage_release(db, **self.spec())
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(list(cache.iterdir()), [])
+                # Catalog checks for public pages must never fetch interval data.
+                validate_release(db)
+                self.assertEqual(len(calls), 2)
+                counts = store_window_totals(db, self.root)
+                self.assertEqual(counts["ID"]["2"]["counts"]["8192"], [1, 12])
+                self.assertEqual(list(cache.iterdir()), [])
+
+                def interrupt(taxid, lengths, features, batches, *, assembly_id):
+                    next(batches)
+                    raise RuntimeError("interrupted during interval validation")
+
+                with patch(
+                    "annotations.reference_totals.count_species_windows",
+                    side_effect=interrupt,
+                ):
+                    try:
+                        store_window_totals(db, self.root)
+                    except RuntimeError as exc:
+                        # The traceback still owns the consumer's generator references.
+                        self.assertIn("interrupted", str(exc))
+                        self.assertEqual(list(cache.iterdir()), [])
+                    else:
+                        self.fail("Interrupted count unexpectedly succeeded")
+
+                name = next(k for k in blobs if k.startswith("annotations/"))
+                blobs[name] += b"changed"
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    stage_release(db, **self.spec(version="2"))
+                self.assertEqual(list(cache.iterdir()), [])
+                self.assertIn(
+                    '"version": "1"',
+                    db.execute(
+                        "SELECT value FROM detail_settings WHERE key='reference_release'"
+                    ).fetchone()[0],
+                )
+                self.assertFalse((self.root / self.seq_path).exists())
+                self.assertFalse((self.root / self.files[0].path).exists())
+
     def test_window_summary_joins_roles_after_measurement(self):
         from annotations.reference_totals import (
             reference_counts,
-            summarize_species,
             store_window_totals,
+            summarize_species,
         )
 
         with database() as db:

@@ -192,17 +192,20 @@ def _check_path(relative, digest, kind):
 
 
 @contextmanager
-def _verified_artifact(root, relative, digest, kind):
+def _verified_artifact(db, root, relative, digest, kind):
+    from hub_store import staged_file
+
     _check_path(relative, digest, kind)
-    path = (root / relative).resolve(strict=True)
-    if not path.is_relative_to(root):
-        raise ValueError(f"Internal {kind} file is outside the project: {relative}")
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
-            raise ValueError(f"SHA-256 mismatch for {relative}")
-        # Parquet reads this same open file handle following verification.
-        stream.seek(0)
-        yield stream
+    with staged_file(db, root, relative) as staged:
+        path = Path(staged).resolve(strict=True)
+        if not path.is_relative_to(root):
+            raise ValueError(f"Internal {kind} file is outside the project: {relative}")
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise ValueError(f"SHA-256 mismatch for {relative}")
+            # The reader uses these same verified bytes before the store evicts its copy.
+            stream.seek(0)
+            yield stream
 
 
 def verify_release_files(db, project_root):
@@ -216,7 +219,7 @@ def verify_release_files(db, project_root):
         digest,
     ) in db.execute("""SELECT DISTINCT sequence_manifest_path,sequence_manifest_sha256
                                    FROM assemblies WHERE sequence_manifest_path IS NOT NULL"""):
-        with _verified_artifact(root, path, digest, "sequences"):
+        with _verified_artifact(db, root, path, digest, "sequences"):
             pass
     decisions = dict(db.execute("SELECT id,tier_id FROM annotation_decisions"))
 
@@ -247,7 +250,7 @@ def verify_release_files(db, project_root):
                             FROM annotation_files ORDER BY path,row_group""")
     for (path, digest), rows in groupby(manifests, key=lambda row: (row[0], row[1])):
         groups = list(rows)
-        with _verified_artifact(root, path, digest, "annotations") as stream:
+        with _verified_artifact(db, root, path, digest, "annotations") as stream:
             parquet = pq.ParquetFile(stream)
             if parquet.num_row_groups != len(groups):
                 raise ValueError(

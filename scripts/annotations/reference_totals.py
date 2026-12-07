@@ -16,10 +16,10 @@ from annotations.reference_windows import count_species_windows
 from reference_catalog import _transaction, _verified_artifact, validate_release
 
 
-def _annotation_batches(root, manifest):
+def _annotation_batches(db, root, manifest):
     for (path, checksum), group in groupby(manifest, key=lambda r: (r[0], r[1])):
         ids = [r[2] for r in group]
-        with _verified_artifact(root, path, checksum, "annotations") as stream:
+        with _verified_artifact(db, root, path, checksum, "annotations") as stream:
             yield from pq.ParquetFile(stream).iter_batches(
                 row_groups=ids,
                 columns=[
@@ -50,7 +50,7 @@ def reference_counts(db, project_root):
         FROM species s JOIN assemblies a ON a.ncbi_taxid=s.ncbi_taxid AND a.id=s.primary_assembly_id
         ORDER BY s.ncbi_taxid""")
     for taxid, assembly, path, digest in references:
-        with _verified_artifact(root, path, digest, "sequences") as stream:
+        with _verified_artifact(db, root, path, digest, "sequences") as stream:
             table = pq.ParquetFile(stream).read(columns=["sequence", "length"])
             names, sizes = table.column("sequence"), table.column("length")
             if (
@@ -78,10 +78,11 @@ def reference_counts(db, project_root):
         with (
             tempfile.TemporaryDirectory(dir=scratch) as temporary,
             closing(sqlite3.connect(Path(temporary) / "regions.sqlite")) as cache,
+            closing(_annotation_batches(db, root, manifest)) as batches,
+            closing(
+                index_regions(cache, batches, list(lengths), feature_ids)
+            ) as indexed,
         ):
-            indexed = index_regions(
-                cache, _annotation_batches(root, manifest), list(lengths), feature_ids
-            )
             counts = count_species_windows(
                 taxid, lengths, feature_ids, indexed, assembly_id=assembly
             )
