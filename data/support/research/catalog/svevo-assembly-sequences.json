@@ -1,4 +1,6 @@
 {
+  "ncbi_taxid": 4571,
+  "primary_product": "ncbi_genomic_fasta",
   "species": "Triticum turgidum (durum wheat cv. Svevo)",
   "assembly_accession": "GCA_900231445.1",
   "assembly_products": {
@@ -6,7 +8,10 @@
       "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/900/231/445/GCA_900231445.1_Svevo.v1/GCA_900231445.1_Svevo.v1_genomic.fna.gz",
       "compressed_file_sha256": "4a9847345fc4cd5a34210ab49e2cdeb1827715dbd49b8664e9c15c9ca9b37c2e",
       "upstream_md5": "322844388d80f69846e3f29678a50929",
-      "bytes": 3003016911
+      "sequence_manifest_sha256": "e067ca4651a0d2ba1fa378834c7da0b99cde83859ad49534f3336f5c47c75e67",
+      "bytes": 3003016911,
+      "molecules": 14,
+      "total_bases": 9964338633
     },
     "ensembl_genomic_fasta": {
       "url": "https://ftp.ebi.ac.uk/pub/ensemblorganisms/GCA/900/231/445/1/community_cnr/2019_04/genome/unmasked.fa.bgz",

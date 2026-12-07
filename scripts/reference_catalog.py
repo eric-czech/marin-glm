@@ -451,19 +451,42 @@ def _verify_loss_files(db, root):
 def verify_release_files(db, project_root):
     """Read the bytes only when staging. A public catalog build requires no shards."""
     import pyarrow as pa
+    import pyarrow.compute as pc
     import pyarrow.parquet as pq
     from annotations.reference_windows import nonprimary_sequences
 
     root = Path(project_root).resolve(strict=True)
-    excluded_by_reference = {}
-    dictionaries = db.execute("""SELECT sequence_manifest_path,sequence_manifest_sha256,ncbi_taxid,id
-                       FROM assemblies WHERE sequence_manifest_path IS NOT NULL ORDER BY 1,2""")
-    for (path, digest), rows in groupby(dictionaries, key=lambda r: (r[0], r[1])):
+    dictionaries = {
+        (t, a): (path, digest)
+        for t, a, path, digest in db.execute(
+            """SELECT ncbi_taxid,id,sequence_manifest_path,sequence_manifest_sha256 FROM assemblies
+           WHERE sequence_manifest_path IS NOT NULL"""
+        )
+    }
+    verified = set()
+
+    @lru_cache(maxsize=1)
+    def sequence_dictionary(path, digest):
         with _verified_artifact(db, root, path, digest, "sequences") as stream:
-            excluded = nonprimary_sequences(pq.ParquetFile(stream))
-        if excluded:
-            for _, _, taxid, assembly in rows:
-                excluded_by_reference[taxid, assembly] = excluded
+            file = pq.ParquetFile(stream)
+            table = file.read(columns=["sequence", "length"])
+            names, sizes = table["sequence"].to_pylist(), table["length"].to_pylist()
+            lengths = dict(zip(names, sizes))
+            if (
+                len(lengths) != len(names)
+                or not lengths
+                or any(
+                    not isinstance(k, str) or not k or type(n) is not int or n <= 0
+                    for k, n in lengths.items()
+                )
+            ):
+                raise ValueError(
+                    f"Invalid or duplicate sequence in the verified reference dictionary {path}"
+                )
+            excluded = nonprimary_sequences(file)
+        verified.add((path, digest))
+        return lengths, excluded
+
     decisions = dict(db.execute("SELECT id,tier_id FROM annotation_decisions"))
 
     @lru_cache(maxsize=8192)
@@ -490,9 +513,15 @@ def verify_release_files(db, project_root):
     ]
     observed = Counter()
     manifests = db.execute("""SELECT path,sha256,row_group,ncbi_taxid,assembly_id,intervals
-                            FROM annotation_files ORDER BY path,row_group""")
+                            FROM annotation_files ORDER BY MIN(ncbi_taxid) OVER(PARTITION BY path),path,row_group""")
     for (path, digest), rows in groupby(manifests, key=lambda row: (row[0], row[1])):
         groups = list(rows)
+        # Restore dictionaries before opening the annotation shard. Only the
+        # species represented in this one shard need to be held in memory.
+        checks = {
+            (t, a): sequence_dictionary(*dictionaries[t, a])
+            for t, a in {(r[3], r[4]) for r in groups}
+        }
         with _verified_artifact(db, root, path, digest, "annotations") as stream:
             parquet = pq.ParquetFile(stream)
             if parquet.num_row_groups != len(groups):
@@ -525,29 +554,44 @@ def verify_release_files(db, project_root):
                     raise ValueError(
                         f"Physical row count disagrees with {path} group {group}"
                     )
-                forbidden = excluded_by_reference.get((taxid, assembly))
+                lengths, forbidden = checks[taxid, assembly]
                 for batch in parquet.iter_batches(
                     row_groups=[group],
-                    columns=[*keys, "sequence"] if forbidden else keys,
+                    columns=[*keys, "sequence", "start", "end"],
                     batch_size=65536,
                 ):
-                    if forbidden:
-                        used = forbidden.intersection(
-                            batch.column("sequence").unique().to_pylist()
-                        )
-                        if used:
-                            raise ValueError(
-                                f"Accepted interval on nonprimary sequence {min(used)} of {assembly}"
-                            )
-
                     if any(column.null_count for column in batch.columns):
                         raise ValueError(
                             f"Missing provenance or assembly key in {path} group {group}"
                         )
-                    counts = (
-                        pa.Table.from_batches([batch])
-                        .group_by(keys, use_threads=False)
-                        .aggregate([("release_id", "count")])
+                    table = pa.Table.from_batches([batch])
+                    start, end = batch.column("start"), batch.column("end")
+                    if pc.any(
+                        pc.or_(pc.less(start, 0), pc.greater_equal(start, end))
+                    ).as_py():
+                        raise ValueError(
+                            f"Invalid half-open interval in {path} group {group}"
+                        )
+                    for row in (
+                        table.select(["sequence", "end"])
+                        .group_by("sequence", use_threads=False)
+                        .aggregate([("end", "max")])
+                        .to_pylist()
+                    ):
+                        sequence = row["sequence"]
+                        if sequence in forbidden:
+                            raise ValueError(
+                                f"Accepted interval on nonprimary sequence {sequence} of {assembly}"
+                            )
+                        if (
+                            sequence not in lengths
+                            or row["end_max"] > lengths[sequence]
+                        ):
+                            raise ValueError(
+                                f"Accepted interval outside the verified molecule dictionary of {assembly}: {sequence}"
+                            )
+                    counts = table.group_by(keys, use_threads=False).aggregate(
+                        [("release_id", "count")]
                     )
                     for r in counts.to_pylist():
                         if r["ncbi_taxid"] != taxid or r["assembly_id"] != assembly:
@@ -578,7 +622,60 @@ def verify_release_files(db, project_root):
             "The files contain evidence outside the accepted catalog evidence"
         )
 
+    for reference in set(dictionaries.values()) - verified:
+        sequence_dictionary(*reference)
     _verify_loss_files(db, root)
+
+
+def _check_primary_distributions(db):
+    """Two providers may ship different sequence inventories under one assembly accession."""
+    from project import RESEARCH
+
+    # Each comparison cites the physical product chosen for that species.
+    # Only investigated distribution differences need a supplemental receipt.
+    species = set()
+    for filename in ("svevo-assembly-sequences.json",):
+        # A missing versioned receipt must stop staging and publication.
+        receipt = json.loads((RESEARCH / "catalog" / filename).read_text())
+        t = receipt["ncbi_taxid"]
+        if t in species:
+            raise ValueError(f"Multiple primary-distribution receipts for species {t}")
+        species.add(t)
+        a = db.execute(
+            """SELECT a.id,a.fasta_url,a.fasta_sha256,a.sequence_manifest_sha256
+            FROM species s JOIN assemblies a ON a.ncbi_taxid=s.ncbi_taxid AND a.id=s.primary_assembly_id
+            WHERE s.ncbi_taxid=?""",
+            (t,),
+        ).fetchone()
+        if a is None:
+            continue
+        product = receipt["assembly_products"][receipt["primary_product"]]
+        assembly, url, sha, dictionary = a
+        if (assembly, sha, dictionary) != (
+            receipt["assembly_accession"],
+            product["compressed_file_sha256"],
+            product["sequence_manifest_sha256"],
+        ):
+            raise ValueError(
+                f"Reference distribution disagrees with the verified FASTA or molecule dictionary for species {t}"
+            )
+        for alternative in receipt["assembly_products"].values():
+            if url == alternative["url"] and any(
+                alternative[k] != product[k]
+                for k in ("compressed_file_sha256", "molecules", "total_bases")
+                if k in alternative and k in product
+            ):
+                raise ValueError(f"Known different FASTA distribution for species {t}")
+        if (
+            url != product["url"]
+            and not db.execute(
+                "SELECT 1 FROM detail_assets WHERE hub_url=? AND sha256=? AND bytes=?",
+                (url, sha, product["bytes"]),
+            ).fetchone()
+        ):
+            raise ValueError(
+                f"Unverified mirror for the chosen FASTA distribution of species {t}"
+            )
 
 
 def validate_release(db):
@@ -666,6 +763,7 @@ def validate_release(db):
                            ON a.ncbi_taxid=s.ncbi_taxid AND a.id=s.primary_assembly_id"""):
         _location(row[0], row[1])
         _check_path(row[2], row[3], "sequences")
+    _check_primary_distributions(db)
     for path, digest in db.execute("SELECT DISTINCT path,sha256 FROM annotation_files"):
         _check_path(path, digest, "annotations")
     for table in ("assemblies", "annotation_files", "annotation_evidence", "species"):

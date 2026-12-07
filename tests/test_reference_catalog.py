@@ -230,6 +230,118 @@ class ReferenceCatalogTests(unittest.TestCase):
         )
         return spec
 
+    def test_sequence_must_exist_and_contain_the_interval_on_the_primary(self):
+        for change in [
+            {"sequence": "Un"},
+            {"start": -1},
+            {"start": 5, "end": 5},
+            {"start": 6, "end": 5},
+            {"end": 13},
+        ]:
+            files = self.make_files([[r | change for r in self.rows]])
+            with self.subTest(change=change), self.database() as db:
+                with self.assertRaisesRegex(
+                    ValueError, "verified molecule dictionary|half-open interval"
+                ):
+                    stage_release(db, **self.spec(files=files))
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+        files = self.make_files([[r | {"start": 11, "end": 12} for r in self.rows]])
+        with self.database() as db:
+            stage_release(db, **self.spec(files=files))
+
+    def test_distribution_choice_distinguishes_svevo_products_under_the_same_accession(
+        self,
+    ):
+        import project
+        from reference_catalog import _check_primary_distributions
+
+        with self.database() as db:
+            migrate(db)
+            r = json.loads(
+                (project.RESEARCH / "catalog/svevo-assembly-sequences.json").read_text()
+            )
+            t, a = r["ncbi_taxid"], r["assembly_accession"]
+            correct = r["assembly_products"][r["primary_product"]]
+            wrong_url = r["assembly_products"]["ensembl_genomic_fasta"]["url"]
+            # Create an independent species with the measured wheat pins.
+            db.execute(
+                "INSERT INTO species(ncbi_taxid,scientific_name,clade_id) VALUES(?,?,'c')",
+                (t, "Triticum turgidum"),
+            )
+            db.execute(
+                "INSERT INTO assemblies(ncbi_taxid,id,fasta_url,fasta_sha256,sequence_manifest_sha256) VALUES (?,?,?,?,?)",
+                (
+                    t,
+                    a,
+                    correct["url"],
+                    correct["compressed_file_sha256"],
+                    correct["sequence_manifest_sha256"],
+                ),
+            )
+            db.execute(
+                "UPDATE species SET primary_assembly_id=? WHERE ncbi_taxid=?", (a, t)
+            )
+            _check_primary_distributions(db)
+            db.execute(
+                "INSERT INTO detail_assets(path,access,sha256,bytes,hub_url) VALUES(?,?,?,?,?)",
+                (
+                    "data/support/local/references/source/wrong.fna.gz",
+                    "hf-private",
+                    correct["compressed_file_sha256"],
+                    correct["bytes"],
+                    wrong_url,
+                ),
+            )
+            # Even a contradictory registry entry cannot relabel the known 15-sequence product.
+            for field, invalid, message in [
+                ("fasta_sha256", "f" * 64, "verified FASTA or molecule dictionary"),
+                (
+                    "sequence_manifest_sha256",
+                    "e" * 64,
+                    "verified FASTA or molecule dictionary",
+                ),
+                ("fasta_url", wrong_url, "Known different FASTA distribution"),
+            ]:
+                with self.subTest(field=field):
+                    db.execute("SAVEPOINT invalid")
+                    db.execute(
+                        f"UPDATE assemblies SET {field}=? WHERE ncbi_taxid=? AND id=?",
+                        (invalid, t, a),
+                    )
+                    with self.assertRaisesRegex(ValueError, message):
+                        _check_primary_distributions(db)
+                    db.execute("ROLLBACK TO invalid")
+                    db.execute("RELEASE invalid")
+            mirror = (
+                f"https://huggingface.co/datasets/o/d/resolve/{REVISION}/wheat.fna.gz"
+            )
+            db.execute(
+                "UPDATE assemblies SET fasta_url=? WHERE ncbi_taxid=? AND id=?",
+                (mirror, t, a),
+            )
+            db.execute(
+                "INSERT INTO detail_assets(path,access,sha256,bytes,hub_url) VALUES(?,?,?,?,?)",
+                (
+                    "data/support/local/references/source/wheat.fna.gz",
+                    "hf-private",
+                    correct["compressed_file_sha256"],
+                    correct["bytes"],
+                    mirror,
+                ),
+            )
+            _check_primary_distributions(db)
+            db.execute("UPDATE detail_assets SET bytes=1 WHERE hub_url=?", (mirror,))
+            with self.assertRaisesRegex(ValueError, "Unverified mirror"):
+                _check_primary_distributions(db)
+
+    def test_missing_distribution_receipt_stops_staging(self):
+        from unittest.mock import patch
+
+        with self.database() as db, patch("project.RESEARCH", self.root):
+            with self.assertRaises(FileNotFoundError):
+                stage_release(db, **self.spec())
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+
     def test_only_known_nonprimary_target_sequences_prevent_staging(self):
         # KI270803.1 is the alternate GRCh38 sequence hit by real hg19 regulatory assertions.
         for accession, role, unit, reject in [
