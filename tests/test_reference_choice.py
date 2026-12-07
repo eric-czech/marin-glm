@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from annotations.reference_choice import (
     Evidence,
     Identity,
+    add_report_pairs,
     census,
     choose,
     measured_direct_coverage,
@@ -99,6 +100,30 @@ class ReferenceChoiceTests(unittest.TestCase):
         self.id.add("third", "strong")
         self.assertEqual(self.pick(builds), "strong")
         self.assertEqual(self.pick(dict(reversed(list(builds.items())))), "strong")
+
+    def test_ncbi_report_requires_every_primary_molecule_and_handles_multi_digit_versions(
+        self,
+    ):
+        gca, gcf = "GCA_000000001.11", "GCF_000000001.10"
+        header = "# Sequence-Name\tGenBank-Accn\tRelationship\tRefSeq-Accn\tAssembly-Unit\tSequence-Length\n"
+        shared = "chr1\tAB123.1\t=\tNC_123.1\tPrimary Assembly\t17\n"
+        extra = "scaffold\tAB555.1\t<>\tna\tPrimary Assembly\t43\n"
+        organelle = "mito\tMT456.1\t<>\tNC_456.1\tnon-nuclear\t12\n"
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / (gca + ".txt")).write_text(
+                f"# RefSeq assembly accession: {gcf}\n"
+                + header
+                + shared
+                + extra
+                + organelle
+            )
+            (p / (gcf + ".txt")).write_text(
+                f"# GenBank assembly accession: {gca}\n" + header + shared + organelle
+            )
+            add_report_pairs(self.id, p)
+            self.assertIn(gca, self.id.destinations(gcf))
+            self.assertNotIn(gcf, self.id.destinations(gca))
 
     def test_unequal_build_names_do_not_imply_identity(self):
         first = "GCA_000000001.1"

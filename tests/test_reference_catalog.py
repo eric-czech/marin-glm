@@ -204,7 +204,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             "version": "1",
             "release_date": "2026-12-07",
             "references": self.primary,
-            "assembly_choices": {1: "v1", 2: "v1", 3: "v1"},
+            "assembly_choices": {1: "v1", 2: None, 3: "v1"},
             "files": self.files,
             "evidence_counts": [(11, 2), (12, 1), (31, 0)],
         }
@@ -550,7 +550,8 @@ class ReferenceCatalogTests(unittest.TestCase):
         with self.database() as db:
             stage_release(db, **self.spec(assembly_choices=path))
         for choices, message in [
-            ({1: "v2", 2: "v1", 3: "v1"}, "disagrees with primary choice"),
+            ({1: "v2", 2: None, 3: "v1"}, "disagrees with primary choice"),
+            ({1: "v1", 2: "v1", 3: "v1"}, "despite the no-reference finding"),
             ({1: "v1", 3: "v1"}, "exactly the annotated species"),
             ({1: "v1", 2: "v1", 3: "v1", 4: "v1"}, "exactly the annotated species"),
         ]:

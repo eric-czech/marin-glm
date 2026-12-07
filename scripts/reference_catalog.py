@@ -760,6 +760,13 @@ def stage_release(
                     f"Reference {assembly} is not registered to species {t}"
                 )
         _apply_omissions(db, Path(project_root).resolve(strict=True))
+        for (t,) in db.execute(
+            "SELECT ncbi_taxid FROM species WHERE reference_omission_reason='No verified reference'"
+        ):
+            if assembly_choices.get(t) is not None:
+                raise ValueError(
+                    f"Species {t} has an available assembly choice despite the no-reference finding"
+                )
         db.executemany("INSERT INTO annotation_files VALUES (?,?,?,?,?,?)", files)
         for result in placements:
             detail = placement_detail(result)
