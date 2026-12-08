@@ -60,7 +60,7 @@ with sync_playwright() as driver:
     page.route("https://baseline.example/**", lambda r: r.fulfill(content_type="text/html", body=document(False)))
 
     def mouse_plan(url):
-        page.goto(url + "/#view=plan")
+        page.goto(url + "/#view=evaluations&evalView=derived")
         page.locator(".pl-search").fill("10090")
         expect(page.locator("[data-plan-row]")).to_have_count(1)
         return sorted(page.locator("[data-plan-test]").evaluate_all(

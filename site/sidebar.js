@@ -154,6 +154,13 @@ function createSectionSidebar() {
   const observer = new MutationObserver(outline);
   function render(pages,current,label,content) {
     observer.disconnect();
+    rail.hidden = !pages.length;
+    if(rail.hidden){
+      entries = [];
+      active = page = undefined;
+      nav.replaceChildren();
+      return;
+    }
     root = content;
     nav.setAttribute('aria-label', label);
     const list = document.createElement('ul');
