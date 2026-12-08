@@ -1,6 +1,6 @@
 # Species selection and annotation coverage
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) assigns development (ID) and final evaluation (OD) species in all **143 cellular clades**. The ten viral clades have no verified TimeTree distances. These are proposals for what to evaluate. No model performance has been measured.
+[Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) shows species selected for development (ID) and final evaluation (OD) in all **143 cellular clades**. The ten viral clades have no verified TimeTree distances. These are proposals for what to evaluate. No model performance has been measured.
 
 ## One species population
 

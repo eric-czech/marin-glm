@@ -2,11 +2,11 @@
 
 An atlas of genomic annotation evidence and published evaluations, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
 
-[Public site](https://eric-czech.github.io/marin-glm/) · [Project methods](METHODS.md) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Reports](https://eric-czech.github.io/marin-glm/#view=reports)
+[Public site](https://eric-czech.github.io/marin-glm/) · [Project methods](METHODS.md) · [Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Reports](https://eric-czech.github.io/marin-glm/#view=reports)
 
 The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCaduceus (PlantCAD1), PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
 
-All indexed task definitions and collections have completed source reviews. A review can establish that a publication omits a field or that a release is inaccessible; it cannot supply missing evidence. Those limitations remain explicit. [Resolved fields and source findings](docs/source-review.md) document protocol choices, target identification and dataset consolidation. The catalogue does not rank models; Planning assigns ID/OD policy uses, and record counts are not counts of independent biological assays.
+All indexed task definitions and collections have completed source reviews. A review can establish that a publication omits a field or that a release is inaccessible; it cannot supply missing evidence. Those limitations remain explicit. [Resolved fields and source findings](docs/source-review.md) document protocol choices, target identification and dataset consolidation. The catalogue does not rank models; Derived Evaluations marks ID and OD selections, and record counts are not counts of independent biological assays.
 
 Sources groups Models, Papers and Projects as subpages with compact tables with expandable, directly linkable source records. Project comparisons cover biological tasks, evaluation methods, releases and documented external use; adoption summaries identify the subset actually used. `model_summaries` stores the short comparison fields; `field_evidence` cites architecture, encoding, training data and context separately. Detailed model properties, source limits and task associations remain available in the expanded row.
 
@@ -58,7 +58,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 Original Evo attribution takes precedence over collection membership in the shape assignment. Hover or keyboard focus identifies the task, evaluated output, associated collections, papers and models. Protein-only references are hollow; source-limited definitions are faint.
 
-The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) defines branches, clades and species. Annotations and Evaluations default to **Species + Clade**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their clade. **Clade** shows one row per represented clade. Planning defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
+The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) defines branches, clades and species. Annotations and Evaluations default to **Species + Clade**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their clade. **Clade** shows one row per represented clade. Derived Evaluations defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 
@@ -85,7 +85,7 @@ Scored output describes what the evaluation measures, independently of the model
 
 A cell-type vector has no genomic position axis. Dense splice labels do not establish a valid transcript chain. A whole-gene or splice-pattern match does not establish UTR, transcript-end, coding-phase, abundance or all-isoform accuracy unless those are actually scored.
 
-Coverage defaults to twenty-two columns organized as **training stage → data group → training-data component**. Pretraining distinguishes sequence content; midtraining distinguishes natural gene/genomic context and synthetic dependencies; posttraining distinguishes MSA conditioning, functional measurements, cellular/activity conditions and DNA/text instructions. Planning preserves protocol scope and uses the separate functional class registry. Earlier evaluations remain monitored later without duplicated columns. [Definitions and scientific boundaries](docs/training-data.md).
+Coverage defaults to twenty-two columns organized as **training stage → data group → training-data component**. Pretraining distinguishes sequence content; midtraining distinguishes natural gene/genomic context and synthetic dependencies; posttraining distinguishes MSA conditioning, functional measurements, cellular/activity conditions and DNA/text instructions. Derived Evaluations preserves protocol scope and uses the separate functional class registry. Earlier evaluations remain monitored later without duplicated columns. [Definitions and scientific boundaries](docs/training-data.md).
 
 **Columns: Genomic features** and the Genomic feature filter preserve the biological classifications, including CDS-only versus mixed gene elements, full structures versus individual elements, UTRs, translation boundaries and splice sites/junctions. Output types retain dense/isolated/structured distinctions independently of curriculum stage.
 
@@ -123,8 +123,12 @@ WHERE e.tier_id <= 3 GROUP BY r.provider_id, e.tier_id;
 
 Original repository code and catalogue prose are MIT-licensed. Referenced papers, datasets and code retain their respective terms.
 
-## Planning and navigation
+## Evaluations and navigation
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) shows [related published evaluations](docs/evaluation-policy.md) on ID and OD species and marks the published evaluations we plan to run. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning shows derived label coverage for focal species and selected relatives with symbols for published evaluations in the same twelve feature columns. The [class registry](data/support/site/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
+[Public Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations) contains the coverage matrix, tasks, and collections. [Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) shows annotation coverage for species selected for development (ID) and final evaluation (OD). It also shows [related published evaluations and the selected protocols](docs/evaluation-policy.md).
 
-Sources contains Models, Papers and Projects. Reports lists the Evo coverage and split strategies reports. All main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.
+Both sections share the [species taxonomy](docs/project-taxonomy.md) with [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations). Derived Evaluations and Annotations use the same twelve [functional classes](data/support/site/genomic-classes.json). Public Evaluations also offers a view by training-data component.
+
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) lists the next project steps. It is a work in progress.
+
+Sources contains Models, Papers and Projects. Reports lists the Evo coverage and split strategies reports. The catalogue views use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.

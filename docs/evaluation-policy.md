@@ -1,6 +1,6 @@
-# Published evaluations in Planning
+# Published evaluations in Derived Evaluations
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) uses the whole-species [ID and OD assignments](annotation-policy.md). A cell shows the number of regions and positive 2,048 bp windows from the single reference release with the most counted windows at the chosen cutoff. Ties favor T1. Click to compare releases. The count can switch references between cutoffs. It is a measure of available positive coverage.
+[Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) uses the whole-species [ID and OD assignments](annotation-policy.md). A cell shows the number of regions and positive 2,048 bp windows from the single reference release with the most counted windows at the chosen cutoff. Ties favor T1. Click to compare releases. The count can switch references between cutoffs. It is a measure of available positive coverage.
 
 ## Published coverage
 
@@ -32,4 +32,4 @@ ID informs development. OD is for the final model with a fixed protocol. For ben
 
 The pinned leaf files have one sorghum training sequence matching a test sequence in reverse orientation. Drop that fitting row, leaving 19,982. Checking both orientations found no other exact match between partitions or between maize and sorghum.
 
-The maize and sorghum [lncRNA evaluations](https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna) assign opposite labels to some identical sequences. Planning preserves the published task and explains the conflicts. We have not selected it for evaluation. No evaluation scores are claimed for the proposed model.
+The maize and sorghum [lncRNA evaluations](https://huggingface.co/datasets/InstaDeepAI/plant-genomic-benchmark/tree/78ec8156c2ffb3e5475277fdb7eb603294224e53/lncrna) assign opposite labels to some identical sequences. Derived Evaluations preserves the published task and explains the conflicts. We have not selected it for evaluation. No evaluation scores are claimed for the proposed model.

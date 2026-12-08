@@ -73,7 +73,7 @@ with sync_playwright() as p:
     expect(item).to_contain_text("spud.dual")
     assert item.locator('a').count()>0
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
-    page.goto((ROOT / "index.html").as_uri() + "#view=plan")
+    page.goto((ROOT / "index.html").as_uri() + "#view=evaluations&evalView=derived")
     a=payload("annotation-evidence")
     for mode in ["T1","T12"]:
         page.select_option(".pl-tier", mode)

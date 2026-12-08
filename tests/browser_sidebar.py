@@ -62,7 +62,7 @@ with sync_playwright() as p:
     visit('sources&sourceView=papers')
     button('2025').click()
     expect(current).to_have_text('2025')
-    visit('plan')
+    visit('evaluations&evalView=derived')
     button('Planned published evaluations and protocols').click()
     assert page.locator('.policy-selection-details').evaluate('e => e.open')
     visit('reports&report=splits&splitSection=contamination')
