@@ -2,7 +2,7 @@
 
 An atlas of genomic annotation evidence and published evaluations, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
 
-[Public site](https://eric-czech.github.io/marin-glm/) · [Project methods](METHODS.md) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits)
+[Public site](https://eric-czech.github.io/marin-glm/) · [Project methods](METHODS.md) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Reports](https://eric-czech.github.io/marin-glm/#view=reports)
 
 The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCaduceus (PlantCAD1), PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
 
@@ -62,9 +62,11 @@ The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) defines br
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 
-## Splits
+## Reports
 
-Splits surveys random, chromosome, genomic-block, gene/homology, sequence-similarity, mutation-position, taxonomic, donor, condition, temporal and BGC/chemistry separation. Fixed zero-shot cohorts are identified separately from downstream fitting splits. Each source protocol retains its cited rule and fitting layer.
+[Evo 1 and Evo 2 Evaluation Coverage](https://eric-czech.github.io/marin-glm/#view=reports&report=evo-coverage) shows what Evo evaluated and released, alongside public evaluations and coverage that can be built from existing annotations.
+
+[Genomic Benchmark Split Strategies](https://eric-czech.github.io/marin-glm/#view=reports&report=splits) surveys random, chromosome, genomic-block, gene/homology, sequence-similarity, mutation-position, taxonomic, donor, condition, temporal and BGC/chemistry separation. Fixed zero-shot cohorts are identified separately from downstream fitting splits. Each source protocol retains its cited rule and fitting layer.
 
 Interactive figures show exact shared strings as a fraction of distinct held-out strings, and held-out windows overlapping training as a fraction of all held-out windows. Counts, denominators, units and citations come from the [Splits research files](data/support/research/splits). These measurements do not by themselves estimate pretraining contamination or score inflation. Searchable release-level checks include observed overlap, negative results on specific axes, size exclusions and unavailable cohorts. Pinned examples, file hashes, HF/GH links and CSV exports support inspection.
 
@@ -125,4 +127,4 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 [Planning](https://eric-czech.github.io/marin-glm/#view=plan) shows [related published evaluations](docs/evaluation-policy.md) on ID and OD species and marks the published evaluations we plan to run. [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) shows the [joint species policy](docs/annotation-policy.md). Both use the [species taxonomy](docs/project-taxonomy.md) shared with Evaluations. Planning shows derived label coverage for focal species and selected relatives with symbols for published evaluations in the same twelve feature columns. The [class registry](data/support/site/genomic-classes.json) fixes IDs, marginal indices, labels and groups for Architecture, Planning and Annotations. Coverage in Evaluations retains its independent feature definitions.
 
-Sources contains Models, Papers and Projects; Splits separates Contamination checks, Splitting strategies and Release-level checks. All main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.
+Sources contains Models, Papers and Projects. Reports lists the Evo coverage and split strategies reports. All main sections use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.

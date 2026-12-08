@@ -1,6 +1,6 @@
 # Splits: methods and interpretation
 
-[Interactive section](https://eric-czech.github.io/marin-glm/#view=splits)
+[Genomic Benchmark Split Strategies](https://eric-czech.github.io/marin-glm/#view=reports&report=splits)
 
 Splitting rules define a separation axis. Measurements test particular properties of the released partitions. An observed intersection is not automatically a contradiction of the stated rule, evidence of pretraining contamination, or a measured change in predictive performance.
 
@@ -8,7 +8,7 @@ The catalogue records the task, release, fitting protocol where resolved, inspec
 
 ## Partition construction
 
-The page opens with contamination measurements. Permanent jump links lead to those figures, release-level checks and a written synthesis of splitting strategies at the bottom. A compact table summarizes the assignment unit, construction rule, examples and limitations of each mechanism; its strategy links jump to shorter explanations below. Every table row and paragraph cites the methods or construction code supporting the examples. There are no strategy filters. It distinguishes assignment units, transfer questions and limitations, including full input windows versus scored targets and readout-label exclusion versus backbone pretraining exclusion.
+The report opens with splitting strategies. Links in Contents open the partition overlap figures and release-level checks. A table summarizes the assignment unit, construction rule, examples and limitations of each mechanism; its strategy links jump to shorter explanations below. Every table row and paragraph cites the methods or construction code supporting the examples. There are no strategy filters. It distinguishes assignment units, transfer questions and limitations, including full input windows versus scored targets and readout-label exclusion versus backbone pretraining exclusion.
 
 The analysis covers random rows; chromosomes; genomic blocks and input windows; genes, elements and parent clusters; homology and sequence similarity; taxa; mutation positions; individuals; assays, conditions and studies; time; and chemical scaffolds/biosynthetic families. These are mechanisms that can be combined, not ID/OD labels or a ranking of independence. Fixed zero-shot cohorts, generation prompts and reporting strata are discussed separately because they do not themselves establish independent training partitions.
 

@@ -65,7 +65,7 @@ with sync_playwright() as p:
     visit('plan')
     button('Planned published evaluations and protocols').click()
     assert page.locator('.policy-selection-details').evaluate('e => e.open')
-    visit('splits')
+    visit('reports&report=splits&splitSection=contamination')
     button('Genomic span overlap').click()
     expect(current).to_have_text('Genomic span overlap')
     visit('evaluations')
