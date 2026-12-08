@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-90307f78a29a96db7fac2f279b3883a0c76aa0914160ce6f5b69d464321119df.tsv.gz",
-    "sha256": "90307f78a29a96db7fac2f279b3883a0c76aa0914160ce6f5b69d464321119df",
-    "bytes": 421624,
+    "remote_path": "reviews/reference-choices-f47f69bcab458e83357fb8cf8767facbb1931748571c70f4cc2df2cd123ea8cd.tsv.gz",
+    "sha256": "f47f69bcab458e83357fb8cf8767facbb1931748571c70f4cc2df2cd123ea8cd",
+    "bytes": 421634,
     "release_id": null,
     "visibility": "private"
   },
@@ -21,6 +21,13 @@
       "manifest": "provenance/8c66de76ebe1cf49d2047340d00446bc457e44c40755b81814634ef524e37cbb.json.gz",
       "manifest_sha256": "8c66de76ebe1cf49d2047340d00446bc457e44c40755b81814634ef524e37cbb",
       "basis": "Every original transcript and CDS matches the official genome and deposited products."
+    },
+    {
+      "taxid": 32101,
+      "assembly_id": "FernBase 32101 pt_aq",
+      "manifest": "provenance/ca3246533f29c76c28a80e49d1fc82f08367667eb2c38833a830eb4305a0ac64.json.gz",
+      "manifest_sha256": "ca3246533f29c76c28a80e49d1fc82f08367667eb2c38833a830eb4305a0ac64",
+      "basis": "Every reconstructed CDS matches the independently deposited FernBase CDS and protein products."
     }
   ]
 }
