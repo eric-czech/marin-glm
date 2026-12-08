@@ -174,6 +174,31 @@ def publish(paths):
             project.publish(db, expected)
 
 
+def register_pins(pins):
+    """Verify already-uploaded inventories and update the compressed catalog once."""
+    from huggingface_hub import HfApi
+
+    api = HfApi()
+    expected = project.sha(project.SNAPSHOT)
+    with project.connect() as db:
+        checked = []
+        for revision, path in pins:
+            entries = list(read_inventories([Path(path)], db))
+            db.rollback()  # read_inventories checks conflicts using temporary rows.
+            for scope in REPOS:
+                scoped = [(row, asset) for row, asset in entries if row["visibility"] == scope]
+                if scoped:
+                    hub_assets.verify_assets(
+                        api, repo_id=REPOS[scope], private=scope == "private",
+                        revision=revision, assets=[asset for _, asset in scoped],
+                    )
+                    checked.extend((row, revision) for row, _ in scoped)
+        added = sum(record(db, row, revision) for row, revision in checked)
+        if added:
+            project.publish(db, expected)
+    return added
+
+
 def stored(db, prefix):
     for row in db.execute("""SELECT * FROM detail_assets WHERE access IN ('hf-public','hf-private')
                              ORDER BY path"""):
@@ -237,6 +262,13 @@ def main():
         help="Upload an explicitly scoped local inventory and record verified locations",
     )
     push.add_argument("inventories", type=Path, nargs="+")
+    register = cmds.add_parser(
+        "register", help="Verify existing Hub inventories and record them in one catalog update"
+    )
+    register.add_argument(
+        "--at", nargs=2, action="append", required=True, metavar=("REVISION", "INVENTORY"),
+        help="Pinned Hub revision and its local inventory. Repeat for additional batches.",
+    )
     ls = cmds.add_parser(
         "list", help="Look up durable locations in the checked-in catalog"
     )
@@ -247,6 +279,9 @@ def main():
     )
     pull.add_argument("prefix")
     args = parser.parse_args()
+    if args.cmd == "register":
+        print(f"{register_pins(args.at)} verified asset locations added")
+        return
     if args.cmd == "publish":
         publish(args.inventories)
         return

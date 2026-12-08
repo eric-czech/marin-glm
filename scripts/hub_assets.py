@@ -148,6 +148,15 @@ def _remote(asset, record, blob=None):
             raise ValueError(f"Remote Git blob mismatch: {asset.remote_path}")
 
 
+def verify_assets(api, *, repo_id, private, revision, assets):
+    """Compare local bytes with the Git or LFS identity at an immutable revision."""
+    _dataset(api, repo_id, private, _revision(revision))
+    assets = list(assets)
+    records = _files(api, repo_id, revision, {a.remote_path for a in assets})
+    for asset in assets:
+        _remote(asset, records.get(asset.remote_path), _local_blob(asset))
+
+
 def _operation(asset):
     from huggingface_hub import CommitOperationAdd
 
