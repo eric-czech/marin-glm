@@ -96,5 +96,19 @@
       "exact_clean": 72712,
       "target_coordinate_set_disagreements": 0
     }
+  },
+  "integrated_release": {
+    "source_release": "auA_005887515.3",
+    "placed_intron_assertions": 185029,
+    "eligible_intron_assertions": 238045,
+    "newly_placed_assertions": 86790,
+    "newly_placed_distinct_introns": 72712,
+    "original_tier": 3,
+    "complete_transcripts": 4956,
+    "partial_transcripts": 14200,
+    "unplaced_transcripts": 246,
+    "public_manifest_sha256": "056a929eb871d8c155e64ab76dc451be6f4f70a66704f33e486bcc6cfaca5058",
+    "public_manifest_url": "https://huggingface.co/datasets/eczech/marin-glm-annotations/resolve/335428b8e052fa4aa194dd009ba819fa91038af2/reconciliation/056a929eb871d8c155e64ab76dc451be6f4f70a66704f33e486bcc6cfaca5058.json",
+    "physical_readback": "The accepted and omitted files together account for all 533,400 eligible provider assertions with their original multiplicities. Every newly placed intron interval and strand matches the separate coordinate analysis."
   }
 }

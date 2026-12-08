@@ -50,6 +50,14 @@
     "eligible_parts_placed": 2253439,
     "eligible_parts_unplaced": 47335,
     "original_t4_parts": 3069,
-    "provenance": "https://huggingface.co/datasets/eczech/marin-glm-annotations/resolve/213741d6b6175feb590fd9dca078497bcee186ca/provenance/b6868a6bf04cbd71f2c2c4b9b728dc2176fa765dc4e3b7e5e065a73ee8bcb1aa.json.gz"
+    "provenance": "https://huggingface.co/datasets/eczech/marin-glm-annotations/resolve/213741d6b6175feb590fd9dca078497bcee186ca/provenance/b6868a6bf04cbd71f2c2c4b9b728dc2176fa765dc4e3b7e5e065a73ee8bcb1aa.json.gz",
+    "intron_junction_check": {
+      "source_intron_part_assertions": 20842,
+      "source_distinct_stranded_introns": 9052,
+      "retained_with_intron_rule": 0,
+      "junction_candidates_with_perfect_return_to_a_distinct_named_source_chromosome": 11952,
+      "paf_sha256": "ccae6527499b9c1f25dc580e5f75db9860a6a19e5b3f21b14cfaadfe2fefdfde",
+      "method": "All 4,745 overlapping transcript windows are expressed on the same Un coordinate axis before testing alternatives. Every base of the 14 NCBI targets has an original Ensembl named-chromosome copy of identical sequence, so no reverse target interval or pair of junctions can uniquely return to Un, including candidates with internal indels. Adding other return candidates cannot remove the verified named identity."
+    }
   }
 }
