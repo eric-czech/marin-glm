@@ -141,7 +141,11 @@ def _native_inputs(manifest):
     annotations = []
     for release in manifest["releases"]:
         result = release["source_counts"]
-        check = release["file_readback"]
+        # The first native exports included the physical readback in the
+        # window receipt. Both formats carry the same identity checks.
+        check = release.get("file_readback")
+        if check is None:
+            check = release["window_readback"]
         reference = release["reference"]
         taxid = release["ncbi_taxid"]
         identifier = release["source_release_id"]
@@ -303,8 +307,10 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             "SELECT ncbi_taxid,assembly_id,url,sha256,provenance FROM releases WHERE id=?",
             (rid,),
         ).fetchone()
+        proof = release.get("source_metadata", {})
         catalog_assembly = release.get(
-            "source_assembly_alias", release["source_assembly_id"]
+            "source_assembly_alias",
+            proof.get("published_source_assembly_name", release["source_assembly_id"]),
         )
         if source is None or tuple(source[:3]) != (
             taxid,
@@ -333,11 +339,30 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
                     f"Source identity differs for {rid}: unregistered record ledger"
                 )
         if catalog_assembly != release["source_assembly_id"]:
-            crosswalk = release["provider_assembly_table"]["row"]
-            if (
-                crosswalk.get("Assembly name"),
-                crosswalk.get("NCBI accession / source"),
-            ) != (catalog_assembly, release["source_assembly_id"]):
+            table = release.get("provider_assembly_table") or proof.get("source_alias_crosswalk")
+            if table:
+                crosswalk = table["row"]
+                valid = (
+                    crosswalk.get("Assembly name"),
+                    crosswalk.get("NCBI accession / source"),
+                ) == (catalog_assembly, release["source_assembly_id"])
+                if "Species Taxonomy ID" in crosswalk:
+                    valid &= str(crosswalk["Species Taxonomy ID"]) == str(taxid)
+            else:
+                # The pinned RNAcentral reconciliation records the NCBI report of
+                # the exact assembly name and the source annotation file together.
+                report_digest = proof.get("source_assembly_report_sha256", "")
+                valid = (
+                    proof.get("provider") == "RNAcentral"
+                    and proof.get("release_id") == rid
+                    and proof.get("ncbi_taxid") == taxid
+                    and proof.get("published_source_assembly_name") == catalog_assembly
+                    and proof.get("source") == release["source_assembly_id"]
+                    and proof.get("source_annotation_sha256") == release["source_sha256"]
+                    and len(report_digest) == 64
+                    and all(c in "0123456789abcdef" for c in report_digest)
+                )
+            if not valid:
                 raise ValueError(f"Provider assembly crosswalk differs for {rid}")
         catalog = {
             row[0]: row[1:]
@@ -350,9 +375,13 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
         accepted = 0
         for group in release["evidence"]:
             eid = group["id"]
-            if eid in expected or tuple(catalog.pop(eid, ())) != (
-                group["feature_id"],
-                group["tier_id"],
+            identity = catalog.pop(eid, None)
+            if (
+                eid in expected
+                or identity is None
+                or ("feature_id" in group and group["feature_id"] != identity[0])
+                or ("tier_id" in group and group["tier_id"] != identity[1])
+                or ("feature_id" in group) != ("tier_id" in group)
             ):
                 raise ValueError(f"Duplicate or inconsistent evidence in {rid}")
             expected[eid] = (
@@ -387,6 +416,340 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             "Staged row totals disagree with the target assembly or the source counts"
         )
     return Batch(refs, files, placements)
+
+
+def load_human_regulatory_batch(db, project_root):
+    """Load the primary-only hg19 projection shared by five human regulatory releases."""
+    from reference_catalog import _detail_file
+
+    root = Path(project_root).resolve()
+
+    def registry(path, digest):
+        row = db.execute(
+            "SELECT sha256 FROM detail_assets WHERE path=? AND hub_url IS NOT NULL",
+            (path,),
+        ).fetchone()
+        if row is None or row[0] != digest:
+            raise ValueError(f"Unregistered human regulatory artifact: {path}")
+
+    def receipt(digest):
+        name = f"reconciliation/{digest}.json"
+        registry(catalog_path(name), digest)
+        return _read_manifest(db, root, name)
+
+    m = receipt("34ec4cb6c62b974c43deae4ef3f8c1a816f0f6de9823211608c66bb58842c317")
+    inputs = receipt("3c194fce12c0c808b422ea625a643576c7c340ed6d3c6fbb8b8fd27747dcbfaa")
+    pin = receipt("4852f0c9b3f495458703d1979985cb21e6a44719f3ade3a8807f0558f7da35c8")
+    ref = PrimaryAssembly(**{name: pin[name] for name in PrimaryAssembly._fields})
+    if (m["taxid"], m["assembly_id"]) != (ref.ncbi_taxid, ref.assembly_id) or pin[
+        "report_sha256"
+    ] not in m["pins"].values():
+        raise ValueError(
+            "Reference differs from the primary-only regulatory projection"
+        )
+
+    registry(ref.sequence_manifest_path, ref.sequence_manifest_sha256)
+    with _verified_artifact(
+        db, root, ref.sequence_manifest_path, ref.sequence_manifest_sha256, "sequences"
+    ) as stream:
+        physical = pq.ParquetFile(stream)
+        primary = {
+            r["sequence"]: r["length"]
+            for r in physical.read(
+                columns=["sequence", "length", "assembly_unit", "assembly_role"]
+            ).to_pylist()
+            if r["assembly_unit"] == "Primary Assembly"
+            and r["assembly_role"]
+            in ("assembled-molecule", "unlocalized-scaffold", "unplaced-scaffold")
+        }
+
+    published = {r["release_id"]: r for r in inputs["source_releases"]}
+    if published.keys() != m["releases"].keys():
+        raise ValueError("Companion source release membership differs")
+    placements = []
+    expected = {}
+    for rid, r in m["releases"].items():
+        documented = published[rid]
+        src = db.execute(
+            "SELECT ncbi_taxid,assembly_id,provider_id,url,sha256,provenance FROM releases WHERE id=?",
+            (rid,),
+        ).fetchone()
+        if src is None or tuple(src[:4]) != (
+            ref.ncbi_taxid,
+            m["source_assembly"],
+            r["provider"],
+            documented["study_or_release_url"],
+        ):
+            raise ValueError(f"Original source identity differs for {rid}")
+        urls = dict(json.loads(src[5]).get("inputs", {}))
+        if src[4] is not None:
+            urls[src[3]] = src[4]
+        ledger = db.execute(
+            "SELECT sha256 FROM detail_assets WHERE release_id=? AND path=? AND path LIKE 'data/support/local/evidence/%'",
+            (rid, r["evidence_ledger"]),
+        ).fetchone()
+        if (
+            urls != {f["url"]: f["sha256"] for f in documented["exact_inputs"]}
+            or ledger is None
+            or ledger[0] != r["source_sha256"]
+            or ledger[0] != documented["source_ledger_sha256"]
+            or ledger[0] != m["pins"][r["evidence_ledger"]]
+        ):
+            raise ValueError(
+                f"Original provider files or source ledger differ for {rid}"
+            )
+        eligible = {
+            row[0]: tuple(row[1:])
+            for row in db.execute(
+                "SELECT id, feature_id, tier_id, records, regions FROM annotation_evidence WHERE release_id=? AND tier_id<=3 AND regions>0",
+                (rid,),
+            )
+        }
+        for g in r["evidence"]:
+            eid = g["evidence_id"]
+            if eligible.pop(eid, None) != (
+                g["feature_id"],
+                g["tier_id"],
+                g["source_models"],
+                g["source_regions"],
+            ):
+                raise ValueError(f"Changed or duplicated regulatory evidence {eid}")
+            result = Placement(
+                eid,
+                g["accepted"],
+                g["source_parts"],
+                ledger[0],
+                g["losses"],
+                m["losses"]["path"] if g["losses"] else None,
+            )
+            placement_detail(result)
+            placements.append(result)
+            expected[(rid, g["feature_id"], g["tier_id"])] = result
+        if (
+            eligible
+            or sum(g["source_parts"] for g in r["evidence"]) != documented["eligible"]
+            or sum(g["accepted"] for g in r["evidence"]) != documented["accepted"]
+        ):
+            raise ValueError(f"Regulatory release accounting differs for {rid}")
+
+    files = []
+    observed = Counter()
+    reasons = Counter()
+    atoms = set()
+    for key, folder in (("accepted", "annotations"), ("losses", "placement-detail")):
+        artifact = m[key]
+        path, digest = artifact["path"], artifact["sha256"]
+        registry(path, digest)
+        checked = (
+            _verified_artifact(db, root, path, digest, folder)
+            if key == "accepted"
+            else _detail_file(db, root, path, folder, "parquet")
+        )
+        with checked as stream:
+            parquet = pq.ParquetFile(stream)
+            if key == "accepted":
+                groups = [
+                    {
+                        "row_group": i,
+                        "intervals": parquet.metadata.row_group(i).num_rows,
+                    }
+                    for i in range(parquet.num_row_groups)
+                ]
+                if groups != m["row_groups"]:
+                    raise ValueError(
+                        "Regulatory interval row groups differ from their receipt"
+                    )
+                files.extend(
+                    AnnotationFile(
+                        path,
+                        g["row_group"],
+                        ref.ncbi_taxid,
+                        ref.assembly_id,
+                        digest,
+                        g["intervals"],
+                    )
+                    for g in groups
+                )
+            columns = [
+                "ncbi_taxid",
+                "assembly_id",
+                "release_id",
+                "feature_id",
+                "tier_id",
+                "record_id",
+                "source_part_index",
+                "sequence",
+                "start",
+                "end",
+                "strand",
+            ] + (["reason"] if key == "losses" else [])
+            for batch in parquet.iter_batches(columns=columns, batch_size=32768):
+                for row in batch.to_pylist():
+                    group = (row["release_id"], row["feature_id"], row["tier_id"])
+                    atom = (
+                        row["release_id"],
+                        row["record_id"],
+                        row["source_part_index"],
+                    )
+                    if (
+                        group not in expected
+                        or atom in atoms
+                        or not row["record_id"]
+                        or row["source_part_index"] is None
+                        or row["source_part_index"] < 0
+                        or row["ncbi_taxid"] != ref.ncbi_taxid
+                        or row["strand"] not in ("+", "-", "unknown")
+                        or not 0 <= row["start"] < row["end"]
+                    ):
+                        raise ValueError(
+                            "Unexpected or duplicated regulatory source part"
+                        )
+                    atoms.add(atom)
+                    if key == "accepted":
+                        if row["assembly_id"] != ref.assembly_id or row[
+                            "end"
+                        ] > primary.get(row["sequence"], 0):
+                            raise ValueError(
+                                "Regulatory interval is outside the primary reference"
+                            )
+                        observed[group] += 1
+                    else:
+                        if row["assembly_id"] != m["source_assembly"]:
+                            raise ValueError(
+                                "Regulatory loss has the wrong source assembly"
+                            )
+                        reasons[(group, row["reason"])] += 1
+    if (
+        observed != Counter({k: v.accepted for k, v in expected.items()})
+        or reasons
+        != Counter(
+            {
+                (k, reason): n
+                for k, v in expected.items()
+                for reason, n in v.dropped.items()
+            }
+        )
+        or len(atoms) != m["eligible"]
+    ):
+        raise ValueError(
+            "Physical regulatory intervals or placement losses differ from source accounting"
+        )
+    return Batch([ref], files, placements)
+
+
+def load_early_native_batch(db, project_root, manifest_name):
+    """Read the pinned Phytozome and lungfish batches written before a shared format."""
+    root = Path(project_root).resolve()
+    manifest = _read_manifest(db, root, manifest_name)
+    source = manifest["source"]
+    taxid, rid = source["ncbi_taxid"], source["release_id"]
+    raw_evidence = manifest.get("evidence")
+    if raw_evidence is not None:
+        provider = "Phytozome"
+        ref = PrimaryAssembly(
+            taxid, source["assembly_id"], source["fasta_url"], source["fasta_sha256"],
+            artifact_path("sequences", source["sequence_manifest_sha256"]),
+            source["sequence_manifest_sha256"],
+        )
+        source_assembly = source["assembly_id"]
+        source_sha = source["source_gff_sha256"]
+        interval_sha = manifest["interval_sha256"]
+        claims = [
+            (g["evidence_id"], g["feature_id"], g["tier_id"], g["models"],
+             g["distinct_intervals"], g["accepted_assertions"], g["accepted_assertions"])
+            for g in raw_evidence if g["tier_id"] <= 3
+        ]
+        claimed = sum(manifest["accepted_source_assertions"].values())
+    else:
+        provider = "Carbon-A"
+        if (
+            manifest["provider"] != "HuggingFaceBio Carbon-A"
+            or source["nonprimary"]
+            or source["unmatched"]
+        ):
+            raise ValueError("Expected the early lossless Carbon-A transfer")
+        ref = _reference(manifest["assembly"])
+        source_assembly = source["source_assembly_id"]
+        source_sha = source["source_sha256"]
+        interval_sha = source["interval_file"]["sha256"]
+        claims = [
+            (g["id"], g["feature_id"], g["tier_id"], g["records"], g["regions"],
+             g["accepted"], g["eligible_parts"])
+            for g in source["evidence"]
+        ]
+        claimed = source["accepted"]
+        if (source["assembly_id"], source["source_eligible_parts"]) != (
+            ref.assembly_id, claimed
+        ):
+            raise ValueError(f"Unreconciled transfer counts for {rid}")
+
+    catalog = db.execute(
+        "SELECT ncbi_taxid,assembly_id,provider_id,url,sha256 FROM releases WHERE id=?",
+        (rid,),
+    ).fetchone()
+    if (
+        ref.ncbi_taxid != taxid
+        or catalog is None
+        or (taxid, source_assembly, provider, source_sha)
+        != (catalog[0], catalog[1], catalog[2], catalog[4])
+        or source.get("source_url", catalog[3]) != catalog[3]
+    ):
+        raise ValueError(f"Source identity differs for {rid}")
+    remaining = {
+        r[0]: tuple(r[1:])
+        for r in db.execute(
+            """SELECT id,feature_id,tier_id,records,regions FROM annotation_evidence
+               WHERE release_id=? AND tier_id<=3 AND regions>0""",
+            (rid,),
+        )
+    }
+    placements, expected = [], Counter()
+    for eid, feature, tier, models, regions, accepted, parts in claims:
+        if remaining.pop(eid, None) != (feature, tier, models, regions) or not (
+            regions <= accepted == parts
+        ):
+            raise ValueError(f"Unreconciled source evidence {eid} for {rid}")
+        placement = Placement(eid, accepted, parts, source_sha, {})
+        placement_detail(placement)
+        placements.append(placement)
+        expected[feature, tier] += accepted
+    if remaining or sum(expected.values()) != claimed:
+        raise ValueError(f"Incomplete source census for {rid}")
+
+    # Verify the early formats against the same registered physical inputs as new batches.
+    path = artifact_path("annotations", interval_sha)
+    members = (path, ref.sequence_manifest_path)
+    registered = [
+        db.execute("SELECT sha256,hub_url FROM detail_assets WHERE path=?", (k,)).fetchone()
+        for k in members
+    ]
+    if any(
+        row is None or not row[1] or row[0] != digest
+        for row, digest in zip(registered, (interval_sha, ref.sequence_manifest_sha256))
+    ):
+        raise ValueError(f"Missing or conflicting output pins for {rid}")
+    with _verified_artifact(
+        db, root, ref.sequence_manifest_path, ref.sequence_manifest_sha256, "sequences"
+    ) as stream:
+        if not pq.ParquetFile(stream).metadata.num_rows:
+            raise ValueError(f"Empty sequence dictionary for {rid}")
+    observed = Counter()
+    with _verified_artifact(db, root, path, interval_sha, "annotations") as stream:
+        physical = pq.ParquetFile(stream)
+        for batch in physical.iter_batches(
+            columns=["ncbi_taxid", "assembly_id", "release_id", "feature_id", "tier_id"]
+        ):
+            for t, assembly, release, feature, tier in zip(*(c.to_pylist() for c in batch.columns)):
+                if (t, assembly, release) != (taxid, ref.assembly_id, rid):
+                    raise ValueError(f"Wrong species, assembly, or provider in {path}")
+                observed[feature, tier] += 1
+        files = [
+            AnnotationFile(path, n, taxid, ref.assembly_id, interval_sha, physical.metadata.row_group(n).num_rows)
+            for n in range(physical.num_row_groups)
+        ]
+    if observed != expected:
+        raise ValueError(f"Physical readback disagrees with source counts for {rid}")
+    return Batch([ref], files, placements)
 
 
 def combine_batches(batches):
