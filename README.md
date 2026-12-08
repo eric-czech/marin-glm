@@ -4,7 +4,7 @@ An atlas of genomic annotation evidence and published evaluations, organized by 
 
 [Public site](https://eric-czech.github.io/marin-glm/) · [Project methods](METHODS.md) · [Planning](https://eric-czech.github.io/marin-glm/#view=plan) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Splits](https://eric-czech.github.io/marin-glm/#view=splits)
 
-The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
+The primary models are Evo 1, Evo 2, CENO, Carbon, Carbon-X, GENERator, GENERator-v2, BOTANIC-1, NTv3, DeepD, GPN-Star, AIDO.DNA2, Genos-m, PlantCaduceus (PlantCAD1), PlantCAD2, SpliceAI and SpliceAI2. SpliceAI and SpliceAI2 are supervised specialists. GeneCAD is a PlantCAD2-family annotation adaptation. Additional models and papers document related evaluations and independent benchmark use.
 
 All indexed task definitions and collections have completed source reviews. A review can establish that a publication omits a field or that a release is inaccessible; it cannot supply missing evidence. Those limitations remain explicit. [Resolved fields and source findings](docs/source-review.md) document protocol choices, target identification and dataset consolidation. The catalogue does not rank models; Planning assigns ID/OD policy uses, and record counts are not counts of independent biological assays.
 
@@ -51,7 +51,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 1. Evo 1 / Evo 2
 2. RNAGym / ProteinGym / TraitGym
-3. PlantCAD2 / GeneCAD / Botanic-1
+3. PlantCAD1/2 / GeneCAD / Botanic-1
 4. NT / GUE / GB / GENEB
 5. BacBench / DGEB / BGC
 6. Other papers / benchmarks

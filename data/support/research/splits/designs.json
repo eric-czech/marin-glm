@@ -9743,5 +9743,100 @@
         "strategy_id": "split-strategy-similarity"
       }
     ]
+  },
+  {
+    "id": "design-plantcad1-transfer",
+    "name": "PlantCaduceus: chromosome and species transfer",
+    "layer": "supervised",
+    "sort_order": 1202,
+    "partition_rule": "Site readouts fit on Arabidopsis chromosomes 1–4 and test on chromosome 5 and five transfer species. Constraint readouts fit on sorghum chromosomes 1–9, test on chromosome 10, and transfer to maize.",
+    "selection_rule": "Compare the reported frozen-embedding readouts. Fit PlantCaduceus readouts using the designated training chromosomes.",
+    "interpretation": "Downstream chromosome/species separation does not establish absence from model pretraining. Both assays use source-defined positive and negative candidates.",
+    "design_evidence": [
+      {
+        "ordinal": 520,
+        "field": "partition_rule",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 521,
+        "field": "partition_rule",
+        "evidence_id": "plantcad1-constraint"
+      },
+      {
+        "ordinal": 522,
+        "field": "selection_rule",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 523,
+        "field": "selection_rule",
+        "evidence_id": "plantcad1-constraint"
+      },
+      {
+        "ordinal": 524,
+        "field": "interpretation",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 525,
+        "field": "interpretation",
+        "evidence_id": "plantcad1-constraint"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 126,
+        "evaluation_id": "plantcad1"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1077,
+        "protocol_id": "plantcad1-tis-xgboost"
+      },
+      {
+        "ordinal": 1078,
+        "protocol_id": "plantcad1-tis-linear"
+      },
+      {
+        "ordinal": 1079,
+        "protocol_id": "plantcad1-tts-xgboost"
+      },
+      {
+        "ordinal": 1080,
+        "protocol_id": "plantcad1-tts-linear"
+      },
+      {
+        "ordinal": 1081,
+        "protocol_id": "plantcad1-donor-xgboost"
+      },
+      {
+        "ordinal": 1082,
+        "protocol_id": "plantcad1-donor-linear"
+      },
+      {
+        "ordinal": 1083,
+        "protocol_id": "plantcad1-acceptor-xgboost"
+      },
+      {
+        "ordinal": 1084,
+        "protocol_id": "plantcad1-acceptor-linear"
+      },
+      {
+        "ordinal": 1085,
+        "protocol_id": "plantcad1-constraint-xgboost"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 146,
+        "strategy_id": "split-strategy-chromosome"
+      },
+      {
+        "ordinal": 147,
+        "strategy_id": "split-strategy-taxon"
+      }
+    ]
   }
 ]
