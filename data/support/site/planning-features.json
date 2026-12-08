@@ -4968,6 +4968,11 @@
           "cds": [
             "cds"
           ]
+        },
+        "3702": {
+          "cds": [
+            "cds"
+          ]
         }
       }
     },
@@ -5133,6 +5138,16 @@
             "transcript",
             "splice-junction"
           ]
+        },
+        "3702": {
+          "cds": [
+            "transcript",
+            "cds"
+          ],
+          "intron": [
+            "transcript",
+            "splice-junction"
+          ]
         }
       },
       "confirmed": [
@@ -5187,6 +5202,15 @@
           "intron": [
             "transcript"
           ]
+        },
+        "3702": {
+          "cds": [
+            "transcript",
+            "cds"
+          ],
+          "intron": [
+            "transcript"
+          ]
         }
       },
       "confirmed": [
@@ -5203,12 +5227,6 @@
           ],
           "intron": [
             "intron"
-          ],
-          "5utr": [
-            "utr5"
-          ],
-          "3utr": [
-            "utr3"
           ]
         },
         "3885": {
@@ -5217,12 +5235,6 @@
           ],
           "intron": [
             "intron"
-          ],
-          "5utr": [
-            "utr5"
-          ],
-          "3utr": [
-            "utr3"
           ]
         },
         "4577": {
@@ -5231,51 +5243,10 @@
           ],
           "intron": [
             "intron"
-          ],
-          "5utr": [
-            "utr5"
-          ],
-          "3utr": [
-            "utr3"
           ]
         }
       },
       "note": "The original gene model includes both UTRs. Its reference denominators and scoring differ from the revised coding-only benchmark. Labels cover coding sequence, intervening introns and both UTRs."
-    },
-    {
-      "id": "genecad-legacy-exon",
-      "species": {
-        "51240": {
-          "5utr": [
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "exon",
-            "utr3"
-          ]
-        },
-        "3885": {
-          "5utr": [
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "exon",
-            "utr3"
-          ]
-        },
-        "4577": {
-          "5utr": [
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "exon",
-            "utr3"
-          ]
-        }
-      }
     },
     {
       "id": "genecad-legacy-cds",
@@ -5313,18 +5284,6 @@
       "id": "genecad-legacy-transcript",
       "species": {
         "51240": {
-          "5utr": [
-            "gene",
-            "transcript",
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "gene",
-            "transcript",
-            "exon",
-            "utr3"
-          ],
           "intron": [
             "gene",
             "transcript",
@@ -5332,18 +5291,6 @@
           ]
         },
         "3885": {
-          "5utr": [
-            "gene",
-            "transcript",
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "gene",
-            "transcript",
-            "exon",
-            "utr3"
-          ],
           "intron": [
             "gene",
             "transcript",
@@ -5351,18 +5298,6 @@
           ]
         },
         "4577": {
-          "5utr": [
-            "gene",
-            "transcript",
-            "exon",
-            "utr5"
-          ],
-          "3utr": [
-            "gene",
-            "transcript",
-            "exon",
-            "utr3"
-          ],
           "intron": [
             "gene",
             "transcript",
@@ -5397,6 +5332,11 @@
           "cds": [
             "translation-start"
           ]
+        },
+        "3702": {
+          "cds": [
+            "translation-start"
+          ]
         }
       }
     },
@@ -5419,6 +5359,11 @@
           ]
         },
         "4577": {
+          "cds": [
+            "translation-stop"
+          ]
+        },
+        "3702": {
           "cds": [
             "translation-stop"
           ]
@@ -5447,6 +5392,11 @@
           "intron": [
             "splice"
           ]
+        },
+        "3702": {
+          "intron": [
+            "splice"
+          ]
         }
       }
     },
@@ -5472,6 +5422,11 @@
           "intron": [
             "splice"
           ]
+        },
+        "3702": {
+          "intron": [
+            "splice"
+          ]
         }
       }
     },
@@ -5494,6 +5449,11 @@
           ]
         },
         "4577": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3702": {
           "cds": [
             "cds"
           ]
@@ -7195,6 +7155,338 @@
           "3utr": [
             "utr3",
             "polya"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plantcad1-tis",
+      "species": {
+        "3702": {
+          "cds": [
+            "translation-start"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "translation-start"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "translation-start"
+          ]
+        },
+        "3635": {
+          "cds": [
+            "translation-start"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plantcad1-tts",
+      "species": {
+        "3702": {
+          "cds": [
+            "translation-stop"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "translation-stop"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "translation-stop"
+          ]
+        },
+        "3635": {
+          "cds": [
+            "translation-stop"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plantcad1-donor",
+      "species": {
+        "3702": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "4558": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "3635": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plantcad1-acceptor",
+      "species": {
+        "3702": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "4558": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "splice"
+          ]
+        },
+        "3635": {
+          "intron": [
+            "splice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plantcad1-mutagenesis",
+      "species": {
+        "4558": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "plantcad1-causal-variants",
+      "species": {
+        "3702": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-full-intron",
+      "species": {
+        "51240": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "4265": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "3702": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-full-chain",
+      "species": {
+        "51240": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "4265": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "3702": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-single-isoform",
+      "species": {
+        "51240": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-locus-strata",
+      "species": {
+        "51240": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-rna-junction-support",
+      "species": {
+        "51240": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "intron",
+            "splice-junction"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-training-ablation",
+      "species": {
+        "51240": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-decoder-ablation",
+      "species": {
+        "51240": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-maize-curated-genes",
+      "species": {
+        "4577": {
+          "cds": [
+            "cds"
+          ]
+        }
+      }
+    },
+    {
+      "id": "genecad-historical-ablation",
+      "species": {
+        "51240": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "cds"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "cds"
           ]
         }
       }

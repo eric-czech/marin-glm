@@ -131,13 +131,31 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM model_evaluations WHERE paper_id IN ('aido2','genosm') AND model_id='evo2' AND provenance='original-paper'").fetchone()[0],0)
     def test_plantcad_species_variants_do_not_duplicate_task_units(self):
         released={r[0] for r in self.db.execute("SELECT task_id FROM evaluation_tasks WHERE evaluation_id='plantcad2-zero'")}
-        self.assertEqual(len(released),14)  # 12 released targets + potato + pretraining diagnostic
+        self.assertEqual(len(released),16)  # 12 released targets, potato, MLM and two motif diagnostics
         self.assertIn('plantcad2-potato-gerp',released)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tasks WHERE id LIKE 'plantcad2-%_recovery'").fetchone()[0],4)
-        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM evaluation_tasks WHERE evaluation_id='plantcad2-ft'").fetchone()[0],9)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM evaluation_tasks WHERE evaluation_id='plantcad2-ft'").fetchone()[0],13)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM model_evaluations WHERE model_id='evo2' AND paper_id LIKE 'plantcad2%' AND provenance='original-paper'").fetchone()[0],0)
+    def test_plantcad_acr_probes_keep_validation_and_test_roles(self):
+        task='plantcad2-ft-cross_species_acr_train_on_arabidopsis'
+        cohorts={r[0]:r[1] for r in self.db.execute(
+            "SELECT population_id, coverage FROM task_populations WHERE task_id=?", (task,))}
+        self.assertEqual(len(cohorts),11)
+        self.assertIn('validation',cohorts.pop('arabidopsis'))
+        self.assertTrue(all('transfer test' in role for role in cohorts.values()))
+        probes={r[0] for r in self.db.execute(
+            "SELECT model_id FROM model_evaluations WHERE task_id=? AND protocol_id LIKE '%frozen-%'",(task,))}
+        self.assertEqual(probes,{'plantcad2'})
+        nine='plantcad2-ft-cross_species_acr_train_on_nine_species'
+        self.assertEqual({r[0] for r in self.db.execute(
+            "SELECT population_id FROM task_populations WHERE task_id=?",(nine,))},{'maize','barley'})
+        count=self.db.execute("SELECT COUNT(*) FROM model_evaluations WHERE model_id='plantcad1' AND paper_id='plantcad2-leaderboard'").fetchone()[0]
+        self.assertEqual(count,12)
+
     def test_genecad_is_an_adaptation_with_versioned_training(self):
-        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM models WHERE id='genecad'").fetchone()[0],0)
+        self.assertEqual(self.db.execute("SELECT scope FROM models WHERE id='genecad'").fetchone()[0],'evaluation-source')
+        self.assertEqual(self.db.execute("""SELECT COUNT(*) FROM model_evaluations
+          WHERE model_id='genecad' AND paper_id='ntv3' AND task_id IN ('ntv3-annotation-exon','ntv3-annotation-gene')""").fetchone()[0],20)
         legacy=self.db.execute("SELECT adaptation,requires_embeddings FROM protocols WHERE id='genecad-legacy-cds-frozen'").fetchone()
         self.assertEqual(tuple(legacy),('frozen backbone; trained annotation head',1))
         current=self.db.execute("SELECT adaptation FROM protocols WHERE id='genecad-cds-transcript-strict'").fetchone()[0]
@@ -190,7 +208,7 @@ class CatalogueTests(unittest.TestCase):
         # Adoption papers do not manufacture primary models or model-use claims.
         self.assertEqual({r[0] for r in self.db.execute("SELECT id FROM models WHERE scope='primary'")},
             {'evo1','evo2','ceno','ceno-p','carbon','carbonx','generator','generator2','botanic1',
-             'ntv3','deepd','gpnstar','genosm','aido2','plantcad2','spliceai','spliceai2'})
+             'ntv3','deepd','gpnstar','genosm','aido2','plantcad1','plantcad2','spliceai','spliceai2'})
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM model_evaluations WHERE paper_id IN ('dnachunker','patchdna','genezip','ribospan','mimic')").fetchone()[0],0)
     def test_followup_records_have_artifact_counts_and_specific_source_gaps(self):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tasks WHERE status='registered'").fetchone()[0],0)
@@ -215,7 +233,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(self.db.execute("""SELECT task_id FROM task_categories c
           WHERE category_id IN ('conditional-generation','unconditional-generation') AND NOT EXISTS
           (SELECT 1 FROM task_categories p WHERE p.task_id=c.task_id AND p.category_id='generation')""").fetchall(),[])
-        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM task_categories WHERE task_id LIKE 'genecad-%' AND category_id='dense-annotation'").fetchone()[0],14)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM task_categories WHERE task_id LIKE 'genecad-%' AND category_id='dense-annotation'").fetchone()[0],20)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM task_categories WHERE task_id='botanic1-atac-counts' AND category_id='dense-annotation'").fetchone()[0],0)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM task_categories WHERE task_id LIKE 'geneb-leannmlindsey-gue-mouse-%' AND category_id='enhancer'").fetchone()[0],0)
     def test_project_paper_links_cite_their_own_source(self):
@@ -427,10 +445,10 @@ class CatalogueTests(unittest.TestCase):
     def test_source_legend_order_and_family_membership(self):
         sources=self.payload['coverage']['sources']
         self.assertEqual([r['label'] for r in sources[:3]],
-            ['Evo 1 / Evo 2','RNAGym / ProteinGym / TraitGym','PlantCAD2 / GeneCAD / Botanic-1'])
+            ['Evo 1 / Evo 2','RNAGym / ProteinGym / TraitGym','PlantCAD1/2 / GeneCAD / Botanic-1'])
         self.assertEqual(set(sources[0]['originalModels']),{'evo1','evo2'})
         self.assertEqual(set(sources[1]['evaluations']),{'rnagym','proteingym','traitgym'})
-        self.assertTrue({'plantcad2-zero','plantcad2-ft','genecad','botanic1-evals'}<=set(sources[2]['evaluations']))
+        self.assertTrue({'plantcad1','plantcad2-zero','plantcad2-ft','genecad','botanic1-evals'}<=set(sources[2]['evaluations']))
         self.assertEqual(sum(bool(s.get('fallback')) for s in sources),1)
         self.assertTrue(sources[-1]['fallback'])
         self.assertEqual(len({s['shape'] for s in sources}),len(sources))
