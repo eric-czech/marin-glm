@@ -49,7 +49,10 @@ def _read_bases(fetch, sequence, start, end):
         raise ValueError(
             f"Sequence reader did not return all bases for {sequence}[{start}:{end}]"
         )
-    return bases.upper()
+    bases = bases.upper()
+    if bases.translate(None, b"ACGTRYSWKMBDHVN"):
+        raise ValueError(f"Invalid DNA symbol for {sequence}[{start}:{end}]")
+    return bases
 
 
 def _called_interior(fetch, interval):

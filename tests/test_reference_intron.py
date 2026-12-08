@@ -255,6 +255,61 @@ class ReferenceIntronTests(unittest.TestCase):
         case.forward_rows += ["chain 9 a 56 + 8 31 c 80 + 0 23 8", "23"]
         self.assertIsNone(case.place().interval)
 
+    def test_readers_must_return_dna_not_truncated_or_corrupt_binary_text(self):
+        case = IntronFixture()
+        for char in (b"!", b"\x00", b"\n"):
+            clean = reader({"b": case.target}, as_bytes=True)
+
+            def corrupted(name, start, end, clean=clean, char=char):
+                bases = clean(name, start, end)
+                return (
+                    bases[: 28 - start] + char + bases[29 - start :]
+                    if start <= 28 < end
+                    else bases
+                )
+
+            with self.subTest(non_dna=char), self.assertRaises(ValueError):
+                case.pair().place(
+                    "a",
+                    8,
+                    31,
+                    "+",
+                    feature_id="intron",
+                    source_bases=reader({"a": case.source}),
+                    target_bases=corrupted,
+                )
+
+    def test_internal_reads_cover_every_base_across_chunk_boundaries(self):
+        f = Chain(
+            ["chain 1 a 66000 + 0 66000 b 66001 + 0 66001 1", "12 0 1", "65988"],
+            {"a": 66000},
+            {"b": 66001},
+        )
+        r = Chain(
+            ["chain 1 b 66001 + 0 66001 a 66000 + 0 66000 2", "12 1 0", "65988"],
+            {"b": 66001},
+            {"a": 66000},
+        )
+        pair = ReciprocalChain(f, r)
+        src = reader({"a": "A" * 66000})
+        target = "A" * 66001
+        for n in (None, 65541, 65542, 65543, 65994):
+            with self.subTest(unknown_position=n):
+                hit = pair.place(
+                    "a",
+                    4,
+                    65996,
+                    "-",
+                    feature_id="intron",
+                    source_bases=src,
+                    target_bases=reader(
+                        {"b": target if n is None else mutate(target, n, "N")}
+                    ),
+                )
+                self.assertEqual(
+                    hit.interval, Interval("b", 4, 65997, "-") if n is None else None
+                )
+
     def test_short_fasta_read_cannot_count_as_a_satisfied_junction(self):
         case = IntronFixture()
         for side in ("source", "target"):
