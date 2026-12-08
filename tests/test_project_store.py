@@ -86,7 +86,7 @@ class ProjectStore(unittest.TestCase):
         self.assertLessEqual(
             self.db.execute("select count(*) from evaluation_selections").fetchone()[0], 10
         )
-        self.assertEqual(self.db.execute("select count(*) from tasks").fetchone()[0], 742)
+        self.assertEqual(self.db.execute("select count(*) from tasks").fetchone()[0], 770)
         self.assertEqual(self.db.execute("select sum(track_count) from tasks").fetchone()[0], 37130)
         for path, checksum in self.db.execute(
             "select path,sha256 from detail_assets where access='repository'"
