@@ -33,6 +33,11 @@ with sync_playwright() as p:
     assert page.locator('#page-title').inner_text()=='Genomic Benchmark Split Strategies'
     assert page.locator('#page-title').bounding_box()['y']>=0
     assert page.locator('[data-split-page="contamination"]').is_hidden()
+    nav=page.locator('#section-navigation')
+    assert nav.get_by_role('button').all_text_contents()==['Partition construction','Overlap and model selection']
+    assert nav.get_by_role('link').all_text_contents()==[
+        'Splitting strategies','Partition overlap','Release-level checks']
+    assert page.locator('#split-strategy-chromosomes h3').is_visible()
     # The former top-level route still opens the report.
     page.goto(url+'#view=splits')
     page.wait_for_selector('.split-summary-table')

@@ -116,7 +116,7 @@ function createSectionSidebar() {
     const model = root.querySelector('.arch-model');
     const headings = model ? model.querySelectorAll(':scope > h3') : root.querySelectorAll(selector);
     for (const target of headings) {
-      if (target.closest('[hidden],dialog') || !target.getClientRects().length ||
+      if (target.closest('[hidden],dialog,[data-outline-hidden]') || !target.getClientRects().length ||
           target.matches('.at-title h2,.at-info h3,.at-info summary')) continue;
       const rule = Object.keys(landmarks).find(key=>target.matches(key));
       let label = target.dataset.outline || landmarks[rule];
