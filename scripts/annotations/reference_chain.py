@@ -67,11 +67,11 @@ def _oriented_bases(fetch, name, start, end, size, strand):
 
 
 def _repeat_allows_shift(source, target, src, dst, source_gap, target_gap, shift):
-    """Can this indel move by shift columns while preserving every exact base match?
+    """Can this indel move by shift columns while preserving every aligned base pair?
 
-    On the longer allele the two possible copies of the repeat must both equal
-    the corresponding bases on the shorter allele. Read outwards from the gap
-    so an ordinary mismatch stops even a long candidate shift cheaply.
+    Identical copies on the longer allele preserve the original substitutions
+    as well as the matches. Require called DNA on both alleles. Read outwards
+    from the gap to stop at the first difference between repeat copies.
     """
     distance = abs(shift)
     for offset in range(0, distance, 64):
@@ -79,13 +79,13 @@ def _repeat_allows_shift(source, target, src, dst, source_gap, target_gap, shift
         lo, hi = (offset, stop) if shift > 0 else (-stop, -offset)
         a = source(src + lo, src + hi)
         b = target(dst + lo, dst + hi)
-        if a != b or a.translate(None, b"ACGT"):
+        if a.translate(None, b"ACGT") or b.translate(None, b"ACGT"):
             return False
         if source_gap:
-            other = source(src + source_gap + lo, src + source_gap + hi)
+            same_copy = a == source(src + source_gap + lo, src + source_gap + hi)
         else:
-            other = target(dst + target_gap + lo, dst + target_gap + hi)
-        if a != other:
+            same_copy = b == target(dst + target_gap + lo, dst + target_gap + hi)
+        if not same_copy:
             return False
     return True
 
@@ -335,7 +335,9 @@ class Chain:
                             target_bases, left.sequence, a, b, size, left.orientation
                         )
 
-                    if _repeat_allows_shift(source, target, left.end, dst, sq, tq, k):
+                    if _repeat_allows_shift(
+                        source, target, left.end, dst, sq, tq, k
+                    ) and source(pos, pos + 1) == target(oriented, oriented + 1):
                         return True
         return False
 

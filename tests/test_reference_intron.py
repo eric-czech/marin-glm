@@ -5,7 +5,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from annotations.reference_chain import Chain, Interval, ReciprocalChain
+from annotations.reference_chain import (
+    Chain,
+    Interval,
+    ReciprocalChain,
+    _repeat_allows_shift,
+)
 
 SOURCE = "TCCGATGACGAATCCTGATTTGACCTTGGACCGCTACTCAGGTTACGGGCTAACGA"
 assert len(SOURCE) == 56
@@ -329,6 +334,19 @@ class ReferenceIntronTests(unittest.TestCase):
                             if reverse
                             else Interval("b", 4, 16, "+"),
                         )
+
+    def test_sliding_a_gap_preserves_an_existing_substitution(self):
+        # Query TTA aligns equally to both ATA copies. The third base still
+        # has two exact-matching target coordinates, even with the T/A mismatch.
+        query, target = b"GGTTAC", b"GGATAGGATAC"
+
+        def get(seq):
+            return lambda a, b: seq[a:b]
+
+        self.assertTrue(_repeat_allows_shift(get(query), get(target), 2, 2, 0, 5, 3))
+        self.assertFalse(
+            _repeat_allows_shift(get(query), get(b"GGATAGGAAAC"), 2, 2, 0, 5, 3)
+        )
 
     def test_equivalent_unaligned_base_alone_is_not_a_second_coordinate(self):
         # An extra source A can be placed on either of two adjacent As.
