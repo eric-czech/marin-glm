@@ -29,7 +29,7 @@
     "distinct_source_loci": 115732,
     "affected_transcripts": 18113
   },
-  "junction_comparison": "Compare splice junctions on two complete deposited genomes. Require a single forward and reverse alignment in which every tested base has one placement, with the same nucleotide and strand on return; the two bases inside each intron plus two adjoining exonic bases on each side must be contiguous. In the strictest comparison, scan the full intron in both genomes for any character outside A/C/G/T. The genomic interior may still differ in length or sequence. All window counts are hypothetical, and no accepted intervals were changed.",
+  "junction_comparison": "In the original comparison, the two bases inside and two immediately outside each intron end had to align on one chain, match on both genomes, and return to the original coordinates and orientation. The fully called subset also requires A/C/G/T throughout both spans.",
   "both_junctions_match": {
     "loci": 72720,
     "model_parts": 86798,
@@ -97,7 +97,8 @@
       "target_coordinate_set_disagreements": 0
     }
   },
-  "integrated_release": {
+  "comparison_scope": "The original three-release comparison below measures junctions as drawn in the deposited alignments, before testing whether a repeat permits different but equally supported boundary coordinates. It is retained to reproduce the earlier estimate.",
+  "release_before_repeat_check": {
     "source_release": "auA_005887515.3",
     "placed_intron_assertions": 185029,
     "eligible_intron_assertions": 238045,
@@ -110,5 +111,67 @@
     "public_manifest_sha256": "056a929eb871d8c155e64ab76dc451be6f4f70a66704f33e486bcc6cfaca5058",
     "public_manifest_url": "https://huggingface.co/datasets/eczech/marin-glm-annotations/resolve/335428b8e052fa4aa194dd009ba819fa91038af2/reconciliation/056a929eb871d8c155e64ab76dc451be6f4f70a66704f33e486bcc6cfaca5058.json",
     "physical_readback": "The accepted and omitted files together account for all 533,400 eligible provider assertions with their original multiplicities. Every newly placed intron interval and strand matches the separate coordinate analysis."
+  },
+  "repeat_ambiguity_example": {
+    "provider": "Ensembl",
+    "coordinate_convention": "Zero-based, end exclusive, forward reference sequence coordinates.",
+    "source_sequence": "CM016690.1",
+    "source_interval": [
+      71913847,
+      71915301
+    ],
+    "target_sequence": "NC_141165.1",
+    "alternative_target_intervals": [
+      [
+        90882924,
+        90884417
+      ],
+      [
+        90882927,
+        90884417
+      ]
+    ],
+    "orientation": "-",
+    "result": "Omitted. A three-base deletion can shift five bases in a repeat. Both alternatives match all eight splice-junction bases and return exactly to the source interval.",
+    "four_physical_alignment_checks_sha256": "9e1ad6e9f9d7f9ff6b2d0abdd24fd15edc21bdf8b71db3a4831382aca79223b5"
+  },
+  "independent_repeat_scan": {
+    "method": "Within the two aligned runs on either side of an indel, a gap can shift if every moved column retains the same pair of called nucleotide letters. A substitution can remain a substitution. Count a junction as ambiguous only if at least one of its eight bases gains a second physical coordinate that itself matches the original base, in either alignment direction.",
+    "initially_recovered_source_assertions": 478002,
+    "assertions_with_an_alternate_coordinate": 22681,
+    "distinct_source_intervals_with_an_alternate_coordinate": 6804,
+    "provider_releases": [
+      {
+        "release_id": "5a806efee1a40eb88a27",
+        "provider": "Ensembl",
+        "rescued": 169854,
+        "ambiguous": 8748
+      },
+      {
+        "release_id": "5c67aaec3aebcf93664d",
+        "provider": "TOGA",
+        "rescued": 119063,
+        "ambiguous": 5589
+      },
+      {
+        "release_id": "8a228eb3c5f427b6bd0d",
+        "provider": "TOGA",
+        "rescued": 100776,
+        "ambiguous": 4871
+      },
+      {
+        "release_id": "auA_005887515.3",
+        "provider": "GenArk AUGUSTUS",
+        "rescued": 86790,
+        "ambiguous": 3390
+      },
+      {
+        "release_id": "cf4c45233d18d196c33a",
+        "provider": "RNAcentral",
+        "rescued": 1519,
+        "ambiguous": 83
+      }
+    ],
+    "independent_summary_sha256": "78cc6978adc7870730b45b3ba816c3045cd843d28eea1631704b300bae6fb2db"
   }
 }
