@@ -1,4 +1,4 @@
-"""Reciprocal, whole-interval placement using UCSC chains and pinned sequence sizes.
+"""Reciprocal feature placement using UCSC chains and pinned sequence sizes.
 
 Chain headers call the input assembly "target" (tName) and the output "query"
 (qName). API names refer to the direction of the desired coordinate conversion.
@@ -35,6 +35,42 @@ class Interval(NamedTuple):
 class Placement(NamedTuple):
     interval: Interval | None
     reason: str
+
+
+def _junction_bases(start, end):
+    return (*range(start - 2, start + 2), *range(end - 2, end + 2))
+
+
+def _read_bases(fetch, sequence, start, end):
+    bases = fetch(sequence, start, end)
+    if isinstance(bases, str):
+        bases = bases.encode("ascii")
+    if not isinstance(bases, bytes) or len(bases) != end - start:
+        raise ValueError(
+            f"Sequence reader did not return all bases for {sequence}[{start}:{end}]"
+        )
+    return bases.upper()
+
+
+def _called_interior(fetch, interval):
+    # The junction checks already cover the two terminal bases on either side.
+    for start in range(interval.start + 2, interval.end - 2, 65536):
+        bases = _read_bases(
+            fetch, interval.sequence, start, min(start + 65536, interval.end - 2)
+        )
+        if bases.translate(None, b"ACGT"):
+            return False
+    return True
+
+
+def _junction_sequence(fetch, interval):
+    name, start, end, orientation = interval
+    bases = _read_bases(fetch, name, start - 2, start + 2) + _read_bases(
+        fetch, name, end - 2, end + 2
+    )
+    if orientation == "-":
+        return bases.translate(bytes.maketrans(b"ACGT", b"TGCA"))[::-1]
+    return bases
 
 
 class Chain:
@@ -147,6 +183,47 @@ class Chain:
                 blocks,
             )
 
+    def _junction_target(self, sequence, start, end):
+        if start < 2 or end + 2 > self.source_sizes[sequence] or end - start < 4:
+            return Placement(None, "incomplete splice junctions")
+        if sequence not in self._index:
+            return Placement(None, "unaligned splice junction")
+        starts, ends, blocks = self._index[sequence]
+        common = None
+        mapped = []
+        for position in _junction_bases(start, end):
+            hits = defaultdict(set)
+            for i in range(
+                bisect_right(ends, position), bisect_right(starts, position)
+            ):
+                block = blocks[i]
+                if position >= block.end:
+                    continue
+                offset = (
+                    position - block.start
+                    if block.orientation == "+"
+                    else block.end - 1 - position
+                )
+                hits[
+                    block.sequence, block.output_start + offset, block.orientation
+                ].add(block.chain_id)
+            if not hits:
+                return Placement(None, "unaligned splice junction")
+            if len(hits) != 1:
+                return Placement(None, "multiple splice junction placements")
+            (name, coordinate, orientation), ids = next(iter(hits.items()))
+            common = ids if common is None else common & ids
+            if not common:
+                return Placement(None, "splice junctions on different alignments")
+            mapped.append(coordinate)
+        lo, hi = min(mapped) + 2, max(mapped) - 1
+        expected = _junction_bases(lo, hi)
+        if hi - lo < 4 or tuple(mapped) != (
+            expected if orientation == "+" else expected[::-1]
+        ):
+            return Placement(None, "discontinuous splice junction")
+        return Placement(Interval(name, lo, hi, orientation), "")
+
     def _whole(self, sequence, lo, hi):
         if sequence not in self.source_sizes:
             raise ValueError(f"Unknown source sequence {sequence!r}")
@@ -209,7 +286,71 @@ class ReciprocalChain:
         self.forward = forward
         self.reverse = reverse
 
-    def place(self, sequence, start, end, strand):
+    def place(
+        self,
+        sequence,
+        start,
+        end,
+        strand,
+        *,
+        feature_id=None,
+        source_bases=None,
+        target_bases=None,
+    ):
+        """Place a feature on the target assembly; readers take forward half-open coordinates.
+
+        A gapped intron can retain its identity through its two splice junctions.
+        Sequence readers are required when testing such a placement. Other feature
+        classes and ungapped introns use the ordinary whole-interval rule.
+        """
+        strict = self._place_whole(sequence, start, end, strand)
+        gap_reasons = ("partial source interval", "insertion on destination")
+        if (
+            feature_id != "intron"
+            or strict.interval is not None
+            or strict.reason.removeprefix("reverse: ") not in gap_reasons
+        ):
+            return strict
+        return self._place_intron(
+            sequence, start, end, strand, source_bases, target_bases
+        )
+
+    def _place_intron(self, sequence, start, end, strand, source_bases, target_bases):
+        result = self.forward._junction_target(sequence, start, end)
+        hit = result.interval
+        if hit is None:
+            return result
+        back = self.reverse._junction_target(hit.sequence, hit.start, hit.end)
+        if back.interval is None:
+            return Placement(None, "reverse: " + back.reason)
+        if back.interval != Interval(sequence, start, end, hit.strand):
+            return Placement(None, "reciprocal splice junctions or orientation differ")
+        if source_bases is None or target_bases is None:
+            raise ValueError(
+                "Gapped intron placement needs both pinned sequence readers"
+            )
+        source = Interval(sequence, start, end, "+")
+        src = _junction_sequence(source_bases, source)
+        dest = _junction_sequence(target_bases, hit)
+        if src.translate(None, b"ACGT") or dest.translate(None, b"ACGT"):
+            return Placement(None, "uncalled sequence at splice junction")
+        if src != dest:
+            return Placement(None, "splice junction nucleotides differ")
+        if not _called_interior(source_bases, source) or not _called_interior(
+            target_bases, hit
+        ):
+            return Placement(None, "uncalled sequence inside intron")
+        return Placement(hit._replace(strand=self._strand(strand, hit.strand)), "")
+
+    @staticmethod
+    def _strand(strand, direction):
+        return (
+            {"+": "-", "-": "+", "unknown": "unknown"}[strand]
+            if direction == "-"
+            else strand
+        )
+
+    def _place_whole(self, sequence, start, end, strand):
         if strand not in ("+", "-", "unknown"):
             raise ValueError(f"Invalid feature strand {strand!r}")
         result = self.forward._whole(sequence, start, end)
@@ -221,11 +362,7 @@ class ReciprocalChain:
             return Placement(None, "reverse: " + back.reason)
         if back.interval != Interval(sequence, start, end, hit.strand):
             return Placement(None, "reciprocal coordinates or orientation differ")
-        out_strand = (
-            {"+": "-", "-": "+", "unknown": "unknown"}[strand]
-            if hit.strand == "-"
-            else strand
-        )
+        out_strand = self._strand(strand, hit.strand)
         return Placement(Interval(hit.sequence, hit.start, hit.end, out_strand), "")
 
 
