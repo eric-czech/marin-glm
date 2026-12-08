@@ -69,9 +69,33 @@ with sync_playwright() as driver:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     expected = projected_markers(page)
-    page.goto("about:blank")  # Unmount the Evaluations table before checking Planning.
-    page.goto((ROOT / "index.html").as_uri() + "#view=plan")
+    url = (ROOT / "index.html").as_uri()
+    page.goto("about:blank")  # Release the all-species public matrix.
+    page.goto(url)
+    tabs = page.locator("#evaluation-sections")
+    expect(tabs.locator("[aria-current=page]")).to_have_text("Public Evaluations")
+    expect(page.locator("#eval-view")).to_be_visible()
+    tabs.get_by_role("link", name="Derived Evaluations").click()
+    expect(tabs.locator("[aria-current=page]")).to_have_text("Derived Evaluations")
+    expect(page.locator("#eval-view")).to_be_hidden()
     page.wait_for_selector(".plan-matrix")
+    tabs.get_by_role("link", name="Public Evaluations").click()
+    expect(page.locator("#filters")).to_be_visible()
+    expect(page.locator(".plan-matrix")).to_have_count(0)
+    page.go_back()
+    expect(page.locator(".plan-matrix")).to_be_visible()
+    page.goto(url + "#view=plan")
+    expect(page.locator("#page-title")).to_have_text("Planning")
+    expect(page.locator("#page-description")).to_have_text("Work in progress")
+    assert page.locator("#other-view ol li").all_text_contents() == [
+        "Set evaluation policy", "Determine training scope", "Determine architecture"]
+    expect(page.locator("#section-sidebar")).to_be_hidden()
+    expect(tabs).to_be_hidden()
+    expect(page.locator(".plan-matrix")).to_have_count(0)
+    page.goto(url + "#view=plan&step=define-evaluation-policy")
+    page.wait_for_selector(".plan-matrix")
+    assert "#view=evaluations&evalView=derived" in page.url
+    expect(page.locator("#section-sidebar")).to_be_visible()
     rows = page.locator("tr[data-taxid]")
     assert sorted(rows.evaluate_all("rr=>rr.map(r=>+r.dataset.taxid)")) == sorted(held)
     assert page.locator(".pl-on-run").count() == len(choices) > 0
@@ -173,7 +197,7 @@ with sync_playwright() as driver:
         n=sum(bool(set(r["ids"]) & held.keys()) for r in coverage["projectIndex"][key])
         page.select_option(".pl-view",view)
         assert page.locator("tr[data-plan-row]").count() == n
-        assert page.locator("thead .matrix-organism").inner_text() == title
+        assert page.locator(".plan-matrix thead .matrix-organism").inner_text() == title
         assert markers()==initial
         assert page.locator(".pl-on-run").count() == len(choices)
         assert page.locator(".pl-pair button").evaluate_all(

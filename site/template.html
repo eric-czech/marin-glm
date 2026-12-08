@@ -9,7 +9,7 @@
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
-  <div class="title"><a href="#view=plan">marin-glm</a><span>Genomic language models</span></div>
+  <div class="title"><a href="#view=evaluations">marin-glm</a><span>Genomic language models</span></div>
   <div class="header-meta"><a href="https://github.com/eric-czech/marin-glm">Repository</a></div>
 </header>
 <nav aria-label="Catalogue sections" id="navigation">
@@ -34,8 +34,12 @@
   <div id="section-body">
   <section class="intro">
     <a class="report-back" id="report-back" href="#view=reports" hidden>Back to reports</a>
-    <h1 id="page-title">Planning</h1>
-    <p id="page-description">Annotation coverage and related published evaluations for the selected species. Use ID during development and OD only for the final model.</p>
+    <h1 id="page-title">Evaluations</h1>
+    <nav class="evaluation-sections" id="evaluation-sections" aria-label="Evaluation sections" hidden>
+      <a id="public-evaluations" href="#view=evaluations">Public Evaluations</a>
+      <a id="derived-evaluations" href="#view=evaluations&amp;evalView=derived">Derived Evaluations</a>
+    </nav>
+    <p id="page-description"></p>
     <p class="muted" id="coverage"></p>
   </section>
   <section id="eval-view" aria-label="Evaluation explorer">

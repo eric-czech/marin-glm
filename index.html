@@ -85,7 +85,6 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 @media(max-width:1000px){.project-table{min-width:1150px}.model-table{min-width:1050px}.paper-table{min-width:850px}.split-summary-table{min-width:1000px}.catalogue-expanded>td{padding:12px}}
 
 .coverage-feature button:hover,.coverage-feature button:focus-visible{text-decoration:underline;text-underline-offset:2px}.coverage-symbol-notes{display:inline-block;margin-left:12px}.coverage-symbol-notes summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.coverage-symbol-notes p{margin:3px 0 5px;max-width:85ch}.coverage-tooltip p{margin:5px 0 0}
-/* Shared second-level navigation for Sources, Splits and Planning. */
 .coverage-matrix.training-columns thead tr:first-child th{height:22px;top:0}
 .coverage-matrix.training-columns thead tr:nth-child(2) th{height:34px;top:var(--stage-header-height,22px);vertical-align:middle;font-size:10px;line-height:1.15;padding:2px 5px;overflow-wrap:normal;word-break:normal}
 .coverage-matrix.training-columns thead tr:nth-child(3) th{height:68px;top:var(--leaf-header-offset,56px);border-bottom:1px solid var(--line);vertical-align:middle}
@@ -103,8 +102,8 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 
 /* Report index and embedded coverage matrix. */
 .report-back{display:inline-block;margin-bottom:4px;font-size:13px}
-.report-back:not([hidden]) + #page-title{width:fit-content}
-.report-back:not([hidden]) + #page-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#page-title{width:fit-content}
+#page-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .report-back:not([hidden]) ~ #page-description{max-width:90ch}
 .report-list{max-width:78ch;list-style:none;margin:0;padding:0}
 .report-list li{border-top:1px solid var(--line);padding:15px 0}
@@ -112,6 +111,9 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .report-list a{font-size:17px;font-weight:650}
 .report-list p{margin:4px 0 0;color:var(--muted)}
 .report-matrix{display:block;width:100%;height:max(34rem,calc(100dvh - 13rem));border:0}
+
+.evaluation-sections{max-width:none;margin:6px 0 8px;padding:0;gap:20px}
+.evaluation-sections a{padding:4px 0 5px;font-weight:600;border-width:2px}
 
 .plan-step-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 8px}.plan-step-heading h2{margin:0}.plan-step-heading>a{font-size:13px}
 .plan-summary{display:flex;flex-wrap:wrap;gap:6px 24px;padding:9px 0;border-block:1px solid var(--line);font-size:14px;margin-bottom:9px}.plan-summary strong{font-weight:650}
@@ -468,6 +470,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .class-key span{white-space:nowrap}
 
 #content {display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
+#content:has(> #section-sidebar[hidden]) {grid-template-columns:minmax(0,1fr)}
 #section-body {min-width:0}
 #section-sidebar {position:sticky;top:12px;width:38px;font-size:14px}
 #section-sidebar.expanded {width:224px}
@@ -760,7 +763,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
-  <div class="title"><a href="#view=plan">marin-glm</a><span>Genomic language models</span></div>
+  <div class="title"><a href="#view=evaluations">marin-glm</a><span>Genomic language models</span></div>
   <div class="header-meta"><a href="https://github.com/eric-czech/marin-glm">Repository</a></div>
 </header>
 <nav aria-label="Catalogue sections" id="navigation">
@@ -785,8 +788,12 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   <div id="section-body">
   <section class="intro">
     <a class="report-back" id="report-back" href="#view=reports" hidden>Back to reports</a>
-    <h1 id="page-title">Planning</h1>
-    <p id="page-description">Annotation coverage and related published evaluations for the selected species. Use ID during development and OD only for the final model.</p>
+    <h1 id="page-title">Evaluations</h1>
+    <nav class="evaluation-sections" id="evaluation-sections" aria-label="Evaluation sections" hidden>
+      <a id="public-evaluations" href="#view=evaluations">Public Evaluations</a>
+      <a id="derived-evaluations" href="#view=evaluations&amp;evalView=derived">Derived Evaluations</a>
+    </nav>
+    <p id="page-description"></p>
     <p class="muted" id="coverage"></p>
   </section>
   <section id="eval-view" aria-label="Evaluation explorer">
@@ -832,7 +839,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
     <li><b>Training and evaluation data.</b> Prioritize T1 and consider T2 where T1 is sparse. Provider and tier can inform sampling. Reserve the ID and OD species and relatives within their TimeTree radii. Hold all reserved species out of both gLM pretraining and supervised head training. Keep OD sealed until the model and protocol are fixed. Mask unknown labels. A measured start supports promoter presence at an anchor. It does not delineate a full promoter. Use dense targets only where the reported coordinates support them.
     <details><summary>Evidence tiers for individual features</summary><div class="arch-tiers"></div><a href="#view=sources&amp;sourceView=providers">Provider-specific decisions</a></details></li>
     <li><b>Feature labels.</b> Three groups organize the 12 types in the <a href="data/support/site/genomic-classes.json">class registry</a>. RNA labels cover exons. Introns belong to transcript structure, including those in non-coding transcripts.</li>
-    <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code class="feature-label">neutral</code> only if all 12 features are absent. The joint loss requires all 12 labels to be known. Use a verified negative window for state zero. A missing annotation or negative prediction cannot establish biological neutrality. The <a href="#view=plan">Planning matrix</a> reports positive evidence per class.</li>
+    <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code class="feature-label">neutral</code> only if all 12 features are absent. The joint loss requires all 12 labels to be known. Use a verified negative window for state zero. A missing annotation or negative prediction cannot establish biological neutrality. The <a href="#view=evaluations&amp;evalView=derived">Derived Evaluations matrix</a> reports positive evidence per class.</li>
     <li><b>Fast screening.</b> Score all combinations of features directly for a window of any length within the model’s context. Flanking DNA informs the prediction but contributes no labels. Screening requires neither a coverage estimate nor a prediction at every base.</li>
     <li><b>Coverage supervision.</b> Teach the window classifier to distinguish a tiny overlap from extensive coverage. For each feature present, predict a range for the fraction of the window it covers. Overlaps count toward each applicable feature, so fractions can sum to more than 100%.</li>
     <li><b>Nucleotide supervision.</b> When locations are available, use errors at labeled bases to improve the shared sequence features. Give rare and abundant labels equal weight within each window. At inference, local scores can disagree with the window call and cannot override it.</li>
@@ -1930,7 +1937,7 @@ function createSplitsExplorer(root,{db,esc,cite,tasks,protocols,renderReferences
 }
 
 "use strict";
-function createPlanExplorer(root,{db,esc,tasks}){
+function createDerivedEvaluations(root,{db,esc,tasks}){
   const policy=db.evaluation_policies[0];
   const evals=Object.fromEntries(db.evaluations.map(e=>[e.id,e]));
   const choices=db.policy_selections.filter(s=>s.policy_id===policy.id).sort((a,b)=>a.sort_order-b.sort_order);
@@ -1960,8 +1967,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
   }
   const otherFeatures=(g,t)=>Object.keys(g.species[t]).map(f=>classById[f].display_name).join(', ');
   function mapTable(){
-    return `<details><summary>How the ${features.length} Evaluations columns map to Planning</summary>
-      <table class="pl-map"><thead><tr><th>Evaluations</th><th>Planning</th><th>Match rule</th></tr></thead><tbody>${features.map(src=>{
+    return `<details><summary>How public evaluation features map to annotation classes</summary>
+      <table class="pl-map"><thead><tr><th>Public evaluation feature</th><th>Annotation class</th><th>Match rule</th></tr></thead><tbody>${features.map(src=>{
         const r=mapping.featureMap[src.id];
         return `<tr><th scope="row">${esc(src.label)}</th><td>${esc(r.classes.map(c=>classById[c].display_name).join(', ')||'–')}</td><td>${r.kind==='none'?'No match':esc(r.note)}</td></tr>`;
       }).join('')}</tbody></table></details>`;
@@ -2034,8 +2041,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
     const branches=new Set(index.clades.filter(c=>c.ids.some(t=>record(t).selected))
       .flatMap(c=>[c.branch,...index.ancestors[c.branch]]));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
-      <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
-      <p>Numbers show the most windows available from a single annotation release at your cutoff. Each symbol is a task from Evaluations. The feature can be the target or the context. Hover to see what was scored, or select a cell for details. OD stays sealed until the final model and protocol are fixed.</p>
+      <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a></span></div>
+      <p>Counts use the annotation release with the most positive windows at the selected tier. Symbols show related public evaluations. Select a cell for counts, sources, and task details.</p>
       <div class="at-controls pl-filters">
         <label>Row layout<select class="pl-view counted" aria-describedby="pl-row-note">${options(matrixViews)}</select></label>
         <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
@@ -2055,7 +2062,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
           <p>Select a cell for exact counts and sources. The numbers come from the release with the most positive windows at this cutoff. A tie favors a release with T1 windows. Overlapping T1 and T2 windows count once within that release. Changing the cutoff can change the reference. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. “src” indicates a source without a count in the displayed unit. Neutrality cannot be inferred from an empty cell.</p>
-          <p>Every task in a mapped Evaluations cell for this species gets a symbol. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks we have not selected stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Published evaluation policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+          <p>Each symbol marks a public evaluation for the species. The feature can be the target or the input context. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks we have not selected stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Published evaluation policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
           ${mapTable()}
         </details>
         <details class="policy-selection-details"><summary>Planned published evaluations and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore planned evaluations</button><p>Checkboxes change the ✓ markers and which species appear under “With published + planned evaluations” for this view only.</p></details>
@@ -2671,7 +2678,7 @@ function renderAnnotations(root,{db,esc}){
     <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
     <p>We reserve whole species by holding them out of gLM pretraining and supervised head training. A 10 million year radius also reserves relatives whose split from the selected species was less than 10 million years ago. OD uses 10 or 5 million years. ID can also reserve the selected species alone. We cannot check a radius without a verified TimeTree date. Training membership is undecided.</p>
     <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
-    <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a></p></details>
+    <p><a href="#view=evaluations&amp;evalView=derived">Derived Evaluations</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a></p></details>
   </section>`;
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
   const updatePicker=speciesPicker($('.scope-control'));
@@ -3506,6 +3513,13 @@ function createSectionSidebar() {
   const observer = new MutationObserver(outline);
   function render(pages,current,label,content) {
     observer.disconnect();
+    rail.hidden = !pages.length;
+    if(rail.hidden){
+      entries = [];
+      active = page = undefined;
+      nav.replaceChildren();
+      return;
+    }
     root = content;
     nav.setAttribute('aria-label', label);
     const list = document.createElement('ul');
@@ -3621,7 +3635,7 @@ function renderReportIndex(root, esc) {
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
-  const planExplorer=createPlanExplorer($("other-view"),{db,esc,tasks});
+  const derivedEvaluations=createDerivedEvaluations($("other-view"),{db,esc,tasks});
   const filterKeys=["q","application","population","capability","region","output","suite","project"];
   const additionalFilterKeys=["application","capability","output","project"];
   const filterNames={q:"Search",suite:"Collection",population:"Organism",region:"Genomic feature",application:"Application",capability:"Model capability",output:"Output type",project:"Benchmark project",task:"Task",cellRow:"Selected cell"};
@@ -3654,6 +3668,12 @@ function renderReportIndex(root, esc) {
       params.set("report","splits");
       history.replaceState(null,"","#"+params);
     }
+    if(params.get("view")==="plan"&&params.has("step")){
+      params.set("view","evaluations");
+      params.set("evalView","derived");
+      params.delete("step");
+      history.replaceState(null,"","#"+params);
+    }
     state=Object.fromEntries(params);
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
@@ -3663,8 +3683,8 @@ function renderReportIndex(root, esc) {
     if(!["projects","models","papers","providers"].includes(state.sourceView))state.sourceView="models";
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
-    state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
-    if(!["evaluations","annotations","taxonomy","data","architecture","reports","sources","plan"].includes(state.view))state.view="plan";
+    if(!["evaluations","annotations","taxonomy","data","architecture","reports","sources","plan"].includes(state.view))state.view="evaluations";
+    if(state.view!=="evaluations"||state.evalView!=="derived")delete state.evalView;
     if(state.view!=="reports"||!reports.some(r=>r.id===state.report))delete state.report;
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
@@ -3690,7 +3710,9 @@ function renderReportIndex(root, esc) {
     render();
     const reportEntry=state.view==="reports" && (state.report!=="splits"||!splitDestination(state));
     const reportChanged=state.view!==previous.view||state.report!==previous.report;
-    if(reportEntry&&reportChanged){
+    const switchedEvaluationSection=state.view==="evaluations"&&previous.view==="evaluations"&&
+      state.evalView!==previous.evalView&&!state.task&&!state.cellRow;
+    if((reportEntry&&reportChanged)||switchedEvaluationSection){
       if(previous.view){
         $("page-title").tabIndex=-1;
         $("page-title").focus({preventScroll:true});
@@ -3705,8 +3727,7 @@ function renderReportIndex(root, esc) {
     e.preventDefault();
     sidebar.dismiss();
     const samePage=a.hasAttribute('aria-current');
-    if(!samePage && state.view!=='evaluations')setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
-    else if(!samePage)setState({...state,mode:new URLSearchParams(a.hash.slice(1)).get('mode'),page:''});
+    if(!samePage)setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
     if(samePage || state.report!=='splits' || !splitDestination(state)){
       $('page-title').tabIndex=-1;
       $('page-title').focus({preventScroll:true});
@@ -3728,7 +3749,7 @@ function renderReportIndex(root, esc) {
   $("previous-page").addEventListener("click",()=>changePage(Number(state.page||1)-1));
   $("next-page").addEventListener("click",()=>changePage(Number(state.page||1)+1));
   window.addEventListener("hashchange",readState);
-  document.addEventListener("click",e=>{const button=e.target.closest("button[data-task],button[data-suite]");if(button?.dataset.task)setState({view:"evaluations",task:button.dataset.task,mode:"tasks"});if(button?.dataset.suite)setState({...state,view:"evaluations",suite:button.dataset.suite,mode:"tasks",task:"",page:"",open:""});});
+  document.addEventListener("click",e=>{const button=e.target.closest("button[data-task],button[data-suite]");if(button?.dataset.task)setState({view:"evaluations",task:button.dataset.task,mode:"tasks"});if(button?.dataset.suite)setState({...state,view:"evaluations",evalView:"",suite:button.dataset.suite,mode:"tasks",task:"",page:"",open:""});});
   document.addEventListener("click",e=>{const button=e.target.closest("button[data-clear-filter]");if(button){const next={...state,page:"",cellRow:"",cellFeature:"",open:""};delete next[button.dataset.clearFilter];setState(next);}});
   $("results").addEventListener("click",e=>{
     const sort=e.target.closest('[data-sort]');if(sort){setState({...state,sort:sort.dataset.sort,dir:(state.sort||'name')===sort.dataset.sort&&state.dir!=="desc"?"desc":"asc",page:""});return;}
@@ -3754,15 +3775,22 @@ function renderReportIndex(root, esc) {
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
+    const inEvaluations=state.view==="evaluations";
+    const publicEvaluations=inEvaluations&&state.evalView!=="derived";
+    const inDerived=inEvaluations&&!publicEvaluations;
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
+    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
     const report=reports.find(r=>r.id===state.report);
     $("page-title").textContent=report?.title??titles[state.view];
     $("page-description").textContent=report?.description??descriptions[state.view]??"";
     $("page-description").hidden=!$("page-description").textContent;
     $("report-back").hidden=!report;
+    $("evaluation-sections").hidden=!inEvaluations;
+    for(const [id,active] of [["public-evaluations",publicEvaluations],["derived-evaluations",inDerived]]){
+      if(active)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current");
+    }
     document.title=state.view==="reports"?$("page-title").textContent+" · marin-glm":siteTitle;
-    $("coverage").hidden=["plan","architecture","annotations","taxonomy","data","reports"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
+    $("coverage").hidden=inDerived||["plan","architecture","annotations","taxonomy","data","reports"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
@@ -3776,8 +3804,11 @@ function renderReportIndex(root, esc) {
     }else if(state.view==='annotations'){
       current='atlas';label='Annotations pages';
       subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
-    }else if(state.view==='evaluations'){
-      current=state.mode;label='Evaluations pages';
+    }else if(inDerived){
+      current='derived';label='Derived Evaluations';
+      subpages=[{id:current,name:'Evaluation coverage',href:'#view=evaluations&evalView=derived'}];
+    }else if(publicEvaluations){
+      current=state.mode;label='Public evaluation views';
       subpages=[['coverage','Coverage'],['tasks','Tasks'],['collections','Collections']].map(([id,name])=>{
         const params=new URLSearchParams(location.hash.slice(1));
         params.set('view','evaluations');params.set('mode',id);params.delete('page');
@@ -3795,14 +3826,17 @@ function renderReportIndex(root, esc) {
         current=state.report??'reports';label='Reports';
         subpages=[{id:'reports',name:'All reports',href:reportHref()},...reports.map(r=>({id:r.id,name:r.title,href:reportHref(r.id)}))];
       }
-    }else if(state.view==='plan'){
-      current=db.plan_steps.find(s=>s.id===state.step)?.id||db.plan_steps[0].id;label='Planning steps';
-      subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.id==='define-evaluation-policy'?'Evaluation policy':s.title,href:'#view=plan&step='+s.id}));
     }
     $("coverage").textContent=`${db.models.filter(m=>m.scope==="primary").length} primary models · ${db.projects.length} benchmark projects · ${db.papers.length} paper/report sources · ${db.evaluations.length} collections · ${taskList.length} task/panel records · ${db.evidence.length} evidence records. Updated ${$("updated").textContent}.`;
-    $("eval-view").hidden=state.view!=="evaluations";$("other-view").hidden=state.view==="evaluations";
-    if(state.view==="evaluations")renderEvaluations();else{coverageMatrix.close();renderOther();}
-    sidebar.render(subpages,current,label,$(state.view==="evaluations"?"eval-view":"other-view"));
+    $("eval-view").hidden=!publicEvaluations;$("other-view").hidden=publicEvaluations;
+    if(publicEvaluations){
+      $("other-view").replaceChildren();
+      renderEvaluations();
+    }else{
+      coverageMatrix.close();
+      renderOther();
+    }
+    sidebar.render(subpages,current,label,$(publicEvaluations?"eval-view":"other-view"));
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);
@@ -4041,7 +4075,11 @@ function renderReportIndex(root, esc) {
       });
       return;
     }
-    if(state.view==='plan'){planExplorer.render();return;}
+    if(state.view==='evaluations'){derivedEvaluations.render();return;}
+    if(state.view==='plan'){
+      $("other-view").innerHTML='<ol><li>Set evaluation policy</li><li>Determine training scope</li><li>Determine architecture</li></ol>';
+      return;
+    }
     if(state.view==="reports"){
       const report=reports.find(r=>r.id===state.report);
       if(state.report==="splits"){

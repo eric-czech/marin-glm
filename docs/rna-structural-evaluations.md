@@ -2,7 +2,7 @@
 
 The **RNA sequence + structural data** column contains two reviewed tasks.
 Their structural observations are model inputs. Neither task is selected for
-the [evaluation policy](evaluation-policy.md), so this column is absent from Planning.
+the [evaluation policy](evaluation-policy.md), so this column is absent from Derived Evaluations.
 
 | Task | Input and scored output | Released partitions |
 | --- | --- | --- |

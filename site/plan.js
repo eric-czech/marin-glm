@@ -1,5 +1,5 @@
 "use strict";
-function createPlanExplorer(root,{db,esc,tasks}){
+function createDerivedEvaluations(root,{db,esc,tasks}){
   const policy=db.evaluation_policies[0];
   const evals=Object.fromEntries(db.evaluations.map(e=>[e.id,e]));
   const choices=db.policy_selections.filter(s=>s.policy_id===policy.id).sort((a,b)=>a.sort_order-b.sort_order);
@@ -29,8 +29,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
   }
   const otherFeatures=(g,t)=>Object.keys(g.species[t]).map(f=>classById[f].display_name).join(', ');
   function mapTable(){
-    return `<details><summary>How the ${features.length} Evaluations columns map to Planning</summary>
-      <table class="pl-map"><thead><tr><th>Evaluations</th><th>Planning</th><th>Match rule</th></tr></thead><tbody>${features.map(src=>{
+    return `<details><summary>How public evaluation features map to annotation classes</summary>
+      <table class="pl-map"><thead><tr><th>Public evaluation feature</th><th>Annotation class</th><th>Match rule</th></tr></thead><tbody>${features.map(src=>{
         const r=mapping.featureMap[src.id];
         return `<tr><th scope="row">${esc(src.label)}</th><td>${esc(r.classes.map(c=>classById[c].display_name).join(', ')||'–')}</td><td>${r.kind==='none'?'No match':esc(r.note)}</td></tr>`;
       }).join('')}</tbody></table></details>`;
@@ -103,8 +103,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
     const branches=new Set(index.clades.filter(c=>c.ids.some(t=>record(t).selected))
       .flatMap(c=>[c.branch,...index.ancestors[c.branch]]));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
-      <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
-      <p>Numbers show the most windows available from a single annotation release at your cutoff. Each symbol is a task from Evaluations. The feature can be the target or the context. Hover to see what was scored, or select a cell for details. OD stays sealed until the final model and protocol are fixed.</p>
+      <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a></span></div>
+      <p>Counts use the annotation release with the most positive windows at the selected tier. Symbols show related public evaluations. Select a cell for counts, sources, and task details.</p>
       <div class="at-controls pl-filters">
         <label>Row layout<select class="pl-view counted" aria-describedby="pl-row-note">${options(matrixViews)}</select></label>
         <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
@@ -124,7 +124,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
           <p>Select a cell for exact counts and sources. The numbers come from the release with the most positive windows at this cutoff. A tie favors a release with T1 windows. Overlapping T1 and T2 windows count once within that release. Changing the cutoff can change the reference. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. “src” indicates a source without a count in the displayed unit. Neutrality cannot be inferred from an empty cell.</p>
-          <p>Every task in a mapped Evaluations cell for this species gets a symbol. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks we have not selected stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Published evaluation policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
+          <p>Each symbol marks a public evaluation for the species. The feature can be the target or the input context. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks we have not selected stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Published evaluation policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
           ${mapTable()}
         </details>
         <details class="policy-selection-details"><summary>Planned published evaluations and protocols</summary>${selectionTable()}<button class="secondary plan-reset" type="button">Restore planned evaluations</button><p>Checkboxes change the ✓ markers and which species appear under “With published + planned evaluations” for this view only.</p></details>

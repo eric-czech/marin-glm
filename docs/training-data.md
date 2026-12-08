@@ -113,9 +113,9 @@ inherited as CENO-P denominators.
 [MSA architecture/objective/scoring, §§4.9–4.12](https://cladeteam.github.io/ceno.github.io/assets/paper/CENO_Technical_Report_Version.pdf#page=27),
 [GPN-Star](https://www.nature.com/articles/s41586-026-11005-5).
 
-## Planning and release eligibility
+## Derived Evaluations and release eligibility
 
-Planning uses the [functional class registry](../data/support/site/genomic-classes.json) and the [selected published evaluations](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
+Derived Evaluations uses the [functional class registry](../data/support/site/genomic-classes.json) and the [selected published evaluations](evaluation-policy.md). A selection applies only to its species, task, protocol and release. Selecting a task leaves other protocols for that task unselected.
 
 The catalogue adapter exposes training-data categories for published studies. It reads vocabulary from `detail_settings` and protocols from `detail_protocols`. Proposed runs are in `evaluation_selections`.
 Source participation and released protocol restrictions remain independent. The

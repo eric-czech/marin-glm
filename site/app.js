@@ -62,7 +62,7 @@
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
-  const planExplorer=createPlanExplorer($("other-view"),{db,esc,tasks});
+  const derivedEvaluations=createDerivedEvaluations($("other-view"),{db,esc,tasks});
   const filterKeys=["q","application","population","capability","region","output","suite","project"];
   const additionalFilterKeys=["application","capability","output","project"];
   const filterNames={q:"Search",suite:"Collection",population:"Organism",region:"Genomic feature",application:"Application",capability:"Model capability",output:"Output type",project:"Benchmark project",task:"Task",cellRow:"Selected cell"};
@@ -95,6 +95,12 @@
       params.set("report","splits");
       history.replaceState(null,"","#"+params);
     }
+    if(params.get("view")==="plan"&&params.has("step")){
+      params.set("view","evaluations");
+      params.set("evalView","derived");
+      params.delete("step");
+      history.replaceState(null,"","#"+params);
+    }
     state=Object.fromEntries(params);
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
@@ -104,8 +110,8 @@
     if(!["projects","models","papers","providers"].includes(state.sourceView))state.sourceView="models";
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
-    state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
-    if(!["evaluations","annotations","taxonomy","data","architecture","reports","sources","plan"].includes(state.view))state.view="plan";
+    if(!["evaluations","annotations","taxonomy","data","architecture","reports","sources","plan"].includes(state.view))state.view="evaluations";
+    if(state.view!=="evaluations"||state.evalView!=="derived")delete state.evalView;
     if(state.view!=="reports"||!reports.some(r=>r.id===state.report))delete state.report;
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
@@ -131,7 +137,9 @@
     render();
     const reportEntry=state.view==="reports" && (state.report!=="splits"||!splitDestination(state));
     const reportChanged=state.view!==previous.view||state.report!==previous.report;
-    if(reportEntry&&reportChanged){
+    const switchedEvaluationSection=state.view==="evaluations"&&previous.view==="evaluations"&&
+      state.evalView!==previous.evalView&&!state.task&&!state.cellRow;
+    if((reportEntry&&reportChanged)||switchedEvaluationSection){
       if(previous.view){
         $("page-title").tabIndex=-1;
         $("page-title").focus({preventScroll:true});
@@ -146,8 +154,7 @@
     e.preventDefault();
     sidebar.dismiss();
     const samePage=a.hasAttribute('aria-current');
-    if(!samePage && state.view!=='evaluations')setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
-    else if(!samePage)setState({...state,mode:new URLSearchParams(a.hash.slice(1)).get('mode'),page:''});
+    if(!samePage)setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
     if(samePage || state.report!=='splits' || !splitDestination(state)){
       $('page-title').tabIndex=-1;
       $('page-title').focus({preventScroll:true});
@@ -169,7 +176,7 @@
   $("previous-page").addEventListener("click",()=>changePage(Number(state.page||1)-1));
   $("next-page").addEventListener("click",()=>changePage(Number(state.page||1)+1));
   window.addEventListener("hashchange",readState);
-  document.addEventListener("click",e=>{const button=e.target.closest("button[data-task],button[data-suite]");if(button?.dataset.task)setState({view:"evaluations",task:button.dataset.task,mode:"tasks"});if(button?.dataset.suite)setState({...state,view:"evaluations",suite:button.dataset.suite,mode:"tasks",task:"",page:"",open:""});});
+  document.addEventListener("click",e=>{const button=e.target.closest("button[data-task],button[data-suite]");if(button?.dataset.task)setState({view:"evaluations",task:button.dataset.task,mode:"tasks"});if(button?.dataset.suite)setState({...state,view:"evaluations",evalView:"",suite:button.dataset.suite,mode:"tasks",task:"",page:"",open:""});});
   document.addEventListener("click",e=>{const button=e.target.closest("button[data-clear-filter]");if(button){const next={...state,page:"",cellRow:"",cellFeature:"",open:""};delete next[button.dataset.clearFilter];setState(next);}});
   $("results").addEventListener("click",e=>{
     const sort=e.target.closest('[data-sort]');if(sort){setState({...state,sort:sort.dataset.sort,dir:(state.sort||'name')===sort.dataset.sort&&state.dir!=="desc"?"desc":"asc",page:""});return;}
@@ -195,15 +202,22 @@
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
+    const inEvaluations=state.view==="evaluations";
+    const publicEvaluations=inEvaluations&&state.evalView!=="derived";
+    const inDerived=inEvaluations&&!publicEvaluations;
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
+    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
     const report=reports.find(r=>r.id===state.report);
     $("page-title").textContent=report?.title??titles[state.view];
     $("page-description").textContent=report?.description??descriptions[state.view]??"";
     $("page-description").hidden=!$("page-description").textContent;
     $("report-back").hidden=!report;
+    $("evaluation-sections").hidden=!inEvaluations;
+    for(const [id,active] of [["public-evaluations",publicEvaluations],["derived-evaluations",inDerived]]){
+      if(active)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current");
+    }
     document.title=state.view==="reports"?$("page-title").textContent+" · marin-glm":siteTitle;
-    $("coverage").hidden=["plan","architecture","annotations","taxonomy","data","reports"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
+    $("coverage").hidden=inDerived||["plan","architecture","annotations","taxonomy","data","reports"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
@@ -217,8 +231,11 @@
     }else if(state.view==='annotations'){
       current='atlas';label='Annotations pages';
       subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
-    }else if(state.view==='evaluations'){
-      current=state.mode;label='Evaluations pages';
+    }else if(inDerived){
+      current='derived';label='Derived Evaluations';
+      subpages=[{id:current,name:'Evaluation coverage',href:'#view=evaluations&evalView=derived'}];
+    }else if(publicEvaluations){
+      current=state.mode;label='Public evaluation views';
       subpages=[['coverage','Coverage'],['tasks','Tasks'],['collections','Collections']].map(([id,name])=>{
         const params=new URLSearchParams(location.hash.slice(1));
         params.set('view','evaluations');params.set('mode',id);params.delete('page');
@@ -236,14 +253,17 @@
         current=state.report??'reports';label='Reports';
         subpages=[{id:'reports',name:'All reports',href:reportHref()},...reports.map(r=>({id:r.id,name:r.title,href:reportHref(r.id)}))];
       }
-    }else if(state.view==='plan'){
-      current=db.plan_steps.find(s=>s.id===state.step)?.id||db.plan_steps[0].id;label='Planning steps';
-      subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.id==='define-evaluation-policy'?'Evaluation policy':s.title,href:'#view=plan&step='+s.id}));
     }
     $("coverage").textContent=`${db.models.filter(m=>m.scope==="primary").length} primary models · ${db.projects.length} benchmark projects · ${db.papers.length} paper/report sources · ${db.evaluations.length} collections · ${taskList.length} task/panel records · ${db.evidence.length} evidence records. Updated ${$("updated").textContent}.`;
-    $("eval-view").hidden=state.view!=="evaluations";$("other-view").hidden=state.view==="evaluations";
-    if(state.view==="evaluations")renderEvaluations();else{coverageMatrix.close();renderOther();}
-    sidebar.render(subpages,current,label,$(state.view==="evaluations"?"eval-view":"other-view"));
+    $("eval-view").hidden=!publicEvaluations;$("other-view").hidden=publicEvaluations;
+    if(publicEvaluations){
+      $("other-view").replaceChildren();
+      renderEvaluations();
+    }else{
+      coverageMatrix.close();
+      renderOther();
+    }
+    sidebar.render(subpages,current,label,$(publicEvaluations?"eval-view":"other-view"));
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);
@@ -482,7 +502,11 @@
       });
       return;
     }
-    if(state.view==='plan'){planExplorer.render();return;}
+    if(state.view==='evaluations'){derivedEvaluations.render();return;}
+    if(state.view==='plan'){
+      $("other-view").innerHTML='<ol><li>Set evaluation policy</li><li>Determine training scope</li><li>Determine architecture</li></ol>';
+      return;
+    }
     if(state.view==="reports"){
       const report=reports.find(r=>r.id===state.report);
       if(state.report==="splits"){
