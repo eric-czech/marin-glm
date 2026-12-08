@@ -173,5 +173,19 @@
       }
     ],
     "independent_summary_sha256": "78cc6978adc7870730b45b3ba816c3045cd843d28eea1631704b300bae6fb2db"
+  },
+  "final_placement": {
+    "eligible_release_count": 8,
+    "providers": 7,
+    "source_eligible": 6150339,
+    "accepted": 5741247,
+    "omitted": 409092,
+    "public_summary_sha256": "e48408c8ac029522c2cc31eadd5cb063e5accb5e5046c2375cea9c985021ff9c",
+    "private_stage_sha256": "e3420d7ffac9c6bcd7669a8ed79607819c3d6a921801c737941ccacc33583e5e",
+    "tier_1_and_2_gain_over_strict_all_provider_placement": {
+      "distinct_intron_loci": 13859,
+      "additional_131072bp_windows_with_introns": 103,
+      "additional_131072bp_windows_with_any_feature": 16
+    }
   }
 }
