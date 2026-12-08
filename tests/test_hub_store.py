@@ -60,6 +60,39 @@ class HubRegistry(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(store.stored(self.db, ""))
 
+    def test_batch_registration_writes_once_only_after_all_pins_verify(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+
+        inventories = []
+        for index in range(2):
+            name = f"annotations/{index}.parquet"
+            local = self.root / f"{index}.parquet"
+            local.write_bytes(self.data)
+            manifest = self.root / f"{index}.json"
+            manifest.write_text(json.dumps([dict(self.entry, remote_path=name, local_path=local.name)]))
+            inventories.append((str(index + 1) * 40, manifest))
+        db_connect = lambda: nullcontext(self.db)
+        check = Mock(side_effect=[None, ValueError("wrong Hub checksum")])
+        with (
+            patch.dict(sys.modules, {"huggingface_hub": SimpleNamespace(HfApi=object)}),
+            patch.object(store.project, "ROOT", self.root),
+            patch.object(store.project, "sha", return_value="source snapshot"),
+            patch.object(store.project, "connect", db_connect),
+            patch.object(store.project, "publish") as publish,
+            patch.object(hub_assets, "verify_assets", check),
+        ):
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                store.register_pins(inventories)
+            self.assertEqual(list(store.stored(self.db, "")), [])
+            publish.assert_not_called()
+            check.side_effect = None
+            publish.side_effect = lambda db, expected: db.commit()
+            self.assertEqual(store.register_pins(inventories), 2)
+            self.assertEqual(store.register_pins(inventories), 0)
+            self.assertEqual(len(list(store.stored(self.db, ""))), 2)
+            publish.assert_called_once()
+
     def test_stage_and_evict_only_fetched_copy(self):
         store.record(self.db, self.entry, self.revision)
         self.db.row_factory = None
