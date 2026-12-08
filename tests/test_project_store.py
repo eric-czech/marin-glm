@@ -191,8 +191,13 @@ class ProjectStore(unittest.TestCase):
     def test_core_and_ancestor_joins(self):
         tables = {r[0] for r in self.db.execute("select name from sqlite_master where type='table'")}
         core = {t for t in tables if not t.startswith("detail_")}
-        self.assertEqual(len(core), 17)
-        self.assertTrue({"branches", "clades", "species"} <= core)
+        expected_core = {"branches", "clades", "species", "assemblies", "functional_classes",
+                         "holdout_policies", "holdouts", "providers", "releases", "evidence_tiers",
+                         "annotation_decisions", "annotation_evidence", "tasks", "task_targets",
+                         "evaluations", "evaluation_tasks", "evaluation_selections"}
+        if self.db.execute("PRAGMA user_version").fetchone()[0] == 7:
+            expected_core.add("annotation_files")
+        self.assertEqual(core, expected_core)
         self.assertFalse({"settings", "taxon_groups"} & tables)
         tree = project.taxonomy(self.db)
         expected = [

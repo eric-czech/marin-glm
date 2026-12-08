@@ -11,19 +11,19 @@ For the purposes of this site, “taxonomy” always refers to these project rel
 For example, count species with a measured T1 or T2 CDS window in every clade beneath Land plants.
 
 ```sql
-SELECT c.id, c.label, count(a.ncbi_taxid) AS species_with_windows
+SELECT c.id, c.label, count(a.key) AS species_with_windows
 FROM branch_clades b
 JOIN clades c ON c.id = b.clade_id
 JOIN primary_species s ON s.clade_id = c.id
-LEFT JOIN annotation_coverage a
-  ON a.ncbi_taxid = s.ncbi_taxid AND a.feature_id = 'cds'
- AND a.best_counted_tier <= 2
+JOIN species p ON p.ncbi_taxid = s.ncbi_taxid
+LEFT JOIN json_each(p.context, '$.reference_features') a
+  ON a.key = 'cds' AND json_extract(a.value, '$[1][1]') > 0
 WHERE b.branch_id = 'land-plants'
 GROUP BY c.id, c.label
 ORDER BY c.sort_order;
 ```
 
-`branch_clades` includes both direct and deeper descendants exactly once per branch. When comparing totals choose disjoint branches. Land plants already includes Monocots.
+`reference_features` records cumulative results by evidence tier. Each entry contains the distinct intervals and complete 2,048 bp windows on the project reference. `branch_clades` includes both direct and deeper descendants exactly once per branch. When comparing totals choose disjoint branches. Land plants already includes Monocots.
 
 ## NCBI mapping
 

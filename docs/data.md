@@ -23,7 +23,7 @@ Three views cover recurring queries.
 
 - **`primary_species` is the site population.** Use it to count species. It includes species with T1–T3 coordinates on an identified reference or named membership in a published evaluation. `species` also holds external and historical identities for provenance.
 - `branch_clades` lists the clades below each branch, including nested branches.
-- `annotation_coverage` gives the best evidence tier and best tier with positive complete windows per species and feature. Exclusions can coexist with stronger evidence.
+- `annotation_coverage` summarizes original provider coverage by species and feature for provenance. For project-reference questions, use `annotation_files` or the measured feature summaries in `species.context.reference_features`.
 
 `holdouts.role` applies to the whole species. An additional selected relative inherits its focal species and radius. There is no training manifest. The reference for distance comparisons is the set of annotated primary species with TimeTree placements that are not reserved.
 
