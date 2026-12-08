@@ -11,6 +11,10 @@ class ProjectStore(unittest.TestCase):
     def test_schema(self):
         other = sqlite3.connect(":memory:")
         other.executescript((project.DATA / "schema.sql").read_text())
+        if self.db.execute("PRAGMA user_version").fetchone()[0] == 7:
+            from reference_catalog import migrate
+
+            migrate(other)
         sql = "select name,sql from sqlite_master where sql is not null order by name"
         self.assertEqual(list(map(tuple, self.db.execute(sql))), list(other.execute(sql)))
         self.assertFalse(

@@ -270,6 +270,25 @@ class ReferenceCatalogTests(unittest.TestCase):
         with self.database() as db:
             stage_release(db, **self.spec(files=files))
 
+        parentless = [{k: v for k, v in row.items() if k != "parent_id"} for row in rows]
+        files = self.make_files([parentless])
+        with self.database() as db:
+            with self.assertRaisesRegex(ValueError, "Missing parent_id for transcript"):
+                stage_release(db, **self.spec(files=files))
+        standalone = [row | {"feature_id": "rrna"} for row in parentless]
+        only_rna = self.make_files([standalone])
+        transcript = self.make_files([[self.row(3, "cds")]])
+        files = [*only_rna, *transcript]
+        with self.database() as db:
+            # The first species' transcript geometry doubles as synthetic standalone RNA.
+            db.execute("INSERT INTO functional_classes VALUES ('rrna','rRNA','rna',3,'')")
+            db.execute("DELETE FROM annotation_evidence WHERE id=12")
+            db.execute("UPDATE annotation_evidence SET feature_id='rrna', regions=3 WHERE id=11")
+            first, _, last = self.spec()["placements"]
+            complete = first._replace(accepted=3, source_parts=3, dropped={}, loss_file=None)
+            complete_third = last._replace(accepted=1, source_parts=1, dropped={}, loss_file=None)
+            stage_release(db, **self.spec(files=files, placements=[complete, complete_third]))
+
     def test_distribution_choice_distinguishes_svevo_products_under_the_same_accession(
         self,
     ):
@@ -600,6 +619,53 @@ class ReferenceCatalogTests(unittest.TestCase):
                           VALUES(22,2,'r2-new','cds',2,'yes',1,'{}')""")
             with self.assertRaisesRegex(ValueError, "does not cover source"):
                 validate_release(db)
+
+    def test_loss_assembly_accession_is_proved_for_the_original_release(self):
+        from annotations.reference_batch import load_reconciled_batch
+
+        accession = "GCA_005887515.1"
+        summary = self.receipt_file({"releases": [{
+            "release_id": "r3", "ncbi_taxid": 3, "source_assembly_id": accession,
+            "assembly_id": "v1", "source_url": "source", "source_sha256": DIGEST,
+            "source_metadata": {
+                "provider": "RNAcentral", "release_id": "r3", "ncbi_taxid": 3,
+                "published_source_assembly_name": "v1", "source": accession,
+                "source_annotation_sha256": DIGEST, "source_assembly_report_sha256": "c" * 64,
+            },
+            "evidence": [{"id": 31, "feature_id": "cds", "tier_id": 2, "accepted": 0, "eligible_parts": 2}],
+            "source_eligible_parts": 2, "accepted": 0,
+        }]})
+        root = Path("data/support/local/references")
+        rows = pq.read_table(self.root / self.loss_files[2]).to_pylist()
+        for original, other, succeeds in [
+            (accession, "v1", True),
+            ("v1", "v1", True),
+            ("GCA_005887515.2", "v1", False),
+            (accession, accession, False),  # Only r3 has this verified crosswalk.
+        ]:
+            with self.subTest(original=original, other=other):
+                sink = pa.BufferOutputStream()
+                pq.write_table(pa.Table.from_pylist([
+                    row | {"assembly_id": original if row["release_id"] == "r3" else other}
+                    for row in rows
+                ]), sink)
+                loss = self.detail_file("placement-detail", "parquet", sink.getvalue().to_pybytes())
+                placements = [p._replace(loss_file=loss) for p in self.spec()["placements"]]
+                raw = placements[-1]._asdict()
+                raw.pop("loss_assembly_proof")
+                stage = self.receipt_file({
+                    "public_summary_sha256": Path(summary).stem,
+                    "stage_inputs": {"references": [], "files": [], "placements": [raw]},
+                })
+                with self.database() as db:
+                    batch = load_reconciled_batch(db, self.root, str(Path(stage).relative_to(root)))
+                    placements[-1], = batch.placements
+                    self.assertEqual(placements[-1].loss_assembly_proof, str(Path(summary).relative_to(root)))
+                    if succeeds:
+                        stage_release(db, **self.spec(placements=placements))
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Physical placement losses disagree"):
+                            stage_release(db, **self.spec(placements=placements))
 
     def test_measured_loss_requires_original_fingerprint_and_matching_source_parts(
         self,

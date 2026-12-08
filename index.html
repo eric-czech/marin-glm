@@ -1296,14 +1296,14 @@ function matrixNotes(container,items){
 }
 
 const annotationSpecies={id:"all",label:"All species",
-  note:"Species with T1–3 annotations on an identified reference or a published evaluation. Each species counts once.",
+  note:"Species with T1–3 coordinates in the provider catalog or a published evaluation. Each species counts once.",
   match:()=>true};
 const speciesScopes=[
   annotationSpecies,
   {id:"selected",label:"ID & OD selections",note:"Whole species chosen for development (ID) or final evaluation (OD).",match:s=>s.selected},
   {id:"reserved",label:"All reserved species",note:"Held out of gLM pretraining and head training to protect evaluation. Includes ID and OD selections and relatives within their TimeTree radii.",match:s=>s.owner},
   {id:"unplaced",label:"No TimeTree match",note:"No verified divergence date. These species count in coverage but cannot be assessed against a radius.",match:s=>!s.placed},
-  {id:"evalOnly",label:"Published evaluations only",note:"Species in published evaluations without a usable T1–3 annotation for any of the twelve classes.",match:s=>!s.annotated}
+  {id:"evalOnly",label:"Published evaluations only",note:"Published evaluations exist, but the provider catalog has no eligible T1–3 coordinates for any class.",match:s=>s.ref&&!s.annotated}
 ];
 let speciesScope="all";
 function initialScope(params,t){
@@ -1958,6 +1958,14 @@ function createPlanExplorer(root,{db,esc,tasks}){
     return `<div><strong>Task type</strong>${modes}${flags.filter(Boolean).map(x=>'<span class="coverage-legend">'+x+'</span>').join('')}</div>
       <div><strong>Source</strong>${sources}</div>`;
   }
+  function annotationCounts(s,f,threshold){
+    if(!hasReferenceRelease)return labelOptions(s.features[f],threshold)[0];
+    const tier=threshold==='T1'?1:2;
+    const [n,t]=referenceFeature(s,f,tier);
+    if(n===0)return;
+    const cat=tier===2&&n>referenceFeature(s,f,1)[0]?'T2':'T1';
+    return {n,t,cat};
+  }
   const selectedSpecies=Object.values(annotationRecords).filter(s=>s.selected);
   const link=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   const anchor=s=>mapping.runFeatures[s.id];
@@ -2008,7 +2016,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       .flatMap(c=>[c.branch,...index.ancestors[c.branch]]));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
       <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a> · <a href="#view=evaluations">Evaluations</a></span></div>
-      <p>Numbers show the most windows available from a single annotation release at your cutoff. Each symbol is a task from Evaluations. The feature can be the target or the context. Hover to see what was scored, or select a cell for details. OD stays sealed until the final model and protocol are fixed.</p>
+      <p>${hasReferenceRelease?'Numbers count annotations on each species’ project reference across all providers at your cutoff.':'Numbers show the most windows available from a single annotation release at your cutoff.'} Each symbol is a task from Evaluations. The feature can be the target or the context. Hover to see what was scored, or select a cell for details. OD stays sealed until the final model and protocol are fixed.</p>
       <div class="at-controls pl-filters">
         <label>Row layout<select class="pl-view counted" aria-describedby="pl-row-note">${options(matrixViews)}</select></label>
         <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
@@ -2027,7 +2035,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
       </div>
       <div class="plan-options">
         <details><summary>How to read coverage</summary>
-          <p>Select a cell for exact counts and sources. The numbers come from the release with the most positive windows at this cutoff. A tie favors a release with T1 windows. Overlapping T1 and T2 windows count once within that release. Changing the cutoff can change the reference. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. “src” indicates a source without a count in the displayed unit. Neutrality cannot be inferred from an empty cell.</p>
+          <p>Select a cell for exact counts and sources. ${hasReferenceRelease?'A region is a distinct interval including strand. Count each complete 2,048 bp window once when any qualifying interval overlaps it, across all providers and assemblies placed on the same reference. A short chromosome or terminal fragment can have intervals and zero complete windows.':'The numbers come from the release with the most positive windows at this cutoff. A tie favors a release with T1 windows. Overlapping T1 and T2 windows count once within that release. Changing the cutoff can change the reference. A region is a distinct interval, including strand where supplied. Each complete 2,048 bp window counts once if it overlaps any positive base. “src” indicates a source without a count in the displayed unit.'} Neutrality cannot be inferred from an empty cell.</p>
           <p>Every task in a mapped Evaluations cell for this species gets a symbol. Different task IDs stay separate, even for reused benchmarks or linked scores. A task mapped through several columns appears once per destination cell and counts once per species. Broad labels require an identified component. Pooled studies, incomplete releases and tasks we have not selected stay visible. The tier applies only to annotation counts. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/evaluation-policy.md">Published evaluation policy</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Sources and counting rules</a></p>
           ${mapTable()}
         </details>
@@ -2055,18 +2063,19 @@ function createPlanExplorer(root,{db,esc,tasks}){
     const flags=new Set();
     function button(t,c,paired){
       const s=record(t),groups=matches(t,c.id);
-      const src=labelOptions(s.features[c.id],threshold)[0];
-      let value='–',description='No qualifying annotation at this tier';
+      const src=annotationCounts(s,c.id,threshold);
+      let value='–',description=hasReferenceRelease&&!s.referenceAssembly?referenceStatus(s):'No qualifying annotation at this tier';
       if(src){
         flags.add(src.cat);
         if(src.bound&&src.t!=null)flags.add('bound');
         const windows=src.t!=null?(src.bound?'≥'+floorShort.format(src.t):short.format(src.t)):null;
         value=paired?(windows??'src'):`<span>${src.n!=null?short.format(src.n):'src'}</span><small>${windows??'–'}</small>`;
         if(value.includes('src'))flags.add('src');
-        description=[tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m].join(' · ');
+        description=hasReferenceRelease?tierName(threshold)+' · Project reference · '+referenceCoverageText([src.n,src.t]):
+          [tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m].join(' · ');
       }
       if(value.includes('–'))flags.add('missing');
-      if(!src&&!groups.length)return `<span class="pl-empty" title="${description}" aria-label="${description}">${value}</span>`;
+      if(!src&&!groups.length&&!(hasReferenceRelease&&(s.referenceOmissionReason||s.features[c.id]?.length)))return `<span class="pl-empty" title="${esc(description)}" aria-label="${esc(description)}">${value}</span>`;
       const marks=groups.map(g=>symbol(g,checked(g,t,c.id))).join('');
       const label=esc([role(s),index.species[t].label,c.display_name,description,
         ...groups.map(g=>tasks[g.id].name+(checked(g,t,c.id)?' (planned)':''))].join(' · '));
@@ -2139,8 +2148,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
       let first=0,second=0,both=0;
       for(const t of visible)for(const f of annotationAtlas.features){
         const evidence=record(t).features[f]||[];
-        const t1=evidence.some(e=>e.cat==='T1'&&e.t>0);
-        const t12=t1||evidence.some(e=>e.cat==='T2'&&e.t>0);
+        const t1=hasReferenceRelease?referenceFeature(record(t),f,1)[1]>0:evidence.some(e=>e.cat==='T1'&&e.t>0);
+        const t12=hasReferenceRelease?referenceFeature(record(t),f,2)[1]>0:t1||evidence.some(e=>e.cat==='T2'&&e.t>0);
         if(t1)first++;
         if(t12)second++;
         if((threshold==='T1'?t1:t12)&&matches(t,f).length)both++;
@@ -2196,7 +2205,8 @@ function createPlanExplorer(root,{db,esc,tasks}){
       if(!b)return;
       const t=+b.dataset.ncbiTaxid,s=record(t),c=columns.find(x=>x.id===b.dataset.planFeature);
       hideTip();
-      const items=s.features[c.id]||[],sources=labelOptions(items,threshold),tests=slices(t,c.id);
+      const items=s.features[c.id]||[],tests=slices(t,c.id);
+      const sources=hasReferenceRelease?items.filter(e=>acceptedEvidence(e)&&inTier(e,threshold)):labelOptions(items,threshold);
       const focus=event.target.closest('[data-plan-test]')?.dataset.planTest;
       const groups=[...matches(t,c.id)].sort((a,b)=>(b.id===focus)-(a.id===focus));
       const byPolicy=k=>{
@@ -2206,12 +2216,12 @@ function createPlanExplorer(root,{db,esc,tasks}){
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="#view=taxonomy&clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
         ${t!==s.owner?`<p>Already reserved within the TimeTree radius of <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>.</p>`:''}
-        <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
+        <p><strong>Derived</strong> · ${hasReferenceRelease?esc(referenceStatus(s))+(s.referenceAssembly?' · '+referenceCoverageText(referenceFeature(s,c.id,threshold==='T1'?1:2)):''):sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
         ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tasks')}</p>`:''}
         ${groups.map(g=>testDetails(t,g,c.id)).join('')}
         ${tests.map(v=>`<h4>Planned published evaluation</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
-        ${items.length?'<h4>Largest coverage at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
-        ${sources.map((v,i)=>{
+        ${items.length&&!hasReferenceRelease?'<h4>Largest coverage at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
+        ${hasReferenceRelease?(sources.length?'<h4>Providers contributing to this count</h4>'+sources.map(e=>evidenceCard(e,esc,c.id)).join(''):''):sources.map((v,i)=>{
           const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));
           const base=tiers.find(e=>e.cat==='T1')?.t||0;
           const delta=v.cat==='T2'&&v.t!=null?' · '+matrixNumber(v.t-base)+' additional counted windows from T2 on this release':'';
@@ -2295,7 +2305,7 @@ function sourceBreakdown(ids,items){
 }
 
 function sourceTable(rows,esc,focus){
-  const heads=['T123','T12',...evidenceTypes];
+  const heads=['T123','T12',...(hasReferenceRelease?evidenceTypes.slice(0,3):evidenceTypes)];
   const head=k=>({T123:'1–3',T12:'1+2'})[k]||k;
   return `<div class="sources-scroll"><table class="source-counts"><thead><tr><th>Provider</th>${heads.map(cat=>'<th title="'+tierName(cat)+'">'+head(cat)+'</th>').join('')}</tr></thead>
     <tbody>${rows.map(([name,r])=>`<tr data-provider="${esc(name)}"><th scope="row">${esc(name||'All providers')}</th>${heads.map(cat=>{
@@ -2332,21 +2342,31 @@ function provenance(e,esc){
     ...(p.pubmed||[]).map(x=>link('https://pubmed.ncbi.nlm.nih.gov/'+x,'Accession reference '+x)),
     ...Object.keys(p.inputs||{}).map(u=>link(u,u.split('/').at(-1).slice(0,78)||'Supporting file'))
   ].filter(Boolean);
-  return `<small>Reference · ${esc(e.assembly||'Build unspecified')}${e.producer&&e.producer!==e.provider?' · '+esc(e.producer):''}
+  return `<small>${hasReferenceRelease?'Provider assembly':'Reference'} · ${esc(e.assembly||'Build unspecified')}${e.producer&&e.producer!==e.provider?' · '+esc(e.producer):''}
     ${e.version&&!e.m.includes(e.version)?' · '+esc(e.version):''}${e.origin?' · shared origin '+esc(e.origin):''}</small>
     ${p.method?'<small>'+esc(p.method)+'</small>':''}
     <details><summary>Provenance · ${esc(p.basis)}</summary><small>Release ${esc(e.release)}${p.basis==='selected intervals'?' · original record multiplicity unavailable':''}</small>
     ${refs.map(s=>'<small>'+s+'</small>').join('')}</details>`;
 }
 
-function evidenceCard(e,esc){
+function placementSummary(e,esc){
+  if(e.cat==='T4')return '<div>Excluded by the source evidence rule before placement.</div>';
+  if(e.accepted==null)return '<div><b>Provider only · no reference placement available</b></div>';
+  const losses=Object.entries(e.dropped||{}).sort((a,b)=>b[1]-a[1]);
+  const omitted=losses.reduce((n,[,v])=>n+v,0);
+  const headline=e.accepted?matrixNumber(e.accepted)+' accepted source assertion'+(e.accepted===1?'':'s')+' on the project reference':'Provider only · 0 assertions placed on the project reference';
+  return '<div><b>'+headline+'</b></div>'+(omitted?'<small>'+matrixNumber(e.accepted+omitted)+' eligible source assertion'+(e.accepted+omitted===1?'':'s')+' · '+matrixNumber(omitted)+' omitted ('+
+    losses.map(([reason,n])=>esc(reason)+' · '+matrixNumber(n)).join(', ')+')</small>':'');
+}
+function evidenceCard(e,esc,feature){
   const why=Object.entries(e.why).sort((l,r)=>r[1]-l[1]);
   const total=e.through, lower=e.bound?'≥':'';
   return `<div class="source-card" data-evidence="${e.cat}">
-    <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${e.release}">${esc(e.provider)}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
+    <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${encodeURIComponent(e.release)}${feature?'&element='+encodeURIComponent(feature):''}">${esc(e.provider)}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
     <div>${evidenceLink(esc,e.u,e.m)}</div>
-    <div class="source-values">${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
-    ${total&&e.cat!=='T1'?`<small>Through ${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
+     ${hasReferenceRelease?placementSummary(e,esc):''}
+    <div class="source-values">${hasReferenceRelease?'Original provider counts · ':''}${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
+    ${total&&e.cat!=='T1'?`<small>${hasReferenceRelease?'Provider totals through ':'Through '}${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
     ${why.map(([id,n])=>{
       const [reason,url,, ,version]=evidenceRule(e.provider,id);
       return `<small>${n!=null?'<b>'+matrixNumber(n)+'</b> '+(e.records!=null?'placements':esc(e.unit||'intervals'))+' · ':''}${esc(reason)}${url?' '+evidenceLink(esc,url,'Basis ↗'):''}
@@ -2378,11 +2398,11 @@ function renderProviders(root,esc){
   const count=sourceBreakdown(Object.keys(annotationRecords),t=>Object.values(annotationRecords[t].features).flat());
   const totals=count[0][1],num=matrixNumber;
   root.innerHTML=`<div class="provider-index">
-    <h3>Evidence tiers</h3><p>Choose a tier to see common reasons for assigning it. Each provider is assessed on its own evidence, including work it adopted.</p>
+    <h3>Evidence tiers</h3><p>${hasReferenceRelease?'These counts describe original provider evidence. Annotations shows which records were placed on the project reference. ':''}Choose a tier to see common reasons for assigning it. Each provider is assessed on its own evidence, including work it adopted.</p>
     ${tierDefinitions(esc,totals)}
     <div id="tier-cases" class="tier-cases" aria-live="polite" data-outline="Tier examples"></div>
-    <h3>Providers by coverage</h3>
-    <p>${entries.length} providers · ${num(total)} releases. Groups reflect the species and clades in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
+    <h3>${hasReferenceRelease?'Original provider coverage':'Providers by coverage'}</h3>
+    <p>${hasReferenceRelease?'Counts here include eligible provider coordinates even when none were placed on the project reference. ':''}${entries.length} providers · ${num(total)} releases. Groups reflect the species and clades in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
     <label>Find a provider <input type="search" placeholder="Name or scope shown below"></label>
     <div class="provider-list"></div></div>`;
   const box=root.querySelector('.provider-index'),find=box.querySelector('input'),list=box.querySelector('.provider-list');
@@ -2462,14 +2482,15 @@ function renderProviders(root,esc){
         return `<div class="provider-rule" data-swatch="T${tier}" data-rule="${esc(key)}" tabindex="-1"><b>T${tier}<small>${num(d.ruleCounts[key])} species</small></b><div><strong>${ruleFeatures(n,key,(f,t)=>`<a href="${link(t,f)}" title="${esc(species[t].name)}">${esc(className(f))}</a>`)}</strong><br>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
           <small>${esc(key)} v${version}</small></div></div>`;
       }).join('')}</div>`);
-    const t=Number(params.get('species')),rid=params.get('release');
+    const t=Number(params.get('species')),rid=params.get('release'),feature=params.get('element');
     if(!species[t]||!rid||n!==params.get('provider'))return;
     const slot=el.querySelector('.provider-release');
     try{
       const items=await loadSpeciesEvidence(t);
       for(const [f,records] of Object.entries(items)){
+        if(feature&&feature!==f)continue;
         const e=records.find(r=>r.release===rid&&r.provider===n);
-        if(e){slot.innerHTML=evidenceLink(esc,e.u,e.m)+' · <a href="'+link(t,f)+'">'+esc(species[t].name)+'</a>'+provenance(e,esc);return;}
+        if(e){slot.innerHTML=evidenceLink(esc,e.u,e.m)+' · <a href="'+link(t,f)+'">'+esc(species[t].name)+' · '+esc(className(f))+'</a>'+provenance(e,esc);return;}
       }
     }catch(err){slot.textContent=err.message;}
   },true);
@@ -2544,6 +2565,26 @@ const className=id=>classById[id].display_name;
 
 
 const defaultAnnotationTier='T123';
+const hasReferenceRelease=annotationAtlas.referenceRelease!=null;
+const acceptedEvidence=e=>e.cat!=='T4'&&e.accepted>0;
+function referenceFeature(species,feature,tier){
+  return species.referenceFeatures?.[feature]?.[tier-1]||[0,0];
+}
+function bestReferenceTier(species,feature,cutoff=3){
+  const bands=species.referenceFeatures?.[feature];
+  if(bands)for(let i=0;i<cutoff;i++)if(bands[i][0]>0)return 'T'+(i+1);
+}
+function referenceStatus(s){
+  if(!s.referenceAssembly){
+    if(s.referenceOmissionReason)return 'No project reference · '+s.referenceOmissionReason;
+    return s.ref&&!s.annotated?'Published evaluations only · No eligible provider coordinates.':'No project reference available.';
+  }
+  const any=Object.keys(s.referenceFeatures||{}).length>0;
+  return 'Project reference · '+s.referenceAssembly+(any?'':' · No T1–3 intervals placed.');
+}
+function referenceCoverageText([regions,windows]){
+  return matrixNumber(regions)+' distinct intervals · '+matrixNumber(windows)+' positive 2-kb windows';
+}
 const strongestAnnotation=(items,match=e=>inTier(e,defaultAnnotationTier))=>items.find(match);
 
 function featureGroupHeaders(columns,esc){
@@ -2596,8 +2637,15 @@ function renderAnnotations(root,{db,esc}){
   let menuRows=[],page=0,request=0;
   const includes=inTier;
   const matches=e=>(!focus.provider||e.provider===focus.provider)&&includes(e,focus.cat);
-  const has=(t,f,mode)=>evidence(t,f).some(e=>includes(e,mode));
-  const relevant=(t,f)=>evidence(t,f).some(matches);
+  // Cumulative coverage comes from the physical union. A named provider or an individual
+  // tier uses the placement of that provider's own assertions, including overlapping ones.
+  const available=(t,f)=>hasReferenceRelease?evidence(t,f).filter(acceptedEvidence):evidence(t,f);
+  function best(t,f,cat,provider=''){
+    const cutoff={T1:1,T12:2,T123:3}[cat];
+    if(hasReferenceRelease&&cutoff&&!provider)return bestReferenceTier(records[t],f,cutoff);
+    return strongestAnnotation(available(t,f),e=>includes(e,cat)&&(!provider||e.provider===provider))?.cat;
+  }
+  const relevant=(t,f)=>best(t,f,focus.cat,focus.provider);
   const sourceTitle=()=>[focus.provider||'All providers',tierName(focus.cat)].join(' · ');
 
   const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
@@ -2629,7 +2677,7 @@ function renderAnnotations(root,{db,esc}){
     <details class="tier-help"><summary>Tier definitions &amp; examples</summary>${tierDefinitions(esc)}</details>
     <dialog class="source-picker" aria-label="Highlight annotation sources">
       <header><b>Highlight a source</b><button class="source-close" type="button" aria-label="Close">×</button></header>
-      <p>Choose a count to highlight that provider and tier. 1+2 and 1–3 include multiple tiers. T4 shows excluded evidence only. Each number counts distinct species in the current filters across all features. Columns and providers overlap.</p>
+      <p>Choose a count to highlight that provider and tier. 1+2 and 1–3 include multiple tiers. ${hasReferenceRelease?'Counts include only providers with accepted annotations on the project reference.':'T4 shows excluded evidence only.'} Each number counts distinct species in the current filters across all features. Columns and providers overlap.</p>
       <input type="search" placeholder="Find a provider" aria-label="Find a provider">
       <div class="source-options"></div>
     </dialog>
@@ -2641,9 +2689,9 @@ function renderAnnotations(root,{db,esc}){
       <aside class="at-info" aria-label="Species and feature details"></aside>
     </div>
     <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} clade pairs</summary>
-    <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
+    <p>${hasReferenceRelease?'The ID and OD selections used the original provider annotations. Reference placement does not change those assignments.':'Development (ID) and final evaluation (OD) species share counted T1 or T2 labels.'} We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
     <p>We reserve whole species by holding them out of gLM pretraining and supervised head training. A 10 million year radius also reserves relatives whose split from the selected species was less than 10 million years ago. OD uses 10 or 5 million years. ID can also reserve the selected species alone. We cannot check a radius without a verified TimeTree date. Training membership is undecided.</p>
-    <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
+    <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${hasReferenceRelease?cases.filter(id=>records[id].role==='ID'&&fields.some(f=>referenceFeature(records[id],f,1)[1]>0&&referenceFeature(records[records[id].peer],f,1)[1]>0)).length:a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
     <p><a href="#view=plan">Planning</a> · <a href="#view=taxonomy">Explore the tree</a> · <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/annotation-policy.md">Selection method</a> · <a href="data/support/site/species-reservations.tsv" download>Reserved species (TSV)</a></p></details>
   </section>`;
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
@@ -2683,12 +2731,12 @@ function renderAnnotations(root,{db,esc}){
       ['Rows',rowNote(view,rows),'at-row-note'],['Species',speciesNote,'species-note'],
       ['Columns',fields.length+' functional classes.']
     ]);
-    menuRows=sourceBreakdown(ids,q=>Object.values(records[q].features).flat());
+    menuRows=sourceBreakdown(ids,q=>Object.values(records[q].features).flat().filter(e=>!hasReferenceRelease||acceptedEvidence(e)));
     const focused=!!focus.provider||focus.cat!==defaultAnnotationTier;
     const total=menuRows.find(([p])=>p===focus.provider)?.[1][focus.cat]||0;
     $('.source-open').textContent=(focused?sourceTitle():'All providers · T1–3')+' · '+num(total)+' species ▾';
     $('.source-clear').hidden=!focused;
-    $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':'with T1–3 evidence.')+' The strip shows each species once at its strongest matching tier. Select a cell for providers, assemblies and T4 exclusions.';
+    $('.at-scope').innerHTML='<b>Each number counts distinct species</b> '+(focused?'matching the highlight. The denominator counts the same tiers across all providers.':(hasReferenceRelease?'with T1–3 annotations placed on their project reference.':'with T1–3 evidence.'))+' The strip shows each species once at its strongest matching tier. Select a cell for providers, assemblies and T4 exclusions.';
     const limit=200,pages=$('.at-pages');
     if(target)page=Math.max(0,Math.floor(rows.findIndex(r=>r.ids.includes(target))/limit));
     page=Math.max(0,Math.min(page,Math.ceil(rows.length/limit)-1));
@@ -2707,10 +2755,9 @@ function renderAnnotations(root,{db,esc}){
           const bins={T1:0,T2:0,T3:0,T4:0};
           let total=0,n=0;
           for(const q of ids){
-            const entries=evidence(q,x);
-            if(entries.some(e=>inTier(e,focus.cat)))total++;
-            const best=strongestAnnotation(entries,matches);
-            if(best){bins[best.cat]++;n++;}
+            if(best(q,x,focus.cat))total++;
+            const tier=best(q,x,focus.cat,focus.provider);
+            if(tier){bins[tier]++;n++;}
           }
           const label=r.label+' · '+className(x);
           const parts=Object.entries(bins).filter(v=>v[1]);
@@ -2733,28 +2780,28 @@ function renderAnnotations(root,{db,esc}){
     const n=meta(t),at=clade(t);
     const which=focal(t)?(s.radius?s.radius+' Myr radius · '+matrixQuantity(s.buffer?.length||0,'relatives'):'Species only'):
       own?'Within '+own.radius+' Myr of '+jump(s.owner):'';
-    const breakdown=sourceBreakdown(choices,q=>evidence(q,f));
+    const breakdown=sourceBreakdown(choices,q=>available(q,f));
     const totals=breakdown[0]?.[1];
     const group=rows.find(row=>row.id===current);
     const taxonomy=`#view=taxonomy&taxid=${t}&subset=${speciesScope}`;
     info.innerHTML=`<div class="source-detail">
       <section class="group-sources"><h3>${esc(group?.label||name(t))} · ${className(f)}</h3>
-        ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> species with T1–3 evidence · ${num(totals.T4)} with T4 records.</p>
-        ${sourceTable(breakdown,esc,focus)}<small>Select a count to highlight its source. Species can appear under multiple tiers and providers. 1–3 and 1+2 count each species once.</small>`:'<p>No evidence for this feature.</p>'}
+        ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> ${hasReferenceRelease?'species with T1–3 annotations on the project reference.':'species with T1–3 evidence · '+num(totals.T4)+' with T4 records.'}</p>
+        ${sourceTable(breakdown,esc,focus)}<small>Select a count to highlight its source. Species can appear under multiple tiers and providers. 1–3 and 1+2 count each species once.</small>`:(hasReferenceRelease?'<p>No annotations placed on the project reference for this feature.</p>':'<p>No evidence for this feature.</p>')}
       </section>
       <section class="species-sources"><div class="at-pick"><select aria-label="Species in selected row" class="at-species">${choices.map(q=>option(q,name(q)+(records[q].role?' · '+status(q):'')+(relevant(q,f)?' ✓':''))).join('')}</select><select aria-label="Feature" class="at-feature">${fields.map(x=>option(x,className(x))).join('')}</select></div>
       <small>${esc(at.trail.slice(0,-1).join(' › '))} · <a href="${taxonomy}">${esc(at.label)} ↗</a></small>
       <h3>${esc(n.name)} <a href="#view=annotations&species=${t}&element=${f}&subset=${speciesScope}" aria-label="Link to this species and feature">↗</a></h3>
       <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI TaxID '+t)}${s.tasks?' · '+matrixQuantity(s.tasks,'published tasks'):''}</small>
       <p><b>${status(t)}</b>${which?' · '+which:''}${!s.placed?' · Cannot check the reservation radius.':''}</p>
-      ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 annotation.</p>':''}
+      ${hasReferenceRelease?'<p>'+esc(referenceStatus(s))+'</p>':!s.annotated?'<p>Included through published evaluations. No usable T1–3 annotation.</p>':''}
       ${s.buffer?.length?`<details><summary>Reserved relatives inside this radius</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}
-      ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
+      ${s.selected?`<div class="at-pair">Nearest dated species with ${hasReferenceRelease?'original provider labels':'annotations'} outside all reservations · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
       <small>${d.reason?esc(d.reason):'Clade selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
-      <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
+      <h4>${className(f)} evidence</h4>${hasReferenceRelease&&s.referenceAssembly?'<p><b>Project reference · T1–3</b><br>'+referenceCoverageText(referenceFeature(s,f,3))+'</p>':''}<small>${esc(classById[f].definition)}</small>
       <div class="at-evidence" aria-live="polite">Loading provider records…</div>
-      <small>Window counts use one reference at a time. Releases can overlap. Transfers are shown when documented.</small>
+      <small>${hasReferenceRelease?'The project total counts overlapping providers once. Provider counts refer to each source’s original assembly.':'Window counts use one reference at a time. Releases can overlap.'} Transfers are shown when documented.</small>
       </section></div>`;
     $('.at-species').value=t;$('.at-feature').value=f;
     mark();
@@ -2762,7 +2809,14 @@ function renderAnnotations(root,{db,esc}){
       const features=await loadSpeciesEvidence(t);
       if(nonce!==request||!panel.isConnected)return;
       const items=features[f]||[],excluded=items.filter(e=>e.cat==='T4'),usable=items.filter(e=>e.cat!=='T4');
-      const cards=items=>items.sort((l,r)=>Number(matches(r))-Number(matches(l))).map(e=>evidenceCard(e,esc)).join('');
+      const cards=items=>items.sort((l,r)=>Number(matches(r))-Number(matches(l))).map(e=>evidenceCard(e,esc,f)).join('');
+      if(hasReferenceRelease){
+        const accepted=usable.filter(acceptedEvidence),providerOnly=usable.filter(e=>!acceptedEvidence(e));
+        const extra=(rows,label)=>rows.length?`<details class="excluded-list" ${!accepted.length?'open':''}><summary>${label} · ${rows.length}</summary>${cards(rows)}</details>`:'';
+        $('.at-evidence').innerHTML=cards(accepted)+extra(providerOnly,'Provider only')+extra(excluded,'T4 · Excluded')||
+          '<p>No provider records for this feature.</p>';
+        return;
+      }
       const problem=focus.cat==='T4';
       const other=excluded.length?`<details class="excluded-list" ${problem||!usable.length?'open':''}><summary>T4 · ${matrixQuantity(excluded.length,'excluded assessments')}</summary>${cards(excluded)}</details>`:'';
       const ok=usable.length?cards(usable):'<p>No usable annotations for this feature.</p>';
@@ -2778,7 +2832,7 @@ function renderAnnotations(root,{db,esc}){
   function options(){
     const query=picker.querySelector('input').value.trim().toLowerCase();
     const list=menuRows.filter(([p])=>!p||p.toLowerCase().includes(query));
-    $('.source-options').innerHTML=list.length?sourceTable(list,esc,focus)+(list.length===1&&query?'<p>No matching providers.</p>':''):'<p>No evidence for these species.</p>';
+    $('.source-options').innerHTML=list.length?sourceTable(list,esc,focus)+(list.length===1&&query?'<p>No matching providers.</p>':''):(hasReferenceRelease?'<p>No matching providers with annotations on the project reference.</p>':'<p>No evidence for these species.</p>');
   }
   $('.source-open').onclick=()=>{
     picker.querySelector('input').value='';options();picker.showModal();picker.querySelector('input').focus();
@@ -2862,14 +2916,15 @@ function renderTaxonomy(root,{db,esc,state}) {
     lookup.set(k,node);
     return node;
   });
-  const best=(t,f)=>strongestAnnotation(records[t].features[f]||[])?.cat;
+  const best=(t,f)=>hasReferenceRelease?bestReferenceTier(records[t],f):strongestAnnotation(records[t].features[f]||[])?.cat;
   const ncbi=(id,title)=>`<a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${id}" target="_blank" rel="noopener">${esc(title||'NCBI TaxID '+id)} ↗</a>`;
   const annot=(t,f='cds')=>'#view=annotations&species='+t+'&element='+f+'&subset='+speciesScope;
   const percent=(x,n)=>!n?'—':x&&100*x/n<0.1?'<0.1%':(100*x/n).toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   // Reservation requires a TimeTree match. Mapping status is independent of annotation tier.
   const part=t=>records[t].placed?scopePart(records[t]):5;
   const unmappedWithSupport=new Set(Object.values(records).filter(s=>!s.placed&&
-    Object.values(s.features).some(items=>items.some(e=>inTier(e,'T12')))).map(s=>s.ncbi_taxid));
+    (hasReferenceRelease?Object.values(s.referenceFeatures||{}).some(bands=>bands[1][0]>0):
+      Object.values(s.features).some(items=>items.some(e=>inTier(e,'T12'))))).map(s=>s.ncbi_taxid));
   function tally(nodes){
     const counts=[0,0,0,0,0,0];
     let total=0, supported=0;
@@ -2885,12 +2940,12 @@ function renderTaxonomy(root,{db,esc,state}) {
   const rates=v=>[percent(v.held,v.total),percent(v.counts[5],v.total)];
   const rateText=v=>{
     const [reserved,unmapped]=rates(v);
-    return reserved+' reserved · '+unmapped+' unmapped';
+    return reserved+' reserved · '+unmapped+' without a TimeTree match';
   };
-  const rateCells=(v,head=false)=>`<span class="tx-rates">${head?'<span>Reserved</span><span>Unmapped</span>':''}
+  const rateCells=(v,head=false)=>`<span class="tx-rates">${head?'<span>Reserved</span><span title="No TimeTree match">No date</span>':''}
     ${rates(v).map(x=>'<b>'+esc(x)+'</b>').join('')}</span>`;
   const mappingNote=({counts:a,supported})=>a[5]?
-    `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 evidence for at least one feature.`:'';
+    `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 ${hasReferenceRelease?'annotations on their project reference':'evidence'} for at least one feature.`:'';
   const breakdown=({counts:a})=>'ID '+num(a[0])+' selected + '+num(a[1])+' relatives · OD '+num(a[2])+' selected + '+num(a[3])+' relatives';
   const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}" title="${esc(summary(v)+' · '+breakdown(v))}">${v.counts.map((n,i)=>n?
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
@@ -2907,10 +2962,10 @@ function renderTaxonomy(root,{db,esc,state}) {
     <div class="matrix-notes" id="species-note"></div>
     <div class="tx-overview" aria-live="polite"></div>
     <details class="tx-guide"><summary>Reading the tree</summary>
-      <p>One mark per species in the chosen Annotations subset. Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
+      <p>One mark per species in the chosen Annotations subset.${hasReferenceRelease?' Species with only provider records or published evaluations keep their marks.':''} Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
       <p>Blue circles mark species that TimeTree places outside every reservation radius. Gray squares mark species without a TimeTree match. Recovering a match would let us check whether the species falls inside a radius. Gray says nothing about annotation quality. Neither group is reserved, and training membership is undecided.</p>
       <p>Within each clade, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own clade and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
-      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
+      <p>Hover over a species for its strongest tier per class across providers${hasReferenceRelease?' on its project reference':' and assemblies'}, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a clade. Choose a clade name for a species list and coverage totals, or a group to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
       <div class="tx-legend">
@@ -3083,7 +3138,7 @@ function renderTaxonomy(root,{db,esc,state}) {
       <details class="tx-mapping"><summary>NCBI mapping</summary><p>${data.ncbi_include.length?mapping(data.ncbi_include):'Explicit species assignments.'}</p>
         ${data.ncbi_exclude.length?'<p>Assigned to other clades · '+mapping(data.ncbi_exclude)+'</p>':''}</details>
       <h4>Annotation coverage · ${matrixQuantity(c.ids.length,'species')}</h4>
-      <small>Species with T1–3 evidence, counted once per class across assemblies. ID and OD include reserved relatives. Without a TimeTree match, the radius cannot be checked.</small>
+      <small>Species with T1–3 evidence, counted once per class ${hasReferenceRelease?'on the project reference':'across assemblies'}. ID and OD include reserved relatives. Without a TimeTree match, the radius cannot be checked.</small>
       <table><thead><tr><th>Class</th><th>ID</th><th>OD</th><th>Outside<br>all radii</th><th>No TimeTree<br>match</th><th>Total</th></tr></thead><tbody>
       ${fields.map(f=>{
         const ns=[0,0,0,0];
@@ -3104,10 +3159,10 @@ function renderTaxonomy(root,{db,esc,state}) {
         (s.radius?s.radius+' Myr radius · '+matrixQuantity(shown.length,'relatives')+' shown':'Only this species is reserved by this selection.') :
         'Inside the '+records[s.owner].radius+' Myr reservation radius of '+chip(s.owner)+'.'}</p>`:''}
       ${shown.length?`<details><summary>Reserved relatives shown in the tree</summary><div class="tx-chips">${shown.map(chip).join('')}</div></details>`:''}
-      ${s.selected?`<p>Nearest dated, annotated species not reserved · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
+      ${s.selected?`<p>Nearest dated species with ${hasReferenceRelease?'original provider labels':'annotations'} outside all reservations · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
       ${!s.placed?'<p>This species is not reserved. Without a TimeTree match we cannot tell whether it falls inside a reservation radius.</p>':''}
-      <h4>Strongest annotation evidence</h4>
-      ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
+      <h4>Strongest annotation evidence${hasReferenceRelease?' on the project reference':''}</h4>
+      ${hasReferenceRelease?'<p>'+esc(referenceStatus(s))+'</p>':!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
       <small>Choose a class to see providers and assemblies in Annotations.</small>
       <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`);
   }
@@ -3261,10 +3316,26 @@ function renderTaxonomy(root,{db,esc,state}) {
 
 "use strict";
 
-function renderData(root){
-  const num=matrixNumber;
-  const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
-  const count=x=>`<td aria-label="Approximately ${compact.format(x)}">${compact.format(x)}</td>`;
+const dataWidths=[8192,131072,1048576];
+const dataGroups=[
+  ['Derived evaluations','evalTier',[['ID','ID + relatives'],['OD','OD + relatives']]],
+  ['Potential training','trainTier',[['outside','Has TimeTree match'],['unmapped','No TimeTree match']]]
+];
+
+function completeReferenceVolumes(volumes){
+  const valid=n=>Number.isSafeInteger(n)&&n>=0;
+  return dataGroups.every(([,control,rows])=>rows.every(([id])=>
+    (control==='evalTier'?[1,2]:[2,3]).every(tier=>{
+      const v=volumes?.[id]?.[tier];
+      return v&&valid(v.species)&&valid(v.total_species)&&v.species<=v.total_species&&
+        dataWidths.every(w=>{
+          const counts=v.counts?.[w];
+          return Array.isArray(counts)&&counts.length===2&&counts.every(valid);
+        });
+    })));
+}
+
+function estimateSpeciesCounts(){
   const groups={ID:[0,0,0,0],OD:[0,0,0,0],outside:[0,0,0,0],unmapped:[0,0,0,0]};
   for(const s of Object.values(annotationRecords)){
     const counts=groups[s.role||(s.placed?'outside':'unmapped')];
@@ -3275,49 +3346,69 @@ function renderData(root){
     }
     for(let k=first;k<=3;k++)counts[k]++;
   }
+  return groups;
+}
+
+function renderData(root){
+  const num=matrixNumber;
+  const exact=annotationAtlas.referenceRelease!=null;
+  const volumes=annotationAtlas.volumes;
+  if(exact&&!completeReferenceVolumes(volumes)){
+    root.innerHTML='<p role="alert">Reference window totals are incomplete for this release.</p>';
+    return;
+  }
+  const legacySpecies=exact?null:estimateSpeciesCounts();
+  const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
+  function count(value,unit){
+    const label=(exact?'':'Approximately ')+num(value)+' '+unit+(value===1?'':'s');
+    return `<td aria-label="${label}" title="${label}">${compact.format(value)}</td>`;
+  }
   const choices=(name,title,values,labels,initial)=>`<fieldset><legend>${title}</legend><div>
     ${values.map((v,i)=>`<label><input type="radio" name="${name}" value="${v}" ${v===initial?'checked':''}><span>${labels[i]}</span></label>`).join('')}
     </div></fieldset>`;
   root.innerHTML=`<section class="volume">
     <form>
-      ${choices('width','Window size (bp)',[8192,131072,1048576],['8,192','131,072','1,048,576'],8192)}
+      ${choices('width','Window size (bp)',dataWidths,dataWidths.map(num),8192)}
       ${choices('evalTier','Derived evaluation evidence',[1,2],['T1','T1 + T2'],2)}
       ${choices('trainTier','Potential training evidence',[2,3],['T1 + T2','T1 + T2 + T3'],3)}
     </form>
     <div class="volume-table" aria-live="polite"></div>
-    <p>Species counts show how many in each <a href="#view=taxonomy">Taxonomy</a> group meet the cutoff. Within potential training, matched species fall outside every reservation radius according to TimeTree. For unmatched species the distance is unknown.</p>
-    <p><b>How we count.</b> Tile each chromosome or contig from its first base. Count each window once if any qualifying annotation overlaps it. Count every base in that window, including flanking DNA. Keep short final windows without padding.</p>
-    <p><b>How we estimate.</b> The assembly chosen for each species serves as its reference for counting windows across providers. Prefer a build with evidence at the stricter cutoff, then the one covering the most classes. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#choosing-a-reference-assembly">Assembly selection and example ↗</a> Where coordinates or lengths are missing, estimate the union from comparable measured annotations. In a sample of potential training species, applying assembly limits reduced estimated 1,048,576-bp window counts by 11% for matched species and 16% for unmatched species. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#checks-on-the-largest-uncertainties">Checks on the largest uncertainties ↗</a></p>
-    <p class="volume-note"></p>
+    <p>${exact?'The species column counts species with at least one qualifying window on their reference assembly, out of all species in each':'Species counts show how many meet the cutoff in each'} <a href="#view=taxonomy">Taxonomy</a> group. ${exact?'Species with only provider records or published evaluations stay in the denominator and contribute no windows. ':''}Within potential training, matched species fall outside every reservation radius according to TimeTree. For unmatched species the distance is unknown.</p>
+    <p><b>How we count.</b> Tile each reference chromosome or contig from its first base. Count a window once if it overlaps any qualifying annotation across all providers and feature classes. Every base in that window counts as one token, including flanking DNA. A short final window contributes only its actual length.</p>
+    ${exact?'':`<p><b>How we estimate.</b> The assembly chosen for each species serves as its reference for counting windows across providers. Prefer a build with evidence at the stricter cutoff, then the one covering the most classes. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#choosing-a-reference-assembly">Assembly selection and example ↗</a> Where coordinates or lengths are missing, estimate the union from comparable measured annotations. In a sample of potential training species, applying assembly limits reduced estimated 1,048,576-bp window counts by 11% for matched species and 16% for unmatched species. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#checks-on-the-largest-uncertainties">Checks on the largest uncertainties ↗</a></p><p class="volume-note"></p>`}
   </section>`;
   const form=root.querySelector('form');
-  const groupsForDisplay=[
-    ['Derived evaluations','evalTier',[['ID','ID + relatives'],['OD','OD + relatives']]],
-    ['Potential training','trainTier',[['outside','Has TimeTree match'],['unmapped','No TimeTree match']]]
-  ];
+  const row=(id,label,[species,all,windows,tokens])=>`<tr data-group="${id}"><th scope="row">${label}</th>
+    <td>${num(species)} <small>of ${num(all)}</small></td>${count(windows,'window')}${count(tokens,'token')}</tr>`;
   const show=()=>{
     const settings=new FormData(form);
+    const width=settings.get('width');
     const notes=[];
     root.querySelector('.volume-table').innerHTML=`<table aria-label="Annotated examples and single-base tokens">
-      <thead><tr><th scope="col">Species group</th><th scope="col">Species</th><th scope="col">Est. windows</th><th scope="col">Est. tokens</th></tr></thead>
-      ${groupsForDisplay.map(([title,name,rows])=>{
-        const tier=settings.get(name),width=settings.get('width');
-        const values=rows.map(([id])=>[groups[id][tier],groups[id][0],...annotationAtlas.volumes[id][tier].counts[width]]);
+      <thead><tr><th scope="col">Species group</th><th scope="col">Species</th><th scope="col">${exact?'Windows':'Est. windows'}</th><th scope="col">${exact?'Tokens':'Est. tokens'}</th></tr></thead>
+      ${dataGroups.map(([title,name,rows])=>{
+        const tier=settings.get(name);
+        const stats=rows.map(([id])=>volumes[id][tier]);
+        const values=rows.map(([id],i)=>{
+          const v=stats[i];
+          return [exact?v.species:legacySpecies[id][tier],exact?v.total_species:legacySpecies[id][0],...v.counts[width]];
+        });
         const total=values[0].map((v,i)=>v+values[1][i]);
-        const stats=rows.map(([id])=>annotationAtlas.volumes[id][tier]);
-        const share=(key,base=0)=>(100*((stats[0][key][width][1]+stats[1][key][width][1])/total[3]-base));
-        const pct=x=>Math.abs(x).toFixed(1)+'%';
-        const change=share('breadth',1);
-        notes.push({direct:pct(share('measured')),missing:num(stats[0].missing+stats[1].missing),
-          change:(change<0?'−':'+')+pct(change)});
-        const row=(id,label,[species,all,windows,tokens])=>`<tr data-group="${id}"><th scope="row">${label}</th>
-          <td>${num(species)} <small>of ${num(all)}</small></td>${count(windows)}${count(tokens)}</tr>`;
+        if(!exact){
+          const share=(key,base=0)=>(100*((stats[0][key][width][1]+stats[1][key][width][1])/total[3]-base));
+          const pct=x=>Math.abs(x).toFixed(1)+'%';
+          const change=share('breadth',1);
+          notes.push({direct:pct(share('measured')),missing:num(stats[0].missing+stats[1].missing),
+            change:(change<0?'−':'+')+pct(change)});
+        }
         return '<tbody>'+row(name,title,total)+
           rows.map(([k,label],i)=>row(k,label,values[i])).join('')+'</tbody>';
       }).join('')}</table>`;
-    const [e,t]=notes;
-    root.querySelector('.volume-note').innerHTML=`<b>Direct counts</b> on the chosen references cover ${e.direct} of evaluation tokens and ${t.direct} of potential training tokens.
-      <br><b>Reference choice.</b> ${e.missing} evaluation species and ${t.missing} potential training species have a qualifying class only on another assembly. Ranking assemblies by class coverage first changes estimated tokens by ${e.change} for evaluations and ${t.change} for potential training.`;
+    if(!exact){
+      const [e,t]=notes;
+      root.querySelector('.volume-note').innerHTML=`<b>Direct counts</b> on the chosen references cover ${e.direct} of evaluation tokens and ${t.direct} of potential training tokens.
+        <br><b>Reference choice.</b> ${e.missing} evaluation species and ${t.missing} potential training species have a qualifying class only on another assembly. Ranking assemblies by class coverage first changes estimated tokens by ${e.change} for evaluations and ${t.change} for potential training.`;
+    }
   };
   form.onchange=show;
   show();
@@ -3686,7 +3777,7 @@ function createSectionSidebar() {
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
+    const descriptions={data:(hasReferenceRelease?'Unique':'Estimated unique')+" windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:(hasReferenceRelease?"Each cell counts species with annotations placed on their project reference. Species with only provider records or published evaluations also have rows.":"Coverage of twelve functional classes.")+" Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
     $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
     $("coverage").hidden=["plan","architecture","annotations","taxonomy","data"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';

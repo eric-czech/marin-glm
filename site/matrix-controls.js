@@ -46,14 +46,14 @@ function matrixNotes(container,items){
 }
 
 const annotationSpecies={id:"all",label:"All species",
-  note:"Species with T1–3 annotations on an identified reference or a published evaluation. Each species counts once.",
+  note:"Species with T1–3 coordinates in the provider catalog or a published evaluation. Each species counts once.",
   match:()=>true};
 const speciesScopes=[
   annotationSpecies,
   {id:"selected",label:"ID & OD selections",note:"Whole species chosen for development (ID) or final evaluation (OD).",match:s=>s.selected},
   {id:"reserved",label:"All reserved species",note:"Held out of gLM pretraining and head training to protect evaluation. Includes ID and OD selections and relatives within their TimeTree radii.",match:s=>s.owner},
   {id:"unplaced",label:"No TimeTree match",note:"No verified divergence date. These species count in coverage but cannot be assessed against a radius.",match:s=>!s.placed},
-  {id:"evalOnly",label:"Published evaluations only",note:"Species in published evaluations without a usable T1–3 annotation for any of the twelve classes.",match:s=>!s.annotated}
+  {id:"evalOnly",label:"Published evaluations only",note:"Published evaluations exist, but the provider catalog has no eligible T1–3 coordinates for any class.",match:s=>s.ref&&!s.annotated}
 ];
 let speciesScope="all";
 function initialScope(params,t){

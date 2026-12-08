@@ -91,20 +91,29 @@ function provenance(e,esc){
     ...(p.pubmed||[]).map(x=>link('https://pubmed.ncbi.nlm.nih.gov/'+x,'Accession reference '+x)),
     ...Object.keys(p.inputs||{}).map(u=>link(u,u.split('/').at(-1).slice(0,78)||'Supporting file'))
   ].filter(Boolean);
-  return `<small>Reference · ${esc(e.assembly||'Build unspecified')}${e.producer&&e.producer!==e.provider?' · '+esc(e.producer):''}
+  return `<small>${hasReferenceRelease?'Provider assembly':'Reference'} · ${esc(e.assembly||'Build unspecified')}${e.producer&&e.producer!==e.provider?' · '+esc(e.producer):''}
     ${e.version&&!e.m.includes(e.version)?' · '+esc(e.version):''}${e.origin?' · shared origin '+esc(e.origin):''}</small>
     ${p.method?'<small>'+esc(p.method)+'</small>':''}
     <details><summary>Provenance · ${esc(p.basis)}</summary><small>Release ${esc(e.release)}${p.basis==='selected intervals'?' · original record multiplicity unavailable':''}</small>
     ${refs.map(s=>'<small>'+s+'</small>').join('')}</details>`;
 }
 
-function evidenceCard(e,esc){
+function placementSummary(e,esc){
+  if(e.cat==='T4')return '<div>Excluded by the source evidence rule before placement.</div>';
+  if(e.accepted==null)return '<div><b>Provider only · no reference placement available</b></div>';
+  const losses=Object.entries(e.dropped||{}).sort((a,b)=>b[1]-a[1]);
+  const omitted=losses.reduce((n,[,v])=>n+v,0);
+  const headline=e.accepted?matrixNumber(e.accepted)+' accepted source assertion'+(e.accepted===1?'':'s')+' on the project reference':'Provider only · 0 assertions placed on the project reference';
+  return '<div><b>'+headline+'</b></div>'+(omitted?'<small>'+matrixNumber(e.accepted+omitted)+' eligible source assertion'+(e.accepted+omitted===1?'':'s')+' · '+matrixNumber(omitted)+' omitted ('+
+    losses.map(([reason,n])=>esc(reason)+' · '+matrixNumber(n)).join(', ')+')</small>':'');
+}
+function evidenceCard(e,esc,feature){
   const why=Object.entries(e.why).sort((l,r)=>r[1]-l[1]);
   const total=e.through, lower=e.bound?'≥':'';
   return `<div class="source-card" data-evidence="${e.cat}">
-    <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${e.release}">${esc(e.provider)}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
+    <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${encodeURIComponent(e.release)}${feature?'&element='+encodeURIComponent(feature):''}">${esc(e.provider)}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
     <div>${evidenceLink(esc,e.u,e.m)}</div>
-     ${hasReferenceRelease?`<div><b>${acceptedEvidence(e)?matrixNumber(e.accepted)+' accepted source assertions on the project reference':e.accepted===0?'Provider only · 0 assertions placed on the project reference':'Provider only · no reference placement available'}</b></div>`:''}
+     ${hasReferenceRelease?placementSummary(e,esc):''}
     <div class="source-values">${hasReferenceRelease?'Original provider counts · ':''}${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
     ${total&&e.cat!=='T1'?`<small>${hasReferenceRelease?'Provider totals through ':'Through '}${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
     ${why.map(([id,n])=>{
@@ -141,8 +150,8 @@ function renderProviders(root,esc){
     <h3>Evidence tiers</h3><p>${hasReferenceRelease?'These counts describe original provider evidence. Annotations shows which records were placed on the project reference. ':''}Choose a tier to see common reasons for assigning it. Each provider is assessed on its own evidence, including work it adopted.</p>
     ${tierDefinitions(esc,totals)}
     <div id="tier-cases" class="tier-cases" aria-live="polite" data-outline="Tier examples"></div>
-    <h3>Providers by coverage</h3>
-    <p>${entries.length} providers · ${num(total)} releases. Groups reflect the species and clades in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
+    <h3>${hasReferenceRelease?'Original provider coverage':'Providers by coverage'}</h3>
+    <p>${hasReferenceRelease?'Counts here include eligible provider coordinates even when none were placed on the project reference. ':''}${entries.length} providers · ${num(total)} releases. Groups reflect the species and clades in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
     <label>Find a provider <input type="search" placeholder="Name or scope shown below"></label>
     <div class="provider-list"></div></div>`;
   const box=root.querySelector('.provider-index'),find=box.querySelector('input'),list=box.querySelector('.provider-list');
@@ -222,14 +231,15 @@ function renderProviders(root,esc){
         return `<div class="provider-rule" data-swatch="T${tier}" data-rule="${esc(key)}" tabindex="-1"><b>T${tier}<small>${num(d.ruleCounts[key])} species</small></b><div><strong>${ruleFeatures(n,key,(f,t)=>`<a href="${link(t,f)}" title="${esc(species[t].name)}">${esc(className(f))}</a>`)}</strong><br>${esc(reason)} ${url?evidenceLink(esc,url,'Method ↗'):''}
           <small>${esc(key)} v${version}</small></div></div>`;
       }).join('')}</div>`);
-    const t=Number(params.get('species')),rid=params.get('release');
+    const t=Number(params.get('species')),rid=params.get('release'),feature=params.get('element');
     if(!species[t]||!rid||n!==params.get('provider'))return;
     const slot=el.querySelector('.provider-release');
     try{
       const items=await loadSpeciesEvidence(t);
       for(const [f,records] of Object.entries(items)){
+        if(feature&&feature!==f)continue;
         const e=records.find(r=>r.release===rid&&r.provider===n);
-        if(e){slot.innerHTML=evidenceLink(esc,e.u,e.m)+' · <a href="'+link(t,f)+'">'+esc(species[t].name)+'</a>'+provenance(e,esc);return;}
+        if(e){slot.innerHTML=evidenceLink(esc,e.u,e.m)+' · <a href="'+link(t,f)+'">'+esc(species[t].name)+' · '+esc(className(f))+'</a>'+provenance(e,esc);return;}
       }
     }catch(err){slot.textContent=err.message;}
   },true);

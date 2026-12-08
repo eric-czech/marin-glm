@@ -43,9 +43,9 @@ function renderTaxonomy(root,{db,esc,state}) {
   const rates=v=>[percent(v.held,v.total),percent(v.counts[5],v.total)];
   const rateText=v=>{
     const [reserved,unmapped]=rates(v);
-    return reserved+' reserved · '+unmapped+' unmapped';
+    return reserved+' reserved · '+unmapped+' without a TimeTree match';
   };
-  const rateCells=(v,head=false)=>`<span class="tx-rates">${head?'<span>Reserved</span><span>Unmapped</span>':''}
+  const rateCells=(v,head=false)=>`<span class="tx-rates">${head?'<span>Reserved</span><span title="No TimeTree match">No date</span>':''}
     ${rates(v).map(x=>'<b>'+esc(x)+'</b>').join('')}</span>`;
   const mappingNote=({counts:a,supported})=>a[5]?
     `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 ${hasReferenceRelease?'annotations on their project reference':'evidence'} for at least one feature.`:'';
@@ -262,10 +262,10 @@ function renderTaxonomy(root,{db,esc,state}) {
         (s.radius?s.radius+' Myr radius · '+matrixQuantity(shown.length,'relatives')+' shown':'Only this species is reserved by this selection.') :
         'Inside the '+records[s.owner].radius+' Myr reservation radius of '+chip(s.owner)+'.'}</p>`:''}
       ${shown.length?`<details><summary>Reserved relatives shown in the tree</summary><div class="tx-chips">${shown.map(chip).join('')}</div></details>`:''}
-      ${s.selected?`<p>Nearest dated, annotated species not reserved · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
+      ${s.selected?`<p>Nearest dated species with ${hasReferenceRelease?'original provider labels':'annotations'} outside all reservations · ${chip(s.nearest)}. ${s.similar?'Similar distance to':'Distance differs from'} ${chip(s.peer)}.</p>`:''}
       ${!s.placed?'<p>This species is not reserved. Without a TimeTree match we cannot tell whether it falls inside a reservation radius.</p>':''}
       <h4>Strongest annotation evidence${hasReferenceRelease?' on the project reference':''}</h4>
-      ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
+      ${hasReferenceRelease?'<p>'+esc(referenceStatus(s))+'</p>':!s.annotated?'<p>Included through published evaluations. No usable T1–3 labels.</p>':''}
       <small>Choose a class to see providers and assemblies in Annotations.</small>
       <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`);
   }

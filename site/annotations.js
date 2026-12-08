@@ -69,6 +69,14 @@ function bestReferenceTier(species,feature,cutoff=3){
   const bands=species.referenceFeatures?.[feature];
   if(bands)for(let i=0;i<cutoff;i++)if(bands[i][0]>0)return 'T'+(i+1);
 }
+function referenceStatus(s){
+  if(!s.referenceAssembly){
+    if(s.referenceOmissionReason)return 'No project reference · '+s.referenceOmissionReason;
+    return s.ref&&!s.annotated?'Published evaluations only · No eligible provider coordinates.':'No project reference available.';
+  }
+  const any=Object.keys(s.referenceFeatures||{}).length>0;
+  return 'Project reference · '+s.referenceAssembly+(any?'':' · No T1–3 intervals placed.');
+}
 function referenceCoverageText([regions,windows]){
   return matrixNumber(regions)+' distinct intervals · '+matrixNumber(windows)+' positive 2-kb windows';
 }
@@ -281,12 +289,12 @@ function renderAnnotations(root,{db,esc}){
       <h3>${esc(n.name)} <a href="#view=annotations&species=${t}&element=${f}&subset=${speciesScope}" aria-label="Link to this species and feature">↗</a></h3>
       <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI TaxID '+t)}${s.tasks?' · '+matrixQuantity(s.tasks,'published tasks'):''}</small>
       <p><b>${status(t)}</b>${which?' · '+which:''}${!s.placed?' · Cannot check the reservation radius.':''}</p>
-      ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 annotation.</p>':''}
+      ${hasReferenceRelease?'<p>'+esc(referenceStatus(s))+'</p>':!s.annotated?'<p>Included through published evaluations. No usable T1–3 annotation.</p>':''}
       ${s.buffer?.length?`<details><summary>Reserved relatives inside this radius</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}
-      ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
+      ${s.selected?`<div class="at-pair">Nearest dated species with ${hasReferenceRelease?'original provider labels':'annotations'} outside all reservations · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
       <small>${d.reason?esc(d.reason):'Clade selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
-      <h4>${className(f)} evidence</h4>${hasReferenceRelease?'<p><b>Project reference · T1–3</b><br>'+referenceCoverageText(referenceFeature(s,f,3))+'</p>':''}<small>${esc(classById[f].definition)}</small>
+      <h4>${className(f)} evidence</h4>${hasReferenceRelease&&s.referenceAssembly?'<p><b>Project reference · T1–3</b><br>'+referenceCoverageText(referenceFeature(s,f,3))+'</p>':''}<small>${esc(classById[f].definition)}</small>
       <div class="at-evidence" aria-live="polite">Loading provider records…</div>
       <small>${hasReferenceRelease?'The project total counts overlapping providers once. Provider counts refer to each source’s original assembly.':'Window counts use one reference at a time. Releases can overlap.'} Transfers are shown when documented.</small>
       </section></div>`;
@@ -296,7 +304,7 @@ function renderAnnotations(root,{db,esc}){
       const features=await loadSpeciesEvidence(t);
       if(nonce!==request||!panel.isConnected)return;
       const items=features[f]||[],excluded=items.filter(e=>e.cat==='T4'),usable=items.filter(e=>e.cat!=='T4');
-      const cards=items=>items.sort((l,r)=>Number(matches(r))-Number(matches(l))).map(e=>evidenceCard(e,esc)).join('');
+      const cards=items=>items.sort((l,r)=>Number(matches(r))-Number(matches(l))).map(e=>evidenceCard(e,esc,f)).join('');
       if(hasReferenceRelease){
         const accepted=usable.filter(acceptedEvidence),providerOnly=usable.filter(e=>!acceptedEvidence(e));
         const extra=(rows,label)=>rows.length?`<details class="excluded-list" ${!accepted.length?'open':''}><summary>${label} · ${rows.length}</summary>${cards(rows)}</details>`:'';

@@ -160,7 +160,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
     function button(t,c,paired){
       const s=record(t),groups=matches(t,c.id);
       const src=annotationCounts(s,c.id,threshold);
-      let value='–',description='No qualifying annotation at this tier';
+      let value='–',description=hasReferenceRelease&&!s.referenceAssembly?referenceStatus(s):'No qualifying annotation at this tier';
       if(src){
         flags.add(src.cat);
         if(src.bound&&src.t!=null)flags.add('bound');
@@ -171,7 +171,7 @@ function createPlanExplorer(root,{db,esc,tasks}){
           [tierName(src.cat==='T2'?'T12':'T1'),sourceCounts(src),src.m].join(' · ');
       }
       if(value.includes('–'))flags.add('missing');
-      if(!src&&!groups.length)return `<span class="pl-empty" title="${description}" aria-label="${description}">${value}</span>`;
+      if(!src&&!groups.length&&!(hasReferenceRelease&&(s.referenceOmissionReason||s.features[c.id]?.length)))return `<span class="pl-empty" title="${esc(description)}" aria-label="${esc(description)}">${value}</span>`;
       const marks=groups.map(g=>symbol(g,checked(g,t,c.id))).join('');
       const label=esc([role(s),index.species[t].label,c.display_name,description,
         ...groups.map(g=>tasks[g.id].name+(checked(g,t,c.id)?' (planned)':''))].join(' · '));
@@ -312,12 +312,12 @@ function createPlanExplorer(root,{db,esc,tasks}){
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="#view=taxonomy&clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
         ${t!==s.owner?`<p>Already reserved within the TimeTree radius of <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>.</p>`:''}
-        <p><strong>Derived</strong> · ${hasReferenceRelease?'Project reference · '+referenceCoverageText(referenceFeature(s,c.id,threshold==='T1'?1:2)):sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
+        <p><strong>Derived</strong> · ${hasReferenceRelease?esc(referenceStatus(s))+(s.referenceAssembly?' · '+referenceCoverageText(referenceFeature(s,c.id,threshold==='T1'?1:2)):''):sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
         ${groups.length?`<p><strong>Published</strong> · ${matrixQuantity(groups.length,'tasks')}</p>`:''}
         ${groups.map(g=>testDetails(t,g,c.id)).join('')}
         ${tests.map(v=>`<h4>Planned published evaluation</h4><a href="${taskLink(v)}">${esc(v.title)}</a><p>${esc(v.scope)}</p><h4>Protocol</h4><strong>${esc(tasks[v.task_id]._protocols.find(p=>p.id===v.protocol_id).name)}</strong><p>${esc(v.preparation)}</p><small>${resourceLinks(v)}</small>`).join('')}
         ${items.length&&!hasReferenceRelease?'<h4>Largest coverage at each threshold</h4>'+byPolicy('T1')+byPolicy('T12'):''}
-        ${hasReferenceRelease?(sources.length?'<h4>Providers contributing to this count</h4>'+sources.map(e=>evidenceCard(e,esc)).join(''):''):sources.map((v,i)=>{
+        ${hasReferenceRelease?(sources.length?'<h4>Providers contributing to this count</h4>'+sources.map(e=>evidenceCard(e,esc,c.id)).join(''):''):sources.map((v,i)=>{
           const tiers=items.filter(e=>e.release===v.release&&inTier(e,threshold));
           const base=tiers.find(e=>e.cat==='T1')?.t||0;
           const delta=v.cat==='T2'&&v.t!=null?' · '+matrixNumber(v.t-base)+' additional counted windows from T2 on this release':'';

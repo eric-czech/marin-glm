@@ -37,6 +37,7 @@ class Placement(NamedTuple):
     source_sha256: str
     dropped: dict[str, int]
     loss_file: str | None = None
+    loss_assembly_proof: str | None = None
 
 
 def placement_detail(result):
@@ -67,8 +68,15 @@ def placement_detail(result):
         raise ValueError(
             f"Measured losses need a source-part detail file for evidence {result.evidence_id}"
         )
+    if result.loss_assembly_proof is not None and (
+        not result.loss_file
+        or not isinstance(result.loss_assembly_proof, str)
+        or not re.fullmatch(r"reconciliation/[0-9a-f]{64}\.json(?:\.gz)?", result.loss_assembly_proof)
+    ):
+        raise ValueError(f"Invalid loss assembly proof for evidence {result.evidence_id}")
     return {
         **({"loss_file": result.loss_file} if result.loss_file else {}),
+        **({"loss_assembly_proof": result.loss_assembly_proof} if result.loss_assembly_proof else {}),
         "source_sha256": result.source_sha256,
         "source_parts": result.source_parts,
         "dropped": result.dropped,
@@ -378,25 +386,45 @@ def _verify_loss_files(db, root):
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
 
+    from annotations.reference_batch import _read_manifest, source_assembly_names
+
+    @lru_cache(maxsize=None)
+    def source_names(proof_name, rid, taxid, catalog_name, url, source_sha):
+        summary = _read_manifest(db, root, proof_name)
+        matches = [r for r in summary["releases"] if r["release_id"] == rid]
+        if len(matches) != 1:
+            raise ValueError(f"Loss assembly proof does not uniquely identify release {rid}")
+        r = matches[0]
+        label, accession = source_assembly_names(r)
+        if (label, r["ncbi_taxid"], r["source_url"], r["source_sha256"] or r.get("ledger_sha256")) != (
+            catalog_name, taxid, url, source_sha
+        ):
+            raise ValueError(f"Loss assembly proof differs from catalog source {rid}")
+        return accession
+
     source_keys = ["ncbi_taxid", "assembly_id", "release_id", "feature_id", "tier_id"]
     for path, rows in groupby(
         db.execute("""
         SELECT json_extract(e.context,'$.reference_placement.loss_file') AS file,
                e.ncbi_taxid,r.assembly_id,e.release_id,e.feature_id,e.tier_id,
-               json_extract(e.context,'$.reference_placement.dropped')
+               json_extract(e.context,'$.reference_placement.dropped'),
+               json_extract(e.context,'$.reference_placement.loss_assembly_proof'),
+               r.url, json_extract(e.context,'$.reference_placement.source_sha256')
         FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
         WHERE json_type(e.context,'$.reference_placement.loss_file')='text'
         ORDER BY file
     """),
         key=lambda row: row[0],
     ):
-        expected = Counter(
-            {
-                (*row[1:6], reason): count
-                for row in rows
-                for reason, count in json.loads(row[6]).items()
-            }
-        )
+        aliases = {}
+        expected = Counter()
+        for row in rows:
+            taxid, assembly, rid, feature, tier = key = tuple(row[1:6])
+            if row[7] is not None:
+                accession = source_names(row[7], rid, taxid, assembly, row[8], row[9])
+                aliases[taxid, accession, rid, feature, tier] = key
+            for reason, count in json.loads(row[6]).items():
+                expected[(*key, reason)] += count
         physical = Counter()
         with _detail_file(db, root, path, "placement-detail", "parquet") as stream:
             columns = [
@@ -441,7 +469,8 @@ def _verify_loss_files(db, root):
                     .aggregate([("record_id", "count")])
                 )
                 for row in counts.to_pylist():
-                    physical[tuple(row[k] for k in keys)] += row["record_id_count"]
+                    key = tuple(row[k] for k in source_keys)
+                    physical[(*aliases.get(key, key), row["reason"])] += row["record_id_count"]
         if physical != expected:
             raise ValueError(
                 f"Physical placement losses disagree with source reconciliation: {path}"
@@ -528,14 +557,11 @@ def verify_release_files(db, project_root):
                 raise ValueError(
                     f"Physical row-group count disagrees with manifest for {path}"
                 )
-            for key in keys + [
-                "sequence",
-                "start",
-                "end",
-                "strand",
-                "record_id",
-                "parent_id",
-            ]:
+            columns = [*keys, "sequence", "start", "end", "strand", "record_id"]
+            # Standalone loci from providers such as Rfam have no transcript parent.
+            has_parent_field = "parent_id" in parquet.schema_arrow.names
+            schema_columns = [*columns, "parent_id"] if has_parent_field else columns
+            for key in schema_columns:
                 index = parquet.schema_arrow.get_field_index(key)
                 if index == -1:
                     raise ValueError(f"Missing or duplicate column {key} in {path}")
@@ -557,7 +583,7 @@ def verify_release_files(db, project_root):
                 lengths, forbidden = checks[taxid, assembly]
                 for batch in parquet.iter_batches(
                     row_groups=[group],
-                    columns=[*keys, "sequence", "start", "end", "strand", "record_id"],
+                    columns=columns,
                     batch_size=65536,
                 ):
                     if any(column.null_count for column in batch.columns):
@@ -611,6 +637,12 @@ def verify_release_files(db, project_root):
                         if r["ncbi_taxid"] != taxid or r["assembly_id"] != assembly:
                             raise ValueError(
                                 f"Wrong species or assembly in {path} group {group}"
+                            )
+                        if not has_parent_field and r["feature_id"] in {
+                            "cds", "intron", "5utr", "3utr", "lncrna"
+                        }:
+                            raise ValueError(
+                                f"Missing parent_id for transcript features in {path}"
                             )
                         tier = r["tier_id"]
                         ev, rules = evidence(
@@ -770,6 +802,7 @@ def validate_release(db):
                 detail.get("source_sha256"),
                 detail.get("dropped"),
                 detail.get("loss_file"),
+                detail.get("loss_assembly_proof"),
             )
         )
     for row in db.execute("""SELECT a.fasta_url,a.fasta_sha256,a.sequence_manifest_path,

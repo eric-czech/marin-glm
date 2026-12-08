@@ -270,6 +270,42 @@ def load_native_batch(db, project_root, manifest_name):
     return Batch(refs, files, placements)
 
 
+def source_assembly_names(release):
+    """Return the catalog label and the source assembly identified by this pinned release."""
+    rid = release["release_id"]
+    taxid = release["ncbi_taxid"]
+    proof = release.get("source_metadata", {})
+    source = release["source_assembly_id"]
+    catalog_assembly = release.get(
+        "source_assembly_alias", proof.get("published_source_assembly_name", source)
+    )
+    if catalog_assembly != source:
+        table = release.get("provider_assembly_table") or proof.get("source_alias_crosswalk")
+        if table:
+            crosswalk = table["row"]
+            valid = (
+                crosswalk.get("Assembly name"),
+                crosswalk.get("NCBI accession / source"),
+            ) == (catalog_assembly, source)
+        else:
+            # The pinned RNAcentral reconciliation records the NCBI report of
+            # the exact assembly name and the source annotation file together.
+            report_digest = proof.get("source_assembly_report_sha256", "")
+            valid = (
+                proof.get("provider") == "RNAcentral"
+                and proof.get("release_id") == rid
+                and proof.get("ncbi_taxid") == taxid
+                and proof.get("published_source_assembly_name") == catalog_assembly
+                and proof.get("source") == source
+                and proof.get("source_annotation_sha256") == release["source_sha256"]
+                and len(report_digest) == 64
+                and all(c in "0123456789abcdef" for c in report_digest)
+            )
+        if not valid:
+            raise ValueError(f"Provider assembly crosswalk differs for {rid}")
+    return catalog_assembly, source
+
+
 def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None):
     """Match the staged rows to the producer's pinned counts and original catalog releases."""
     root = Path(project_root).resolve()
@@ -300,6 +336,7 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
         raise ValueError("Supply the pinned companion source summary for this manifest")
     summary = _read_manifest(db, root, str(summary_name))
     target_rows = Counter()
+    alias_evidence = set()
     for release in summary["releases"]:
         rid = release["release_id"]
         taxid = release["ncbi_taxid"]
@@ -307,11 +344,7 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             "SELECT ncbi_taxid,assembly_id,url,sha256,provenance FROM releases WHERE id=?",
             (rid,),
         ).fetchone()
-        proof = release.get("source_metadata", {})
-        catalog_assembly = release.get(
-            "source_assembly_alias",
-            proof.get("published_source_assembly_name", release["source_assembly_id"]),
-        )
+        catalog_assembly, resolved_assembly = source_assembly_names(release)
         if source is None or tuple(source[:3]) != (
             taxid,
             catalog_assembly,
@@ -338,30 +371,6 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
                 raise ValueError(
                     f"Source identity differs for {rid}: unregistered record ledger"
                 )
-        if catalog_assembly != release["source_assembly_id"]:
-            table = release.get("provider_assembly_table") or proof.get("source_alias_crosswalk")
-            if table:
-                crosswalk = table["row"]
-                valid = (
-                    crosswalk.get("Assembly name"),
-                    crosswalk.get("NCBI accession / source"),
-                ) == (catalog_assembly, release["source_assembly_id"])
-            else:
-                # The pinned RNAcentral reconciliation records the NCBI report of
-                # the exact assembly name and the source annotation file together.
-                report_digest = proof.get("source_assembly_report_sha256", "")
-                valid = (
-                    proof.get("provider") == "RNAcentral"
-                    and proof.get("release_id") == rid
-                    and proof.get("ncbi_taxid") == taxid
-                    and proof.get("published_source_assembly_name") == catalog_assembly
-                    and proof.get("source") == release["source_assembly_id"]
-                    and proof.get("source_annotation_sha256") == release["source_sha256"]
-                    and len(report_digest) == 64
-                    and all(c in "0123456789abcdef" for c in report_digest)
-                )
-            if not valid:
-                raise ValueError(f"Provider assembly crosswalk differs for {rid}")
         catalog = {
             row[0]: row[1:]
             for row in db.execute(
@@ -382,6 +391,8 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
                 or ("feature_id" in group) != ("tier_id" in group)
             ):
                 raise ValueError(f"Duplicate or inconsistent evidence in {rid}")
+            if catalog_assembly != resolved_assembly:
+                alias_evidence.add(eid)
             expected[eid] = (
                 group["accepted"],
                 group["eligible_parts"],
@@ -398,7 +409,12 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
         target_rows[taxid, release["assembly_id"]] += accepted
     if len(placements) != len(expected):
         raise ValueError("Reconciliation and staging have different evidence counts")
-    for result in placements:
+    for index, result in enumerate(placements):
+        if result.loss_assembly_proof is not None:
+            raise ValueError("Loss assembly proof must come from the pinned reconciliation")
+        if result.loss_file and result.evidence_id in alias_evidence:
+            result = result._replace(loss_assembly_proof=str(summary_name))
+            placements[index] = result
         placement_detail(result)
         if expected.pop(result.evidence_id, None) != (
             result.accepted,

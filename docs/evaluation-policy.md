@@ -1,10 +1,8 @@
 # Published evaluations in Planning
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) uses the whole-species [ID and OD assignments](annotation-policy.md). A cell shows the number of regions and positive 2,048 bp windows from the single reference release with the most counted windows at the chosen cutoff. Ties favor T1. Click to compare releases. The count can switch references between cutoffs. It is a measure of available positive coverage.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) uses the whole-species [ID and OD assignments](annotation-policy.md). A cell shows distinct feature intervals and positive 2,048 bp windows at the selected cutoff. The counts combine the accepted annotations from all providers on the species’ project reference. Click a cell for the source evidence and any placement losses. The matrix summary counts the coverage shared by derived and published evaluations at the current cutoff.
 
 ## Published coverage
-
-At the T1–2 cutoff, **187 species × feature cells** have both positive windows and at least one published evaluation. They span 78 species. Another seven cells have published evaluations without positive windows at this cutoff.
 
 Each symbol links to a task in the species’ [Evaluations cells](https://eric-czech.github.io/marin-glm/#view=evaluations&taxonDetail=allSpecies&featureDetail=individual). The [published column mapping](../data/support/site/planning-features.json) is the only feature filter. Each distinct task ID appears once per destination cell, including reused benchmarks, pooled studies, generation tasks and tasks with restricted inputs. Annotation cutoffs and protocol selections never remove these markers.
 
