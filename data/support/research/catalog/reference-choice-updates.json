@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-f47f69bcab458e83357fb8cf8767facbb1931748571c70f4cc2df2cd123ea8cd.tsv.gz",
-    "sha256": "f47f69bcab458e83357fb8cf8767facbb1931748571c70f4cc2df2cd123ea8cd",
-    "bytes": 421634,
+    "remote_path": "reviews/reference-choices-80117858d85d09d68fbd3166335bec704bfb14bf8265567bbd88bf5417cf590c.tsv.gz",
+    "sha256": "80117858d85d09d68fbd3166335bec704bfb14bf8265567bbd88bf5417cf590c",
+    "bytes": 421650,
     "release_id": null,
     "visibility": "private"
   },
@@ -28,6 +28,13 @@
       "manifest": "provenance/ca3246533f29c76c28a80e49d1fc82f08367667eb2c38833a830eb4305a0ac64.json.gz",
       "manifest_sha256": "ca3246533f29c76c28a80e49d1fc82f08367667eb2c38833a830eb4305a0ac64",
       "basis": "Every reconstructed CDS matches the independently deposited FernBase CDS and protein products."
+    },
+    {
+      "taxid": 167732,
+      "assembly_id": "FernBase 167732 sg1+sg2",
+      "manifest": "reconciliation/db9382c664241acb0865fdfb022e69655d4571f5138641db1f0ecb23a08d7305.json",
+      "manifest_sha256": "db9382c664241acb0865fdfb022e69655d4571f5138641db1f0ecb23a08d7305",
+      "basis": "FernBase split a single specimen assembly into two files with repeated contig names. Both subgenomes were retained under disjoint contig prefixes with unchanged bases and coordinates."
     }
   ]
 }
