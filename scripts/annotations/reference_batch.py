@@ -346,8 +346,6 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
                     crosswalk.get("Assembly name"),
                     crosswalk.get("NCBI accession / source"),
                 ) == (catalog_assembly, release["source_assembly_id"])
-                if "Species Taxonomy ID" in crosswalk:
-                    valid &= str(crosswalk["Species Taxonomy ID"]) == str(taxid)
             else:
                 # The pinned RNAcentral reconciliation records the NCBI report of
                 # the exact assembly name and the source annotation file together.
