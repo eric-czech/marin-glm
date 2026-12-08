@@ -94,3 +94,15 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 
 @media(max-width:600px){:is(.coverage-matrix,.plan-matrix) tbody :is(.matrix-group,.matrix-organism){position:static}:is(.coverage-matrix,.plan-matrix) thead :is(.matrix-group,.matrix-organism){left:auto}}
 .matrix-group:has(.matrix-taxonomy[open]){z-index:11}
+
+/* Report index and embedded coverage matrix. */
+.report-back{display:inline-block;margin-bottom:4px;font-size:13px}
+.report-back:not([hidden]) + #page-title{width:fit-content}
+.report-back:not([hidden]) + #page-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.report-back:not([hidden]) ~ #page-description{max-width:90ch}
+.report-list{max-width:78ch;list-style:none;margin:0;padding:0}
+.report-list li{border-top:1px solid var(--line);padding:15px 0}
+.report-list li:last-child{border-bottom:1px solid var(--line)}
+.report-list a{font-size:17px;font-weight:650}
+.report-list p{margin:4px 0 0;color:var(--muted)}
+.report-matrix{display:block;width:100%;height:max(34rem,calc(100dvh - 13rem));border:0}

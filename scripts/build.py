@@ -273,7 +273,7 @@ def build(test_data=False, source=None):
     compact=encode_payload("catalogue",payload,previous)
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
-    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/data.js','site/sidebar.js','site/app.js'])
+    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/data.js','site/sidebar.js','site/reports.js','site/app.js'])
     style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css','site/taxonomy.css','site/data.css'])
     annotation_data=encode_payload("annotation-evidence",project.compact_atlas(atlas),previous)
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
