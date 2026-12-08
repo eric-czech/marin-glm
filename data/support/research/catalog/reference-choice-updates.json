@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-47ca109ebddfab31c2e110134253f266432a2cc9ce088789b18d30c8b1e7f397.tsv.gz",
-    "sha256": "47ca109ebddfab31c2e110134253f266432a2cc9ce088789b18d30c8b1e7f397",
-    "bytes": 421602,
+    "remote_path": "reviews/reference-choices-90307f78a29a96db7fac2f279b3883a0c76aa0914160ce6f5b69d464321119df.tsv.gz",
+    "sha256": "90307f78a29a96db7fac2f279b3883a0c76aa0914160ce6f5b69d464321119df",
+    "bytes": 421624,
     "release_id": null,
     "visibility": "private"
   },
@@ -13,6 +13,13 @@
       "assembly_id": "FernBase 59764 Mvestita v2 (no UTR)",
       "manifest": "provenance/2efc92869d7a5c6943821102f681676b31e3f276ba1eb62367474315daa70733.json.gz",
       "manifest_sha256": "2efc92869d7a5c6943821102f681676b31e3f276ba1eb62367474315daa70733",
+      "basis": "Every original transcript and CDS matches the official genome and deposited products."
+    },
+    {
+      "taxid": 204586,
+      "assembly_id": "FernBase 204586 AlS v3.1",
+      "manifest": "provenance/8c66de76ebe1cf49d2047340d00446bc457e44c40755b81814634ef524e37cbb.json.gz",
+      "manifest_sha256": "8c66de76ebe1cf49d2047340d00446bc457e44c40755b81814634ef524e37cbb",
       "basis": "Every original transcript and CDS matches the official genome and deposited products."
     }
   ]
