@@ -6,10 +6,11 @@ All intervals, including the intervals returned on reverse alignments, use
 zero-based half-open coordinates on the forward reference sequence.
 """
 
+import re
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from contextlib import contextmanager
-from itertools import accumulate
+from itertools import accumulate, pairwise
 from numbers import Integral
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -23,6 +24,29 @@ class _Block(NamedTuple):
     sequence: str
     orientation: str
     chain_id: int
+
+
+class _Gap(NamedTuple):
+    # Bounds include the indel and the aligned runs immediately beside it.
+    lo: int
+    hi: int
+    src: int
+    dst: int  # in alignment orientation
+    sq: int
+    tq: int
+    sequence: str
+    orientation: str
+
+
+def _decode_edits(cigar):
+    ops = re.findall(r"([1-9][0-9]*)([ID])", cigar)
+    if (
+        not ops
+        or "".join(n + op for n, op in ops) != cigar
+        or any(a[1] == b[1] for a, b in pairwise(ops))
+    ):
+        raise ValueError("Invalid ordered gap operations")
+    return [(int(n) if op == "I" else 0, int(n) if op == "D" else 0) for n, op in ops]
 
 
 class Interval(NamedTuple):
@@ -130,10 +154,25 @@ class Chain:
                     "A sequence manifest must give a positive integer length per named sequence"
                 )
         by_sequence = defaultdict(list)
+        self._ordered_gaps = defaultdict(list)
         ids = set()
         active = False
+        first = False
+        before = after = adjoining = None
         for number, line in enumerate(lines, 1):
             parts = line.split()
+            if parts and parts[0] in ("#gap-before", "#gap-after"):
+                if not active or len(parts) != 2:
+                    raise ValueError(f"Misplaced ordered gap at line {number}")
+                if parts[0] == "#gap-before":
+                    if not first or before is not None:
+                        raise ValueError(f"Unexpected leading gap at line {number}")
+                    before = _decode_edits(parts[1])
+                else:
+                    if after is not None:
+                        raise ValueError(f"Duplicate gap at line {number}")
+                    after = _decode_edits(parts[1])
+                continue
             if not parts or parts[0].startswith("#"):
                 if active:
                     raise ValueError(f"Unterminated chain at line {number}")
@@ -180,6 +219,7 @@ class Chain:
                     )
                 ids.add(ident)
                 active = True
+                first = True
                 continue
             if not active or len(parts) not in (1, 3):
                 raise ValueError(f"Unexpected alignment block at line {number}")
@@ -195,8 +235,52 @@ class Chain:
             by_sequence[seq].append(
                 _Block(start, start + n, output_start, out, orientation, ident)
             )
+            if before is not None:
+                if (
+                    sum(s for s, _ in before) > start
+                    or sum(t for _, t in before) > qstart
+                ):
+                    raise ValueError(
+                        f"Leading edits outside reference at line {number}"
+                    )
+                adjoining = before[-1]
+            if adjoining is not None:
+                # Only the last deposited gap touches this aligned run.
+                s, t = adjoining
+                self._ordered_gaps[seq].append(
+                    _Gap(
+                        start - s,
+                        start + n,
+                        start - s,
+                        qstart - t,
+                        s,
+                        t,
+                        out,
+                        orientation,
+                    )
+                )
+            before = adjoining = None
             start += n
             qstart += n
+            if after is not None:
+                total = tuple(map(sum, zip(*after)))
+                if gaps and (tuple(gaps) != total or not all(gaps)):
+                    raise ValueError(
+                        f"Ordered edits disagree with chain gap at line {number}"
+                    )
+                if start + total[0] > size or qstart + total[1] > out_size:
+                    raise ValueError(
+                        f"Trailing edits outside reference at line {number}"
+                    )
+                # The first gap can move left. For an internal compound gap the
+                # final gap can also move right into the next aligned block.
+                s, t = after[0]
+                self._ordered_gaps[seq].append(
+                    _Gap(start - n, start + s, start, qstart, s, t, out, orientation)
+                )
+                adjoining = after[-1] if gaps else None
+                after = None
+            first = False
             if gaps:
                 start += gaps[0]
                 qstart += gaps[1]
@@ -268,7 +352,7 @@ class Chain:
         # gap AND its two adjacent runs to find these alternatives too.
         if sequence not in self._gap_indices:
             previous = {}
-            gaps = []
+            gaps = list(self._ordered_gaps.get(sequence, ()))
             for right in self._index[sequence][2]:
                 left = previous.get(right.chain_id)
                 previous[right.chain_id] = right
@@ -285,11 +369,22 @@ class Chain:
                     )
                 source_gap = right.start - left.end
                 if bool(target_gap) != bool(source_gap):
-                    gaps.append((left, right.end, dst, source_gap, target_gap))
-            gaps.sort(key=lambda g: g[0].start)
+                    gaps.append(
+                        _Gap(
+                            left.start,
+                            right.end,
+                            left.end,
+                            dst,
+                            source_gap,
+                            target_gap,
+                            left.sequence,
+                            left.orientation,
+                        )
+                    )
+            gaps.sort(key=lambda gap: gap.lo)
             self._gap_indices[sequence] = (
-                [g[0].start for g in gaps],
-                list(accumulate((g[1] for g in gaps), max)),
+                [g.lo for g in gaps],
+                list(accumulate((g.hi for g in gaps), max)),
                 gaps,
             )
         return self._gap_indices[sequence]
@@ -306,11 +401,11 @@ class Chain:
 
         for pos, want in zip(_junction_bases(start, end), expected):
             for i in range(bisect_right(ends, pos), bisect_right(starts, pos)):
-                left, last, dst, sq, tq = gaps[i]
+                first, last, src, dst, sq, tq, name, direction = gaps[i]
                 if pos >= last:
                     continue
-                size = self.target_sizes[left.sequence]
-                z = pos - left.end
+                size = self.target_sizes[name]
+                z = pos - src
                 # In the source, an anchor is either before the shifted gap,
                 # after it, or unaligned. Only the first two give coordinates.
                 candidates = (
@@ -318,25 +413,23 @@ class Chain:
                     (min(0, z - sq), dst + z + tq - sq),
                 )
                 for k, oriented in candidates:
-                    if not k or k < left.start - left.end or k > last - left.end - sq:
+                    if not k or k < first - src or k > last - src - sq:
                         continue
-                    mapped = (
-                        oriented if left.orientation == "+" else size - 1 - oriented
-                    )
-                    if (left.sequence, mapped, left.orientation) == (
+                    mapped = oriented if direction == "+" else size - 1 - oriented
+                    if (name, mapped, direction) == (
                         hit.sequence,
                         want,
                         hit.strand,
                     ):
                         continue
 
-                    def target(a, b, left=left, size=size):
+                    def target(a, b, name=name, size=size, direction=direction):
                         return _oriented_bases(
-                            target_bases, left.sequence, a, b, size, left.orientation
+                            target_bases, name, a, b, size, direction
                         )
 
                     if _repeat_allows_shift(
-                        source, target, left.end, dst, sq, tq, k
+                        source, target, src, dst, sq, tq, k
                     ) and source(pos, pos + 1) == target(oriented, oriented + 1):
                         return True
         return False

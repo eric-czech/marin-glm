@@ -1,50 +1,64 @@
-"""Read minimap2 genome-to-genome PAF as source-to-target UCSC chains.
+"""Read original minimap2 PAF and NCBI Remap ASMASM alignments in source order.
 
-Query windows, when present, are slices on the forward source assembly. All
-reported primary, secondary and supplementary alignments use the same geometry.
-Minimap2 emits the cg operations in forward target order on either strand.
+Ordinary UCSC blocks store the two gap lengths but lose their order. Emit an
+additional comment for compound or terminal gaps when the original edit script
+supplies this information. The Chain reader uses it only for repeat ambiguity.
 """
 
 import re
-from itertools import pairwise
 
 _OP = re.compile(r"([1-9][0-9]*)([=XMID])")
+_GFF_OP = re.compile(r"([MID])([1-9][0-9]*)")
 
 
-def _blocks(cigar, reverse):
-    tokens = _OP.findall(cigar)
-    if not tokens or "".join(n + op for n, op in tokens) != cigar:
-        raise ValueError("Expected a genome alignment with a complete cg:Z CIGAR")
-    # Return runs in forward source order. Consecutive matches and substitutions
-    # form a single ungapped coordinate block.
-    position = [0, 0]
-    aligned = []
-    for n, op in reversed(tokens) if reverse else tokens:
-        length = int(n)
-        a, b = position
+def _ordered_chain(name, size, qs, qe, target, tlen, ts, te, strand, ident, ops):
+    """ops run in increasing source order; ts and te use forward target coordinates."""
+    if strand not in ("+", "-") or not (0 <= qs < qe <= size and 0 <= ts < te <= tlen):
+        raise ValueError(f"Alignment {ident} disagrees with reference coordinates")
+    a, b = qs, ts if strand == "+" else tlen - te
+    target_end = te if strand == "+" else tlen - ts
+    blocks = []
+    leading = []
+    gaps = leading
+    # Each block holds its starting offsets, length, and the following ordered edits.
+    for count, op in ops:
+        n = int(count)
         if op in "=XM":
-            if aligned and (a, b) == (
-                aligned[-1][0] + aligned[-1][2],
-                aligned[-1][1] + aligned[-1][2],
-            ):
-                aligned[-1][2] += length
+            if blocks and not gaps:
+                blocks[-1][2] += n
             else:
-                aligned.append([a, b, length])
-        position[0] += length if op != "D" else 0
-        position[1] += length if op != "I" else 0
-    if not aligned:
-        raise ValueError("PAF record has no aligned bases")
-    return aligned, position
+                gaps = []
+                blocks.append([a, b, n, gaps])
+        elif gaps and gaps[-1][1] == op:
+            gaps[-1] = (gaps[-1][0] + n, op)
+        else:
+            gaps.append((n, op))
+        a += n if op != "D" else 0
+        b += n if op != "I" else 0
+    if not blocks or (a, b) != (qe, target_end):
+        raise ValueError(f"Edit operations disagree with alignment {ident}")
+    first_a, first_b, _, _ = blocks[0]
+    last_a, last_b, last_size, _ = blocks[-1]
+    yield (
+        f"chain 0 {name} {size} + {first_a} {last_a + last_size} {target} {tlen} "
+        f"{strand} {first_b} {last_b + last_size} {ident}"
+    )
+    if leading:
+        yield "#gap-before " + "".join(f"{n}{op}" for n, op in leading)
+    for index, (a, b, width, after) in enumerate(blocks):
+        terminal = index == len(blocks) - 1
+        if after and (terminal or len(after) > 1):
+            yield "#gap-after " + "".join(f"{n}{op}" for n, op in after)
+        if terminal:
+            yield str(width)
+        else:
+            next_a, next_b, _, _ = blocks[index + 1]
+            yield f"{width} {next_a - a - width} {next_b - b - width}"
 
 
-def paf_chains(lines, source_sizes, target_sizes, query_windows=None):
-    """Yield text records suitable for Chain, checking the source and target manifests.
-
-    query_windows maps the PAF query name to (source sequence, start, end).
-    Without it, query names and lengths must agree with whole source molecules.
-    One input iterator must cover all competing alignments used in a placement.
-    """
-    for serial, line in enumerate(lines, 1):
+def paf_chains(lines, source_sizes, target_sizes, query_windows=None, *, first_id=1):
+    """Read all PAF paths, including secondary paths. Query windows use forward source coordinates."""
+    for serial, line in enumerate(lines, first_id):
         fields = line.rstrip("\r\n").split("\t")
         if len(fields) < 13:
             raise ValueError(f"Incomplete PAF record {serial}")
@@ -61,8 +75,6 @@ def paf_chains(lines, source_sizes, target_sizes, query_windows=None):
             or hi - lo != qlen
             or target_sizes.get(target) != tlen
             or not 0 <= qs < qe <= qlen
-            or not 0 <= ts < te <= tlen
-            or strand not in ("+", "-")
         ):
             raise ValueError(
                 f"PAF record {serial} disagrees with reference coordinates"
@@ -70,18 +82,64 @@ def paf_chains(lines, source_sizes, target_sizes, query_windows=None):
         tags = [v[5:] for v in fields[12:] if v.startswith("cg:Z:")]
         if len(tags) != 1:
             raise ValueError(f"Expected one alignment CIGAR on PAF record {serial}")
-        blocks, consumed = _blocks(tags[0], strand == "-")
-        if consumed != [qe - qs, te - ts]:
-            raise ValueError(f"CIGAR consumption disagrees with PAF record {serial}")
-        source_offset = lo + qs
-        target_offset = ts if strand == "+" else tlen - te
-        first_a, first_b, _ = blocks[0]
-        last_a, last_b, last_size = blocks[-1]
-        yield (
-            f"chain 0 {name} {source_sizes[name]} + {source_offset + first_a} "
-            f"{source_offset + last_a + last_size} {target} {tlen} {strand} "
-            f"{target_offset + first_b} {target_offset + last_b + last_size} {serial}"
+        ops = _OP.findall(tags[0])
+        if not ops or "".join(n + op for n, op in ops) != tags[0]:
+            raise ValueError(f"Invalid alignment CIGAR on PAF record {serial}")
+        # Minimap2 writes operations in target-forward order on either strand.
+        yield from _ordered_chain(
+            name,
+            source_sizes[name],
+            lo + qs,
+            lo + qe,
+            target,
+            tlen,
+            ts,
+            te,
+            strand,
+            serial,
+            ops if strand == "+" else reversed(ops),
         )
-        for (a, b, size), (next_a, next_b, _) in pairwise(blocks):
-            yield f"{size} {next_a - a - size} {next_b - b - size}"
-        yield str(last_size)
+
+
+def remap_chains(lines, source_sizes, target_sizes, *, first_id=1):
+    """Read NCBI ASMASM GFF3. Its Target attribute names the source molecule.
+
+    GFF coordinates are one-based inclusive. The edit script starts at the
+    oriented start of each molecule; reverse it when the source strand is '-'.
+    """
+    for serial, line in enumerate(lines, first_id):
+        if line.startswith("#") or not line.strip():
+            continue
+        fields = line.rstrip("\r\n").split("\t")
+        if len(fields) != 9 or fields[6] not in ("+", "-"):
+            raise ValueError(f"Invalid NCBI alignment at line {serial}")
+        attr = dict(v.split("=", 1) for v in fields[8].split(";") if v)
+        parts = attr.get("Target", "").split()
+        if len(parts) != 4 or parts[3] not in ("+", "-"):
+            raise ValueError(f"Expected stranded Target in NCBI alignment {serial}")
+        name, lo, hi, side = parts
+        qs, qe = int(lo) - 1, int(hi)
+        target = fields[0]
+        if name not in source_sizes or target not in target_sizes:
+            raise ValueError(f"Unknown NCBI alignment sequence at line {serial}")
+        words = attr.get("Gap", f"M{qe - qs}").split()
+        ops = []
+        for word in words:
+            match = _GFF_OP.fullmatch(word)
+            if not match:
+                raise ValueError(f"Invalid NCBI alignment edit at line {serial}")
+            op, count = match.groups()
+            ops.append((count, op))
+        yield from _ordered_chain(
+            name,
+            source_sizes[name],
+            qs,
+            qe,
+            target,
+            target_sizes[target],
+            int(fields[3]) - 1,
+            int(fields[4]),
+            "+" if side == fields[6] else "-",
+            serial,
+            ops if side == "+" else reversed(ops),
+        )
