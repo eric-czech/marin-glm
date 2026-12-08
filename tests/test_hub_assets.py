@@ -118,6 +118,19 @@ class HubAssets(unittest.TestCase):
         self.assertEqual(self.upload(self.asset, parquet), SECOND)
         self.assertEqual(len(self.api.writes), 1)
 
+    def test_verify_pinned_files_without_download_or_upload(self):
+        self.api.refs[FIRST][self.asset.remote_path] = file(lfs=False)
+        verify = lambda revision: hub.verify_assets(
+            self.api, repo_id=REPO, private=True, revision=revision, assets=[self.asset]
+        )
+        verify(FIRST)
+        with self.assertRaises(ValueError):
+            verify("main")
+        self.api.refs[FIRST][self.asset.remote_path] = file(lfs=False, blob="0" * 40)
+        with self.assertRaisesRegex(ValueError, "Git blob mismatch"):
+            verify(FIRST)
+        self.assertEqual(self.api.writes, [])
+
     def test_lost_response_can_be_retried_without_a_duplicate_commit(self):
         self.api.lost_ack = True
         with self.assertRaises(TimeoutError):
