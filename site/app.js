@@ -58,6 +58,7 @@
   }).sort((a,b)=>a.name.localeCompare(b.name));
   const tasks=index(taskList);
   const sidebar=createSectionSidebar();
+  const siteTitle=document.title;
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
@@ -89,6 +90,11 @@
     if(params.get("subset")==="excluded"){params.set("subset","reserved");history.replaceState(null,"","#"+params);}
     // Retired provenance links must not retain an invisible filter.
     if(params.has("evo")){params.delete("evo");history.replaceState(null,"","#"+params);}
+    if(params.get("view")==="splits"){
+      params.set("view","reports");
+      params.set("report","splits");
+      history.replaceState(null,"","#"+params);
+    }
     state=Object.fromEntries(params);
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
@@ -99,7 +105,8 @@
     const redirect=db.task_redirects.find(r=>r.id===state.task);
     if(redirect){state.suite=redirect.evaluation_id;if(redirect.replacement_task_id){state.task=redirect.replacement_task_id;state.mode="tasks";}else{delete state.task;state.mode="collections";}}
     state.view??=[...filterKeys,'task','mode','cellRow'].some(key=>state[key])?'evaluations':'plan';
-    if(!["evaluations","annotations","taxonomy","data","architecture","splits","sources","plan"].includes(state.view))state.view="plan";
+    if(!["evaluations","annotations","taxonomy","data","architecture","reports","sources","plan"].includes(state.view))state.view="plan";
+    if(state.view!=="reports"||!reports.some(r=>r.id===state.report))delete state.report;
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
     if(state.taxonDetail==='units')state.taxonDetail='clades';
@@ -122,6 +129,15 @@
     // Reveal active secondary controls on shared links and history navigation.
     if(additionalFilterKeys.some(key=>state[key]&&state[key]!==previous[key]))$("more-filters").open=true;
     render();
+    const reportEntry=state.view==="reports" && (state.report!=="splits"||!splitDestination(state));
+    const reportChanged=state.view!==previous.view||state.report!==previous.report;
+    if(reportEntry&&reportChanged){
+      if(previous.view){
+        $("page-title").tabIndex=-1;
+        $("page-title").focus({preventScroll:true});
+      }
+      window.scrollTo(0,0);
+    }
   }
   function setState(next){const params=new URLSearchParams(Object.entries(next).filter(([,v])=>v));const hash=params.toString();if(location.hash.slice(1)!==hash)history.pushState(null,"","#"+hash);readState();}
   $('section-navigation').addEventListener('click',e=>{
@@ -132,7 +148,7 @@
     const samePage=a.hasAttribute('aria-current');
     if(!samePage && state.view!=='evaluations')setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
     else if(!samePage)setState({...state,mode:new URLSearchParams(a.hash.slice(1)).get('mode'),page:''});
-    if(samePage || state.view!=='splits'){
+    if(samePage || state.report!=='splits' || !splitDestination(state)){
       $('page-title').tabIndex=-1;
       $('page-title').focus({preventScroll:true});
       window.scrollTo(0,0);
@@ -179,10 +195,15 @@
   }
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
-    const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",splits:"Splits",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",splits:"Evaluation split construction and measured overlap between released partitions.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
-    $("page-title").textContent=titles[state.view];$("page-description").textContent=descriptions[state.view];
-    $("coverage").hidden=["plan","architecture","annotations","taxonomy","data"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
+    const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
+    const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:"Each task pairs a dataset with a prediction target. Browse tasks, organism–training-data coverage or collections; filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Annotation coverage and published evaluations for species selected for ID or OD. All are held out of training."};
+    const report=reports.find(r=>r.id===state.report);
+    $("page-title").textContent=report?.title??titles[state.view];
+    $("page-description").textContent=report?.description??descriptions[state.view]??"";
+    $("page-description").hidden=!$("page-description").textContent;
+    $("report-back").hidden=!report;
+    document.title=state.view==="reports"?$("page-title").textContent+" · marin-glm":siteTitle;
+    $("coverage").hidden=["plan","architecture","annotations","taxonomy","data","reports"].includes(state.view)||(state.view==="sources"&&state.sourceView==="providers");
     let subpages=[],current='',label='Section pages';
     if(state.view==='sources'){
       current=state.sourceView;label='Sources pages';
@@ -206,9 +227,15 @@
     }else if(state.view==='architecture'){
       current=state.archView==='base'?'base':'classifier';label='Architecture pages';
       subpages=[['classifier','Genomic annotation classifier'],['base','Base language model']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
-    }else if(state.view==='splits'){
-      current=state.splitAudit?'checks':state.splitDesign?'strategies':['contamination','checks'].includes(state.splitSection)?state.splitSection:state.splitSection?'strategies':'contamination';label='Splits pages';
-      subpages=[['contamination','Contamination checks'],['strategies','Splitting strategies'],['checks','Release-level checks']].map(([id,name])=>({id,name,href:'#view=splits&splitSection='+id}));
+    }else if(state.view==='reports'){
+      if(state.report==='splits'){
+        current=splitSection(state);label='Report sections';
+        subpages=[['strategies','Splitting strategies'],['contamination','Partition overlap'],['checks','Release-level checks']]
+          .map(([id,name])=>({id,name,href:reportHref('splits',{splitSection:id})}));
+      }else{
+        current=state.report??'reports';label='Reports';
+        subpages=[{id:'reports',name:'All reports',href:reportHref()},...reports.map(r=>({id:r.id,name:r.title,href:reportHref(r.id)}))];
+      }
     }else if(state.view==='plan'){
       current=db.plan_steps.find(s=>s.id===state.step)?.id||db.plan_steps[0].id;label='Planning steps';
       subpages=[...db.plan_steps].sort((a,b)=>a.sort_order-b.sort_order).map(s=>({id:s.id,name:s.id==='define-evaluation-policy'?'Evaluation policy':s.title,href:'#view=plan&step='+s.id}));
@@ -456,7 +483,21 @@
       return;
     }
     if(state.view==='plan'){planExplorer.render();return;}
-    if(state.view==="splits"){splitsExplorer.render(state);return;}
+    if(state.view==="reports"){
+      const report=reports.find(r=>r.id===state.report);
+      if(state.report==="splits"){
+        splitsExplorer.render(state);
+      }else if(report?.matrix){
+        const frame=document.createElement('iframe');
+        frame.className='report-matrix';
+        frame.title='Evo evaluation coverage matrix';
+        frame.src=report.matrix;
+        $('other-view').replaceChildren(frame);
+      }else{
+        renderReportIndex($('other-view'),esc);
+      }
+      return;
+    }
     if(state.view==='sources'){
       ({projects:renderProjects,models:renderModels,papers:renderPapers,providers:()=>renderProviders($('other-view'),esc)})[state.sourceView]();
       const title={projects:'Projects',models:'Models',papers:'Papers',providers:'Annotations'}[state.sourceView];
