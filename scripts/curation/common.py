@@ -55,9 +55,14 @@ class Catalogue:
             scoring_unit=unit, position_axis=axis, structure_scope=structure, status=status,
             rationale=rationale or 'The source defines the assessed output and scoring unit explicitly.',
             limitations=limitations))
-        self.data['task_categories'] = [r for r in self.data['task_categories']
-            if not (r['task_id']==task and self.get('categories', r['category_id'])['dimension']=='output')]
-        self.category(task, 'output-'+form, evidence, rationale or 'Source-defined assessed output.', 'measured')
+        category = 'output-'+form
+        self.data['task_categories'] = [
+            r for r in self.data['task_categories']
+            if r['task_id'] != task
+            or self.get('categories', r['category_id'])['dimension'] != 'output'
+            or (r['category_id'] == category and r['relation'] == 'measured')
+        ]
+        self.category(task, category, evidence, rationale or 'Source-defined assessed output.', 'measured')
 
     def population(self, task, population, evidence, note, variant=None):
         self.put('task_populations', dict(task_id=task, population_id=population,
