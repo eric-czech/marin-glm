@@ -289,6 +289,20 @@ class ReferenceCatalogTests(unittest.TestCase):
             complete_third = last._replace(accepted=1, source_parts=1, dropped={}, loss_file=None)
             stage_release(db, **self.spec(files=files, placements=[complete, complete_third]))
 
+    def test_cds_phase_must_be_valid_and_belong_to_a_coding_feature(self):
+        rows = [row | {"cds_phase": None} for row in self.rows]
+        coding = next(i for i, row in enumerate(rows) if row["feature_id"] == "cds")
+        intron = next(i for i, row in enumerate(rows) if row["feature_id"] == "intron")
+        rows[coding]["cds_phase"] = 2
+        with self.database() as db:
+            stage_release(db, **self.spec(files=self.make_files([rows])))
+        for index, phase in ((coding, 3), (intron, 0)):
+            broken = [dict(r) for r in rows]
+            broken[index]["cds_phase"] = phase
+            with self.subTest(index=index, phase=phase), self.database() as db:
+                with self.assertRaisesRegex(ValueError, "Invalid CDS phase"):
+                    stage_release(db, **self.spec(files=self.make_files([broken])))
+
     def test_distribution_choice_distinguishes_svevo_products_under_the_same_accession(
         self,
     ):

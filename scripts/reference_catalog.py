@@ -560,6 +560,10 @@ def verify_release_files(db, project_root):
             columns = [*keys, "sequence", "start", "end", "strand", "record_id"]
             # Standalone loci from providers such as Rfam have no transcript parent.
             has_parent_field = "parent_id" in parquet.schema_arrow.names
+            has_cds_phase = "cds_phase" in parquet.schema_arrow.names
+            required_columns = columns[:]
+            if has_cds_phase:
+                columns.append("cds_phase")
             schema_columns = [*columns, "parent_id"] if has_parent_field else columns
             for key in schema_columns:
                 index = parquet.schema_arrow.get_field_index(key)
@@ -570,7 +574,7 @@ def verify_release_files(db, project_root):
                     typ = typ.value_type
                 expected_type = (
                     pa.types.is_integer(typ)
-                    if key in {"ncbi_taxid", "tier_id", "start", "end"}
+                    if key in {"ncbi_taxid", "tier_id", "start", "end", "cds_phase"}
                     else pa.types.is_string(typ) or pa.types.is_large_string(typ)
                 )
                 if not expected_type:
@@ -586,10 +590,24 @@ def verify_release_files(db, project_root):
                     columns=columns,
                     batch_size=65536,
                 ):
-                    if any(column.null_count for column in batch.columns):
+                    if any(batch.column(name).null_count for name in required_columns):
                         raise ValueError(
                             f"Missing provenance or assembly key in {path} group {group}"
                         )
+                    if has_cds_phase:
+                        phase = batch.column("cds_phase")
+                        valid_phase = pc.is_in(phase, value_set=pa.array([0, 1, 2], type=phase.type))
+                        invalid = pc.and_(
+                            pc.is_valid(phase),
+                            pc.or_(
+                                pc.not_equal(batch.column("feature_id"), "cds"),
+                                pc.invert(valid_phase),
+                            ),
+                        )
+                        if pc.any(invalid).as_py():
+                            raise ValueError(
+                                f"Invalid CDS phase in {path} group {group}"
+                            )
                     strands = pc.cast(batch.column("strand"), pa.string())
                     if not pc.all(
                         pc.is_in(strands, value_set=pa.array(["+", "-", "unknown"]))
