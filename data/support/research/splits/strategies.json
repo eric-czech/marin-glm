@@ -2712,6 +2712,60 @@
         "protocol_id": "spliceai2-spliceai2-tissue-variant-protocol",
         "note": "Tissue fine-tuning trains on chr2/4/6/8/10–22/X and validates on chr1/3/5/7/9, then evaluates filtered junctions from held-out genes.",
         "evidence_id": "spliceai2-tissue-method"
+      },
+      {
+        "ordinal": 1288,
+        "protocol_id": "plantcad1-tis-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1289,
+        "protocol_id": "plantcad1-tis-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1290,
+        "protocol_id": "plantcad1-tts-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1291,
+        "protocol_id": "plantcad1-tts-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1292,
+        "protocol_id": "plantcad1-donor-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1293,
+        "protocol_id": "plantcad1-donor-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1294,
+        "protocol_id": "plantcad1-acceptor-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1295,
+        "protocol_id": "plantcad1-acceptor-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1296,
+        "protocol_id": "plantcad1-constraint-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-constraint"
       }
     ]
   },
@@ -4255,6 +4309,60 @@
         "protocol_id": "public-bacbench-gideon-hemolysis",
         "note": "Pinned default is genus-grouped 70/10/20, not random; merged labels supply genus. Missing group column or failed group split can fallback to sample ShuffleSplit; record actual split outcome.",
         "evidence_id": "final-bacbench-phenotype-scorer"
+      },
+      {
+        "ordinal": 1297,
+        "protocol_id": "plantcad1-tis-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1298,
+        "protocol_id": "plantcad1-tis-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1299,
+        "protocol_id": "plantcad1-tts-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1300,
+        "protocol_id": "plantcad1-tts-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1301,
+        "protocol_id": "plantcad1-donor-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1302,
+        "protocol_id": "plantcad1-donor-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1303,
+        "protocol_id": "plantcad1-acceptor-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1304,
+        "protocol_id": "plantcad1-acceptor-linear",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-gene-sites"
+      },
+      {
+        "ordinal": 1305,
+        "protocol_id": "plantcad1-constraint-xgboost",
+        "note": "Within-species chromosome holdout and separate cross-species transfer tests.",
+        "evidence_id": "plantcad1-constraint"
       }
     ]
   },

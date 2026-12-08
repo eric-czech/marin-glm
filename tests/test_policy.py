@@ -63,7 +63,8 @@ class EvaluationPolicy(unittest.TestCase):
         for key,labels in {
             "genecad-cds-base":{"cds"},
             "genecad-cds-transcript":{"cds","intron"},
-            "genecad-legacy-nucleotide":{"cds","intron","5utr","3utr"},
+            "genecad-legacy-nucleotide":{"cds","intron"},
+            "genecad-full-intron":{"intron"},
             "deepd-maize-routing-utr":{"5utr","3utr"},
             "botanic1-regions":{"cds","intron","5utr","3utr"},
             "ceno-mouse-accessibility":{"enhancer"},
