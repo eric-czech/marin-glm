@@ -55,6 +55,41 @@ def _read_bases(fetch, sequence, start, end):
     return bases
 
 
+_COMPLEMENT = bytes.maketrans(b"ACGTRYSWKMBDHVN", b"TGCAYRSWMKVHDBN")
+
+
+def _oriented_bases(fetch, name, start, end, size, strand):
+    if strand == "+":
+        return _read_bases(fetch, name, start, end)
+    return _read_bases(fetch, name, size - end, size - start).translate(_COMPLEMENT)[
+        ::-1
+    ]
+
+
+def _repeat_allows_shift(source, target, src, dst, source_gap, target_gap, shift):
+    """Can this indel move by shift columns while preserving every exact base match?
+
+    On the longer allele the two possible copies of the repeat must both equal
+    the corresponding bases on the shorter allele. Read outwards from the gap
+    so an ordinary mismatch stops even a long candidate shift cheaply.
+    """
+    distance = abs(shift)
+    for offset in range(0, distance, 64):
+        stop = min(distance, offset + 64)
+        lo, hi = (offset, stop) if shift > 0 else (-stop, -offset)
+        a = source(src + lo, src + hi)
+        b = target(dst + lo, dst + hi)
+        if a != b or a.translate(None, b"ACGT"):
+            return False
+        if source_gap:
+            other = source(src + source_gap + lo, src + source_gap + hi)
+        else:
+            other = target(dst + target_gap + lo, dst + target_gap + hi)
+        if a != other:
+            return False
+    return True
+
+
 def _called_interior(fetch, interval):
     # The junction checks already cover the two terminal bases on either side.
     for start in range(interval.start + 2, interval.end - 2, 65536):
@@ -178,6 +213,7 @@ class Chain:
         if active or not ids:
             raise ValueError("Missing terminal block or empty chain file")
         self._index = {}
+        self._gap_indices = {}
         for seq, blocks in by_sequence.items():
             blocks.sort()
             self._index[seq] = (
@@ -226,6 +262,82 @@ class Chain:
         ):
             return Placement(None, "discontinuous splice junction")
         return Placement(Interval(name, lo, hi, orientation), "")
+
+    def _gap_index(self, sequence):
+        # A competing alignment can put a boundary base inside a gap. Index the
+        # gap AND its two adjacent runs to find these alternatives too.
+        if sequence not in self._gap_indices:
+            previous = {}
+            gaps = []
+            for right in self._index[sequence][2]:
+                left = previous.get(right.chain_id)
+                previous[right.chain_id] = right
+                if left is None:
+                    continue
+                width = left.end - left.start
+                if left.orientation == "+":
+                    dst = left.output_start + width
+                    target_gap = right.output_start - dst
+                else:
+                    dst = self.target_sizes[left.sequence] - left.output_start
+                    target_gap = left.output_start - (
+                        right.output_start + right.end - right.start
+                    )
+                source_gap = right.start - left.end
+                if bool(target_gap) != bool(source_gap):
+                    gaps.append((left, right.end, dst, source_gap, target_gap))
+            gaps.sort(key=lambda g: g[0].start)
+            self._gap_indices[sequence] = (
+                [g[0].start for g in gaps],
+                list(accumulate((g[1] for g in gaps), max)),
+                gaps,
+            )
+        return self._gap_indices[sequence]
+
+    def _repeat_conflict(self, sequence, start, end, hit, source_bases, target_bases):
+        """Find a second concrete boundary coordinate from an equivalent indel placement."""
+        starts, ends, gaps = self._gap_index(sequence)
+        expected = _junction_bases(hit.start, hit.end)
+        if hit.strand == "-":
+            expected = expected[::-1]
+
+        def source(a, b):
+            return _read_bases(source_bases, sequence, a, b)
+
+        for pos, want in zip(_junction_bases(start, end), expected):
+            for i in range(bisect_right(ends, pos), bisect_right(starts, pos)):
+                left, last, dst, sq, tq = gaps[i]
+                if pos >= last:
+                    continue
+                size = self.target_sizes[left.sequence]
+                z = pos - left.end
+                # In the source, an anchor is either before the shifted gap,
+                # after it, or unaligned. Only the first two give coordinates.
+                candidates = (
+                    (max(0, z + 1), dst + z),
+                    (min(0, z - sq), dst + z + tq - sq),
+                )
+                for k, oriented in candidates:
+                    if not k or k < left.start - left.end or k > last - left.end - sq:
+                        continue
+                    mapped = (
+                        oriented if left.orientation == "+" else size - 1 - oriented
+                    )
+                    if (left.sequence, mapped, left.orientation) == (
+                        hit.sequence,
+                        want,
+                        hit.strand,
+                    ):
+                        continue
+
+                    def target(a, b, left=left, size=size):
+                        return _oriented_bases(
+                            target_bases, left.sequence, a, b, size, left.orientation
+                        )
+
+                    if _repeat_allows_shift(source, target, left.end, dst, sq, tq, k):
+                        return True
+        return False
 
     def _whole(self, sequence, lo, hi):
         if sequence not in self.source_sizes:
@@ -343,6 +455,16 @@ class ReciprocalChain:
             target_bases, hit
         ):
             return Placement(None, "uncalled sequence inside intron")
+        if self.forward._repeat_conflict(
+            sequence, start, end, hit, source_bases, target_bases
+        ):
+            return Placement(None, "multiple splice junction placements in a repeat")
+        if self.reverse._repeat_conflict(
+            hit.sequence, hit.start, hit.end, back.interval, target_bases, source_bases
+        ):
+            return Placement(
+                None, "reverse: multiple splice junction placements in a repeat"
+            )
         return Placement(hit._replace(strand=self._strand(strand, hit.strand)), "")
 
     @staticmethod

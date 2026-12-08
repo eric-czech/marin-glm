@@ -184,9 +184,10 @@ class ReferenceIntronTests(unittest.TestCase):
             with self.subTest(start=start, end=end):
                 self.assertIsNone(IntronFixture().place(start, end).interval)
         # A destination insertion exactly between the two splice dinucleotides.
-        self.assertEqual(
-            IntronFixture(0, 5).place(15, 19).interval, Interval("b", 24, 33, "+")
-        )
+        case = IntronFixture(0, 5)
+        # Both ends of the insertion differ from the adjacent source base.
+        case.target = case.target[:26] + "CCCCC" + case.target[31:]
+        self.assertEqual(case.place(15, 19).interval, Interval("b", 24, 33, "+"))
         # Here the added bases interrupt the left splice junction itself.
         case = IntronFixture(0, 5)
         case.source = "A" * 56
@@ -279,6 +280,72 @@ class ReferenceIntronTests(unittest.TestCase):
                     target_bases=corrupted,
                 )
 
+    def test_identical_repeat_allows_two_complete_intron_coordinates(self):
+        source = "CCAAAAAAGCTTACGTAACCGGTA"
+        target = "CCAAAAAAAGCTTACGTAACCGGTA"
+        n, m = len(source), len(target)
+        for reverse in (False, True):
+            ss, tt = {"a": n}, {"b": m}
+            strand = "-" if reverse else "+"
+            # The stated gap at position 7 is internal to the intron. An
+            # equally scoring trace puts it at 2, changing the intron start.
+            fw = Chain(
+                [f"chain 1 a {n} + 0 {n} b {m} {strand} 0 {m} 1", "7 0 1", str(n - 7)],
+                ss,
+                tt,
+            )
+            left = n - 7 if reverse else 7
+            rv = Chain(
+                [
+                    f"chain 1 b {m} + 0 {m} a {n} {strand} 0 {n} 1",
+                    f"{left} 1 0",
+                    str(n - left),
+                ],
+                tt,
+                ss,
+            )
+            for inserted, ambiguous in (("A", True), ("C", False)):
+                dest = target[:7] + inserted + target[8:]
+                got = ReciprocalChain(fw, rv).place(
+                    "a",
+                    4,
+                    15,
+                    "+",
+                    feature_id="intron",
+                    source_bases=reader({"a": source}),
+                    target_bases=reader({"b": revcomp(dest) if reverse else dest}),
+                )
+                with self.subTest(reverse=reverse, inserted=inserted):
+                    if ambiguous:
+                        self.assertIn(
+                            "multiple splice junction placements in a repeat",
+                            got.reason,
+                        )
+                        self.assertIsNone(got.interval)
+                    else:
+                        self.assertEqual(
+                            got.interval,
+                            Interval("b", m - 16, m - 4, "-")
+                            if reverse
+                            else Interval("b", 4, 16, "+"),
+                        )
+
+    def test_equivalent_unaligned_base_alone_is_not_a_second_coordinate(self):
+        # An extra source A can be placed on either of two adjacent As.
+        # Neither alternative maps either A to two different target positions.
+        chain = Chain(
+            ["chain 1 a 16 + 0 16 b 15 + 0 15 1", "6 1 0", "9"], {"a": 16}, {"b": 15}
+        )
+        source = "CGTACAACAGTTGCTC"
+        target = source[:6] + source[7:]
+        self.assertEqual(target, source[:5] + source[6:])
+        hit = Interval("b", 4, 12, "+")
+        self.assertFalse(
+            chain._repeat_conflict(
+                "a", 4, 13, hit, reader({"a": source}), reader({"b": target})
+            )
+        )
+
     def test_internal_reads_cover_every_base_across_chunk_boundaries(self):
         f = Chain(
             ["chain 1 a 66000 + 0 66000 b 66001 + 0 66001 1", "12 0 1", "65988"],
@@ -292,7 +359,7 @@ class ReferenceIntronTests(unittest.TestCase):
         )
         pair = ReciprocalChain(f, r)
         src = reader({"a": "A" * 66000})
-        target = "A" * 66001
+        target = "A" * 12 + "C" + "A" * (66000 - 12)
         for n in (None, 65541, 65542, 65543, 65994):
             with self.subTest(unknown_position=n):
                 hit = pair.place(
