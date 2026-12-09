@@ -1,0 +1,37 @@
+{
+  "43395e82f65d6e4d0482": {
+    "interval_sha256": "27d07fcb30fdf8f91191ea409217916da018f2258ad8ee64ec497cdd0cf4bedd",
+    "manifest": "reconciliation/e71d2f8d75db986761c2c9056b1469ebacd398127f7e3726d17fe88533a8cc0d.json",
+    "reason": "The zebu Rfam recheck reconciles the independent geometry and the source-part outcomes."
+  },
+  "9a6176d66cc54c4ee599": {
+    "interval_sha256": "783cf23f587da86cd1a163538cfcc4ba19e997afe475b6565de754737fa09496",
+    "manifest": "reconciliation/79582348809ef19eb5fb1111dce891b2f2603f242233fca9075542c392c79afb.json.gz",
+    "reason": "The latest human receipts restore the original CDS phases after replay from the provider."
+  },
+  "a888c6d15d8c6f99266d": {
+    "interval_sha256": "0855a8e99107243a48ea671e9e69f7f10ae929bc1d19642380bbd1408e21353b",
+    "manifest": "reconciliation/79582348809ef19eb5fb1111dce891b2f2603f242233fca9075542c392c79afb.json.gz",
+    "reason": "The latest human receipts restore the original CDS phases after replay from the provider."
+  },
+  "aca06f7ed9f34b2e1a8c": {
+    "interval_sha256": "4e607ee22e2087ff4569b79628a11a2955946b2cb1360ab2f59e2c777bd86e0f",
+    "manifest": "reconciliation/79582348809ef19eb5fb1111dce891b2f2603f242233fca9075542c392c79afb.json.gz",
+    "reason": "The latest human receipts restore the original CDS phases after replay from the provider."
+  },
+  "auA_005887515.3": {
+    "interval_sha256": "bc5f685b5f23688484da39c4d2c396abf9b5af00bc98eff95eb66d219126b5e7",
+    "manifest": "reconciliation/e3420d7ffac9c6bcd7669a8ed79607819c3d6a921801c737941ccacc33583e5e.json",
+    "reason": "The final domestic yak replay applies the verified reciprocal and repeat-aware rules."
+  },
+  "carbon.GCA_005887515.3": {
+    "interval_sha256": "4796bafecaa6a7aa8162a657ce2ce27ac4b4b96d80179bfc79bb01d9ef4f6992",
+    "manifest": "reconciliation/e3420d7ffac9c6bcd7669a8ed79607819c3d6a921801c737941ccacc33583e5e.json",
+    "reason": "The final domestic yak replay applies the verified reciprocal and repeat-aware rules."
+  },
+  "cfc906d1fc0bc258424f": {
+    "interval_sha256": "54652b7da5a7f8c53da5adff3e07b940d11eaa90197ac69aac8ebe236dc5cc2c",
+    "manifest": "reconciliation/417747b5034f7020d6b5a6361bf404c936ed2df51f1c10af181f9e74bf3064b2.json",
+    "reason": "Replayed the one-based inclusive csRNA-seq starts against the unchanged reciprocal TAIR10 to TAIR12 alignments. All 10,968 checkable original nuclear splice donor sequences supported the offset on both strands."
+  }
+}
