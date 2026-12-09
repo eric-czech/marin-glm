@@ -31,15 +31,16 @@ with sync_playwright() as p:
     assert page.locator('.coverage-dot[data-feature="post-expression"][data-coverage-task="ntv3-tracks-rna"]').count()>0
     assert page.locator('.coverage-dot[data-feature="mid-genomic"][data-coverage-task="ntv3-tracks-rna"]').count()==0
     page.locator('.coverage-feature-detail').select_option('individual')
-    assert page.locator('[data-coverage-feature="context-retrieval"]').count()==1
+    page.select_option('#region','context-retrieval')
+    assert page.locator('[data-coverage-feature="whole"]').count()==1
     expected={tid for tid,t in tasks.items() if 'context-retrieval' in t['features']}
-    dots=page.locator('.coverage-dot[data-feature="context-retrieval"]')
+    dots=page.locator('.coverage-dot[data-feature="whole"]')
     assert set(dots.evaluate_all('(ds)=>ds.map(d=>d.dataset.coverageTask)'))==expected
     assert page.locator('.coverage-dot[data-coverage-task="ceno-niah"][data-row="synthetic"]').count()==1
-    assert page.locator('.coverage-dot[data-coverage-task="evo-deg"][data-row="archaea-unresolved"][data-feature="context-retrieval"]').count()==0
+    assert page.locator('.coverage-dot[data-coverage-task="evo-deg"][data-row="archaea-unresolved"][data-feature="whole"]').count()==0
     for tid,phrase in [('evo-deg','Gene-only'),('ceno-tad-attention','checkpoint'),
                        ('ntv3-tracks-rna','Test whether prediction improves with more context'),('spliceai-sites-coding','separately trained')]:
-        page.locator(f'.coverage-dot[data-feature="context-retrieval"][data-coverage-task="{tid}"]').first.focus()
+        page.locator(f'.coverage-dot[data-feature="whole"][data-coverage-task="{tid}"]').first.focus()
         page.wait_for_function('(phrase)=>!document.querySelector(".coverage-tooltip").hidden && document.querySelector(".coverage-tooltip").textContent.includes(phrase)',arg=phrase)
         assert 'Protocol' in page.locator('.coverage-tooltip').inner_text()
     page.goto(url+'#view=evaluations&mode=tasks&region=context-retrieval&perPage=250')
@@ -55,8 +56,8 @@ with sync_playwright() as p:
     assert protocol.locator('.protocol-feature a.citation').count()==1
     assert 'architecture and training differ' in protocol.inner_text()
     # The detailed biological view retains the original protocol classification.
-    page.goto(url+'#view=evaluations&featureDetail=individual');page.wait_for_selector('.coverage-dot')
-    assert set(page.locator('.coverage-dot[data-feature="context-retrieval"]').evaluate_all('(ds)=>ds.map(d=>d.dataset.coverageTask)'))==expected
+    page.goto(url+'#view=evaluations&featureDetail=individual&region=context-retrieval');page.wait_for_selector('.coverage-dot')
+    assert set(page.locator('.coverage-dot[data-feature="whole"]').evaluate_all('(ds)=>ds.map(d=>d.dataset.coverageTask)'))==expected
     page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot');page.mouse.move(0,0)
     page.screenshot(path='/tmp/marin-glm-context.png')
     assert not errors,errors

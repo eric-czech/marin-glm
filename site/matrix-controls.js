@@ -7,7 +7,7 @@ const matrixViews=[
 ];
 const matrixColumns=[
   {id:"grouped",label:"Training data",note:"Data types a task can inform, grouped by training stage."},
-  {id:"individual",label:"Genomic features",note:"Individual features or sequence properties tested, such as CDS or context length."}
+  {id:"individual",label:"Genomic features",note:"Project annotation classes, plus other elements and whole sequence. Task details show the source feature and scored target."}
 ];
 
 const matrixNumber=n=>n.toLocaleString("en-US");

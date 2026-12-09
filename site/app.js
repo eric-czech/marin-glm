@@ -37,7 +37,7 @@
     t._cats=[...new Set([...(taskCategories[t.id]??[]).map(r=>r.category_id).filter(id=>categories[id].dimension!=='region'),...coverageByTask[t.id].features.filter(id=>categories[id])])];
     t._protocols=protocols[t.id]??[];
     t._output=outputByTask[t.id];t._outputLabel=categories[t._output.category_id].name;
-    const mapped=coverageByTask[t.id].mappings.filter(m=>m.population).map(m=>m.population);
+    const mapped=coverageByTask[t.id].mappings.filter(m=>m.population&&m.evaluated).map(m=>m.population);
     t._pops=[...new Set(mapped.flatMap(ancestors))];
     t._uses=uses[t.id]??[];
     t._original=t._uses.some(r=>r.model_id==="evo2"&&r.provenance==="original-paper");
@@ -65,7 +65,7 @@
   const derivedEvaluations=createDerivedEvaluations($("other-view"),{db,esc,tasks});
   const filterKeys=["q","application","population","capability","region","output","suite","project"];
   const additionalFilterKeys=["application","capability","output","project"];
-  const filterNames={q:"Search",suite:"Collection",population:"Organism",region:"Genomic feature",application:"Application",capability:"Model capability",output:"Output type",project:"Benchmark project",task:"Task",cellRow:"Selected cell"};
+  const filterNames={q:"Search",suite:"Collection",population:"Organism",region:"Source feature",application:"Application",capability:"Model capability",output:"Output type",project:"Benchmark project",task:"Task",cellRow:"Selected cell"};
   const controls={q:"search",application:"application",population:"population",capability:"capability",region:"region",output:"output",suite:"suite",project:"project"};
   const option=(value,label)=>{const el=document.createElement("option");el.value=value;el.textContent=label;return el;};
   for(const dim of ["application","capability","output"]){for(const r of db.categories.filter(r=>r.dimension===dim).sort((a,b)=>a.name.localeCompare(b.name))){const total=taskList.filter(t=>t._cats.includes(r.id)).length;$(dim).append(option(r.id,r.name+` (${total})`));}}
@@ -104,7 +104,16 @@
     state=Object.fromEntries(params);
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
-    if(!state.featureDetail&&state.cellFeature&&db.coverage.features.some(f=>f.id===state.cellFeature))state.featureDetail="individual";
+    if(state.cellFeature){
+      const oldFeature=db.coverage.features.some(f=>f.id===state.cellFeature);
+      const projectFeature=db.coverage.genomicFeatures.some(f=>f.id===state.cellFeature);
+      if(projectFeature||oldFeature)state.featureDetail="individual";
+      if(oldFeature&&!projectFeature){
+        // Detailed source-feature bookmarks retain the same cohort as a source filter.
+        state.region=state.region||state.cellFeature;
+        state.cellFeature="*";
+      }
+    }
     delete state.status;
     if(["projects","models","papers"].includes(state.view)){state.sourceView=state.view;state.view="sources";}
     if(!["projects","models","papers","providers"].includes(state.sourceView))state.sourceView="models";
@@ -195,7 +204,8 @@
     if(state.q&&!state.q.toLowerCase().trim().split(/\s+/).every(word=>t._search.includes(word)))return false;
     for(const dim of ["application","capability","region","output"])if(state[dim]&&!t._cats.includes(state[dim]))return false;
     if(state.population&&!t._pops.includes(state.population))return false;
-    if(state.region&&!coverageByTask[t.id].mappings.some(m=>m.features.includes(state.region)&&(!state.population||state.population==='synthetic'||(m.population&&ancestors(m.population).includes(state.population)))))return false;
+    if((state.region||state.population||state.suite)&&
+       !evaluationMappings(coverageByTask[t.id],populations,db.coverage.populationGroups,state).length)return false;
     if(state.suite&&!t._suites.includes(state.suite))return false;
     if(state.project&&!t._projects.includes(state.project))return false;
     return true;
@@ -267,7 +277,7 @@
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);
-    const cellLabel=()=>{const r=coverageMatrix.getCell()?.organism,f=[...db.coverage.features,...db.coverage.trainingFeatures].find(f=>f.id===state.cellFeature);return (r?.displayLabel||state.cellRow)+(f?' × '+f.label:' — all features');};
+    const cellLabel=()=>{const r=coverageMatrix.getCell()?.organism,f=[...db.coverage.genomicFeatures,...db.coverage.trainingFeatures].find(f=>f.id===state.cellFeature);return (r?.displayLabel||state.cellRow)+(f?' × '+f.label:' — all features');};
     $("active-filters").hidden=!active.length;
     $("clear-filters").disabled=!active.length;
     const secondaryCount=additionalFilterKeys.filter(key=>state[key]).length;
@@ -336,7 +346,7 @@
     const review=(sourceReviews[id]??[]).find(r=>r.entity_table===table),limits=(sourceLimits[id]??[]).filter(r=>r.entity_table===table);
     return (limits.length?'<h4>Source limits</h4><ul class="source-limits">'+limits.map(l=>`<li><strong>${esc(l.field.replaceAll('_',' '))} — ${esc(l.reason.replaceAll('-',' '))}.</strong> ${esc(l.detail)}${cite(l.evidence_id)}</li>`).join('')+'</ul>':'')+(review?`<details class="source-review"><summary>Source review completed ${esc(review.reviewed)}</summary><p>${esc(review.scope)}${citations(JSON.parse(review.evidence_ids_json))}</p>${review.limitations?'<p>'+esc(review.limitations)+'</p>':''}</details>`:'');
   }
-  const originNames=t=>[...new Set(coverageByTask[t.id].mappings.filter(m=>m.population).map(m=>populations[m.population].name))];
+  const originNames=t=>[...new Set(evaluationMappings(coverageByTask[t.id],populations,db.coverage.populationGroups,state).filter(m=>m.population).map(m=>populations[m.population].name))];
   function sorted(items,value){const key=state.sort||'name',direction=state.dir==='desc'?-1:1;return [...items].sort((a,b)=>direction*String(value(a,key)).localeCompare(String(value(b,key)),undefined,{numeric:true})||a.id.localeCompare(b.id));}
   function column(label,key){return `<th scope="col" aria-sort="${(state.sort||'name')===key?(state.dir==='desc'?'descending':'ascending'):'none'}"><button type="button" class="sort-button" data-sort="${key}">${esc(label)}${(state.sort||'name')===key?(state.dir==='desc'?' (desc)':' (asc)'):''}</button></th>`;}
   function renderTaskTable(){
@@ -373,7 +383,7 @@
     if(t._projects.length)html+='<p>Benchmark project: '+t._projects.map(id=>`<a href="#view=sources&sourceView=projects&amp;project=${encodeURIComponent(id)}">${esc(projects[id].name)}</a>`).join('; ')+'</p>';
     if(t.limitations)html+=`<p class="note">${esc(t.limitations)}${cite(t.evidence_id)}</p>`;
     html+='<h4>Classification</h4><dl class="facts"><dt>Training data</dt><dd>'+t._training.map(f=>esc(f.stageLabel+' / '+f.label)).join('; ')+'. Assignments below are protocol-specific curriculum choices; earlier-stage evaluations remain monitored later.</dd>';
-    for(const dim of ["application","capability","region"]){const rs=(taskCategories[t.id]??[]).filter(r=>categories[r.category_id].dimension===dim&&t._cats.includes(r.category_id));if(!rs.length)continue;html+=`<dt>${{application:"Application",capability:"Model capability",region:"Genomic feature",output:"Output type"}[dim]}</dt><dd>${rs.map(r=>`${esc(categories[r.category_id].name)} <span class="muted">(${esc(r.relation)}; editorial mapping)</span>${cite(r.evidence_id)}`).join("<br>")}</dd>`;}
+    for(const dim of ["application","capability","region"]){const rs=(taskCategories[t.id]??[]).filter(r=>categories[r.category_id].dimension===dim&&t._cats.includes(r.category_id));if(!rs.length)continue;html+=`<dt>${{application:"Application",capability:"Model capability",region:"Source feature",output:"Output type"}[dim]}</dt><dd>${rs.map(r=>`${esc(categories[r.category_id].name)} <span class="muted">(${esc(r.relation)}; editorial mapping)</span>${cite(r.evidence_id)}`).join("<br>")}</dd>`;}
     const pcs=ps.flatMap(p=>protocolCategories[p.id]??[]);
     if(pcs.length)html+='<dt>Protocol-specific feature</dt><dd>'+[...new Set(pcs.map(r=>r.category_id))].map(id=>esc(categories[id].name)).join('; ')+'. Applies only to the protocol and organism assignments cited below.'+citations(pcs.map(r=>r.evidence_id))+'</dd>';
     html+='<dt>Organism / context</dt><dd>'+((taskPops[t.id]??[]).map(p=>`${esc(populations[p.population_id].name)} — ${esc(p.relation)}. ${esc(p.coverage)}${cite(p.evidence_id)}`).join("<br>")||"The cited source does not provide an organism assignment for this cohort. Coverage placement and source limits below identify the available context.")+'</dd></dl>';
