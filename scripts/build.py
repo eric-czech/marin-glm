@@ -3,8 +3,9 @@ from pathlib import Path
 import json
 import sqlite3
 from coverage_data import export_coverage
-from project_index import build_index, check_slices
+from project_index import build_index, check_genomic_coverage, check_slices
 from architecture_code import render_architecture
+from evo_coverage_report import build_evo_report
 
 ROOT=Path(__file__).resolve().parents[1]
 INSERT_ORDER=['metadata','sources','papers','evidence','models','model_properties','model_summaries','populations','categories','metrics',
@@ -248,6 +249,8 @@ def build(test_data=False, source=None):
     atlas["planning"]=plan
     atlas["taxonomy"]=project.taxonomy(snapshot)
     atlas["volumes"]=project.config(snapshot,"window_counts")
+    check_genomic_coverage(payload["coverage"],atlas)
+    build_evo_report(payload,atlas)
     if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
         raise ValueError("Annotation columns must be in classifier order.")
     # Layout and mapping records are expanded for compatibility. The
