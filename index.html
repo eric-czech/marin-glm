@@ -761,11 +761,11 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 
 .fge-report{max-width:1500px}
 .fge-report h2{font-size:1.2rem;margin:1.45rem 0 .65rem}
-.fge-report h3{font-size:.94rem;margin:0 0 .4rem}
-.fge-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:24px}
-.fge-guide{margin:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(7.8rem,1fr) minmax(0,2.45fr);font-size:.81rem;line-height:1.42}
-.fge-guide dt,.fge-guide dd{margin:0;padding:.36rem .48rem;border-bottom:1px solid var(--line)}
-.fge-guide dt{font-weight:650;background:var(--soft)}
+.fge-guide{margin:0;min-width:620px;border-top:1px solid var(--line);font-size:.81rem;line-height:1.42}
+.fge-guide th,.fge-guide td{padding:.42rem .55rem}
+.fge-guide thead th:first-child{width:18%}
+.fge-guide thead th:nth-child(2){width:27%}
+.fge-guide tbody th{color:var(--ink)}
 .fge-lead{font-size:.88rem;line-height:1.55;max-width:100ch;margin:.45rem 0}
 .fge-evidence-note{font-size:.78rem;max-width:118ch;margin:.7rem 0;color:var(--muted)}
 .fge-scroll{overflow:auto;border:1px solid var(--line);background:var(--paper);max-height:78dvh;min-height:22rem;scrollbar-gutter:stable}
@@ -796,8 +796,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 .fge-related th,.fge-related td{padding:.25rem .4rem}
 .fge-related td:nth-child(2){white-space:nowrap}
 .fge-related tbody tr:last-child>*{border-bottom:0}
-@media(max-width:1050px){.fge-intro-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}}
-@media(max-width:600px){.fge-guide{grid-template-columns:minmax(6.85rem,1fr) minmax(0,2.15fr)}.fge-scroll{max-height:72dvh}}
+@media(max-width:600px){.fge-scroll{max-height:72dvh}}
 </style>
 </head>
 <body>
@@ -1298,32 +1297,53 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 </article>
 </template>
   <template id="fge-report-page"><article class="fge-report">
-  <h2>What genomic elements do</h2>
-  <div class="fge-intro-grid">
-    <section aria-labelledby="fge-groups">
-      <h3 id="fge-groups">Functional groups</h3>
-      <dl class="fge-guide">
-        <dt>Protein coding</dt><dd>Instructions for making proteins, including coding sequences and start and stop codons.</dd>
-        <dt>Noncoding RNA</dt><dd>DNA regions that produce RNA molecules with their own roles, such as tRNA and miRNA.</dd>
-        <dt>Transcriptional regulation</dt><dd>Sequences such as promoters and enhancers that control when and how much RNA is made.</dd>
-        <dt>RNA processing and regulation</dt><dd>Regions that shape how RNA is cut, joined, stabilized, or translated.</dd>
-        <dt>Genome structure</dt><dd>Features that organize chromosomes, including centromeres, telomeres, and boundaries between contact domains.</dd>
-        <dt>Genome maintenance</dt><dd>Signals that help maintain or copy DNA, such as replication origins.</dd>
-        <dt>Genome mobility</dt><dd>Sequences that move within a genome or mark sites where DNA is exchanged.</dd>
-        <dt>Genome defense</dt><dd>Features such as CRISPR arrays that help microbes recognize foreign DNA or RNA.</dd>
-      </dl>
-    </section>
-    <section aria-labelledby="fge-discovery">
-      <h3 id="fge-discovery">How elements are discovered</h3>
-      <dl class="fge-guide">
-        <dt>Align RNA reads to the genome</dt><dd>A read that spans a join can map to two separated stretches of DNA. The gap helps locate an intron and its splice sites.</dd>
-        <dt>Align to a known protein</dt><dd>Translate candidate DNA and align it to proteins from related organisms. Matches across separated segments help locate coding exons.</dd>
-        <dt>Match RNA sequence and shape</dt><dd>Build a profile from aligned examples of an RNA family. Look for conserved bases and positions that change together to preserve pairing.</dd>
-        <dt>Measure access and binding</dt><dd>Sequence DNA that is exposed or bound by a particular protein. Peaks identify candidate regulatory regions in the cells assayed.</dd>
-        <dt>Measure the effect of a sequence</dt><dd>Test a fragment next to a measurable reporter, or change the region at its native site and measure the response. These tests can support promoter, enhancer, or silencer activity.</dd>
-        <dt>Map chromosome contacts</dt><dd>Count contacts between DNA regions. A drop in contacts across a position helps locate the boundary of a contact domain.</dd>
-      </dl>
-    </section>
+  <h2 id="fge-groups">Genomic element groups and discovery methods</h2>
+  <div class="table-wrap" role="region" tabindex="0" aria-labelledby="fge-groups">
+    <table class="fge-guide">
+      <thead><tr><th scope="col">Functional group</th><th scope="col">What it does</th><th scope="col">Example assays and tools</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Protein coding</th>
+          <td>Encodes proteins and defines where translation starts and stops.</td>
+          <td><strong>miniprot</strong> aligns known proteins to genomic DNA to locate coding exons. <strong>Ribo-seq</strong> sequences RNA fragments protected by ribosomes to find regions being translated.</td>
+        </tr>
+        <tr>
+          <th scope="row">Noncoding RNA</th>
+          <td>Produces RNA molecules with their own roles, such as tRNA and miRNA.</td>
+          <td><strong>Infernal</strong> uses <strong>Rfam</strong> profiles of conserved sequence and base pairing to find known RNA families. <strong>miRDeep2</strong> uses small RNA-seq reads and predicted hairpin structures to identify miRNA candidates.</td>
+        </tr>
+        <tr>
+          <th scope="row">Transcriptional regulation</th>
+          <td>Controls when and how much RNA is made. Examples include promoters, enhancers, and silencers.</td>
+          <td><strong>ATAC-seq</strong> locates accessible DNA and <strong>ChIP-seq</strong> maps where a protein binds. A <strong>massively parallel reporter assay (MPRA)</strong> measures how candidate sequences affect reporter expression. <strong>CRISPR interference (CRISPRi)</strong> can test their effects at their native genomic positions.</td>
+        </tr>
+        <tr>
+          <th scope="row">RNA processing and regulation</th>
+          <td>Shapes how RNA is cut, joined, stabilized, or translated.</td>
+          <td><strong>STAR</strong> aligns RNA-seq reads across splice junctions to locate intron boundaries. <strong>3′READS</strong> sequences RNA ends to map where transcripts are cut and given a poly(A) tail.</td>
+        </tr>
+        <tr>
+          <th scope="row">Genome structure</th>
+          <td>Organizes chromosomes through centromeres, telomeres, and boundaries between contact domains.</td>
+          <td><strong>Hi-C</strong> measures contacts between DNA regions. <strong>cooltools</strong> calls candidate domain boundaries where relatively few contacts cross a position. <strong>CENP-A ChIP-seq</strong> locates DNA associated with the centromeric histone.</td>
+        </tr>
+        <tr>
+          <th scope="row">Genome maintenance</th>
+          <td>Helps maintain or copy DNA. Replication origins mark where copying starts.</td>
+          <td><strong>OK-seq</strong> sequences short DNA fragments made during replication. Shifts in the direction of DNA copying reveal zones where replication starts.</td>
+        </tr>
+        <tr>
+          <th scope="row">Genome mobility</th>
+          <td>Moves sequences within a genome or marks sites where DNA is exchanged.</td>
+          <td><strong>RepeatModeler2</strong> finds families of transposable elements from recurring sequence patterns. <strong>RepeatMasker</strong> maps copies in the assembly by matching them to a repeat library.</td>
+        </tr>
+        <tr>
+          <th scope="row">Genome defense</th>
+          <td>Helps microbes recognize foreign DNA or RNA. CRISPR arrays are one example.</td>
+          <td><strong>CRISPRCasFinder</strong> scans assembled genomes for arrays of short repeats separated by spacers and can identify associated <em>cas</em> genes.</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   <h2 id="fge-inventory">Functional element inventory</h2>
