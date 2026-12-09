@@ -1169,6 +1169,7 @@
       "rows": [
         {
           "label": "CDS",
+          "display_name": "Coding sequence (CDS)",
           "meaning": "Sequence translated into a protein.",
           "terms": [
             "SO:0000316",
@@ -1203,6 +1204,7 @@
       "rows": [
         {
           "label": "tRNA",
+          "display_name": "Transfer RNA (tRNA)",
           "meaning": "Carries an amino acid to the ribosome.",
           "terms": [
             "SO:0000253"
@@ -1211,6 +1213,7 @@
         },
         {
           "label": "rRNA",
+          "display_name": "Ribosomal RNA (rRNA)",
           "meaning": "Forms the structural and catalytic core of ribosomes.",
           "terms": [
             "SO:0000252",
@@ -1230,6 +1233,7 @@
         },
         {
           "label": "lncRNA",
+          "display_name": "Long noncoding RNA (lncRNA)",
           "meaning": "Long noncoding transcripts with diverse roles.",
           "terms": [
             "SO:0001877",
@@ -1243,6 +1247,7 @@
         },
         {
           "label": "snRNA",
+          "display_name": "Small nuclear RNA (snRNA)",
           "meaning": "Small nuclear RNAs that help splice transcripts.",
           "terms": [
             "SO:0000274",
@@ -1263,6 +1268,7 @@
         },
         {
           "label": "snoRNA",
+          "display_name": "Small nucleolar RNA (snoRNA)",
           "meaning": "Guides RNA processing or modification.",
           "terms": [
             "SO:0000275",
@@ -1277,6 +1283,7 @@
         },
         {
           "label": "miRNA",
+          "display_name": "MicroRNA (miRNA)",
           "meaning": "Small RNA that guides repression of target transcripts.",
           "terms": [
             "SO:0000276",
@@ -1296,6 +1303,7 @@
         },
         {
           "label": "tmRNA",
+          "display_name": "Transfer-messenger RNA (tmRNA)",
           "meaning": "Releases stalled ribosomes in bacteria.",
           "terms": [
             "SO:0000584",
@@ -1474,6 +1482,7 @@
         },
         {
           "label": "5′ UTR",
+          "display_name": "5′ untranslated region (5′ UTR)",
           "meaning": "Untranslated part of a transcript before the coding sequence.",
           "terms": [
             "SO:0000204",
@@ -1485,6 +1494,7 @@
         },
         {
           "label": "3′ UTR",
+          "display_name": "3′ untranslated region (3′ UTR)",
           "meaning": "Untranslated part of a transcript after the coding sequence.",
           "terms": [
             "SO:0000205",
@@ -1623,6 +1633,7 @@
         },
         {
           "label": "TAD boundaries",
+          "display_name": "Topologically associating domain (TAD) boundaries",
           "meaning": "Edges of regions with frequent DNA contacts within them.",
           "terms": [
             "SO:0002305"

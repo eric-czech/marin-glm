@@ -114,7 +114,7 @@ function renderAnnotations(root,{db,esc}){
   const matches=e=>(!focus.provider||e.provider===focus.provider)&&includes(e,focus.cat);
   const has=(t,f,mode)=>evidence(t,f).some(e=>includes(e,mode));
   const relevant=(t,f)=>evidence(t,f).some(matches);
-  const sourceTitle=()=>[focus.provider||'All providers',tierName(focus.cat)].join(' · ');
+  const sourceTitle=()=>[annotationSourceText(focus.provider)||'All providers',tierName(focus.cat)].join(' · ');
 
   const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
   const count=(xs,p)=>xs.filter(p).length;
@@ -293,7 +293,7 @@ function renderAnnotations(root,{db,esc}){
   const picker=$('.source-picker');
   function options(){
     const query=picker.querySelector('input').value.trim().toLowerCase();
-    const list=menuRows.filter(([p])=>!p||p.toLowerCase().includes(query));
+    const list=menuRows.filter(([p])=>!p||[p,annotationSourceText(p)].join(' ').toLowerCase().includes(query));
     $('.source-options').innerHTML=list.length?sourceTable(list,esc,focus)+(list.length===1&&query?'<p>No matching providers.</p>':''):'<p>No evidence for these species.</p>';
   }
   $('.source-open').onclick=()=>{

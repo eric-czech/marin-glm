@@ -300,7 +300,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
       const groups=[...matches(t,c.id)].sort((a,b)=>(b.id===focus)-(a.id===focus));
       const byPolicy=k=>{
         const e=labelOptions(items,k)[0];
-        return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+e.provider+' · '+(e.assembly||e.m)):'No evidence')+'</small>';
+        return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+annotationSourceText(e.provider)+' · '+annotationSourceText(e.assembly||e.m)):'No evidence')+'</small>';
       };
       dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="#view=taxonomy&clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
