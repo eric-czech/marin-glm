@@ -239,8 +239,8 @@
       current='tree';label='Taxonomy';
       subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
     }else if(state.view==='annotations'){
-      current='atlas';label='Annotations pages';
-      subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
+      current='coverage';label='Annotations pages';
+      subpages=[{id:current,name:'Annotation coverage',href:'#view=annotations'}];
     }else if(inDerived){
       current='derived';label='Derived Evaluations';
       subpages=[{id:current,name:'Evaluation coverage',href:'#view=evaluations&evalView=derived'}];

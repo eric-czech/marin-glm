@@ -10,7 +10,7 @@
 .fge-scroll{overflow:auto;border:1px solid var(--line);background:var(--paper);max-height:78dvh;min-height:22rem;scrollbar-gutter:stable}
 .fge-scroll:focus-visible,.fge-disclosure:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .fge-table{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:680px;margin:0;font-size:.82rem;line-height:1.32}
-.fge-col-element{width:24%}.fge-col-meaning{width:28%}.fge-col-so{width:15%}.fge-col-annotations{width:21%}.fge-col-evals{width:12%}
+.fge-col-element{width:34%}.fge-col-meaning{width:33%}.fge-col-annotations{width:21%}.fge-col-evals{width:12%}
 .fge-table th,.fge-table td{padding:.38rem .55rem;vertical-align:top}
 .fge-table>thead th{position:sticky;top:0;z-index:2;background:#e4ece6;color:var(--ink);vertical-align:middle;line-height:1.15;padding:.55rem}
 .fge-table>tbody .fge-group th{background:var(--soft);color:var(--accent);font-weight:650;padding:.32rem .55rem;border-top:1px solid var(--line)}
@@ -21,11 +21,13 @@
 .fge-table .fge-current{background:#dcebe0;color:#245441}
 .fge-table .fge-priority{background:#efe8d7;color:#684c18}
 .fge-table .fge-estimate{color:#6d501f}
-.fge-so{display:flex;align-items:baseline;column-gap:.4rem;flex-wrap:wrap}
-.fge-so-id{font-variant-numeric:tabular-nums;font-size:.75rem;white-space:nowrap}
+.fge-so{display:flex;align-items:baseline;gap:.15rem .4rem;flex-wrap:wrap;margin-top:.18rem}
+.fge-so a{text-underline-offset:.17em}
+.fge-so a code{color:inherit}
+.fge-related .fge-so{margin:0;overflow-wrap:anywhere}
 .fge-table strong{font-variant-numeric:tabular-nums}
 .fge-dash{color:var(--muted)}
-.fge-disclosure{display:block;width:fit-content;padding:.16rem .12rem .1rem 0;margin:.12rem 0 0;background:none;border:0;border-radius:0;color:var(--accent);font:inherit;font-size:.73rem;line-height:1.15;text-align:left}
+.fge-disclosure{display:block;width:fit-content;padding:.12rem .12rem .1rem 0;background:none;border:0;border-radius:0;color:var(--accent);font:inherit;font-size:.73rem;line-height:1.15;text-align:left}
 .fge-disclosure::before{content:"▸";margin-right:.23rem}
 .fge-disclosure[aria-expanded="true"]::before{content:"▾"}
 .fge-disclosure:hover{text-decoration:underline}

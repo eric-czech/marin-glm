@@ -1,6 +1,18 @@
 "use strict";
 const evidenceTypes=['T1','T2','T3','T4'];
 const tierName=k=>({T12:'T1 + T2',T123:'T1–3'})[k]||k;
+const annotationSourceNames={
+  'Bacterial TSS atlas':'Bacterial TSS compendium',
+  'Pig repressor atlas':'Pig repressor predictions',
+  'Plasmodium 5′ cap atlas':'Plasmodium 5′ cap profiles',
+  'Pol III atlas':'Pol III binding profiles',
+  'Villar liver atlas':'Villar liver regulatory profiles',
+};
+function annotationSourceText(value){
+  return String(value??'').replace(
+    /Bacterial TSS atlas|Pig repressor atlas|Plasmodium 5′ cap atlas|Pol III atlas|Villar liver atlas|\batlas\b/gi,
+    name=>annotationSourceNames[name]||(name[0]==='A'?'Dataset':'dataset'));
+}
 function inTier(e,k){
 
   if(k==='T12')return e.cat==='T1'||e.cat==='T2';
@@ -18,7 +30,7 @@ function tierDefinitions(esc,counts){
     const body=`<b>${k} · ${esc(t.name)}</b><span>${esc(t.definition)}</span>`;
     return counts
       ? `<button type="button" data-swatch="${k}" data-tier="${t.id}" aria-controls="tier-cases" aria-pressed="false">${body}<small>${matrixNumber(counts[k])} species · Examples ↓</small></button>`
-      : `<section data-swatch="${k}">${body}<small><strong>${esc(ex.provider)} · ${esc(ruleFeatures(ex.provider,ex.rule))}</strong><br>${esc(ex.description)} (${matrixNumber(ex.count)} species)</small></section>`;
+      : `<section data-swatch="${k}">${body}<small><strong>${esc(annotationSourceText(ex.provider))} · ${esc(ruleFeatures(ex.provider,ex.rule))}</strong><br>${esc(annotationSourceText(ex.description))} (${matrixNumber(ex.count)} species)</small></section>`;
   }).join('');
   return `<div class="tier-guide">${cards}</div>
     ${counts?'':'<a href="#view=sources&sourceView=providers">More examples and species counts ↗</a>'}
@@ -30,7 +42,7 @@ function evidenceRule(provider,key){
     const ex=annotationAtlas.tiers.find(t=>t.id===tier).examples.find(e=>e.rule===key&&e.provider===provider);
     return [ex.description,'https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/src/utils.py#L492',tier,scope,version];
   }
-  return [reason,url,tier,scope,version];
+  return [annotationSourceText(reason),url,tier,scope,version];
 }
 function sourceBreakdown(ids,items){
   const counts=new Map();
@@ -57,9 +69,9 @@ function sourceTable(rows,esc,focus){
   const heads=['T123','T12',...evidenceTypes];
   const head=k=>({T123:'1–3',T12:'1+2'})[k]||k;
   return `<div class="sources-scroll"><table class="source-counts"><thead><tr><th>Provider</th>${heads.map(cat=>'<th title="'+tierName(cat)+'">'+head(cat)+'</th>').join('')}</tr></thead>
-    <tbody>${rows.map(([name,r])=>`<tr data-provider="${esc(name)}"><th scope="row">${esc(name||'All providers')}</th>${heads.map(cat=>{
+    <tbody>${rows.map(([name,r])=>`<tr data-provider="${esc(name)}"><th scope="row">${esc(annotationSourceText(name)||'All providers')}</th>${heads.map(cat=>{
       const n=r[cat],active=focus.provider===name&&focus.cat===cat;
-      return `<td>${n||active||!name?`<button type="button" data-lens="${cat}" aria-pressed="${active}" aria-label="${esc(name||'All providers')} · ${tierName(cat)} · ${n} species">${matrixNumber(n)}</button>`:'–'}</td>`;
+      return `<td>${n||active||!name?`<button type="button" data-lens="${cat}" aria-pressed="${active}" aria-label="${esc(annotationSourceText(name)||'All providers')} · ${tierName(cat)} · ${n} species">${matrixNumber(n)}</button>`:'–'}</td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 const evidenceLink=(esc,u,name)=>!/^https?:\/\//i.test(u)?esc(name):`<a target="_blank" rel="noopener" href="${esc(u)}">${esc(name)}</a>`;
@@ -73,7 +85,7 @@ function provenance(e,esc){
     (p.provider_reference||p.assembly_alias)&&esc('Provider reference · '+(p.provider_reference||p.assembly_alias)),
     p.mirror&&esc(p.mirror),
     p.species_label&&esc('Source organism · '+p.species_label),
-    inputs.length&&esc('Suppliers across this release · '+inputs.join(', ')),
+    inputs.length&&esc('Suppliers across this release · '+inputs.map(annotationSourceText).join(', ')),
     p.interpro?.url&&link(p.interpro.url,'Ensembl protein signatures')+
       ' · '+matrixNumber(p.interpro.translations)+' translations matched in this release'+
       (p.interpro.example?' · '+esc(p.interpro.example):''),
@@ -91,9 +103,9 @@ function provenance(e,esc){
     ...(p.pubmed||[]).map(x=>link('https://pubmed.ncbi.nlm.nih.gov/'+x,'Accession reference '+x)),
     ...Object.keys(p.inputs||{}).map(u=>link(u,u.split('/').at(-1).slice(0,78)||'Supporting file'))
   ].filter(Boolean);
-  return `<small>Reference · ${esc(e.assembly||'Build unspecified')}${e.producer&&e.producer!==e.provider?' · '+esc(e.producer):''}
-    ${e.version&&!e.m.includes(e.version)?' · '+esc(e.version):''}${e.origin?' · shared origin '+esc(e.origin):''}</small>
-    ${p.method?'<small>'+esc(p.method)+'</small>':''}
+  return `<small>Reference · ${esc(e.assembly||'Build unspecified')}${e.producer&&e.producer!==e.provider?' · '+esc(annotationSourceText(e.producer)):''}
+    ${e.version&&!e.m.includes(e.version)?' · '+esc(annotationSourceText(e.version)):''}${e.origin?' · shared origin '+esc(e.origin):''}</small>
+    ${p.method?'<small>'+esc(annotationSourceText(p.method))+'</small>':''}
     <details><summary>Provenance · ${esc(p.basis)}</summary><small>Release ${esc(e.release)}${p.basis==='selected intervals'?' · original record multiplicity unavailable':''}</small>
     ${refs.map(s=>'<small>'+s+'</small>').join('')}</details>`;
 }
@@ -102,8 +114,8 @@ function evidenceCard(e,esc){
   const why=Object.entries(e.why).sort((l,r)=>r[1]-l[1]);
   const total=e.through, lower=e.bound?'≥':'';
   return `<div class="source-card" data-evidence="${e.cat}">
-    <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${e.release}">${esc(e.provider)}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
-    <div>${evidenceLink(esc,e.u,e.m)}</div>
+    <strong><a href="#view=sources&sourceView=providers&provider=${encodeURIComponent(e.provider)}&species=${e.tax}&release=${e.release}">${esc(annotationSourceText(e.provider))}</a> · ${tierName(e.cat)}${e.cat==='T4'?' · Excluded':''}</strong>
+    <div>${evidenceLink(esc,e.u,annotationSourceText(e.m))}</div>
     <div class="source-values">${esc(sourceCounts(e)||'No interval or window count')}${e.method==='documented'?' · reported only':''}</div>
     ${total&&e.cat!=='T1'?`<small>Through ${e.cat} in this release · ${matrixNumber(total[0])} distinct intervals · ${lower+matrixNumber(total[1])} windows · ${lower+matrixNumber(total[2])} contexts</small>`:''}
     ${why.map(([id,n])=>{
@@ -112,7 +124,7 @@ function evidenceCard(e,esc){
         <span class="method-id">${esc(id)} v${version}${e.examples?.[id]?' · e.g. '+esc(e.examples[id]):''}</span></small>`;
     }).join('')}
     ${e.transfer?e.transfer.map(([tax,name,scope,reference])=>`<small><b>Donor species · ${esc(name||'unnamed donor')}${tax?' ('+tax+')':''}</b> · ${esc(scope)} ${reference&&reference.startsWith("https://")?`<a href="${esc(reference)}" target="_blank" rel="noopener">Source</a>`:""}</small>`).join(''):''}
-    ${e.note?'<small>'+esc(e.note)+'</small>':''}${provenance(e,esc)}
+    ${e.note?'<small>'+esc(annotationSourceText(e.note))+'</small>':''}${provenance(e,esc)}
   </div>`;
 }
 
@@ -157,8 +169,8 @@ function renderProviders(root,esc){
       ${t.examples.map(e=>{
         const share=e.count*100/n;
         return `<div class="tier-case">
-          <a href="#view=sources&amp;sourceView=providers&amp;provider=${encodeURIComponent(e.provider)}" data-rule-link="${esc(e.rule)}" data-source="${esc(e.provider)}">${esc(e.provider)}</a>
-          <span><strong class="case-features">${esc(ruleFeatures(e.provider,e.rule))}</strong><br>${esc(e.description)}</span>
+          <a href="#view=sources&amp;sourceView=providers&amp;provider=${encodeURIComponent(e.provider)}" data-rule-link="${esc(e.rule)}" data-source="${esc(e.provider)}">${esc(annotationSourceText(e.provider))}</a>
+          <span><strong class="case-features">${esc(ruleFeatures(e.provider,e.rule))}</strong><br>${esc(annotationSourceText(e.description))}</span>
           <div class="case-count"><b>${num(e.count)}</b> · ${share<0.1?'&lt;0.1':share.toFixed(1)}%<i aria-hidden="true" style="--share:${share}%"></i></div>
         </div>`;
       }).join('')}`;
@@ -181,9 +193,9 @@ function renderProviders(root,esc){
     for(const [n,c] of count){
       if(!n)continue;
       const d=a.providers[n],[i,label]=scope(n,d);
-      if(q&&![n,d.name,label].join(' ').toLowerCase().includes(q))continue;
+      if(q&&![n,d.name,label,annotationSourceText(n)].join(' ').toLowerCase().includes(q))continue;
       groups[i].push(`<details class="provider-row" data-provider="${esc(n)}"><summary>
-        <b>${esc(n)}<span>${esc(label)}</span></b>
+        <b>${esc(annotationSourceText(n))}<span>${esc(label)}</span></b>
         <span>${num(c.T123)} species at T1–3 · ${num(d.releases)} ${d.releases===1?'release':'releases'}</span>
         ${evidenceTypes.map(k=>`<small data-swatch="${k}">${k} · ${num(c[k])}</small>`).join('')}</summary></details>`);
     }
@@ -209,11 +221,11 @@ function renderProviders(root,esc){
     const link=(t,f)=>'#view=annotations&subset=all&provider='+encodeURIComponent(n)+(t?'&species='+t+'&element='+f:'');
     const rules=Object.entries(d.examples).sort(([l],[r])=>a.rules[l][2]-a.rules[r][2]||d.ruleCounts[r]-d.ruleCounts[l]||l.localeCompare(r));
     el.insertAdjacentHTML('beforeend',`<div class="provider-body">
-      <div class="provider-notes">${d.notes.split('\n\n').map(line=>'<p>'+esc(line)+'</p>').join('')}${d.reference?evidenceLink(esc,d.reference,'Provider methods ↗'):''}
+      <div class="provider-notes">${d.notes.split('\n\n').map(line=>'<p>'+esc(annotationSourceText(line))+'</p>').join('')}${d.reference?evidenceLink(esc,d.reference,'Provider methods ↗'):''}
       ${n==='Ensembl'?evidenceLink(esc,'https://jun2026.archive.ensembl.org/info/genome/genebuild/2019_09_macaca_mulatta_gene_annotation.pdf#page=6','Human → macaque methods ↗'):''}
       ${n==='tRNADB-CE'?evidenceLink(esc,'https://academic.oup.com/nar/article/37/suppl_1/D163/1005613','Original review procedure ↗')+' '+evidenceLink(esc,'https://trna.ie.niigata-u.ac.jp/cgi-bin/trnadb/whole_download_alldata_file.cgi?FTYPE=TAB&DTYPE=CMP_ARC&VTYPE=0','Reviewer fields (archaea, ZIP) ↗'):''}
       ${n==='RefSeq'?evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/refseq/annotation_euk/gnomon/','How Gnomon uses alignments ↗')+' '+evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/genome/annotation_prok/evidence/','Protein family evidence ↗')+' '+evidenceLink(esc,'https://www.ncbi.nlm.nih.gov/nuccore/XM_002041480.2','Chimpanzee transcript ↗'):''}</div>
-      <p><a href="${link()}">Highlight ${esc(n)} in Annotations ↗</a></p>
+      <p><a href="${link()}">Highlight ${esc(annotationSourceText(n))} in Annotations ↗</a></p>
       <div class="provider-release"></div>
       ${n==='Carbon-A'?`<p><b>Three predictions in Arabidopsis thaliana</b> · <a href="${link(3702,'cds')}">Assembly GCA_000001735.2 ↗</a>. Gene 125 is complete and scores 0.955547 (T2). Gene 128 is complete and scores 0.022215 (T3). Gene 126 has no stop codon and its length is not divisible by three. Carbon-A marks it incomplete and leaves its score blank (T4). <a href="https://huggingface.co/HuggingFaceBio/Carbon-A-1.2B/blob/ee6359990109eef6adccfd19aba8ca64b48ae514/annotation_pipeline/README.md">How Carbon-A scores complete genes ↗</a></p>`:''}
       <h4>Why we assign each tier · select a feature for an example</h4>${rules.map(([key])=>{
@@ -228,15 +240,16 @@ function renderProviders(root,esc){
       const items=await loadSpeciesEvidence(t);
       for(const [f,records] of Object.entries(items)){
         const e=records.find(r=>r.release===rid&&r.provider===n);
-        if(e){slot.innerHTML=evidenceLink(esc,e.u,e.m)+' · <a href="'+link(t,f)+'">'+esc(species[t].name)+'</a>'+provenance(e,esc);return;}
+        if(e){slot.innerHTML=evidenceLink(esc,e.u,annotationSourceText(e.m))+' · <a href="'+link(t,f)+'">'+esc(species[t].name)+'</a>'+provenance(e,esc);return;}
       }
     }catch(err){slot.textContent=err.message;}
   },true);
   find.oninput=show;
-  find.value=new URLSearchParams(location.hash.slice(1)).get('provider')||'';
+  const provider=params.get('provider')||'';
+  find.value=annotationSourceText(provider);
   show();
   if(find.value){
-    const direct=[...list.querySelectorAll('.provider-row')].find(e=>e.dataset.provider===find.value)||list.querySelector('.provider-row');
+    const direct=[...list.querySelectorAll('.provider-row')].find(e=>e.dataset.provider===provider)||list.querySelector('.provider-row');
     if(direct){direct.open=true;requestAnimationFrame(()=>direct.querySelector('summary').scrollIntoView({block:'center'}));}
   }
 }
