@@ -4,6 +4,11 @@
     "manifest": "reconciliation/e71d2f8d75db986761c2c9056b1469ebacd398127f7e3726d17fe88533a8cc0d.json",
     "reason": "The zebu Rfam recheck reconciles the independent geometry and the source-part outcomes."
   },
+  "57bb67560d8f1fa7102d": {
+    "interval_sha256": "ffdd513d8bce9bfb5987a6a1528405d405126d4a29ed9504a8f7f5c0cdb3dea9",
+    "manifest": "reconciliation/13dd60888af0cdbf6de33fb6783e9cfec11f88d07e6eba2c1e5d4dcfa66d9a29.json",
+    "reason": "The full maize B73\u2013B104 comparison found seven competing complete placements or incompatible insertions. Preserve their original T1 intervals as placement losses."
+  },
   "9a6176d66cc54c4ee599": {
     "interval_sha256": "783cf23f587da86cd1a163538cfcc4ba19e997afe475b6565de754737fa09496",
     "manifest": "reconciliation/79582348809ef19eb5fb1111dce891b2f2603f242233fca9075542c392c79afb.json.gz",
