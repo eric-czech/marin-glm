@@ -47,6 +47,22 @@ def catalog_path(name):
     return str(base / path)
 
 
+def sharded_name(name, digest):
+    """Store new content-addressed assets under a directory per SHA prefix."""
+    path = logical_path(name)
+    if (
+        len(path.parts) == 2
+        and path.parts[0] in {
+            "annotations", "sequences", "genomes", "provenance",
+            "source", "reconciliation", "placement-detail", "metadata",
+        }
+        and re.fullmatch(r"[0-9a-f]{64}", digest)
+        and path.name.startswith(digest + ".")
+    ):
+        return str(path.parent / digest[:2] / path.name)
+    return name
+
+
 def locator(visibility, revision, name):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Use a full immutable Hub commit")
@@ -63,7 +79,18 @@ def unpack(row):
         raise ValueError(f"Unexpected Hub location for {row['path']}")
     revision, _, encoded = url[len(prefix) :].partition("/")
     name = unquote(encoded)
-    if locator(scope, revision, name) != url or catalog_path(name) != row["path"]:
+    path = logical_path(row["path"])
+    if path.is_relative_to(REFERENCE):
+        canonical = str(path.relative_to(REFERENCE))
+    elif path.is_relative_to(LOCAL):
+        canonical = str(path.relative_to(LOCAL))
+    else:
+        raise ValueError(f"Invalid registered Hub path {path}")
+    if (
+        catalog_path(canonical) != row["path"]
+        or name not in {canonical, sharded_name(canonical, row["sha256"])}
+        or locator(scope, revision, name) != url
+    ):
         raise ValueError(f"Invalid registered Hub asset {row['path']}")
     return scope, revision, name
 
@@ -72,7 +99,6 @@ def record(db, entry, revision):
     name = entry["remote_path"]
     scope = entry["visibility"]
     path = catalog_path(name)
-    url = locator(scope, revision, name)
     digest, size, rid = entry["sha256"], entry["bytes"], entry.get("release_id")
     if (
         not isinstance(digest, str)
@@ -81,6 +107,10 @@ def record(db, entry, revision):
         or size < 0
     ):
         raise ValueError(f"Invalid checksum or length for {name}")
+    stored_name = entry.get("stored_name", name)
+    if stored_name not in {name, sharded_name(name, digest)}:
+        raise ValueError(f"Unexpected storage path for {name}")
+    url = locator(scope, revision, stored_name)
     old = db.execute("SELECT * FROM detail_assets WHERE path=?", (path,)).fetchone()
     if old:
         if (old["sha256"], old["bytes"], old["release_id"]) != (digest, size, rid):
@@ -104,8 +134,23 @@ def record(db, entry, revision):
     return True
 
 
-def read_inventories(paths, db):
+def prepare_upload(db, row):
+    """Choose a remote path for an upload while retaining its catalog path."""
+    item = dict(row)
+    name = item["remote_path"]
+    existing = db.execute(
+        "SELECT * FROM detail_assets WHERE path=? AND hub_url IS NOT NULL",
+        (catalog_path(name),),
+    ).fetchone()
+    if existing:
+        _, _, stored_name = unpack(existing)
+    else:
+        stored_name = sharded_name(name, item["sha256"])
+    item["stored_name"] = stored_name
+    return item
 
+
+def read_inventories(paths, db, *, for_upload=False):
     entries = {}
     for manifest in paths:
         inventory = json.loads(manifest.read_text())
@@ -130,13 +175,17 @@ def read_inventories(paths, db):
             ):
                 raise ValueError(f"Expected a local project file for {name}")
             item = dict(row, local_path=str(source))
+            if for_upload:
+                item = prepare_upload(db, item)
             if key in entries and entries[key][0] != item:
                 raise ValueError(f"Conflicting manifest entries for {key}")
             # Check constraints and conflicts before publishing any files.
             record(db, item, "0" * 40)
             entries[key] = (
                 item,
-                hub_assets.Asset(source, name, item["sha256"], item["bytes"]),
+                hub_assets.Asset(
+                    source, item.get("stored_name", name), item["sha256"], item["bytes"]
+                ),
             )
     if not entries:
         raise ValueError("Empty upload inventory")
@@ -151,7 +200,7 @@ def publish(paths):
     if api.whoami()["name"] != "eczech":
         raise ValueError("Publishing requires the eczech Hub account")
     with project.connect() as db:
-        entries = list(read_inventories(paths, db))
+        entries = list(read_inventories(paths, db, for_upload=True))
         db.rollback()
         changed = False
         for scope in ("private", "public"):
@@ -203,10 +252,13 @@ def stored(db, prefix):
     for row in db.execute("""SELECT * FROM detail_assets WHERE access IN ('hf-public','hf-private')
                              ORDER BY path"""):
         scope, revision, name = unpack(row)
-        if (
-            prefix
-            and name != prefix.rstrip("/")
-            and not name.startswith(prefix.rstrip("/") + "/")
+        path = PurePosixPath(row["path"])
+        base = REFERENCE if path.is_relative_to(REFERENCE) else LOCAL
+        logical = str(path.relative_to(base))
+        prefix = prefix.rstrip("/")
+        if prefix and not any(
+            candidate == prefix or candidate.startswith(prefix + "/")
+            for candidate in (logical, name)
         ):
             continue
         yield row, scope, revision, name
