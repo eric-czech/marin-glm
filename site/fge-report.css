@@ -1,10 +1,10 @@
 .fge-report{max-width:1500px}
 .fge-report h2{font-size:1.2rem;margin:1.45rem 0 .65rem}
-.fge-report h3{font-size:.94rem;margin:0 0 .4rem}
-.fge-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:24px}
-.fge-guide{margin:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(7.8rem,1fr) minmax(0,2.45fr);font-size:.81rem;line-height:1.42}
-.fge-guide dt,.fge-guide dd{margin:0;padding:.36rem .48rem;border-bottom:1px solid var(--line)}
-.fge-guide dt{font-weight:650;background:var(--soft)}
+.fge-guide{margin:0;min-width:620px;border-top:1px solid var(--line);font-size:.81rem;line-height:1.42}
+.fge-guide th,.fge-guide td{padding:.42rem .55rem}
+.fge-guide thead th:first-child{width:18%}
+.fge-guide thead th:nth-child(2){width:27%}
+.fge-guide tbody th{color:var(--ink)}
 .fge-lead{font-size:.88rem;line-height:1.55;max-width:100ch;margin:.45rem 0}
 .fge-evidence-note{font-size:.78rem;max-width:118ch;margin:.7rem 0;color:var(--muted)}
 .fge-scroll{overflow:auto;border:1px solid var(--line);background:var(--paper);max-height:78dvh;min-height:22rem;scrollbar-gutter:stable}
@@ -35,5 +35,4 @@
 .fge-related th,.fge-related td{padding:.25rem .4rem}
 .fge-related td:nth-child(2){white-space:nowrap}
 .fge-related tbody tr:last-child>*{border-bottom:0}
-@media(max-width:1050px){.fge-intro-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}}
-@media(max-width:600px){.fge-guide{grid-template-columns:minmax(6.85rem,1fr) minmax(0,2.15fr)}.fge-scroll{max-height:72dvh}}
+@media(max-width:600px){.fge-scroll{max-height:72dvh}}
