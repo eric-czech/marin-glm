@@ -131,6 +131,37 @@ class HubRegistry(unittest.TestCase):
             ):
                 self.fail("missing asset supplied")
 
+    def test_new_sha_files_use_remote_subfolders_and_original_catalog_paths(self):
+        digest = self.entry["sha256"]
+        name = f"annotations/{digest}.parquet"
+        local = self.root / "bytes.parquet"
+        local.write_bytes(self.data)
+        manifest = self.root / "entry.json"
+        entry = dict(self.entry, remote_path=name, local_path=local.name)
+        manifest.write_text(json.dumps([entry]))
+        with patch.object(store.project, "ROOT", self.root):
+            ((item, upload),) = store.read_inventories(
+                [manifest], self.db, for_upload=True
+            )
+        self.db.rollback()
+        sharded = f"annotations/{digest[:2]}/{digest}.parquet"
+        self.assertEqual(upload.remote_path, sharded)
+        self.assertTrue(store.record(self.db, item, self.revision))
+        ((row, scope, rev, remote),) = store.stored(self.db, name)
+        self.assertEqual(row["path"], store.catalog_path(name))
+        self.assertEqual((scope, rev, remote), ("private", self.revision, sharded))
+        self.assertEqual(store.prepare_upload(self.db, entry)["stored_name"], sharded)
+        with self.assertRaisesRegex(ValueError, "Unexpected storage path"):
+            store.record(self.db, dict(entry, stored_name="annotations/xx/" + Path(name).name),
+                         self.revision)
+
+    def test_existing_flat_pins_keep_their_original_location(self):
+        digest = self.entry["sha256"]
+        entry = dict(self.entry, remote_path=f"annotations/{digest}.parquet")
+        self.assertTrue(store.record(self.db, entry, self.revision))
+        self.assertEqual(store.prepare_upload(self.db, entry)["stored_name"],
+                         entry["remote_path"])
+
     def test_private_support_file_cannot_be_sent_to_public_repo(self):
         inventory = self.root / "entries.json"
         inventory.write_text(
