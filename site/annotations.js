@@ -102,6 +102,7 @@ function loadAnnotationDistances(){
 
 function renderAnnotations(root,{db,esc}){
   const a=annotationAtlas,index=db.coverage.projectIndex,clades=Object.fromEntries(index.clades.map(c=>[c.clade_id,c]));
+  const layouts=[...matrixViews,branchLayout];
   const records=annotationRecords;
   const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
   const focal=t=>records[t].owner===t;
@@ -130,7 +131,7 @@ function renderAnnotations(root,{db,esc}){
   root.innerHTML=`<section class="atlas">
     <header class="at-title"><h2>Species &amp; annotation coverage</h2><span>${num(all.length)} species · ${num(selectionCount)} selected</span></header>
     <div class="at-controls">
-      <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${matrixViews.map(v=>option(v.id,v.label)).join('')}</select></label>
+      <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${layouts.map(v=>option(v.id,v.label)).join('')}</select></label>
       <div class="scope-control"><label for="scope-native">Species included</label><select id="scope-native" class="at-filter counted" aria-describedby="species-note">${speciesScopes.map(v=>option(v.id,v.label)).join('')}</select></div>
       <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.join(' › '))).join('')}</select></label>
       <label>Find<input type="search" class="at-search" placeholder="Species, taxon or ID"></label><button class="secondary at-reset">Reset</button>
@@ -188,13 +189,13 @@ function renderAnnotations(root,{db,esc}){
     const speciesNote=updatePicker(sets);
     const ids=sets[filter].map(s=>s.ncbi_taxid),visible=new Set(ids),view=$('.at-view').value;
     const counts={};
-    for(const {id} of matrixViews){
+    for(const {id} of layouts){
       if(id==='allSpecies'&&view!==id){counts[id]=ids.length;continue;}
       const projected=projectRows(index,id,expanded,visible).filter(r=>r.ids.length);
       counts[id]=projected.length;
       if(id===view)rows=projected;
     }
-    countOptions($('.at-view'),matrixViews,counts,'rows');
+    countOptions($('.at-view'),layouts,counts,'rows');
     matrixNotes($('.matrix-notes'),[
       ['Rows',rowNote(view,rows),'at-row-note'],['Species',speciesNote,'species-note'],
       ['Columns',fields.length+' functional classes.']
@@ -235,7 +236,7 @@ function renderAnnotations(root,{db,esc}){
           return `<td data-group="${classById[x].parent_id}"><button class="at-value" data-feature="${x}" title="${esc(desc)}" aria-label="${esc(desc)}" style="--tint:${n?0.06+0.19*n/ids.length:0}">${n||(focused&&total?0:'–')}${focused&&total?'<small>/'+total+'</small>':''}${bar}</button></td>`;
         }).join('')}</tr>`;
       }).join('')}</tbody>`;
-    bindMatrixPaths(table,$('.project-trail'));
+    bindMatrixPaths(table,$('.project-trail'),view===branchLayout.id?'Point to a row for its lineage.':undefined);
     $('.at-caption').textContent=`${num(ids.length)} species shown · Tint shows the fraction of species counted in the row. A dash means no matching label.`;
     if(!ids.length){request++;info.textContent='No matching species. Change the filter or reset.';return;}
     if(!shown.some(r=>r.ids.includes(t)))t=shown[0].ids[0];

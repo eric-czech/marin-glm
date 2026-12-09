@@ -1,4 +1,5 @@
 """Organism resolution changes rows, never the underlying task associations."""
+from collections import defaultdict
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -17,9 +18,7 @@ with sync_playwright() as p:
         page.locator('.coverage-detail').select_option(view)
         expected=set()
         for t in C['tasks']:
-            rows={m[field] for m in t['mappings']}
-            if 'synthetic' in rows and rows-{'synthetic','unknown'}:rows.remove('synthetic')
-            expected|={(m[field],f,t['id']) for m in t['mappings'] if m[field] in rows for f in m['trainingComponents']}
+            expected|={(m[field],f,t['id']) for m in t['mappings'] if m['evaluated'] for f in m['trainingComponents']}
         observed=set(map(tuple,page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')))
         assert observed==expected,(view,len(observed),len(expected))
         assert page.locator('tr[data-taxon]').count()==len({r for r,_,_ in expected})
@@ -52,9 +51,32 @@ with sync_playwright() as p:
     rec=payload('annotation-evidence')['species']
     selected=sum(bool(s.get('selected')) for s in rec.values())
     reserved=sum(bool(s.get('owner')) for s in rec.values())
+    branch_clades=defaultdict(list)
+    for clade in C['projectIndex']['clades']:
+        if clade['ids']:
+            branch_clades['branch-'+clade['branch']].append(clade['id'])
     for name,n in [('mixed',sum(bool(r['ids']) for r in C['projectIndex']['rows'])),
-                   ('clades',sum(bool(r['ids']) for r in C['projectIndex']['clades'])),('allSpecies',len(rec))]:
+                   ('clades',sum(map(len,branch_clades.values()))),('allSpecies',len(rec)),
+                   ('branches',len(branch_clades))]:
         assert page.locator('.at-view option[value="'+name+'"]').text_content().endswith(f'{n:,} rows')
+    def annotation_counts():
+        return dict(page.locator('[data-at-row]').evaluate_all("""rows=>rows.map(row=>[
+            row.dataset.atRow,[...row.querySelectorAll('.at-value')].map(b=>Number(b.textContent)||0)])"""))
+    page.select_option('.at-view','clades')
+    clade_counts=annotation_counts()
+    page.select_option('.at-view','branches')
+    assert annotation_counts()=={
+        branch:[sum(column) for column in zip(*(clade_counts[c] for c in clades))]
+        for branch,clades in branch_clades.items()
+    }
+    toggle=page.locator('[data-expand-organisms="branch-mammals"]')
+    toggle.press('Enter')
+    assert toggle.get_attribute('aria-expanded')=='true'
+    assert page.locator('.at-matrix tbody .child').count()==len(branch_clades['branch-mammals'])
+    assert not page.locator('.at-matrix tbody .child .project-toggle').count()
+    toggle.press('Enter')
+    assert not page.locator('.at-matrix tbody .child').count()
+    page.select_option('.at-view','mixed')
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
     assert page.locator('[data-scope=reserved] .scope-name b').inner_text()==f'{reserved:,}'
@@ -106,4 +128,4 @@ with sync_playwright() as p:
     assert page.locator('.scope-trigger').evaluate("e=>e===document.activeElement")
     assert not errors,errors
     browser.close()
-print('Verified all task contributions in all three views, drill-down, species scopes and annotation filters.')
+print('Verified evaluation layouts, annotation branch totals, drill-down, species scopes and annotation filters.')
