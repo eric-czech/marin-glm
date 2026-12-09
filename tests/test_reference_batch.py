@@ -223,6 +223,11 @@ class ReconciledInputs(unittest.TestCase):
             first = reference(rows, "zstd")
             reordered = reference(list(reversed(rows)), "snappy")
             different = reference([dict(rows[0], length=13), rows[1]], "zstd")
+            legacy_rows = [{key: value for key, value in row.items() if key != "assembly_unit"}
+                           for row in rows]
+            legacy = reference(legacy_rows, "zstd")
+            alternate = reference([dict(rows[0], assembly_unit="ALT_REF_LOCI_1"), rows[1]], "zstd")
+            other_unit = reference([dict(rows[0], assembly_unit="Other"), rows[1]], "zstd")
             a = batch._replace(references=[first])
             b = batch._replace(references=[reordered])
             c = batch._replace(references=[different])
@@ -231,6 +236,13 @@ class ReconciledInputs(unittest.TestCase):
             with patch("hub_store.staged_file", side_effect=lambda db, root, path: nullcontext(root / path)):
                 self.assertEqual(combine_batches([a, b], **options).references, [expected])
                 self.assertEqual(combine_batches([b, a], **options).references, [expected])
+                older = batch._replace(references=[legacy])
+                self.assertEqual(combine_batches([older, a], **options).references, [first])
+                self.assertEqual(combine_batches([a, older], **options).references, [first])
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    combine_batches([older, batch._replace(references=[alternate])], **options)
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    combine_batches([a, batch._replace(references=[other_unit])], **options)
                 with self.assertRaisesRegex(ValueError, "Conflicting"):
                     combine_batches([a, c], **options)
                 with self.assertRaisesRegex(ValueError, "Conflicting"):

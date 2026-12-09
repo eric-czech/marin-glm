@@ -768,21 +768,39 @@ def load_early_native_batch(db, project_root, manifest_name):
     return Batch([ref], files, placements)
 
 
-def _same_sequence_dictionary(db, root, first, second):
-    """Compare verified row values independent of Parquet layout or row order."""
-    columns = ["sequence", "length", "upper_case_sequence_sha256", "assembly_role", "assembly_unit"]
+def _equivalent_sequence_dictionary(db, root, first, second):
+    """Prefer the richer of two checked manifests with identical molecules."""
+    from annotations.reference_windows import nonprimary_sequences
+
+    columns = ["sequence", "length", "upper_case_sequence_sha256", "assembly_role"]
 
     def records(reference):
         with _verified_artifact(db, root, reference.sequence_manifest_path,
                                 reference.sequence_manifest_sha256, "sequences") as stream:
-            table = pq.read_table(stream, columns=columns)
-        rows = table.to_pylist()
+            file = pq.ParquetFile(stream)
+            rows = file.read(columns=columns).to_pylist()
+            units = None
+            if "assembly_unit" in file.schema_arrow.names:
+                units = dict(zip(
+                    (row["sequence"] for row in rows),
+                    file.read(columns=["assembly_unit"])["assembly_unit"].to_pylist(),
+                    strict=True,
+                ))
+            excluded = nonprimary_sequences(file)
         by_name = {row["sequence"]: row for row in rows}
         if not by_name or len(rows) != len(by_name):
             raise ValueError(f"Empty or duplicate sequence dictionary for {reference.ncbi_taxid}")
-        return by_name
+        return by_name, units, excluded
 
-    return records(first) == records(second)
+    left, left_units, left_excluded = records(first)
+    right, right_units, right_excluded = records(second)
+    if left != right or left_excluded != right_excluded:
+        return None
+    if left_units is not None and right_units is not None and left_units != right_units:
+        return None
+    if (left_units is None) != (right_units is None):
+        return first if left_units is not None else second
+    return min((first, second), key=lambda row: row.sequence_manifest_sha256)
 
 
 def combine_batches(batches, *, db=None, project_root=None):
@@ -802,10 +820,12 @@ def combine_batches(batches, *, db=None, project_root=None):
                 db is None or project_root is None
                 or (previous.assembly_id, previous.fasta_url, previous.fasta_sha256)
                 != (ref.assembly_id, ref.fasta_url, ref.fasta_sha256)
-                or not _same_sequence_dictionary(db, project_root, previous, ref)
             ):
                 raise ValueError(f"Conflicting reference-release inputs for {ref.ncbi_taxid}")
-            refs[ref.ncbi_taxid] = min((previous, ref), key=lambda row: row.sequence_manifest_sha256)
+            preferred = _equivalent_sequence_dictionary(db, project_root, previous, ref)
+            if preferred is None:
+                raise ValueError(f"Conflicting reference-release inputs for {ref.ncbi_taxid}")
+            refs[ref.ncbi_taxid] = preferred
         for group in batch.files:
             keep(groups, (group.path, group.row_group), group)
         for result in batch.placements:
