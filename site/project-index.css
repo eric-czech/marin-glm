@@ -1,5 +1,6 @@
 .project-trail{font-size:11px;color:var(--muted);background:#f4f7f4;padding:5px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-top:1px solid var(--line)}
 .matrix-organism.wide{left:var(--division-width)}
+.matrix-organism.branch-index{left:var(--rail-width)}
 .matrix-index-sticky small,.matrix-organism.wide>small{display:block;color:var(--muted);font-weight:450;font-size:10px;margin-bottom:2px}
 .matrix-organism .project-name{overflow-wrap:anywhere;font-weight:540}
 .matrix-organism.child .project-name{padding-left:10px;border-left:2px solid #a7c3b3;margin-left:4px}

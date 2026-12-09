@@ -5,6 +5,8 @@ const matrixViews=[
   {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species."},
   {id:"allSpecies",label:"Species",note:"One row per identified species."}
 ];
+const branchLayout={id:"branches",label:"Branch",note:"Each row counts clades assigned directly to that branch. Expand a branch to see its clades."};
+const matrixView=id=>id===branchLayout.id?branchLayout:matrixViews.find(v=>v.id===id);
 const matrixColumns=[
   {id:"grouped",label:"Training data",note:"Data types a task can inform, grouped by training stage."},
   {id:"individual",label:"Genomic features",note:"Project annotation classes, plus other elements and whole sequence. Task details show the source feature and scored target."}
@@ -26,7 +28,7 @@ function countOptions(select,options,counts,unit){
 }
 function rowNote(view,rows){
   const children=rows.filter(r=>r.child).length,other=rows.filter(r=>!r.ids.length).length;
-  return matrixViews.find(v=>v.id===view).note+
+  return matrixView(view).note+
     (other?" Includes "+matrixQuantity(other,"rows")+" for unspecified species or other records.":"")+
     (children?" Count includes "+matrixQuantity(children,"rows")+" under expanded groups.":"");
 }

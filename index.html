@@ -507,6 +507,7 @@ code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.
 
 .project-trail{font-size:11px;color:var(--muted);background:#f4f7f4;padding:5px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-top:1px solid var(--line)}
 .matrix-organism.wide{left:var(--division-width)}
+.matrix-organism.branch-index{left:var(--rail-width)}
 .matrix-index-sticky small,.matrix-organism.wide>small{display:block;color:var(--muted);font-weight:450;font-size:10px;margin-bottom:2px}
 .matrix-organism .project-name{overflow-wrap:anywhere;font-weight:540}
 .matrix-organism.child .project-name{padding-left:10px;border-left:2px solid #a7c3b3;margin-left:4px}
@@ -1387,6 +1388,8 @@ const matrixViews=[
   {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species."},
   {id:"allSpecies",label:"Species",note:"One row per identified species."}
 ];
+const branchLayout={id:"branches",label:"Branch",note:"Each row counts clades assigned directly to that branch. Expand a branch to see its clades."};
+const matrixView=id=>id===branchLayout.id?branchLayout:matrixViews.find(v=>v.id===id);
 const matrixColumns=[
   {id:"grouped",label:"Training data",note:"Data types a task can inform, grouped by training stage."},
   {id:"individual",label:"Genomic features",note:"Project annotation classes, plus other elements and whole sequence. Task details show the source feature and scored target."}
@@ -1408,7 +1411,7 @@ function countOptions(select,options,counts,unit){
 }
 function rowNote(view,rows){
   const children=rows.filter(r=>r.child).length,other=rows.filter(r=>!r.ids.length).length;
-  return matrixViews.find(v=>v.id===view).note+
+  return matrixView(view).note+
     (other?" Includes "+matrixQuantity(other,"rows")+" for unspecified species or other records.":"")+
     (children?" Count includes "+matrixQuantity(children,"rows")+" under expanded groups.":"");
 }
@@ -1563,7 +1566,28 @@ function speciesPicker(container){
 const matrixField=view=>({mixed:"projectRow",clades:"cladeRow",allSpecies:"allSpeciesRow"})[view];
 const matrixMatch=(m,row,field)=>m[field]===row||m.allSpeciesRow===row;
 const withinBranch=(index,branch,ancestor)=>!ancestor||branch===ancestor||index.ancestors[branch]?.includes(ancestor);
-function projectRows(index,view,expanded,visible){
+function speciesExamples(index,ids){
+  return ids.slice(0,2).map(t=>index.species[t].label).join(" · ")+(ids.length>2?" +"+(ids.length-2):"");
+}
+function projectBranchRows(index,expanded,visible){
+  // Clade memberships are disjoint. Use the assigned branch so nested
+  // branches never count the same species again.
+  const byBranch=new Map();
+  for(const clade of index.clades){
+    const ids=clade.ids.filter(t=>visible.has(t));
+    if(!ids.length)continue;
+    if(!byBranch.has(clade.branch))byBranch.set(clade.branch,[]);
+    byBranch.get(clade.branch).push({...clade,ids,child:true,common:speciesExamples(index,ids)});
+  }
+  return [...byBranch].flatMap(([branch,clades])=>{
+    const trail=index.branches[branch],id="branch-"+branch;
+    const ids=clades.flatMap(c=>c.ids),open=expanded.has(id);
+    const group={id,branch,trail,ids,label:trail.at(-1),kind:"branch",canExpand:true,expanded:open,
+      common:matrixQuantity(clades.length,"clades")+" · "+matrixQuantity(ids.length,"species")};
+    return open?[group,...clades]:[group];
+  });
+}
+function projectOrganismRows(index,view,expanded,visible){
   const rows=[], clades=new Map(index.clades.map(c=>[c.clade_id,c]));
   for(const base of view==="mixed"?index.rows:index.clades){
     const ids=base.ids.filter(t=>visible.has(t));
@@ -1589,16 +1613,21 @@ function projectRows(index,view,expanded,visible){
       rows.push({...leaf(ids[0],false),id:base.id});
       continue;
     }
-    group.common=ids.slice(0,2).map(t=>index.species[t].label).join(" · ")+(ids.length>2?" +"+(ids.length-2):"");
+    group.common=speciesExamples(index,ids);
     group.canExpand=ids.length>1;
     if(ids.length===1)group.source=leaf(ids[0],false).source;
     rows.push(group);
     if(group.expanded&&group.canExpand)ids.forEach(t=>rows.push(leaf(t,true)));
   }
+  return rows;
+}
+function projectRows(index,view,expanded,visible){
+  const grouped=view===branchLayout.id;
+  const rows=grouped?projectBranchRows(index,expanded,visible):projectOrganismRows(index,view,expanded,visible);
   for(const row of rows){
     row.displayLabel=row.trail.join(" › ");
     row.displayLineage=row.displayLabel;
-    row.indexDivision=[{id:row.branch==="unplaced"?row.lane:row.branch,label:row.lane}];
+    row.indexDivision=grouped?[]:[{id:row.branch==="unplaced"?row.lane:row.branch,label:row.lane}];
     row.indexPath=row.sub?[{id:row.clade_id,label:row.sub}]:[];
     row.displayParent=row.branch;
     const path=index.branches[row.branch]||[];
@@ -1613,9 +1642,13 @@ function projectRows(index,view,expanded,visible){
 const indexRailWidth=18;
 const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
 // The rail and organism stay frozen on narrow screens. Only the two branch lanes scroll away.
-const indexCorner=(view,extra="")=>'<th class="matrix-rail-head" rowspan="__ROWSPAN__" scope="col" aria-label="Domain"></th>'+
-  '<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th>'+
-  '<th class="matrix-organism" rowspan="__ROWSPAN__" scope="col">'+matrixViews.find(v=>v.id===view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
+function indexCorner(view,extra=""){
+  const grouped=view===branchLayout.id;
+  return '<th class="matrix-rail-head" rowspan="__ROWSPAN__" scope="col" aria-label="Domain"></th>'+
+    (grouped?'':'<th class="matrix-division" colspan="2" rowspan="__ROWSPAN__" scope="col">Branch</th>')+
+    `<th class="matrix-organism${grouped?' branch-index':''}"${grouped?' colspan="3"':''} rowspan="__ROWSPAN__" scope="col">`+
+    matrixView(view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
+}
 function matrixIndex(entry,{esc,count=""}){
   const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
   const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
@@ -1633,9 +1666,11 @@ function matrixIndex(entry,{esc,count=""}){
     (vertical?'<span>'+domain+'</span>':'')+'</th>':'';
   const label=domain===esc(r.lane)?'<b class="domain-name"'+attr+'>'+domain+'</b>':
     (domain && entry.domainSpan && !vertical?'<small class="domain-name"'+attr+'>'+domain+'</small>':'')+hint+esc(r.lane);
-  return rail+lane("division",entry.divisionSpan,label)+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
-    '<th class="matrix-organism '+(!r.sub?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
-    '" scope="row" colspan="'+(r.sub?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+examples+'</span>'+count+'</div></th>';
+  const grouped=!r.indexDivision.length;
+  const lanes=grouped?'':lane("division",entry.divisionSpan,label)+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'');
+  return rail+lanes+
+    '<th class="matrix-organism '+(grouped?'branch-index ':!r.sub?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
+    '" scope="row" colspan="'+(grouped?3:r.sub?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+examples+'</span>'+count+'</div></th>';
 }
 function toggleRow(expanded,id){
   if(expanded.has(id))expanded.delete(id);
@@ -2760,6 +2795,7 @@ function loadAnnotationDistances(){
 
 function renderAnnotations(root,{db,esc}){
   const a=annotationAtlas,index=db.coverage.projectIndex,clades=Object.fromEntries(index.clades.map(c=>[c.clade_id,c]));
+  const layouts=[...matrixViews,branchLayout];
   const records=annotationRecords;
   const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
   const focal=t=>records[t].owner===t;
@@ -2788,7 +2824,7 @@ function renderAnnotations(root,{db,esc}){
   root.innerHTML=`<section class="atlas">
     <header class="at-title"><h2>Species &amp; annotation coverage</h2><span>${num(all.length)} species · ${num(selectionCount)} selected</span></header>
     <div class="at-controls">
-      <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${matrixViews.map(v=>option(v.id,v.label)).join('')}</select></label>
+      <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${layouts.map(v=>option(v.id,v.label)).join('')}</select></label>
       <div class="scope-control"><label for="scope-native">Species included</label><select id="scope-native" class="at-filter counted" aria-describedby="species-note">${speciesScopes.map(v=>option(v.id,v.label)).join('')}</select></div>
       <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.join(' › '))).join('')}</select></label>
       <label>Find<input type="search" class="at-search" placeholder="Species, taxon or ID"></label><button class="secondary at-reset">Reset</button>
@@ -2846,13 +2882,13 @@ function renderAnnotations(root,{db,esc}){
     const speciesNote=updatePicker(sets);
     const ids=sets[filter].map(s=>s.ncbi_taxid),visible=new Set(ids),view=$('.at-view').value;
     const counts={};
-    for(const {id} of matrixViews){
+    for(const {id} of layouts){
       if(id==='allSpecies'&&view!==id){counts[id]=ids.length;continue;}
       const projected=projectRows(index,id,expanded,visible).filter(r=>r.ids.length);
       counts[id]=projected.length;
       if(id===view)rows=projected;
     }
-    countOptions($('.at-view'),matrixViews,counts,'rows');
+    countOptions($('.at-view'),layouts,counts,'rows');
     matrixNotes($('.matrix-notes'),[
       ['Rows',rowNote(view,rows),'at-row-note'],['Species',speciesNote,'species-note'],
       ['Columns',fields.length+' functional classes.']
@@ -2893,7 +2929,7 @@ function renderAnnotations(root,{db,esc}){
           return `<td data-group="${classById[x].parent_id}"><button class="at-value" data-feature="${x}" title="${esc(desc)}" aria-label="${esc(desc)}" style="--tint:${n?0.06+0.19*n/ids.length:0}">${n||(focused&&total?0:'–')}${focused&&total?'<small>/'+total+'</small>':''}${bar}</button></td>`;
         }).join('')}</tr>`;
       }).join('')}</tbody>`;
-    bindMatrixPaths(table,$('.project-trail'));
+    bindMatrixPaths(table,$('.project-trail'),view===branchLayout.id?'Point to a row for its lineage.':undefined);
     $('.at-caption').textContent=`${num(ids.length)} species shown · Tint shows the fraction of species counted in the row. A dash means no matching label.`;
     if(!ids.length){request++;info.textContent='No matching species. Change the filter or reset.';return;}
     if(!shown.some(r=>r.ids.includes(t)))t=shown[0].ids[0];
