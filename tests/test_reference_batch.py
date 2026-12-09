@@ -1,12 +1,19 @@
+from contextlib import nullcontext
 import copy
+import hashlib
 import json
 import sqlite3
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import pyarrow as pa
+import pyarrow.parquet as pq
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from reference_catalog import PrimaryAssembly
 from annotations.reference_batch import (
     _placements,
     combine_batches,
@@ -189,6 +196,45 @@ class ReconciledInputs(unittest.TestCase):
         other.files[0] = other.files[0]._replace(intervals=11)
         with self.assertRaisesRegex(ValueError, "Conflicting"):
             combine_batches([batch, other])
+
+    def test_equivalent_reference_dictionaries_can_have_different_parquet_bytes(self):
+        batch = self.load()
+        rows = [
+            {"sequence": name, "length": length, "upper_case_sequence_sha256": "a" * 64,
+             "assembly_role": "assembled-molecule", "assembly_unit": "Primary Assembly"}
+            for name, length in (("contig1", 12), ("contig2", 18))
+        ]
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            folder = root / "data/support/local/references/sequences"
+            folder.mkdir(parents=True)
+
+            def reference(records, compression):
+                path = folder / "candidate.parquet"
+                pq.write_table(pa.Table.from_pylist(records), path, compression=compression)
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                stored = path.with_name(f"{digest}.parquet")
+                path.rename(stored)
+                return PrimaryAssembly(
+                    3, "GCF_9.1", "https://example.org/genome.fna.gz", "a" * 64,
+                    stored.relative_to(root).as_posix(), digest,
+                )
+
+            first = reference(rows, "zstd")
+            reordered = reference(list(reversed(rows)), "snappy")
+            different = reference([dict(rows[0], length=13), rows[1]], "zstd")
+            a = batch._replace(references=[first])
+            b = batch._replace(references=[reordered])
+            c = batch._replace(references=[different])
+            expected = min((first, reordered), key=lambda row: row.sequence_manifest_sha256)
+            options = dict(db=self.db, project_root=root)
+            with patch("hub_store.staged_file", side_effect=lambda db, root, path: nullcontext(root / path)):
+                self.assertEqual(combine_batches([a, b], **options).references, [expected])
+                self.assertEqual(combine_batches([b, a], **options).references, [expected])
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    combine_batches([a, c], **options)
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    combine_batches([a, b._replace(references=[reordered._replace(fasta_sha256="b" * 64)])], **options)
 
     def test_unverified_alias_and_coordinates_on_wrong_reference(self):
         self.inputs["files"][0]["assembly_id"] = "GCF_9.1"

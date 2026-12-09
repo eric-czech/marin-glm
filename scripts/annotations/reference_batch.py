@@ -768,8 +768,25 @@ def load_early_native_batch(db, project_root, manifest_name):
     return Batch([ref], files, placements)
 
 
-def combine_batches(batches):
-    """Union overlapping manifests; conflicting versions must be resolved before staging."""
+def _same_sequence_dictionary(db, root, first, second):
+    """Compare verified row values independent of Parquet layout or row order."""
+    columns = ["sequence", "length", "upper_case_sequence_sha256", "assembly_role", "assembly_unit"]
+
+    def records(reference):
+        with _verified_artifact(db, root, reference.sequence_manifest_path,
+                                reference.sequence_manifest_sha256, "sequences") as stream:
+            table = pq.read_table(stream, columns=columns)
+        rows = table.to_pylist()
+        by_name = {row["sequence"]: row for row in rows}
+        if not by_name or len(rows) != len(by_name):
+            raise ValueError(f"Empty or duplicate sequence dictionary for {reference.ncbi_taxid}")
+        return by_name
+
+    return records(first) == records(second)
+
+
+def combine_batches(batches, *, db=None, project_root=None):
+    """Union manifests, accepting identical sequence dictionaries serialized differently."""
     refs, groups, placements = {}, {}, {}
 
     def keep(rows, key, item):
@@ -778,7 +795,17 @@ def combine_batches(batches):
 
     for batch in batches:
         for ref in batch.references:
-            keep(refs, ref.ncbi_taxid, ref)
+            previous = refs.setdefault(ref.ncbi_taxid, ref)
+            if previous == ref:
+                continue
+            if (
+                db is None or project_root is None
+                or (previous.assembly_id, previous.fasta_url, previous.fasta_sha256)
+                != (ref.assembly_id, ref.fasta_url, ref.fasta_sha256)
+                or not _same_sequence_dictionary(db, project_root, previous, ref)
+            ):
+                raise ValueError(f"Conflicting reference-release inputs for {ref.ncbi_taxid}")
+            refs[ref.ncbi_taxid] = min((previous, ref), key=lambda row: row.sequence_manifest_sha256)
         for group in batch.files:
             keep(groups, (group.path, group.row_group), group)
         for result in batch.placements:
