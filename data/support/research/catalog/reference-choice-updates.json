@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-80117858d85d09d68fbd3166335bec704bfb14bf8265567bbd88bf5417cf590c.tsv.gz",
-    "sha256": "80117858d85d09d68fbd3166335bec704bfb14bf8265567bbd88bf5417cf590c",
-    "bytes": 421650,
+    "remote_path": "reviews/reference-choices-e19fa88c7776d286e602f94641f143d21abc338b5e21a0026c5a99869c1382eb.tsv.gz",
+    "sha256": "e19fa88c7776d286e602f94641f143d21abc338b5e21a0026c5a99869c1382eb",
+    "bytes": 421649,
     "release_id": null,
     "visibility": "private"
   },
@@ -35,6 +35,13 @@
       "manifest": "reconciliation/db9382c664241acb0865fdfb022e69655d4571f5138641db1f0ecb23a08d7305.json",
       "manifest_sha256": "db9382c664241acb0865fdfb022e69655d4571f5138641db1f0ecb23a08d7305",
       "basis": "FernBase split a single specimen assembly into two files with repeated contig names. Both subgenomes were retained under disjoint contig prefixes with unchanged bases and coordinates."
+    },
+    {
+      "taxid": 1569171,
+      "assembly_id": "GCA_965648515.1",
+      "manifest": "reconciliation/601e5a0c757f64b5691d086add247108d4d6cf7b083f76a12ead83670e4e5f7d.json",
+      "manifest_sha256": "601e5a0c757f64b5691d086add247108d4d6cf7b083f76a12ead83670e4e5f7d",
+      "basis": "The original assembly’s accession and sample labels conflict with its sequencing project and INSDC contigs. The verified beetle chromosome assembly replaces it. The Carbon-A source has no beetle placements."
     }
   ]
 }
