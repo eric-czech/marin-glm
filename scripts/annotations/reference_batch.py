@@ -70,7 +70,8 @@ def _placements(db, record):
         row[0]: row[1:]
         for row in db.execute(
             """SELECT id,feature_id,tier_id,regions FROM annotation_evidence
-           WHERE release_id=? AND regions>0 AND tier_id BETWEEN 1 AND 4""",
+           WHERE release_id=? AND tier_id BETWEEN 1 AND 4
+             AND (regions>0 OR (tier_id=4 AND regions=0))""",
             (release,),
         )
     }
@@ -123,7 +124,7 @@ def _placements(db, record):
         record["omitted_during_placement"],
     )
     if (
-        remaining
+        any((tier, regions) != (4, 0) for _, tier, regions in remaining.values())
         or (totals["original"], totals["accepted"], totals["t4"], totals["lost"])
         != expected
     ):

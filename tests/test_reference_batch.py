@@ -72,6 +72,15 @@ class NativePlacements(unittest.TestCase):
             (41, 10, 10, self.digest, {}),
         )
 
+    def test_out_of_bounds_t4_can_have_zero_valid_regions(self):
+        self.db.execute("UPDATE annotation_evidence SET regions=0 WHERE id=42")
+        self.record["evidence_by_feature_and_tier"][1]["distinct_source_regions"] = 0
+        (placement,) = _placements(self.db, self.record)
+        self.assertEqual((placement.evidence_id, placement.accepted), (41, 10))
+        self.record["evidence_by_feature_and_tier"].pop()
+        self.record.update(original_part_assertions=10, omitted_source_tier4=0)
+        self.assertEqual(_placements(self.db, self.record), [placement])
+
     def test_missing_and_changed_source_are_rejected(self):
         self.record["evidence_by_feature_and_tier"].pop()
         with self.assertRaisesRegex(ValueError, "Missing evidence"):
