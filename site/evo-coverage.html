@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evo 1 and Evo 2 Evaluation Coverage · marin-glm</title><style>:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203632;background:#f9faf7;--text:#203632;--sub:#50635b;--line:#d9e0d9;--grid:#e5e9e3;--blank:#fff;--only:#e9dfcb;--both:#a6cdbf;--release:#197266;--partial:#78acaf;--method:#c29445;--limited:#8c7887}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{height:100dvh;min-height:320px;padding:13px 17px 9px;display:flex;flex-direction:column;gap:7px}.mast,dialog header{display:flex;align-items:center;gap:14px}.mast{min-height:31px}h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:520;letter-spacing:-.035em;line-height:1.04;margin:0}h1{font-size:clamp(25px,2vw,32px)}h2{font-size:24px}.meta,.muted{color:var(--sub)}.meta{font-size:11px}.mast .report-controls{margin-left:auto;display:flex;gap:6px}button,select{font:inherit;color:inherit}button{cursor:pointer}.mast button,#close,.tab,select{border:1px solid #c5cfc6;border-radius:4px;background:white;font-size:12px;padding:4px 8px}.mast button:hover,#close:hover,.tab:hover{background:#edf2ec}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,.frame:focus-visible{outline:2px solid #326c99;outline-offset:1px}
+.legend{font-size:11px;color:#3b5147}.encoding,.legendblock,.groupbar,#groupkeys{display:flex;align-items:center;flex-wrap:wrap}.encoding{gap:16px;margin-bottom:4px;min-height:17px}.legendblock{gap:12px}.legendblock+.legendblock{border-left:1px solid #cfd7cf;padding-left:14px}.keylabel{font-weight:670;color:#2d453a}.tile{display:inline-block;width:14px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid #85998c66}.none{background:var(--blank)}.only{background:var(--only)}.matched{background:var(--both)}.samplev,.version{font:600 10px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.055em;color:#485b50}.samplev{font-size:11px}.groupbar{gap:4px 9px;border-top:1px solid #e2e7df;padding-top:4px}#groupkeys{gap:2px 9px}.groupkey,.dotbtn,.vbutton{border:0;background:transparent}.groupkey{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:16px;padding:1px 2px;border-radius:3px;color:#405449;white-space:nowrap}.groupkey:hover,.groupkey[aria-expanded=true]{background:#e3ebe3;color:#172e23}.groupkey[aria-expanded=true]{box-shadow:inset 0 -1px var(--dot)}.g0{--dot:#245f95}.g1{--dot:#70509d}.g2{--dot:#34783c}.g3{--dot:#885817}.g4{--dot:#ac4638}.g5{--dot:#9e4275}.g6{--dot:#006c76}.g7{--dot:#535351}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot);flex:none}.groupkey .dot{width:8px;height:8px}#groupinfo{padding:7px 8px;margin-top:4px;border:1px solid var(--line);border-radius:4px;background:#f1f5ef;font-size:12px;line-height:1.45}.roster{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px}.roster a{color:#355342}.dismiss{float:right;border:0;background:transparent;font-size:13px;color:var(--sub)}
+.frame{flex:1;min-height:0;overflow:auto;border:1px solid #bac7bc;background:white;border-radius:5px;overscroll-behavior:contain;scrollbar-color:#aab9ac #f3f5f1}table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:1050px;font-variant-numeric:tabular-nums}col.first{width:clamp(172px,17vw,250px)}col.busy{width:7.8%}th,td{text-align:left;padding:0}thead th{position:sticky;top:0;z-index:3;height:28px;vertical-align:middle;background:#e9eee8;color:#354c40;font-weight:650;font-size:11px;padding:2px 6px;border-bottom:1px solid #aebfb0}thead th:first-child{left:0;z-index:5;border-right:1px solid #bfcbc0}.other{border-left:1px solid #acbdaf}tbody th,td{border-bottom:1px solid var(--grid)}tbody th{position:sticky;left:0;z-index:2;height:19px;max-width:0;background:#f7f8f4;border-right:1px solid #c1cfc2;padding:1px 8px 1px 7px;font-size:11.4px;line-height:15px;font-weight:510;color:#284137}tbody th span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}tbody th small{display:block;font-size:9px;line-height:12px;color:#5b7260;letter-spacing:.025em;font-weight:650}.major>*{border-top:2px solid #aabdaf}.minor>th{box-shadow:inset 0 1px #d4ded4}td{height:19px;border-right:1px solid #fff8;vertical-align:middle}.blank{background:var(--blank);border-right:1px solid var(--grid)}.evonly{background:var(--only)}.public{background:var(--both)}.live{cursor:pointer}.live:hover,.live:focus-within{box-shadow:inset 0 0 0 1.5px #597564}.inCell{display:flex;align-items:center;gap:1px;padding:0 2px;min-height:18px}.version{white-space:nowrap;display:inline-block;font-size:9px}.public .version{color:#244e42}.evonly .version{color:#62543c}.vbutton{padding:0 2px;flex:none;line-height:16px;text-align:center;min-width:13px;height:17px}.dots{display:flex;align-items:center;flex-wrap:wrap;gap:0}.dotbtn{width:11px;height:16px;padding:0;display:grid;place-items:center;border-radius:3px}.dotbtn:hover,.dotbtn:focus-visible{background:#fff8}.dotbtn:hover .dot,.dotbtn:focus-visible .dot{box-shadow:0 0 0 1px white}.highlight .dot{outline:1px solid white;outline-offset:1px}
+#tip{position:fixed;z-index:10;max-width:min(330px,93vw);width:max-content;padding:8px 11px;border:1px solid #9cac9e;background:#fffffb;color:#223c30;border-radius:5px;box-shadow:0 4px 15px #15392a24;font-size:11px;pointer-events:none;line-height:1.4}#tip strong,#tip small{display:block}#tip ul{margin:3px 0;padding-left:15px}#tip small{color:#576c5e}
+dialog{width:min(685px,calc(100vw - 24px));max-height:84dvh;border:1px solid #bac9bc;border-radius:7px;padding:0;color:var(--text);background:#fff;box-shadow:0 18px 50px #1b37232e}dialog::backdrop{background:#16342b66}dialog header{position:sticky;top:0;background:white;z-index:2;padding:13px 17px;border-bottom:1px solid var(--line)}dialog h2{flex:1}#content{padding:10px 17px 18px;font-size:13px;line-height:1.4}p{margin:5px 0 8px}h3{font-size:14px;margin:12px 0 3px}.tabs,.filters{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}.tab.sel{background:#2c5242;color:white}.filters label{font-size:11px;color:var(--sub);display:grid;gap:2px}.filters select{max-width:100%}.record{border-bottom:1px solid #e2e8e0;padding:6px 0}.record summary{cursor:pointer}.record summary::marker{color:#68806e}.record small{display:block;color:var(--sub);font-size:11px;margin-top:2px}.detail,.record .detail{color:#4e6156;font-size:12px}.detail p{margin:5px 0}.links{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0}.code{font:10px ui-monospace,monospace;color:#69806e;overflow-wrap:anywhere}a{color:#21634c;text-underline-offset:2px}.sw{display:inline-block;width:10px;height:5px;margin-right:4px;vertical-align:middle}.released{background:var(--release)}.partial{background:var(--partial)}.method{background:var(--method)}.limited{background:var(--limited)}.dirgroup{margin:12px 0 17px}.dirgroup h3{display:flex;align-items:center;gap:6px}.dirgroup p{margin:2px 0 5px;color:var(--sub);font-size:12px}.provider{display:flex;justify-content:space-between;border-bottom:1px solid var(--grid);padding:3px 0;gap:7px}.provider small{white-space:nowrap;color:var(--sub)}
+@media(max-width:760px){main{padding:9px 6px 6px;gap:5px}.mast{gap:4px 7px;flex-wrap:wrap}.mast h1{font-size:23px}.mast .report-controls{gap:3px}.mast button{font-size:10px;padding:4px 5px}.meta{width:100%;order:3;font-size:10px}.legend,.groupkey{font-size:10px}.encoding{gap:5px 9px}.legendblock{gap:7px}.legendblock+.legendblock{padding-left:0;border:0}.groupbar{gap:3px 6px}.groupbar>.keylabel{width:100%}#groupkeys{gap:1px 7px}.groupkey{line-height:14px;padding:1px}.dotbtn{height:18px}col.first{width:154px}.filters{display:grid}.filters select{width:100%}}
+@media print{main,.frame{display:block;overflow:visible;height:auto}.mast .report-controls,#tip,dialog{display:none}table{min-width:0}thead th,tbody th{position:static}tr{break-inside:avoid}*{print-color-adjust:exact}}
+
+.version{font-size:10px}.bothv{border:1px solid #465c494d;border-radius:3px;padding:0 2px;background:#ffffff4a}.legendblock .bothv{line-height:13px}.groupkey:hover{text-decoration:underline;text-underline-offset:3px}
+.project-trail{font-size:11px;color:var(--muted);background:#f4f7f4;padding:5px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-top:1px solid var(--line)}
+.matrix-organism.wide{left:var(--division-width)}
+.matrix-index-sticky small,.matrix-organism.wide>small{display:block;color:var(--muted);font-weight:450;font-size:10px;margin-bottom:2px}
+.matrix-organism .project-name{overflow-wrap:anywhere;font-weight:540}
+.matrix-organism.child .project-name{padding-left:10px;border-left:2px solid #a7c3b3;margin-left:4px}
+button.project-toggle{all:unset;display:inline;cursor:pointer;line-height:1.24;color:inherit;font-weight:600}
+button.project-toggle::before{content:"";display:inline-block;vertical-align:2px;width:5px;height:5px;margin-right:8px;border:solid #487065;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+button.project-toggle[aria-expanded=true]::before{transform:rotate(135deg)}
+button.project-toggle:hover{color:#12655a;text-decoration:underline}
+button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px}
+.matrix-index-sticky,.project-name{font-style:normal}
+/* A row-spanning cell keeps the domain color unbroken across branch boundaries. */
+:is(.matrix-domain,.domain-name){--rail:#95a29e;--rail-bg:#eef2f0;--rail-ink:#4d605b}
+[data-domain="Eukaryotes"]{--rail:#47847e;--rail-bg:#dcece8;--rail-ink:#225e59}
+[data-domain="Bacteria"]{--rail:#b28143;--rail-bg:#f4ead8;--rail-ink:#765120}
+[data-domain="Archaea"]{--rail:#9072a8;--rail-bg:#eee5f4;--rail-ink:#654981}
+[data-domain="Viruses"]{--rail:#6585b9;--rail-bg:#e5ebf5;--rail-ink:#395985}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) tbody th.matrix-domain{
+  position:sticky;left:0;z-index:5;padding:0;vertical-align:top;border:none;
+  background:var(--rail-bg);box-shadow:inset 3px 0 var(--rail);color:var(--rail-ink)
+}
+.matrix-domain>span{
+  display:block;position:sticky;top:calc(var(--matrix-header-height,0px) + 7px);
+  writing-mode:vertical-rl;white-space:nowrap;margin:7px 0 7px 3px;
+  font:600 10px/15px system-ui,sans-serif;letter-spacing:.035em
+}
+.matrix-index-sticky .domain-name{color:var(--rail-ink);font-weight:600}
+:is(.coverage-matrix,.at-matrix) thead .matrix-rail-head{position:sticky;left:0;z-index:10;padding:0}
+.matrix-division{left:var(--rail-width);overflow-wrap:anywhere}
+@media(max-width:780px){
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody :is(.matrix-division,.matrix-group){position:static}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:var(--rail-width)}
+  /* A row without a subgroup spans two columns. Freeze only its trailing organism width. */
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
+}
+
+/* Preserve the Species + Clade index, with compact branch lanes for this matrix. */
+.frame{--rail-width:18px;--branch:100px;--group-width:85px;--name:175px;--matrix-header-height:30px;--division-width:calc(var(--rail-width) + var(--branch))}
+table{min-width:1140px}col.taxrail{width:var(--rail-width)}col.taxbranch{width:var(--branch)}col.taxsub{width:var(--group-width)}col.taxname{width:var(--name)}col.busy{width:6.7%}
+thead th{height:30px}
+.coverage-matrix .matrix-rail-head{left:0}.coverage-matrix .matrix-division{left:var(--rail-width)}.coverage-matrix .matrix-group,.coverage-matrix .matrix-organism.wide{left:var(--division-width)}.coverage-matrix .matrix-organism{left:calc(var(--division-width) + var(--group-width))}
+.coverage-matrix thead .matrix-division,.coverage-matrix thead .matrix-organism{z-index:6}
+.coverage-matrix tbody .matrix-domain,.coverage-matrix tbody .matrix-division,.coverage-matrix tbody .matrix-group{vertical-align:top;height:auto;max-width:none}
+.coverage-matrix tbody .matrix-division,.coverage-matrix tbody .matrix-group{background:#f0f3ee;padding:3px 6px;color:#375247;font-size:10.4px;line-height:1.14;font-weight:630;overflow-wrap:anywhere;white-space:normal}
+.coverage-matrix tbody .matrix-group{background:#f5f7f2;color:#516658;font-weight:520}
+.coverage-matrix tbody .matrix-index-sticky{position:sticky;top:calc(var(--matrix-header-height) + 3px);padding:1px 0}
+.coverage-matrix tbody .matrix-index-sticky small{font-size:9px;line-height:1.07;color:#586a61;margin-bottom:2px;white-space:normal}
+.coverage-matrix [data-kingdom="Green plants"] .matrix-division{border-left:3px solid #7b9d68;background:#edf3e9}
+.coverage-matrix [data-kingdom="Green plants"] .matrix-index-sticky small{color:#436b39}
+.coverage-matrix .matrix-organism{padding:2px 5px 2px 6px;max-width:none;vertical-align:middle}
+.coverage-matrix .matrix-row-label,.coverage-matrix .project-name{display:block;min-width:0}.coverage-matrix .matrix-organism span.project-name{overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.15}
+.coverage-matrix .matrix-organism a{text-decoration:none;color:inherit}.coverage-matrix .matrix-organism a:hover{text-decoration:underline}
+.coverage-matrix .matrix-organism:focus-visible{outline:2px solid #326c99;outline-offset:-2px}
+.coverage-matrix tbody .matrix-domain>span{writing-mode:vertical-rl;width:auto;overflow:visible;text-overflow:clip;white-space:nowrap}
+.coverage-matrix tbody .matrix-index-sticky span{display:inline;white-space:normal}
+.coverage-matrix .inCell{min-height:15px;line-height:15px}.coverage-matrix .vbutton,.coverage-matrix .dotbtn{height:15px;line-height:15px}
+:root{--release:#1a6a55;--partial:#426d9a;--method:#aa731c;--limited:#865676}
+.reprolegend{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;min-height:21px;border-top:1px solid #e2e7df;padding:2px 0}
+.reprolegend>b,.rating-summary>b,.feature-summary>b{color:#283e34;font-weight:670}
+#ratingkeys{display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap}
+.rating-key{border:1px solid transparent;border-radius:3px;padding:1px 3px;background:transparent;font-size:11px;color:#364e40;line-height:15px}
+.rating-key .sw,.rating-summary .sw{border-radius:1px;height:6px;width:13px}
+.rating-key:hover,.rating-key[aria-pressed=true]{background:#e8efe8;border-color:#a4b6a6}
+.keynote{color:#68796d;font-size:10px}
+.repbar{display:flex;gap:1px;align-items:stretch;width:calc(100% - 8px);max-width:66px;height:8px;margin:0 4px 2px;padding:1px 0;border:none;background:transparent;line-height:0}
+.bar-segment{min-width:2px;display:block;border-radius:1px}
+#matrix[data-rating]:not([data-rating=""]) .repbar .bar-segment{opacity:.18}
+#matrix[data-rating="released"] .repbar .released,#matrix[data-rating="partial"] .repbar .partial,#matrix[data-rating="method"] .repbar .method,#matrix[data-rating="limited"] .repbar .limited{opacity:1;outline:1px solid #344b42;outline-offset:0}
+#tip{max-width:min(395px,94vw);max-height:86dvh;overflow:hidden;}
+.feature-summary,.rating-summary{font-size:12px;line-height:1.35;margin:4px 0 7px;color:#3e5146}.feature-summary>b{display:block;font-size:11px}
+.rating-summary{display:flex;align-items:center;gap:2px 9px;flex-wrap:wrap}.rating-summary>span{white-space:nowrap}#tip .rating-summary strong{display:inline}.rating-summary b{width:100%}#tip .rating-summary,#tip .feature-summary{font-size:11px}
+#tip .task-rating{color:#55695b;font-size:10px;white-space:nowrap}.scopebadge{display:block;font-weight:600;font-size:11px;color:#3f5f50}
+@media(max-width:780px){.frame{--branch:88px;--group-width:72px;--name:140px}table{min-width:1010px}.coverage-matrix tbody .matrix-division,.coverage-matrix tbody .matrix-group{position:static}.coverage-matrix thead .matrix-division{left:auto}.coverage-matrix :is(thead,tbody) .matrix-organism{left:var(--rail-width)}.coverage-matrix tbody .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}.coverage-matrix .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}.rating-key{font-size:10px;padding:0 2px}.reprolegend{gap:1px 6px}#ratingkeys{gap:1px 3px}.keynote{display:none}}
+@media print{.matrix-index-sticky,.coverage-matrix :is(thead,tbody) th{position:static!important}.frame{--branch:72px;--group-width:58px;--name:100px}table{min-width:0}}
+.rating-filter{background:#f5f7f3;border:1px solid #cad5ca;border-radius:4px;padding:2px 5px;line-height:1.3;font-size:11px}.rating-filter[aria-pressed=true]{background:#e5eee3;border-color:#6b866e;box-shadow:inset 0 -1px #6b866e}
+:root{--ev-alone:#eee2ca;--ev-match:#add3c0;--der-alone:#e3ecf6;--tier-ink:#254966}
+.scope-note{margin:0;color:#455b50;font-size:11px;line-height:1.35}.scope-note b{font-weight:670;color:#2b4236}
+.encoding{gap:4px 18px;margin-bottom:1px}.legendblock{gap:8px}.legendblock+.legendblock{padding-left:10px}.legendblock span{white-space:nowrap}
+.tile.only,td.evonly{background:var(--ev-alone)}.tile.matched,td.public-match{background:#9cc9bd}.tile.recovered,td.derived-match{background:#d7e6be}.tile.derived,td.derived-state{background:var(--der-alone)}.tile.none{background:white}
+.tier-mark{font:650 9px/12px ui-monospace,SFMono-Regular,Consolas,monospace;display:inline-block;padding:0 2px;vertical-align:1px;border-radius:3px;letter-spacing:0}
+.tier-mark.T1{color:white;background:#335873;border:1px solid #335873}
+.tier-mark.T2{color:#244761;background:#cedfed;border:1px solid #7e9aac}
+.tier-mark.T3{color:#435b70;background:#f1f5f8;border:1px dashed #8a9cac}
+.legendblock .tier-mark{margin-right:2px}.derived-button{border:0;background:transparent;border-radius:2px;padding:0;line-height:15px;height:17px;display:inline-flex;align-items:center}
+#matrix .inCell{gap:2px;min-height:18px;padding:0 3px;flex-wrap:nowrap}
+#matrix .vbutton{min-width:10px;padding:0 1px}
+#matrix .dots{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--dot-rows),8px);grid-auto-columns:8px;gap:0;align-content:center;margin-left:auto}
+#matrix .dotbtn{height:8px;width:8px;line-height:1}#matrix .dotbtn .dot{height:6px;width:6px}
+.coverage-matrix td.live{vertical-align:middle}.repbar{margin:0 4px 2px;height:7px}
+.coverage-matrix .version{font-weight:bold;font-size:10px}
+table{min-width:1250px}col.busy{width:6.2%}
+.tipstate{color:#44584a;font-size:11px;margin:2px 0 7px}.tier-counts{display:flex;gap:12px;margin:6px 0}
+.tier-line{display:flex;gap:9px;margin:0;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}.tier-line .tier-mark{flex:none}.tier-line b{font-size:13px}.tier-line .examples,.mapping-note{font-size:12px;line-height:1.55}
+.tier-line .examples a{color:#345f79}.tab:disabled{opacity:.45;cursor:default}.mapping-note{margin:8px 0;padding:5px 8px;border-left:2px solid #93abb5;background:#f3f6f4}
+.reprolegend{gap:2px 9px}.reprolegend>b{font-size:11px}.rating-key{font-size:10.5px}
+.reprolegend .keynote{display:none}
+@media(max-width:1300px){#matrix .dots:has(>.dotbtn:nth-child(2)){grid-template-rows:repeat(2,8px)}}
+#tip .rating-summary>span{white-space:normal}#tip .task-rating{white-space:normal}#tip .tier-counts b{font-size:12px}.legendblock .samplev{margin-left:0}.legendblock .bothv{margin:0 1px}
+@media(max-width:780px){main{gap:4px;padding:6px 7px}.scope-note{font-size:10px}.encoding{gap:2px 8px}.legendblock{gap:5px}.legendblock+.legendblock{border-left:none;padding-left:0}.groupbar{gap:1px 5px}.groupkey,.rating-key{font-size:10px}.groupkey{line-height:1.2}.reprolegend{line-height:1.2}.rating-key{padding:0 2px;line-height:1.25}#matrix{min-width:1120px}#matrix .inCell{gap:1px;padding:0 2px}}
+@media print{main{height:auto}.frame{overflow:visible}#matrix{min-width:0}#matrix .inCell{gap:1px;padding:0}#matrix .dots{grid-auto-columns:6px}#matrix .dotbtn{width:6px}.coverage-matrix .version,.tier-mark{font-size:8px}}
+
+
+:root{--derived:#deebe2;--release:#38433e;--partial:#68746e;--method:#9ca69f;--limited:#d6dcd7}
+main{gap:5px}.scope-note{font-size:11px}.encoding{margin:0;gap:4px 13px}.legendblock{gap:12px}
+.encoding .tile{background:var(--derived);border-color:#adbfaf;margin-right:3px}
+.encoding .mini-version{font:700 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace}
+.encoding .pubdot{vertical-align:1px;margin-right:4px}
+.pubdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35423c}
+.public-mark{display:grid;place-items:center;width:20px;height:19px;padding:0;margin-left:auto;background:transparent;border:0;border-radius:3px}
+.public-mark:hover,.vbutton:hover{background:#0000000d}
+#matrix .annotated{background:var(--derived)}
+#matrix .unshaded,#matrix .blank{background:#fff}
+#matrix td.live{position:relative}#matrix td.live:focus-visible{outline:2px solid #4d6958;outline-offset:-2px}
+#matrix .inCell{padding:0 5px;min-height:18px}#matrix .vbutton{padding:0;min-width:12px}
+#matrix .version{color:#293c31;font:700 11px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+.repbar{max-width:52px;margin:0 5px 2px;height:6px}
+.bar-segment,.rating-key .sw,.rating-summary .sw,.record .sw{border-radius:1px}
+.bar-segment.limited,.sw.limited{box-shadow:inset 0 0 0 .6px #829087}
+.reprolegend{padding:3px 0 0;margin-top:3px;border-top:1px solid #dfe4de;gap:2px 10px}.reprolegend>b{font-size:11px}
+.reprolegend #ratingkeys{gap:1px 12px}.rating-key{padding:0;background:none;border:0;font-size:10.5px;cursor:default}
+.rating-key:hover{background:transparent}.rating-key .sw{width:13px;margin-right:3px}
+#matrix [data-domain]{--rail:#a3b1a7;--rail-bg:#eaf0eb;--rail-ink:#405448}
+#matrix [data-kingdom="Green plants"] .matrix-division{border-left-color:#9bac9f;background:#eff3ee}
+#matrix [data-kingdom="Green plants"] .matrix-index-sticky small{color:#526458}
+.provider-line{margin:2px 0;font-size:11px;line-height:1.35}.provider-line b{font-weight:650}
+.examples a{color:#315d45}.dirgroup h3{gap:0}
+@media(max-width:780px){.reprolegend #ratingkeys{gap:1px 6px}.rating-key{font-size:10px}.legendblock{gap:6px}.scope-note{font-size:10px}}
+@media print{#matrix .annotated,.bar-segment,.pubdot,.sw,.encoding .tile{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+.resource-shape{width:10px;height:10px;display:inline-block;flex:none;vertical-align:middle;color:#46534c;background:currentColor;box-sizing:border-box}
+.shape-dgeb,.shape-dna-foundation{color:#275e84}.shape-dgeb{border-radius:50%}.shape-dna-foundation{border-radius:1px;width:9px;height:9px}
+.shape-rna{color:#a25c15;clip-path:polygon(50% 0,100% 98%,0 98%);width:11px}
+.shape-bot,.shape-gc{color:#77496e}.shape-bot{width:8px;height:8px;transform:rotate(45deg)}.shape-gc{clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}
+.shape-other{border:1.6px solid #66726c;border-radius:50%;background:transparent;width:9px;height:9px}
+.source-legend{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;border-top:1px solid #dfe4de;padding:3px 0 0;margin-top:3px;font-size:11px}
+.source-legend>b{font-weight:680;color:#284337}.source-key{display:inline-flex;align-items:center;gap:5px;background:none;border:0;border-radius:3px;padding:1px 2px;font-size:11px;color:#2e4339;line-height:16px}
+.source-key:hover,.source-key:focus-visible{background:#e5ece6}.source-legend .reach{color:#4c6054;font-size:10.5px}
+#matrix .project-marks{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;min-width:0;max-width:100%}
+#matrix .public-mark{flex:none;margin:0;width:15px;height:18px;padding:0}
+#matrix .inCell{padding:0 3px;min-height:18px;gap:2px}
+#matrix .public-mark:hover .resource-shape{filter:brightness(.78)}
+#matrix .repbar{max-width:46px}
+:root{--release:#315c61;--partial:#66868a;--method:#a0b0af;--limited:#d5dcd9}
+#dialog .source-profile{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:9px 0;border-top:1px solid #dae2da}
+.source-profile>div{font-weight:660;font-size:13px}.source-profile .resource-shape{margin-right:4px}.source-profile a{color:#2e5346}
+.source-profile>b{color:#435e50;font-size:12px}.source-profile p{grid-column:1/-1;margin:0;font-size:12px;line-height:1.4;color:#52665a}
+.chosen-profile{background:#edf3ed}.source-key .resource-shape{margin:0 1px}
+#remaining-projects{margin:6px 0 12px}#remaining-projects>summary{cursor:pointer;font-weight:640}
+#tip .source-key-name{font-weight:650;color:#304a3c}#tip .resource-shape{margin-right:3px}
+@media(max-width:1250px){#matrix .public-mark{width:12px}.source-legend{gap:1px 6px}}
+@media(max-width:780px){.source-legend{gap:1px 6px;font-size:10px}.source-key{font-size:10px;padding:0;gap:3px;line-height:15px}.source-legend .reach{font-size:10px}#matrix .inCell{padding:0 2px;gap:1px}}
+@media print{.resource-shape{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+:root{--release:#007c48;--partial:#67798d;--method:#b39a78;--limited:#e6e5e1}
+#matrix .bar-segment.limited,.sw.limited{background:repeating-linear-gradient(135deg,#a4aaa7 0 1px,#e6e5e1 1px 4px);box-shadow:inset 0 0 0 .5px #bac2be}
+.rating-key[data-level="released"]{border:1px solid #9bcbb1;border-radius:4px;background:#e9f5ed;padding:0 5px 0 3px;color:#005b37;font-weight:700;cursor:pointer}
+.rating-key[data-level="released"]:hover{background:#dbefdf}
+.release-check{width:12px;height:12px;display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;background:var(--release);color:white}
+.release-check::after{content:"";display:block;width:6px;height:3.5px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1px) rotate(-45deg);box-sizing:content-box}
+.rating-key .release-check,.rating-summary .release-check,.record .release-check{margin-right:4px;vertical-align:-2px}
+.rep-line{display:flex;align-items:center;gap:2px;padding:0 4px 2px;min-height:13px}
+.release-hit{display:grid;place-items:center;flex:none;background:transparent;width:16px;height:14px;border:none;padding:0;border-radius:3px;cursor:pointer}
+.release-hit:hover{background:#c9e5d3}
+#matrix .rep-line .repbar{margin:0;flex:1;min-width:0;width:auto;max-width:46px;height:7px}
+.release-note{border-left:3px solid var(--release);padding:5px 9px;margin-top:10px;background:#f0f7f1}
+table{min-width:1060px}col.busy{width:7.5%}
+@media(max-width:780px){#matrix{min-width:995px}.rating-key[data-level="released"]{padding:0 3px}}
+@media print{.release-check,.release-hit,.sw,.bar-segment{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.evo-symbol{display:inline-grid;place-items:center;box-sizing:border-box;width:11px;height:11px;border:1.6px solid #465b54;border-radius:50%;vertical-align:middle;flex:none}
+.evo-symbol.direct{background:#007c48;border-color:#007c48;color:#fff}
+.evo-symbol.direct::after{content:"";width:5px;height:3px;border:solid currentColor;border-width:0 0 1.4px 1.4px;transform:translateY(-.7px) rotate(-45deg);box-sizing:content-box}
+.evo-key{display:inline-flex;gap:5px;align-items:center}
+.evo-btn{grid-column:1;display:grid;place-items:center;border:0;padding:0;background:transparent;border-radius:3px;width:22px;height:22px}
+.evo-btn:hover{background:#203a2412}
+#matrix .inCell{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px;min-height:22px;padding:0 4px}
+.public-bar{grid-column:2;display:flex;width:100%;max-width:58px;gap:1px;align-items:center;height:22px}
+.public-segment{flex:1 1 0;min-width:0;height:22px;display:flex;align-items:center;border:0;padding:0;background:transparent}
+.public-segment::after{content:"";height:7px;width:100%;background:var(--project);border-radius:1.5px}
+.public-segment:hover::after,.public-segment:focus-visible::after{height:10px}
+.project-color{display:inline-block;vertical-align:1px;width:14px;height:7px;border-radius:1.5px;background:var(--project);flex:none}
+.src-dgeb{--project:#246890}
+.src-dna-foundation{--project:#78539a}
+.src-rna{--project:#a26715}
+.src-bot{--project:#b24d61}
+.src-gc{--project:#258386}
+.src-other{--project:#727a76}
+.source-profile .project-color{margin-right:4px}
+#tip .project-color{margin-right:3px}
+#tip .rating-summary{display:grid;grid-template-columns:auto 1fr;gap:1px 8px}
+#tip .rating-summary>b{grid-column:1/-1}
+#tip .rating-label{grid-column:1}#tip .rating-count{grid-column:2;text-align:right}
+.rating-help{margin:7px 0 9px;font-size:12px}
+.rating-help summary{cursor:pointer;color:#395348}.rating-help dl{margin:5px 0}.rating-help dd{margin:0 0 5px;color:#52665a}
+.record[data-level="released"]{border-left:2px solid #007c48;padding-left:8px}
+.evo-provenance{color:#52665a;font-size:11px;white-space:nowrap;margin-left:4px}
+@media(max-width:780px){#matrix .inCell{grid-template-columns:18px minmax(0,1fr);gap:2px;padding:0 3px}.evo-btn{width:18px}}
+@media print{.evo-symbol,.project-color,.public-segment::after{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+.coverage-key{flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:thin}
+.coverage-key .legendblock{flex:none;flex-wrap:nowrap;gap:10px;min-height:19px}
+.coverage-key .derived-key{margin-left:12px;padding-left:12px;border-left:1px solid #c8d5ca}
+.coverage-key .derived-key .tile{margin:0}
+.derived-key-detail{color:#51665a}
+.derived-key-short{display:none}
+@media(max-width:600px){
+  .coverage-key .legendblock{gap:5px;font-size:9.5px}
+  .coverage-key .derived-key{margin-left:5px;padding-left:5px}
+  .coverage-key .evo-key{gap:3px}
+  .coverage-key .derived-key-detail{display:none}
+}
+@media(max-width:430px){
+  .derived-key-full{display:none}
+  .derived-key-short{display:inline}
+}
+#report-intro a{font-size:13px;color:#245842;text-underline-offset:3px}
+#report-intro h1{margin:4px 0}
+#report-intro p{margin:4px 0;font-size:14px;max-width:90ch}
+html[data-embedded]{background:transparent}
+html[data-embedded] main{padding:0;min-height:0}
+</style></head>
+<body><main>
+<section id="report-intro">
+<a href="../index.html#view=reports">Back to reports</a>
+<h1>Evo 1 and Evo 2 Evaluation Coverage</h1>
+<p>Shows which species and genomic features Evo evaluated, which evaluations it shared, and where public benchmarks or evaluations built from existing annotations could provide comparable coverage.</p>
+</section>
+<header class="mast"><span id="meta" class="meta"></span><div class="report-controls" role="group" aria-label="Coverage guide"><button id="directory">Public projects</button><button id="guide">How to read</button></div></header>
+<p class="scope-note">Rows include species and clades evaluated by Evo. Public bars use the same genomic feature assignments as Public Evaluations and appear where Evo or project annotations cover the cell.</p>
+<section class="legend" aria-label="Matrix legend">
+<div class="encoding coverage-key" aria-label="Evo and project-derived evaluations"><div class="legendblock">
+<b class="keylabel">Evo</b>
+<span class="evo-key"><i class="evo-symbol direct" aria-hidden="true"></i> Reported and shared</span>
+<span class="evo-key"><i class="evo-symbol" aria-hidden="true"></i> Reported but not shared</span>
+</div><div class="legendblock derived-key">
+<span class="evo-key"><i class="tile" aria-hidden="true"></i><b class="keylabel derived-key-full">Derived for this project</b><b class="keylabel derived-key-short">Project-derived</b></span>
+<span class="derived-key-detail">Build from T1 or T2 annotations</span>
+</div></div>
+<div class="source-legend" id="sourcelegend" aria-label="Public evaluation bar colors"></div>
+</section>
+<div class="frame" tabindex="0" role="region" aria-label="Evaluation matrix"><table class="coverage-matrix" id="matrix" aria-label="Species and clades by genomic feature"></table></div></main>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="dialog" aria-labelledby="title"><header><h2 id="title"></h2><button id="close">Close</button></header><div id="content"></div></dialog>
+<script id="data" type="application/json">__EVO_COVERAGE_DATA__</script><script id="row-details" type="application/json">__EVO_COVERAGE_ROW_DETAILS__</script><script>'use strict';
+const el = id => document.getElementById(id);
+if(location.hash==='#embedded'){
+ document.documentElement.dataset.embedded='';
+ el('report-intro').hidden=true;
+}
+const D = JSON.parse(el('data').textContent);
+const cols = Object.keys(D.cols), dlg = el('dialog'), content = el('content');
+const rows = new Map(D.rows.map(r => [r.id,r]));
+const index = new Map(D.cells.map((c,i) => [c.row+'|'+c.col,i]));
+const esc = v => String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const link=(s,u)=>'<a target="_blank" rel="noopener noreferrer" href="'+(/^https?:\/\//i.test(u)?esc(u):'#')+'">'+esc(s)+'</a>';
+const levels={"released": "Evaluation inputs and scoring method available from Evo", "partial": "Subset, examples, or related dataset available", "method": "Comparable evaluation can be reconstructed", "limited": "Too little verified detail to reconstruct"};
+const defs={"released": "Evo provides the evaluation inputs and scoring code directly. The released implementation may use different settings from the paper.", "partial": "A released subset, worked examples, or a related dataset provide usable inputs. Their coverage of the full Evo cohort is unverified.", "method": "The published data source and method support building a comparable test. Sample selection or processing requires some choices.", "limited": "Important details about the evaluated examples, their selection, or the measured outcome are missing or unverified."};
+
+const providers=Object.keys(D.providers).sort((a,b)=>D.providers[a].name.localeCompare(D.providers[b].name));
+
+const aggregates=Object.fromEntries(providers.map(k=>[k,{ids:new Set(),cells:0}]));
+const counts=D.cells.map(c=>{
+ const tasks=Object.keys(c.e),versions=v=>tasks.filter(t=>c.e[t].includes('evo'+v)).length;
+ const records=new Set();
+ for(const [k,pp] of Object.entries(c.p)){
+  aggregates[k].cells++;
+  for(const p of Object.keys(pp)){aggregates[k].ids.add(p);records.add(p)}
+ }
+ return {e1:versions(1),e2:versions(2),tasks,records};
+});
+
+const versionCount=q=>[q.e1?'Evo 1 ('+q.e1+')':'',q.e2?'Evo 2 ('+q.e2+')':''].filter(Boolean).join(' · ');
+function groupRecords(c,keys){
+ const out=new Map();
+ for(const k of keys)for(const p of Object.keys(c.p[k])){
+  if(!out.has(p))out.set(p,[]);
+  out.get(p).push(k);
+ }
+ return [...out.entries()].sort(([a],[b])=>D.public[a].name.localeCompare(D.public[b].name));
+}
+function matrixIndex(entry,{esc,count=""}){
+  const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
+  const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
+  const common=r.common?'<small>'+esc(r.common)+'</small>':'';
+  const title=esc(r.label);
+  let content=r.source&&r.kind==='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
+  if(r.canExpand)content='<button type="button" class="project-toggle" data-expand-organisms="'+esc(r.id)+'" aria-expanded="'+!!r.expanded+'" aria-label="'+esc(r.label)+' · '+r.ids.length+' species">'+title+'</button>';
+  const examples=r.source&&r.kind!=='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+common+'</a>':common;
+  // One continuous rail spans the visible rows. Short sections use horizontal
+  // labels so filtering down to one species never stretches the row.
+  const domain=esc(r.domain), attr=' data-domain="'+domain+'"';
+  const vertical=domain && r.lane!==r.domain && entry.domainSpan>=4;
+  const rail=entry.domainSpan?'<th class="matrix-domain"'+attr+' scope="rowgroup" rowspan="'+entry.domainSpan+
+    '" title="'+(domain||'No shared lineage')+'" aria-label="'+(domain||'No shared lineage')+'">'+
+    (vertical?'<span>'+domain+'</span>':'')+'</th>':'';
+  const label=domain===esc(r.lane)?'<b class="domain-name"'+attr+'>'+domain+'</b>':
+    (domain && entry.domainSpan && !vertical?'<small class="domain-name"'+attr+'>'+domain+'</small>':'')+hint+esc(r.lane);
+  return rail+lane("division",entry.divisionSpan,label)+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
+    '<th class="matrix-organism '+(!r.sub?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
+    '" scope="row" colspan="'+(r.sub?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+examples+'</span>'+count+'</div></th>';
+}
+
+window.coverageIndexLayout=function(rows){
+  const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,domainSpan:0,divisionSpan:0,groupSpan:0}));
+  let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
+  out.forEach((e,i)=>{
+    if(i===0||e.row.domain!==rows[i-1].domain)domainStart=i;
+    out[domainStart].domainSpan++;
+    const division=e.row.domain+'|'+e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
+    if(i===0||division!==previousDivision)divisionStart=i;
+    if(i===0||group!==previousGroup)groupStart=i;
+    out[divisionStart].divisionSpan++;out[groupStart].groupSpan++;
+    previousDivision=division;previousGroup=group;
+  });
+  return out;
+};
+
+const details=JSON.parse(el('row-details').textContent);
+
+const isOther=c=>c.col==='element'||c.col==='whole';
+function scopeOf(c,t){
+ return details.special[[c.row,c.col,t].join('|')]||details.scope[t];
+}
+function publicScope(c,t,keys){
+ return [...new Set(keys.flatMap(k=>c.mapped?.[k]?.[t]?.fields??[]))].join(' / ');
+}
+function scopeBadge(c,t,keys){
+ if(!isOther(c))return '';
+ const label=keys?publicScope(c,t,keys):scopeOf(c,t)[0];
+ return '<span class="scopebadge">'+esc(label)+'</span>';
+}
+function evoSymbol(direct){
+ return '<span aria-hidden="true" class="evo-symbol'+(direct?' direct':'')+'"></span>';
+}
+const modelNames=versions=>versions.map(v=>v==='evo1'?'Evo 1':'Evo 2').join(' / ');
+const ratingOrder=Object.keys(levels);
+const profiles=counts.map(q=>Object.fromEntries(ratingOrder.map(l=>[l,q.tasks.filter(t=>D.evo[t].level===l).length])));
+function sortedEvo(q){
+ return q.tasks.slice().sort((a,b)=>ratingOrder.indexOf(D.evo[a].level)-ratingOrder.indexOf(D.evo[b].level)
+  || D.evo[a].name.localeCompare(D.evo[b].name));
+}
+function ratingSummary(i,interactive=false){
+ const active=ratingOrder.filter(l=>profiles[i][l]);
+ const items=active.map(l=>{
+  const name=esc(levels[l]), n=profiles[i][l];
+  if(interactive)return '<button class="rating-filter" title="'+esc(defs[l])+'" data-filter="'+l+'" aria-pressed="false">'+name+' ('+n+')</button>';
+  return '<span class="rating-label">'+name+'</span><span class="rating-count">'+n+'</span>';
+ });
+ return '<div class="rating-summary"><b>Reproducibility</b>'+items.join('')+'</div>';
+}
+function ratingHelp(i){
+ const active=ratingOrder.filter(l=>profiles[i][l]);
+ return '<details class="rating-help"><summary>What the ratings mean</summary><dl>'+active.map(l=>
+  '<dt><b>'+esc(levels[l])+'</b></dt><dd>'+esc(defs[l])+'</dd>').join('')+'</dl></details>';
+}
+function evoCard(t,c){
+ const x=D.evo[t],v=c.e[t],protocols=x.protocols.filter(([n])=>v.includes(n.toLowerCase().replace(' ','')));
+ const release=x.level==='released'?' open':'';
+ const sources=x.links.filter(([n])=>n!=='Evo 1'||v.includes('evo1'));
+ return '<details class="record" data-level="'+x.level+'"'+release+'><summary><strong>'+esc(x.name)+'</strong>'+scopeBadge(c,t)
+  +'<span class="evo-provenance">'+esc(modelNames(v))+'</span><small>'+esc(levels[x.level])+'</small></summary><div class="detail"><p>'
+  +esc(isOther(c)?scopeOf(c,t)[1]:x.target)+'</p><p>'+esc(x.why)+'</p>'
+  +(c.loc[t]?'<p>Source population · '+esc(c.loc[t].join(', '))+'</p>':'')
+  +(protocols.length?'<p>Protocols · '+esc(protocols.map(([_,n])=>n).join(' · '))+'</p>':'')
+  +'<div class="links">'+sources.map(([n,u])=>link(n,u)).join('')+'</div><span class="code">'
+  +esc(x.origin==='paper'?'Additional published panel':t)+'</span></div></details>';
+}
+
+
+const number=n=>n.toLocaleString('en-US');
+const speciesCount=n=>number(n)+' species';
+const coverageLine=c=>[Object.keys(c.e).length?'Evo':'',c.d?'Derived for this project':'',Object.keys(c.p).length?'Public evaluation':''].filter(Boolean).join(' · ');
+const namedProjects=['dgeb','dna-foundation','rna','bot','gc'];
+const markerKeys=[...namedProjects,'other'];
+const markerTitle=k=>k==='other'?'Other projects':D.providers[k].name;
+const mark=k=>'<i aria-hidden="true" class="project-color src-'+k+'"></i>';
+const bucket=k=>namedProjects.includes(k)?k:'other';
+const membersIn=(c,k)=>Object.keys(c.p).filter(p=>bucket(p)===k).sort((a,b)=>D.providers[a].name.localeCompare(D.providers[b].name));
+const present=(c,k)=>k==='other'?Object.keys(c.p).some(p=>bucket(p)==='other'):Object.hasOwn(c.p,k);
+const scopeNotes={
+ dgeb:'DNA and protein embedding benchmarks.',
+ 'dna-foundation':'DNA sequence tasks evaluated across foundation models.',
+ rna:'Variant-effect assays on RNA and coding sequence.',
+ bot:'Plant gene and regulatory evaluations.',
+ gc:'Plant gene structure and splice-boundary evaluations.'
+};
+const publicEvo=D.cells.filter(c=>Object.keys(c.e).length&&Object.keys(c.p).length);
+const stats=new Map(),visited=new Set();
+for(const k of markerKeys){
+ const hits=publicEvo.filter(c=>present(c,k));
+ const added=hits.filter(c=>!visited.has(c)).length;
+ hits.forEach(c=>visited.add(c));
+ stats.set(k,{hits:hits.length,added,cumulative:visited.size,all:D.cells.filter(c=>present(c,k)).length});
+}
+const namedCoverage=stats.get(namedProjects.at(-1)).cumulative;
+const namedSummary='Five projects cover '+namedCoverage+' of '+publicEvo.length+' Evo cells with a public match ('+Math.round(100*namedCoverage/publicEvo.length)+'%).';
+function publicGroups(c){
+ return markerKeys.filter(k=>present(c,k));
+}
+function publicBar(c,heading){
+ const groups=publicGroups(c);
+ return '<span class="public-bar" role="group" aria-label="Public evaluation projects">'+groups.map(k=>
+  '<button type="button" class="public-segment src-'+k+'" data-source="'+k+'" aria-label="'+esc(heading+' · Public · '+markerTitle(k))+'"></button>').join('')+'</span>';
+}
+function summaryFor(k){
+ const s=stats.get(k);
+ if(k==='other')return s.added+' further Evo cells have matches only from these projects. The gray segment also appears wherever they share a cell with a named project.';
+ return scopeNotes[k]+' '+s.hits+' Evo cells in total, '+s.added+' added in legend order.';
+}
+function projectDirectory(focus){
+ const n=Object.keys(D.public).length;
+ const remaining=providers.filter(k=>bucket(k)==='other');
+ const extraCounts=new Map(remaining.map(k=>[k,publicEvo.filter(c=>c.p[k]&&!namedProjects.some(p=>c.p[p])).length]));
+ const evoCounts=new Map(remaining.map(k=>[k,publicEvo.filter(c=>c.p[k]).length]));
+ remaining.sort((a,b)=>extraCounts.get(b)-extraCounts.get(a)||evoCounts.get(b)-evoCounts.get(a)||D.providers[a].name.localeCompare(D.providers[b].name));
+ let html='<p><b>'+esc(namedSummary)+'</b> These five projects are highlighted above. Each cell is one species or clade × feature pair.</p>';
+ html+='<p class="muted">Reading down the list, “added” counts cells the preceding projects have yet to cover.</p>';
+ for(const k of namedProjects){
+  const s=stats.get(k);
+  html+='<section class="source-profile" id="profile-'+k+'"><div>'+mark(k)+' '+link(markerTitle(k),D.providers[k].url)+'</div><b>'+s.hits+' Evo cells · '+s.added+' added</b><p>'+esc(scopeNotes[k])+'</p><p class="resource-volume">'+aggregates[k].ids.size+' distinct public evaluations across '+s.all+' displayed cells.</p></section>';
+ }
+ html+='<section class="source-profile" id="profile-other"><div>'+mark('other')+' Other projects</div><b>'+stats.get('other').added+' added</b><p>'+remaining.length+' resources. Counts below show their coverage of the remaining '+stats.get('other').added+' Evo cells, followed by their total Evo coverage. Several resources can match the same cell.</p></section>';
+ html+='<details id="remaining-projects"'+(focus==='other'?' open':'')+'><summary>Browse all '+remaining.length+' other resources</summary>'+remaining.map(k=>'<div class="provider">'+link(D.providers[k].name,D.providers[k].url)+'<small>'+extraCounts.get(k)+' remaining · '+evoCounts.get(k)+' Evo total · '+aggregates[k].ids.size+' evals</small></div>').join('')+'</details>';
+ html+='<p class="muted">The full matrix includes '+n+' distinct public evaluations. Select a segment in the matrix for evaluation names, providers, and the basis of the match.</p>';
+ show('Which public projects cover Evo’s cells?',html);
+ if(focus){const row=el('profile-'+focus);row.classList.add('chosen-profile');row.scrollIntoView({block:'nearest'});}
+}
+
+
+function cell(r,col){
+ const i=index.get(r.id+'|'+col),extra=col==='element'?' other':'';
+ if(i===undefined)return '<td class="blank'+extra+'" aria-label="No mapped coverage"></td>';
+ const c=D.cells[i],q=counts[i],heading=r.name+' · '+D.cols[col],label=heading+' · '+coverageLine(c);
+ const direct=Boolean(profiles[i].released);
+ const evoLabel=direct?'Reported and shared':'Reported but not shared';
+ const evo=q.tasks.length?'<button type="button" class="evo-btn" aria-label="'
+  +esc(heading+' · '+versionCount(q)+' · '+evoLabel)
+  +'">'+evoSymbol(direct)+'</button>':'';
+ const pub=q.records.size?publicBar(c,heading):'';
+ return '<td class="live '+(c.d?'annotated':'unshaded')+extra+'" data-cell="'+i+'" aria-label="'+esc(label)+'"'
+  +(c.d?' tabindex="0"':'')+'><div class="inCell">'+evo+pub+'</div></td>';
+}
+function qualifying(c){
+ return number(c.d.n)+' of '+speciesCount(c.d.total)+' in this row have T1 or T2 evidence for '+esc(D.cols[c.col])+'.';
+}
+function derivedDetail(c){
+ const refs=c.d.examples.map(([tax,name])=>'<a target="_blank" rel="noopener" href="../index.html#view=annotations&amp;species='+tax+'&amp;element='+encodeURIComponent(c.col)+'">'+esc(name)+'</a>');
+ return '<p><b>'+qualifying(c)+'</b></p><p>These annotations could be used to build a feature-recognition evaluation for this project. Each qualifying species counts once.</p><p class="examples">'+(c.d.n>refs.length?'Examples in Annotations':'View in Annotations')+' · '+refs.join(' · ')+'</p>';
+}
+
+
+function mappingDetail(c,p,ks){
+ const included=ks.map(k=>[k,c.mapped?.[k]?.[p]]).filter(([,m])=>m);
+ if(!included.length)return '';
+ return included.map(([k,m])=>{
+  const sources=[...m.species,...m.pops];
+  const pop=sources.length?'<div><b>Evaluation population</b> · '+esc(sources.join(', '))+'</div>':'';
+  const relations=m.relations?.length?'<div>'+esc(m.relations.join(' · '))+'</div>':'';
+  const same=c.d?(m.shared.length?'<div><b>Species with both records</b> · '+esc(m.shared.join(', '))+'</div>':'<div>Coverage overlaps at the row and feature level. A shared annotated species is unconfirmed.</div>'):'';
+  return '<div class="mapping-note"><b>'+esc(D.providers[k].name)+'</b> · '+esc(m.fields.join(' / '))+'<div>Catalogue feature match'+(m.input.length?' · '+esc(m.input.join(', ')):'')+'</div>'+pop+relations+(m.cohorts?.length?'<div><b>Cohort</b> · '+esc(m.cohorts.join(' / '))+'</div>':'')+same+'<div class="muted">'+esc(m.cols.join(' · '))+'</div></div>';
+ }).join('');
+}
+
+
+function drawMatrix(){
+ const rr=D.rows.map(r=>({...r,...details.index[r.id]}));
+ const body=window.coverageIndexLayout(rr).map(entry=>{
+  const r=entry.row;
+  const taxIndex=matrixIndex(entry,{esc}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
+  return '<tr data-row="'+esc(r.id)+'" data-kingdom="'+esc(r.kingdom)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
+ }).join('');
+ const colGroup='<col class="taxrail"><col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
+ el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr><th class="matrix-rail-head" scope="col" aria-label="Domain"></th><th class="matrix-division" colspan="2" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Clade</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
+}
+function scopeList(c,ts,keys=null){
+ if(!isOther(c))return '';
+ const evoIds=keys?[...new Set(keys.flatMap(k=>Object.values(c.p[k]).flatMap(hits=>hits.map(([t])=>t))))]:ts;
+ const scopeNames=[...new Set(evoIds.map(t=>scopeOf(c,t)[0]))];
+ const label=c.col==='element'?'functional element':'sequence scope';
+ const line=(prefix,items)=>'<div class="feature-summary"><b>'+prefix+' '+label+(items.length>1?'s':'')+'</b> '+esc(items.join(' · '))+'</div>';
+ const parts=scopeNames.length?[line('Evo',scopeNames)]:[];
+ if(keys){
+  const names=[...new Set(groupRecords(c,keys).map(([p,projects])=>publicScope(c,p,projects)))];
+  if(names.some(n=>!scopeNames.includes(n))||names.length!==scopeNames.length)parts.push(line('Public',names));
+ }
+ return parts.join('');
+}
+
+const evoCells=D.cells.filter(c=>Object.keys(c.e).length), pubMatch=evoCells.filter(c=>Object.keys(c.p).length).length, recovered=evoCells.filter(c=>!Object.keys(c.p).length&&c.d).length, beyond=D.cells.length-evoCells.length;
+el('meta').textContent=pubMatch+' of '+evoCells.length+' Evo cells have a public match ('+Math.round(100*pubMatch/evoCells.length)+'%) · '+(pubMatch+recovered)+' with public or derived coverage ('+Math.round(100*(pubMatch+recovered)/evoCells.length)+'%) · '+beyond+' derived cells beyond Evo';
+drawMatrix();
+el('sourcelegend').innerHTML='<b>Public evaluations</b>'+markerKeys.map(k=>'<button type="button" class="source-key" data-key="'+k+'">'+mark(k)+esc(markerTitle(k))+'</button>').join('')+'<span class="reach">'+esc(namedSummary)+'</span>';
+el('sourcelegend').addEventListener('click',e=>{const key=e.target.closest('[data-key]');if(key)projectDirectory(key.dataset.key)});
+let tipOwner=null;
+function hideTip(){const tip=el('tip');tip.hidden=true;if(tipOwner)tipOwner.removeAttribute('aria-describedby');tipOwner=null}
+function showTip(target,html){
+ hideTip();if(dlg.open)return;
+ const tip=el('tip');tip.innerHTML=html;tip.hidden=false;tipOwner=target;target.setAttribute('aria-describedby','tip');
+ const a=target.getBoundingClientRect(),t=tip.getBoundingClientRect();
+ tip.style.left=Math.max(5,Math.min(innerWidth-t.width-5,a.left))+'px';
+ tip.style.top=(a.bottom+t.height+7<innerHeight?a.bottom+4:Math.max(4,a.top-t.height-4))+'px';
+}
+function tooltip(target){
+ if(!target||tipOwner===target)return;
+
+ if(target.classList.contains('source-key')){
+  const k=target.dataset.key;showTip(target,'<strong>'+mark(k)+' '+esc(markerTitle(k))+'</strong>'+esc(summaryFor(k))+'<small>Click for project coverage and sources.</small>');return;
+ }
+ if(target.classList.contains('matrix-organism')){
+  const key=target.closest('tr')?.dataset.row,r=rows.get(key);
+  if(r){const a=details.index[key];showTip(target,'<strong>'+esc(r.name)+'</strong><div>'+esc(a.displayLabel)+'</div>'+(a.taxa.length?'<small>Evo taxa · '+esc(a.taxa.join(', '))+'</small>':''))}
+  return;
+ }
+ const td=target.closest('[data-cell]');if(!td)return;
+ const i=+td.dataset.cell,c=D.cells[i],q=counts[i],heading='<strong>'+esc(rows.get(c.row).name+' · '+D.cols[c.col])+'</strong>';
+ const state='<div class="tipstate">'+esc(coverageLine(c))+'</div>';
+
+ if(target.classList.contains('public-segment')){
+  const k=target.dataset.source,keys=membersIn(c,k),records=groupRecords(c,keys);
+  const roster=k==='other'?'<div class="provider-line">'+esc(keys.map(p=>D.providers[p].name).join(' · '))+'</div>':'';
+  const examples=records.slice(0,3).map(([p])=>'<li>'+esc(D.public[p].name)+'</li>').join('');
+  showTip(target,heading+'<div class="source-key-name">'+mark(k)+' '+esc(markerTitle(k))+'</div>'+roster+scopeList(c,q.tasks,keys)+'<ul>'+examples+'</ul><small>Click for '+records.length+' matching public evaluation'+(records.length===1?'':'s')+' and sources.</small>');return;
+ }
+ if(target===td&&c.d){
+  showTip(target,heading+state+'<div>'+qualifying(c)+'</div><small>Click for the annotations this project could use.</small>');return;
+ }
+ const samples=sortedEvo(q).slice(0,3).map(t=>{
+  const x=D.evo[t],pair=isOther(c)?scopeOf(c,t):null;
+  return (pair?'<b>'+esc(pair[0])+'</b> · '+esc(pair[1]):esc(x.name))+' <span class="task-rating">'+esc(modelNames(c.e[t]))+' · '+esc(levels[x.level])+'</span>';
+ });
+ showTip(target,heading+'<div>'+esc(versionCount(q))+'</div>'+scopeList(c,q.tasks)+ratingSummary(i)+'<ul>'+samples.map(s=>'<li>'+s+'</li>').join('')+'</ul><small>Click for '+q.tasks.length+' distinct Evo evaluation'+(q.tasks.length===1?'':'s')+'.</small>');
+}
+
+const trigger=e=>e.target.closest('.source-key,.public-segment,.evo-btn,.matrix-organism,td.live');
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')tooltip(trigger(e))});
+document.addEventListener('pointerout',e=>{if(tipOwner&&!tipOwner.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>tooltip(trigger(e)));
+document.addEventListener('focusout',hideTip);el('matrix').parentElement.addEventListener('scroll',hideTip,{passive:true});window.addEventListener('resize',hideTip);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('tip').hidden)hideTip();}});
+function show(title,html){
+ hideTip();el('title').textContent=title;content.innerHTML=html;dlg.scrollTop=0;if(!dlg.open)dlg.showModal();
+}
+el('close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()}});
+
+
+function publicRecord(c,p,ks){
+ const x=D.public[p],reasons=new Map(),collections=new Set(),usage=[];
+ for(const k of ks){
+  for(const [t,reason,collection] of c.p[k][p]){
+   if(!reasons.has(reason))reasons.set(reason,new Set());
+   reasons.get(reason).add(D.evo[t].name);
+   if(collection)collections.add(collection);
+  }
+  if(x.usage?.[k])usage.push(D.providers[k].name+' · '+x.usage[k].join(' / '));
+ }
+ return '<details class="record"><summary><strong>'+esc(x.name)+'</strong>'+scopeBadge(c,p,ks)+'<small>'+esc(ks.map(k=>D.providers[k].name).join(' · '))+'</small></summary><div class="detail"><p>'+esc(x.target)+'</p>'+(x.summary?'<p>'+esc(x.summary)+'</p>':'')+(x.comparator?'<p>'+esc(x.comparator)+'</p>':'')+(ks.includes('gc')&&x.geneCADComparator?'<p>'+esc(x.geneCADComparator)+'</p>':'')+(c.loc[p]?'<p>Public population · '+esc(c.loc[p].join(', '))+'</p>':'')+[...reasons].map(([why,ts])=>'<p><b>'+esc(why)+'</b><br>'+esc([...ts].join(' · '))+'</p>').join('')+mappingDetail(c,p,ks)+(usage.length?'<p><b>External Evo evaluation</b> · '+esc(usage.join(', '))+'</p>':'')+(collections.size?'<p>Collections · '+esc([...collections].join(' / '))+'</p>':'')+'<div class="links">'+link('Evaluation evidence',x.url)+'<a href="../index.html#view=evaluations&amp;featureDetail=individual&amp;cellRow='+encodeURIComponent(c.row)+'&amp;cellFeature='+encodeURIComponent(c.col)+'">Public Evaluations cell</a>'+ks.map(k=>link(D.providers[k].name,D.providers[k].url)).join('')+'</div></div></details>';
+}
+function showCell(i,mode,group=null,provider=null,restore=''){
+ const c=D.cells[i],q=counts[i],r=rows.get(c.row);
+ mode=mode||(q.tasks.length?'e':'d');
+ const opts=[['e','Evo ('+q.tasks.length+')',q.tasks.length],['d','Derived for this project',c.d],['p','Public ('+q.records.size+')',q.records.size]];
+ let html='<p class="muted">'+esc(r.trail.join(' / '))+'</p><div class="tabs">'+opts.map(([id,title,on])=>'<button id="'+id+'tab" class="tab '+(id===mode?'sel':'')+'" aria-pressed="'+(id===mode)+'"'+(on?'':' disabled')+'>'+title+'</button>').join('')+'</div>';
+ if(mode==='e'){
+  html+='<p class="muted">'+esc(versionCount(q))+'</p>'+scopeList(c,q.tasks)+ratingSummary(i,true)+ratingHelp(i)+sortedEvo(q).map(t=>evoCard(t,c)).join('');
+ }else if(mode==='d'){
+  html+=derivedDetail(c);
+ }else{
+  const options=(id,label,sel)=>'<option value="'+esc(id)+'"'+(sel?' selected':'')+'>'+esc(label)+'</option>';
+  const keys=group===null?Object.keys(c.p).sort((a,b)=>D.providers[a].name.localeCompare(D.providers[b].name)):membersIn(c,group);
+  const entries=groupRecords(c,provider?[provider]:keys);
+  html+=scopeList(c,q.tasks,provider?[provider]:keys)+'<div class="filters"><label>Public project<select id="gpick">'+options('','All public projects',group===null)+publicGroups(c).map(k=>options(k,markerTitle(k),k===group)).join('')+'</select></label><label>Provider<select id="ppick">'+options('','All providers',!provider)+keys.map(k=>options(k,D.providers[k].name,k===provider)).join('')+'</select></label></div>';
+  html+='<p class="muted">'+entries.length+' matching public evaluation'+(entries.length===1?'':'s')+'</p>'+entries.map(([p,ks])=>publicRecord(c,p,ks)).join('');
+ }
+ show(r.name+' · '+D.cols[c.col],html);
+ for(const [id,,enabled] of opts)if(enabled)el(id+'tab').onclick=()=>showCell(i,id,null,null,id+'tab');
+ if(el('gpick')){
+  el('gpick').onchange=e=>showCell(i,'p',e.target.value||null,null,'gpick');
+  el('ppick').onchange=e=>showCell(i,'p',group,e.target.value||null,'ppick');
+ }
+ content.querySelectorAll('.rating-filter').forEach(b=>b.onclick=()=>{
+  const active=b.getAttribute('aria-pressed')==='true'?null:b.dataset.filter;
+  content.querySelectorAll('.rating-filter').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===active)));
+  content.querySelectorAll('.record[data-level]').forEach(x=>x.hidden=Boolean(active&&x.dataset.level!==active));
+ });
+ if(restore)el(restore)?.focus({preventScroll:true});
+}
+
+
+el('matrix').addEventListener('click',e=>{
+ const td=e.target.closest('[data-cell]');if(!td)return;
+ const i=+td.dataset.cell;
+ const mode=e.target.closest('.public-segment')?'p':e.target.closest('.evo-btn')?'e':D.cells[i].d?'d':'e';
+ showCell(i,mode,e.target.closest('.public-segment')?.dataset.source||null);
+});
+el('matrix').addEventListener('keydown',e=>{
+ if(e.target.matches('td.annotated')&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault(); showCell(+e.target.dataset.cell,'d');
+ }
+});
+el('directory').onclick=()=>projectDirectory(null);
+el('guide').onclick=()=>{
+ const n=Object.values(D.evo).filter(t=>t.origin==='catalogue').length;
+ const dBases=D.cells.filter(c=>c.d).length, beyond=D.cells.filter(c=>c.d&&!Object.keys(c.e).length).length;
+ let h='<p><b>Which rows and columns appear?</b> '+D.rows.length+' rows from Evaluations’ Species + Clade index have an original Evo assessment. This report shows nine primary Annotations classes, Other element and Whole sequence. Silencer, snRNA and snoRNA are omitted here. Coverage totals use the visible cells. Scope details for the latter two are available on hover.</p>'
+ +'<p><b>How much does another source cover?</b> '+esc(el('meta').textContent)+'. Derived evidence covers '+dBases+' cells, including '+beyond+' outside Evo’s coverage. Of those additional cells, '+D.cells.filter(c=>!Object.keys(c.e).length&&Object.keys(c.p).length).length+' also have a public evaluation. Public evaluations cover at least one Evo-occupied feature in '+new Set(evoCells.filter(c=>Object.keys(c.p).length).map(c=>c.row)).size+' of the '+D.rows.length+' rows. With derived evidence, that rises to '+new Set(evoCells.filter(c=>Object.keys(c.p).length||c.d).map(c=>c.row)).size+' rows.</p>'
+ +'<p><b>What is a derived evaluation?</b> The green tint marks where this project could build a feature-recognition evaluation. At least one species in the row has T1 or T2 annotated intervals for that feature. Reproducing a particular Evo assay, variant effect or score requires separate evidence. Clade cells use all species assigned to that exact Evaluations row, including species outside Evo’s panel. Unresolved and synthetic rows have no assigned annotation species.</p>'
+
+ +'<p><b>What qualifies as a public match?</b> Public bars use the Public Evaluations genomic feature assignments on the same species or clade row. A shared cell can contain different tasks or species. Open a record for its source feature, contributing species, and collections. A task can belong to several collections and counts once in the Public tab.</p>'
+ +'<p><b>How do I read a public bar?</b> '+esc(namedSummary)+' Each colored segment means at least one evaluation from that project. Equal segment widths indicate presence. Gray stands for other public projects. The Public projects directory shows coverage and overlap.</p>'
+ +'<p><b>How do I read an Evo symbol?</b> Reported and shared uses a filled green circle when Evo released inputs and scoring code for at least one evaluation in the cell. Reported but not shared uses a hollow circle where the reported evaluations require reconstruction. The available detail varies by evaluation. Select either symbol for release details, reproducibility ratings, and Evo 1 or 2 provenance. Each distinct evaluation counts once per cell, including those shared by both versions.</p>'
+ +Object.entries(defs).map(([l,desc])=>'<p><b>'+esc(levels[l])+'</b> · '+esc(desc)+'</p>').join('')
+ +'<div class="links"><a href="../index.html#view=annotations" target="_blank" rel="noopener">Annotations</a><a href="index.html#view=evaluations" target="_blank" rel="noopener">Evaluations</a>'+link('Evo 1 paper','https://doi.org/10.1126/science.ado9336')+link('Evo 2 paper','https://doi.org/10.1038/s41586-026-10176-5')+'</div>';
+ show('Reading the matrix',h);
+};
+</script></body></html>

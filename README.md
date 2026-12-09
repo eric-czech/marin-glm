@@ -127,7 +127,7 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 [Public Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations) contains the coverage matrix, tasks, and collections. [Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) shows annotation coverage for species selected for development (ID) and final evaluation (OD). It also shows [related published evaluations and the selected protocols](docs/evaluation-policy.md).
 
-Both sections share the [species taxonomy](docs/project-taxonomy.md) with [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations). Derived Evaluations and Annotations use the same twelve [functional classes](data/support/site/genomic-classes.json). Public Evaluations also offers a view by training-data component.
+Both sections share the [species taxonomy](docs/project-taxonomy.md) with [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations). Derived Evaluations and Annotations use the same twelve [functional classes](data/support/site/genomic-classes.json). Public Evaluations offers the same genomic class mapping and a separate view by training-data component. The source-feature filter retains the detailed benchmark categories. The build regenerates the Evo report from the same public assignments and checks that the three views agree on public coverage.
 
 [Planning](https://eric-czech.github.io/marin-glm/#view=plan) lists the next project steps. It is a work in progress.
 

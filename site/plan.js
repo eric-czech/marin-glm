@@ -22,11 +22,13 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
     const cells=via(g,t,f).map(src=>{
       const label=esc(src.label);
       const url='#view=evaluations&mode=coverage&featureDetail=individual&taxonDetail=allSpecies'+
-        '&cellRow='+encodeURIComponent(index.species[t].id)+'&cellFeature='+encodeURIComponent(src.id);
+        '&cellRow='+encodeURIComponent(index.species[t].id)+'&cellFeature='+encodeURIComponent(f)+
+        '&region='+encodeURIComponent(src.id);
       return links?`<a href="${esc(url)}">${label}</a>`:label;
     });
     return cells.join(' · ')+' → '+esc(classById[f].display_name);
   }
+  const collectionNames=(g,t,f)=>(g.collections[t]?.[f]??[]).map(id=>evals[id].name);
   const otherFeatures=(g,t)=>Object.keys(g.species[t]).map(f=>classById[f].display_name).join(', ');
   function mapTable(){
     return `<details><summary>How public evaluation features map to annotation classes</summary>
@@ -43,7 +45,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
     const sources=db.coverage.sources.map((s,i)=>{
       const present=entries.filter(e=>e.source===i);
       if(!present.length)return '';
-      const used=new Set(present.flatMap(e=>tasks[e.id]._suites));
+      const used=new Set(groups.filter(g=>present.some(e=>e.id===g.id)).flatMap(g=>Object.values(g.collections).flatMap(f=>Object.values(f).flat())));
       const names=(s.evaluations||[]).filter(id=>used.has(id)).map(id=>evals[id].name
         .replace(/ (zero-shot tasks|supervised tasks|genome annotation|evaluations|original benchmark|revised benchmark|regulatory tasks)$/,''));
       const label=names.length?[...new Set(names)].join(' / '):s.label;
@@ -252,10 +254,11 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
     }
     function scope(g,t,f,links=false){
       const task=tasks[g.id];
-      const sources=meta[g.id].mappings.filter(m=>+m.speciesId===+t&&m.note);
+      const sources=meta[g.id].mappings.filter(m=>+m.speciesId===+t&&m.genomic[f]&&m.note);
+      const relations=via(g,t,f).map(src=>mapping.featureMap[src.id]).filter(rule=>rule.kind==='related');
       const membership=links&&sources.length?sources.map(m=>`<p><b>Species evidence</b> · ${esc(m.note)} ${m.url?.startsWith("https://")?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Source</a>`:''}</p>`).join(''):'';
       return `<p>${provenance(g,t,f,links)}</p><p><b>Scored target</b> · ${esc(task.target)}</p>
-        ${g.note?`<p>${esc(g.note)}</p>`:''}${membership}
+        ${relations.map(rule=>`<p>${esc(rule.note)}</p>`).join('')}${g.note?`<p>${esc(g.note)}</p>`:''}${membership}
         ${Object.keys(g.species[t]).length>1?`<p>One task across ${esc(otherFeatures(g,t))}.</p>`:''}`;
     }
     const tip=q('.pl-tip');
@@ -266,7 +269,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
       const b=dot.closest('button'),t=+b.dataset.ncbiTaxid,f=b.dataset.planFeature;
       const g=matches(t,f).find(g=>g.id===dot.dataset.planTest),m=meta[dot.dataset.planTest];
       tip.innerHTML=`<strong>${esc(tasks[g.id].name)}</strong><br>${esc(index.species[t].label)} · ${esc(db.coverage.modes[m.mode])}
-        ${checked(g,t,f)?' · ✓ Planned published evaluation':''}<br>${esc(tasks[g.id]._collectionNames.join(' · '))}
+        ${checked(g,t,f)?' · ✓ Planned published evaluation':''}<br>${esc(collectionNames(g,t,f).join(' · '))}
         ${scope(g,t,f)}`;
       tip.hidden=false;
       tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';
@@ -278,7 +281,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
       const task=tasks[g.id],sample=g.testSlices?.[t];
       const status=checked(g,t,f)?'✓ Planned published evaluation':'Published evaluation · not planned';
       return `<h4>${symbol(g,false)} <a href="${taskLink({task_id:g.id})}">${esc(task.name)}</a></h4>
-        <small>${esc(db.coverage.modes[meta[g.id].mode])} · ${status} · ${esc(task._collectionNames.join(' · '))}</small>
+        <small>${esc(db.coverage.modes[meta[g.id].mode])} · ${status} · ${esc(collectionNames(g,t,f).join(' · '))}</small>
         ${scope(g,t,f,true)}
         ${g.evidence?link(g.evidence,'Source'):''}
         ${sample?`<p>Test split · ${sample.positive} positive · ${sample.negative} negative · ${link(sample.lookup||'https://www.uniprot.org/taxonomy?query=mnemonic%3A'+sample.tag,sample.tag)} · ${link(g.release,'Pinned release')}</p>${sample.note?`<p>${esc(sample.note)}</p>`:''}`:''}

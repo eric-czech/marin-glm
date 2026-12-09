@@ -46,9 +46,14 @@ class EvaluationPolicy(unittest.TestCase):
         expected = set()
         notes = project.config(db,"planning_task_notes")
         for task in coverage["tasks"]:
-            for t in {m.get("speciesId") for m in task["mappings"]}&selected:
-                fs = {f for m in task["mappings"] if m.get("speciesId")==t for f in m["features"]}
-                entries = [plan["featureMap"][f] for f in fs]
+            for m in task["mappings"]:
+                t = m.get("speciesId")
+                if t not in selected:
+                    continue
+                sample = notes.get(task["id"], {}).get("testSlices", {}).get(str(t))
+                if sample and sample["positive"] + sample["negative"] == 0:
+                    continue
+                entries = [plan["featureMap"][f] for f in m["features"]]
                 explicit = set(notes.get(task["id"],{}).get("confirmed",[]))
                 explicit.update(c for e in entries if e["kind"]=="direct" for c in e["classes"])
                 expected.update((task["id"],str(t),c) for e in entries for c in e["classes"]
