@@ -1,0 +1,1838 @@
+{
+  "ontology_revision": "4340c143bac3578bba0c013d02e8c5f0e51ad14a",
+  "scope": "Original SO and SOFA inventory, plus terms used for candidate and evaluation mappings.",
+  "terms": {
+    "SO:0000704": {
+      "name": "gene",
+      "meaning": "A region containing the sequence elements needed to encode a functional transcript.",
+      "sofa": true
+    },
+    "SO:0005855": {
+      "name": "gene_group",
+      "meaning": "A collection of related genes.",
+      "sofa": true
+    },
+    "SO:0000831": {
+      "name": "gene_member_region",
+      "meaning": "A region of a gene.",
+      "sofa": true
+    },
+    "SO:0000842": {
+      "name": "gene_component_region",
+      "meaning": "A gene region with a specific function.",
+      "sofa": true
+    },
+    "SO:0000183": {
+      "name": "non_transcribed_region",
+      "meaning": "A gene region that is not transcribed.",
+      "sofa": true
+    },
+    "SO:0000673": {
+      "name": "transcript",
+      "meaning": "RNA synthesized by an RNA polymerase.",
+      "sofa": true
+    },
+    "SO:0000185": {
+      "name": "primary_transcript",
+      "meaning": "A transcript requiring processing to become functional.",
+      "sofa": true
+    },
+    "SO:0000120": {
+      "name": "protein_coding_primary_transcript",
+      "meaning": "A primary transcript encoding one or more proteins.",
+      "sofa": true
+    },
+    "SO:0000483": {
+      "name": "nc_primary_transcript",
+      "meaning": "A primary transcript that is not translated into protein.",
+      "sofa": true
+    },
+    "SO:0000209": {
+      "name": "rRNA_primary_transcript",
+      "meaning": "A primary transcript encoding ribosomal RNA.",
+      "sofa": true
+    },
+    "SO:0000325": {
+      "name": "rRNA_large_subunit_primary_transcript",
+      "meaning": "A primary transcript encoding large-subunit rRNA.",
+      "sofa": true
+    },
+    "SO:0000645": {
+      "name": "antisense_primary_transcript",
+      "meaning": "A primary transcript complementary to another primary transcript.",
+      "sofa": true
+    },
+    "SO:0000233": {
+      "name": "mature_transcript",
+      "meaning": "A transcript that has undergone necessary processing.",
+      "sofa": true
+    },
+    "SO:0000234": {
+      "name": "mRNA",
+      "meaning": "Messenger RNA containing coding and untranslated sequences.",
+      "sofa": true
+    },
+    "SO:0000833": {
+      "name": "transcript_region",
+      "meaning": "A region of a transcript.",
+      "sofa": true
+    },
+    "SO:0000835": {
+      "name": "primary_transcript_region",
+      "meaning": "A region of a primary transcript.",
+      "sofa": true
+    },
+    "SO:0000834": {
+      "name": "mature_transcript_region",
+      "meaning": "A region of a mature transcript.",
+      "sofa": true
+    },
+    "SO:0000836": {
+      "name": "mRNA_region",
+      "meaning": "A region of an mRNA.",
+      "sofa": true
+    },
+    "SO:0000147": {
+      "name": "exon",
+      "meaning": "A transcript region retained after splicing.",
+      "sofa": true
+    },
+    "SO:0000852": {
+      "name": "exon_region",
+      "meaning": "A region of an exon.",
+      "sofa": true
+    },
+    "SO:0000198": {
+      "name": "noncoding_exon",
+      "meaning": "An exon containing no codons.",
+      "sofa": true
+    },
+    "SO:0000188": {
+      "name": "intron",
+      "meaning": "A transcribed region removed during splicing.",
+      "sofa": true
+    },
+    "SO:0000203": {
+      "name": "UTR",
+      "meaning": "Untranslated mRNA sequence flanking the translated region.",
+      "sofa": true
+    },
+    "SO:0000204": {
+      "name": "five_prime_UTR",
+      "meaning": "Untranslated sequence preceding the initiation codon.",
+      "sofa": true
+    },
+    "SO:0000205": {
+      "name": "three_prime_UTR",
+      "meaning": "Untranslated sequence following the stop codon.",
+      "sofa": true
+    },
+    "SO:0000837": {
+      "name": "UTR_region",
+      "meaning": "A region within a UTR.",
+      "sofa": true
+    },
+    "SO:0001214": {
+      "name": "noncoding_region_of_exon",
+      "meaning": "The intersection of an exon and a UTR.",
+      "sofa": true
+    },
+    "SO:0000486": {
+      "name": "five_prime_coding_exon_noncoding_region",
+      "meaning": "The portion of the 5′ coding exon preceding the start codon.",
+      "sofa": true
+    },
+    "SO:0000484": {
+      "name": "three_prime_coding_exon_noncoding_region",
+      "meaning": "The noncoding portion of the 3′ exon.",
+      "sofa": true
+    },
+    "SO:0000316": {
+      "name": "CDS",
+      "meaning": "A coding sequence extending from the start codon through the stop codon.",
+      "sofa": true
+    },
+    "SO:0000851": {
+      "name": "CDS_region",
+      "meaning": "A region of a CDS.",
+      "sofa": true
+    },
+    "SO:0000195": {
+      "name": "coding_exon",
+      "meaning": "An exon containing at least part of a codon.",
+      "sofa": true
+    },
+    "SO:0000004": {
+      "name": "interior_coding_exon",
+      "meaning": "A coding exon that is neither the first nor the last coding exon.",
+      "sofa": true
+    },
+    "SO:0000200": {
+      "name": "five_prime_coding_exon",
+      "meaning": "The 5′-most coding exon.",
+      "sofa": true
+    },
+    "SO:0001215": {
+      "name": "coding_region_of_exon",
+      "meaning": "The protein-coding portion of an exon.",
+      "sofa": true
+    },
+    "SO:0000196": {
+      "name": "five_prime_coding_exon_coding_region",
+      "meaning": "The coding portion of the 5′ coding exon.",
+      "sofa": true
+    },
+    "SO:0000197": {
+      "name": "three_prime_coding_exon_coding_region",
+      "meaning": "The coding portion of the 3′ coding exon.",
+      "sofa": true
+    },
+    "SO:0000360": {
+      "name": "codon",
+      "meaning": "A nucleotide unit specifying an amino acid or translation termination.",
+      "sofa": true
+    },
+    "SO:0000318": {
+      "name": "start_codon",
+      "meaning": "The first codon translated by the ribosome.",
+      "sofa": true
+    },
+    "SO:0000319": {
+      "name": "stop_codon",
+      "meaning": "A codon indicating the end of the protein-coding message.",
+      "sofa": true
+    },
+    "SO:0000655": {
+      "name": "ncRNA",
+      "meaning": "A transcript in which RNA, not a protein, is the gene product.",
+      "sofa": true
+    },
+    "SO:0000253": {
+      "name": "tRNA",
+      "meaning": "Transfer RNA involved in codon recognition and amino acid delivery.",
+      "sofa": true
+    },
+    "SO:0000252": {
+      "name": "rRNA",
+      "meaning": "Ribosomal RNA providing structural or catalytic functions.",
+      "sofa": true
+    },
+    "SO:0000650": {
+      "name": "cytosolic_SSU_rRNA",
+      "meaning": "Cytosolic small-subunit ribosomal RNA.",
+      "sofa": true
+    },
+    "SO:0000651": {
+      "name": "cytosolic_LSU_rRNA",
+      "meaning": "Cytosolic large-subunit ribosomal RNA.",
+      "sofa": true
+    },
+    "SO:0000652": {
+      "name": "cytosolic_5S_rRNA",
+      "meaning": "5S RNA of the large ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0000375": {
+      "name": "cytosolic_5_8S_rRNA",
+      "meaning": "5.8S RNA of the eukaryotic large ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0001000": {
+      "name": "cytosolic_16S_rRNA",
+      "meaning": "16S RNA of the prokaryotic small ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0000407": {
+      "name": "cytosolic_18S_rRNA",
+      "meaning": "18S RNA of the eukaryotic small ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0001001": {
+      "name": "cytosolic_23S_rRNA",
+      "meaning": "23S RNA of the prokaryotic large ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0001002": {
+      "name": "cytosolic_25S_rRNA",
+      "meaning": "25S RNA of the large ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0000653": {
+      "name": "cytosolic_28S_rRNA",
+      "meaning": "28S RNA of the metazoan large ribosomal subunit.",
+      "sofa": true
+    },
+    "SO:0000274": {
+      "name": "snRNA",
+      "meaning": "Small nuclear RNA involved in pre-mRNA processing.",
+      "sofa": true
+    },
+    "SO:0000391": {
+      "name": "U1_snRNA",
+      "meaning": "Spliceosomal RNA recognizing the 5′ splice junction.",
+      "sofa": true
+    },
+    "SO:0000392": {
+      "name": "U2_snRNA",
+      "meaning": "Spliceosomal RNA pairing with the intronic branch point.",
+      "sofa": true
+    },
+    "SO:0000393": {
+      "name": "U4_snRNA",
+      "meaning": "Spliceosomal RNA forming a duplex with U6.",
+      "sofa": true
+    },
+    "SO:0000395": {
+      "name": "U5_snRNA",
+      "meaning": "RNA component of both major and minor spliceosomes.",
+      "sofa": true
+    },
+    "SO:0000396": {
+      "name": "U6_snRNA",
+      "meaning": "Spliceosomal RNA participating in pre-mRNA splicing.",
+      "sofa": true
+    },
+    "SO:0000394": {
+      "name": "U4atac_snRNA",
+      "meaning": "Minor-spliceosome RNA forming a duplex with U6atac.",
+      "sofa": true
+    },
+    "SO:0000397": {
+      "name": "U6atac_snRNA",
+      "meaning": "RNA involved in U12-dependent intron splicing.",
+      "sofa": true
+    },
+    "SO:0000398": {
+      "name": "U11_snRNA",
+      "meaning": "Minor-spliceosome RNA recognizing the 5′ splice site.",
+      "sofa": true
+    },
+    "SO:0000399": {
+      "name": "U12_snRNA",
+      "meaning": "RNA of the minor spliceosome.",
+      "sofa": true
+    },
+    "SO:0000275": {
+      "name": "snoRNA",
+      "meaning": "Small nucleolar RNA guiding RNA modification or processing.",
+      "sofa": true
+    },
+    "SO:0000593": {
+      "name": "C_D_box_snoRNA",
+      "meaning": "Box C/D RNA, generally guiding ribose methylation.",
+      "sofa": true
+    },
+    "SO:0000403": {
+      "name": "U14_snoRNA",
+      "meaning": "snoRNA needed for early precursor rRNA cleavage.",
+      "sofa": true
+    },
+    "SO:0000370": {
+      "name": "small_regulatory_ncRNA",
+      "meaning": "Short noncoding RNA that regulates gene expression.",
+      "sofa": true
+    },
+    "SO:0000276": {
+      "name": "miRNA",
+      "meaning": "Small RNA that can direct RNA cleavage or repress translation.",
+      "sofa": true
+    },
+    "SO:0000646": {
+      "name": "siRNA",
+      "meaning": "Small interfering RNA derived from double-stranded RNA.",
+      "sofa": true
+    },
+    "SO:0000454": {
+      "name": "rasiRNA",
+      "meaning": "Small interfering RNA derived from repetitive transcripts.",
+      "sofa": true
+    },
+    "SO:0000644": {
+      "name": "antisense_RNA",
+      "meaning": "RNA complementary to messenger RNA.",
+      "sofa": true
+    },
+    "SO:0000013": {
+      "name": "scRNA",
+      "meaning": "Small noncoding RNA present in the cytoplasm.",
+      "sofa": true
+    },
+    "SO:0000372": {
+      "name": "enzymatic_RNA",
+      "meaning": "RNA possessing catalytic activity with or without associated proteins.",
+      "sofa": true
+    },
+    "SO:0000374": {
+      "name": "ribozyme",
+      "meaning": "Catalytically active RNA.",
+      "sofa": true
+    },
+    "SO:0000380": {
+      "name": "hammerhead_ribozyme",
+      "meaning": "Catalytic RNA motif promoting self-cleavage.",
+      "sofa": true
+    },
+    "SO:0000385": {
+      "name": "RNase_MRP_RNA",
+      "meaning": "RNA component of RNase MRP, involved in replication initiation and rRNA processing.",
+      "sofa": true
+    },
+    "SO:0000386": {
+      "name": "RNase_P_RNA",
+      "meaning": "RNA component of RNase P, involved in tRNA maturation.",
+      "sofa": true
+    },
+    "SO:0000390": {
+      "name": "telomerase_RNA",
+      "meaning": "RNA component of telomerase.",
+      "sofa": true
+    },
+    "SO:0000590": {
+      "name": "SRP_RNA",
+      "meaning": "RNA component of the signal recognition particle.",
+      "sofa": true
+    },
+    "SO:0000602": {
+      "name": "guide_RNA",
+      "meaning": "Short RNA that pairs with a target during RNA editing.",
+      "sofa": true
+    },
+    "SO:0000404": {
+      "name": "vault_RNA",
+      "meaning": "RNA component of vault ribonucleoprotein complexes.",
+      "sofa": true
+    },
+    "SO:0000405": {
+      "name": "Y_RNA",
+      "meaning": "RNA component of Ro ribonucleoprotein particles.",
+      "sofa": true
+    },
+    "SO:0001877": {
+      "name": "lncRNA",
+      "meaning": "Long noncoding RNA, generally over 200 nucleotides and not assigned to another ncRNA subtype.",
+      "sofa": false
+    },
+    "SO:0001463": {
+      "name": "lincRNA",
+      "meaning": "Long intergenic noncoding RNA not overlapping coding genes or pseudogenes.",
+      "sofa": false
+    },
+    "SO:0001035": {
+      "name": "piRNA",
+      "meaning": "Small RNA participating in silencing of selfish genetic elements.",
+      "sofa": false
+    },
+    "SO:0000584": {
+      "name": "tmRNA",
+      "meaning": "RNA that rescues stalled ribosomes and tags incomplete proteins for degradation.",
+      "sofa": false
+    },
+    "SO:0002095": {
+      "name": "scaRNA",
+      "meaning": "Cajal body-specific RNA guiding modifications of spliceosomal snRNAs.",
+      "sofa": false
+    },
+    "SO:0001870": {
+      "name": "enhancerRNA",
+      "meaning": "Short noncoding RNA transcribed from an enhancer; may be regulatory.",
+      "sofa": false
+    },
+    "SO:0002291": {
+      "name": "circular_ncRNA",
+      "meaning": "Noncoding RNA produced by backsplicing into a covalently closed circle.",
+      "sofa": false
+    },
+    "SO:0005836": {
+      "name": "regulatory_region",
+      "meaning": "A sequence involved in control of a biological process.",
+      "sofa": true
+    },
+    "SO:0001055": {
+      "name": "transcriptional_cis_regulatory_region",
+      "meaning": "A regulatory region modulating transcription.",
+      "sofa": true
+    },
+    "SO:0000727": {
+      "name": "cis_regulatory_module",
+      "meaning": "A cluster of transcription factor binding sites regulating transcription.",
+      "sofa": true
+    },
+    "SO:0000167": {
+      "name": "promoter",
+      "meaning": "A regulatory region containing initiation sites and binding sites for core transcription machinery.",
+      "sofa": true
+    },
+    "SO:0000165": {
+      "name": "enhancer",
+      "meaning": "A cis-acting sequence increasing use of eukaryotic promoters.",
+      "sofa": true
+    },
+    "SO:0000625": {
+      "name": "silencer",
+      "meaning": "A region suppressing transcription through transcription factor binding.",
+      "sofa": true
+    },
+    "SO:0000235": {
+      "name": "TF_binding_site",
+      "meaning": "A DNA site bound by a transcription factor.",
+      "sofa": true
+    },
+    "SO:0000057": {
+      "name": "operator",
+      "meaning": "An operon regulatory element bound by activators or repressors.",
+      "sofa": true
+    },
+    "SO:0000178": {
+      "name": "operon",
+      "meaning": "A genomic group of adjacent, coordinately transcribed genes.",
+      "sofa": true
+    },
+    "SO:1001284": {
+      "name": "regulon",
+      "meaning": "A set of expression units regulated by common regulatory gene products.",
+      "sofa": true
+    },
+    "SO:0000141": {
+      "name": "terminator",
+      "meaning": "A DNA sequence directing RNA polymerase to stop transcription.",
+      "sofa": true
+    },
+    "SO:0000315": {
+      "name": "TSS",
+      "meaning": "The first base at which RNA polymerase starts synthesizing a transcript.",
+      "sofa": true
+    },
+    "SO:0000616": {
+      "name": "transcription_end_site",
+      "meaning": "The base at which transcription ends.",
+      "sofa": true
+    },
+    "SO:0000307": {
+      "name": "CpG_island",
+      "meaning": "A GC- and CpG-rich region, often near the 5′ ends of vertebrate genes.",
+      "sofa": true
+    },
+    "SO:0002309": {
+      "name": "core_promoter_element",
+      "meaning": "An element that occurs within a gene promoter region.",
+      "sofa": false
+    },
+    "SO:0001668": {
+      "name": "proximal_promoter_element",
+      "meaning": "Promoter-proximal DNA bound by sequence-specific transcription factors.",
+      "sofa": false
+    },
+    "SO:0000174": {
+      "name": "TATA_box",
+      "meaning": "An AT-rich promoter motif implicated in positioning transcription machinery.",
+      "sofa": false
+    },
+    "SO:0002205": {
+      "name": "response_element",
+      "meaning": "A regulatory element responding to a stimulus, generally through transcription factor binding.",
+      "sofa": false
+    },
+    "SO:0001482": {
+      "name": "shadow_enhancer",
+      "meaning": "An enhancer with similar transcriptional output and factor binding to a primary enhancer, at a different location.",
+      "sofa": false
+    },
+    "SO:0000162": {
+      "name": "splice_site",
+      "meaning": "A primary-transcript consensus region bordering a splice junction.",
+      "sofa": true
+    },
+    "SO:0001419": {
+      "name": "cis_splice_site",
+      "meaning": "A two-base intronic region bordering an exon.",
+      "sofa": true
+    },
+    "SO:0000163": {
+      "name": "five_prime_cis_splice_site",
+      "meaning": "The two-base intronic region at the 5′ splice donor edge.",
+      "sofa": true
+    },
+    "SO:0000164": {
+      "name": "three_prime_cis_splice_site",
+      "meaning": "The two-base intronic region at the 3′ splice acceptor edge.",
+      "sofa": true
+    },
+    "SO:0001420": {
+      "name": "trans_splice_site",
+      "meaning": "A primary-transcript region bordering a trans-splice junction.",
+      "sofa": true
+    },
+    "SO:0000706": {
+      "name": "trans_splice_acceptor_site",
+      "meaning": "The 3′ splice site of the acceptor primary transcript.",
+      "sofa": true
+    },
+    "SO:0000611": {
+      "name": "branch_site",
+      "meaning": "Intronic sequence participating in lariat formation.",
+      "sofa": true
+    },
+    "SO:0000612": {
+      "name": "polypyrimidine_tract",
+      "meaning": "A pyrimidine-rich cis-acting sequence involved in intron removal.",
+      "sofa": true
+    },
+    "SO:0000841": {
+      "name": "spliceosomal_intron_region",
+      "meaning": "A region within an intron.",
+      "sofa": true
+    },
+    "SO:0001056": {
+      "name": "splicing_regulatory_region",
+      "meaning": "A regulatory region modulating splicing.",
+      "sofa": true
+    },
+    "SO:0000344": {
+      "name": "splice_enhancer",
+      "meaning": "A transcript region regulating splicing.",
+      "sofa": true
+    },
+    "SO:0000662": {
+      "name": "spliceosomal_intron",
+      "meaning": "An intron spliced by the spliceosome.",
+      "sofa": true
+    },
+    "SO:0000588": {
+      "name": "autocatalytically_spliced_intron",
+      "meaning": "A self-splicing intron.",
+      "sofa": true
+    },
+    "SO:0000587": {
+      "name": "group_I_intron",
+      "meaning": "A group I catalytic intron that can excise itself.",
+      "sofa": true
+    },
+    "SO:0000603": {
+      "name": "group_II_intron",
+      "meaning": "A group II catalytic intron that can excise itself.",
+      "sofa": true
+    },
+    "SO:0000303": {
+      "name": "clip",
+      "meaning": "A part of the primary transcript removed during processing.",
+      "sofa": true
+    },
+    "SO:0000551": {
+      "name": "polyA_signal_sequence",
+      "meaning": "A recognition sequence directing cleavage followed by polyadenylation.",
+      "sofa": true
+    },
+    "SO:0000610": {
+      "name": "polyA_sequence",
+      "meaning": "An adenosine sequence added to the 3′ end of mRNA.",
+      "sofa": true
+    },
+    "SO:0000581": {
+      "name": "cap",
+      "meaning": "A post-transcriptionally added 5′ methylguanosine cap, not encoded in DNA.",
+      "sofa": true
+    },
+    "SO:0000139": {
+      "name": "ribosome_entry_site",
+      "meaning": "An mRNA region where the ribosome assembles.",
+      "sofa": true
+    },
+    "SO:0001647": {
+      "name": "kozak_sequence",
+      "meaning": "A eukaryotic ribosome entry site overlapping the 5′ UTR and CDS.",
+      "sofa": true
+    },
+    "SO:0000140": {
+      "name": "attenuator",
+      "meaning": "A 5′ mRNA segment causing premature translation termination (SO definition).",
+      "sofa": true
+    },
+    "SO:0000035": {
+      "name": "riboswitch",
+      "meaning": "A cis-acting RNA region sensing metabolites to control expression.",
+      "sofa": false
+    },
+    "SO:0002168": {
+      "name": "RNA_thermometer",
+      "meaning": "A 5′ mRNA element whose structure changes with temperature to regulate expression.",
+      "sofa": false
+    },
+    "SO:0000243": {
+      "name": "internal_ribosome_entry_site",
+      "meaning": "A sequence recruiting a ribosomal subunit to internal mRNA for translation initiation.",
+      "sofa": false
+    },
+    "SO:0000683": {
+      "name": "exonic_splice_enhancer",
+      "meaning": "An exonic element assisting recruitment of splicing factors to an adjacent intron.",
+      "sofa": false
+    },
+    "SO:0000320": {
+      "name": "intronic_splice_enhancer",
+      "meaning": "An intronic sequence modulating splice-site selection.",
+      "sofa": false
+    },
+    "SO:0002058": {
+      "name": "exonic_splicing_silencer",
+      "meaning": "An exonic element recruiting trans-acting splicing factors with suppressive effects.",
+      "sofa": false
+    },
+    "SO:0002056": {
+      "name": "intronic_splicing_silencer",
+      "meaning": "An intronic element recruiting trans-acting splicing factors with suppressive effects.",
+      "sofa": false
+    },
+    "SO:0000934": {
+      "name": "miRNA_target_site",
+      "meaning": "A binding site for a microRNA.",
+      "sofa": false
+    },
+    "SO:0001979": {
+      "name": "RNA_stability_element",
+      "meaning": "A motif affecting RNA stability.",
+      "sofa": false
+    },
+    "SO:0001180": {
+      "name": "AU_rich_element",
+      "meaning": "An AU-rich cis-acting 3′ UTR element often associated with RNA instability.",
+      "sofa": false
+    },
+    "SO:0002027": {
+      "name": "uORF",
+      "meaning": "A short open reading frame in the 5′ UTR involved in translation regulation.",
+      "sofa": false
+    },
+    "SO:1001274": {
+      "name": "SECIS_element",
+      "meaning": "An RNA structure directing interpretation of UGA as selenocysteine.",
+      "sofa": false
+    },
+    "SO:0000552": {
+      "name": "Shine_Dalgarno_sequence",
+      "meaning": "A 5′ UTR sequence pairing with 16S rRNA during initiation.",
+      "sofa": false
+    },
+    "SO:0002259": {
+      "name": "polyA_site_cluster",
+      "meaning": "A region grouping experimentally mapped polyadenylation sites.",
+      "sofa": false
+    },
+    "SO:0000340": {
+      "name": "chromosome",
+      "meaning": "A chromosomal nucleic acid molecule with controlled replication.",
+      "sofa": true
+    },
+    "SO:0000830": {
+      "name": "chromosome_part",
+      "meaning": "A region of a chromosome.",
+      "sofa": true
+    },
+    "SO:0000341": {
+      "name": "chromosome_band",
+      "meaning": "A cytologically distinguishable chromosomal region.",
+      "sofa": true
+    },
+    "SO:0000628": {
+      "name": "chromosomal_structural_element",
+      "meaning": "A chromosomal region important for structure.",
+      "sofa": true
+    },
+    "SO:0000577": {
+      "name": "centromere",
+      "meaning": "A region involved in spindle attachment and chromosome segregation.",
+      "sofa": true
+    },
+    "SO:0000624": {
+      "name": "telomere",
+      "meaning": "A structure maintaining the end of a linear chromosome.",
+      "sofa": true
+    },
+    "SO:0000627": {
+      "name": "insulator",
+      "meaning": "A regulatory region restricting regulatory interactions or chromatin spreading.",
+      "sofa": true
+    },
+    "SO:0001235": {
+      "name": "replicon",
+      "meaning": "A region containing replication initiation and termination sites.",
+      "sofa": true
+    },
+    "SO:0000296": {
+      "name": "origin_of_replication",
+      "meaning": "A nucleic acid region where replication initiates.",
+      "sofa": true
+    },
+    "SO:0000436": {
+      "name": "ARS",
+      "meaning": "A sequence capable of autonomous replication.",
+      "sofa": true
+    },
+    "SO:0001974": {
+      "name": "CTCF_binding_site",
+      "meaning": "A sequence bound by the CCCTC-binding factor.",
+      "sofa": false
+    },
+    "SO:0002020": {
+      "name": "boundary_element",
+      "meaning": "A DNA motif preventing heterochromatin spread into neighboring euchromatin.",
+      "sofa": false
+    },
+    "SO:0002190": {
+      "name": "enhancer_blocking_element",
+      "meaning": "A region that blocks enhancer action when positioned between enhancer and promoter.",
+      "sofa": false
+    },
+    "SO:0000036": {
+      "name": "matrix_attachment_site",
+      "meaning": "A DNA region needed for chromatin attachment to the nuclear matrix.",
+      "sofa": false
+    },
+    "SO:0002305": {
+      "name": "topologically_associated_domain_boundary",
+      "meaning": "A region enriched for loop anchors and depleted of loops crossing it.",
+      "sofa": false
+    },
+    "SO:0001682": {
+      "name": "replication_regulatory_region",
+      "meaning": "A regulatory region controlling nucleotide replication.",
+      "sofa": false
+    },
+    "SO:0002203": {
+      "name": "replication_start_site",
+      "meaning": "A nucleotide site at which replication begins.",
+      "sofa": false
+    },
+    "SO:0001496": {
+      "name": "telomeric_repeat",
+      "meaning": "A terminal repeat associated with telomeres.",
+      "sofa": false
+    },
+    "SO:0001797": {
+      "name": "centromeric_repeat",
+      "meaning": "A repeat found within a modular centromere.",
+      "sofa": false
+    },
+    "SO:0000003": {
+      "name": "G_quartet",
+      "meaning": "A planar nucleic acid structure containing four hydrogen-bonded guanines.",
+      "sofa": false
+    },
+    "SO:0001037": {
+      "name": "mobile_genetic_element",
+      "meaning": "A nucleotide region capable of mobility within or between cells or genomes.",
+      "sofa": true
+    },
+    "SO:0001039": {
+      "name": "integrated_mobile_genetic_element",
+      "meaning": "A mobile element integrated into a host chromosome.",
+      "sofa": true
+    },
+    "SO:0000101": {
+      "name": "transposable_element",
+      "meaning": "An element capable of insertion at various DNA locations.",
+      "sofa": true
+    },
+    "SO:0000113": {
+      "name": "proviral_region",
+      "meaning": "A viral sequence integrated into a host genome.",
+      "sofa": true
+    },
+    "SO:0000724": {
+      "name": "oriT",
+      "meaning": "The origin of DNA transfer during conjugation or mobilization.",
+      "sofa": true
+    },
+    "SO:0000180": {
+      "name": "retrotransposon",
+      "meaning": "A transposable element integrated through a reverse transcription mechanism.",
+      "sofa": false
+    },
+    "SO:0000182": {
+      "name": "DNA_transposon",
+      "meaning": "A transposon moving through a DNA intermediate.",
+      "sofa": false
+    },
+    "SO:0000194": {
+      "name": "LINE_element",
+      "meaning": "A long, dispersed retroposition-derived repetitive element family.",
+      "sofa": false
+    },
+    "SO:0000206": {
+      "name": "SINE_element",
+      "meaning": "A short, dispersed repetitive element family.",
+      "sofa": false
+    },
+    "SO:0000186": {
+      "name": "LTR_retrotransposon",
+      "meaning": "A retrotransposon flanked by long terminal repeats.",
+      "sofa": false
+    },
+    "SO:0000286": {
+      "name": "long_terminal_repeat",
+      "meaning": "A sequence directly repeated at both ends of a defined region.",
+      "sofa": false
+    },
+    "SO:0000481": {
+      "name": "terminal_inverted_repeat",
+      "meaning": "An inverted repeat at the termini of a DNA transposon.",
+      "sofa": false
+    },
+    "SO:0000339": {
+      "name": "recombination_hotspot",
+      "meaning": "A genomic region promoting recombination.",
+      "sofa": false
+    },
+    "SO:0001532": {
+      "name": "recombination_signal_sequence",
+      "meaning": "A region recognized by a recombinase.",
+      "sofa": false
+    },
+    "SO:0000299": {
+      "name": "specific_recombination_site",
+      "meaning": "A site of recombination during mitosis or meiosis.",
+      "sofa": false
+    },
+    "SO:0000657": {
+      "name": "repeat_region",
+      "meaning": "A region containing one or more repeat units.",
+      "sofa": true
+    },
+    "SO:0000705": {
+      "name": "tandem_repeat",
+      "meaning": "Two or more adjacent copies of a sequence of length greater than one.",
+      "sofa": true
+    },
+    "SO:0000658": {
+      "name": "dispersed_repeat",
+      "meaning": "A repeat found at dispersed genomic locations.",
+      "sofa": true
+    },
+    "SO:0000314": {
+      "name": "direct_repeat",
+      "meaning": "A sequence repeated in the same orientation.",
+      "sofa": true
+    },
+    "SO:0000294": {
+      "name": "inverted_repeat",
+      "meaning": "A reverse-complementary repeated sequence.",
+      "sofa": true
+    },
+    "SO:0000005": {
+      "name": "satellite_DNA",
+      "meaning": "Many tandem repeats of short identical or related sequence units.",
+      "sofa": true
+    },
+    "SO:0000289": {
+      "name": "microsatellite",
+      "meaning": "A tandem repeat with units of 2–10 bases.",
+      "sofa": true
+    },
+    "SO:0000643": {
+      "name": "minisatellite",
+      "meaning": "A tandem repeat with units of 10–40 bases.",
+      "sofa": true
+    },
+    "SO:0001683": {
+      "name": "sequence_motif",
+      "meaning": "A nucleotide or amino acid pattern of possible biological significance.",
+      "sofa": true
+    },
+    "SO:0000714": {
+      "name": "nucleotide_motif",
+      "meaning": "A nucleotide sequence corresponding to a known motif.",
+      "sofa": true
+    },
+    "SO:0000715": {
+      "name": "RNA_motif",
+      "meaning": "A motif active in RNA sequence.",
+      "sofa": true
+    },
+    "SO:0001459": {
+      "name": "CRISPR",
+      "meaning": "Clustered palindromic repeats interspersed with phage-derived spacers.",
+      "sofa": false
+    },
+    "SO:0000409": {
+      "name": "binding_site",
+      "meaning": "A region interacting selectively and noncovalently with another molecule.",
+      "sofa": true
+    },
+    "SO:0000410": {
+      "name": "protein_binding_site",
+      "meaning": "A site interacting selectively and noncovalently with a polypeptide.",
+      "sofa": true
+    },
+    "SO:0001654": {
+      "name": "nucleotide_to_protein_binding_site",
+      "meaning": "A nucleotide site interacting selectively with protein residues.",
+      "sofa": true
+    },
+    "SO:0000059": {
+      "name": "nuclease_binding_site",
+      "meaning": "A nucleotide site interacting selectively with a nuclease.",
+      "sofa": true
+    },
+    "SO:0000684": {
+      "name": "nuclease_sensitive_site",
+      "meaning": "A nucleotide region targeted by a nuclease.",
+      "sofa": true
+    },
+    "SO:0001720": {
+      "name": "epigenetically_modified_region",
+      "meaning": "A region implicated in epigenomic changes independent of DNA sequence change.",
+      "sofa": true
+    },
+    "SO:0000305": {
+      "name": "modified_DNA_base",
+      "meaning": "A chemically modified DNA nucleotide.",
+      "sofa": true
+    },
+    "SO:0000306": {
+      "name": "methylated_DNA_base_feature",
+      "meaning": "A DNA nucleotide modified by methylation.",
+      "sofa": true
+    },
+    "SO:0000114": {
+      "name": "methylated_cytosine",
+      "meaning": "Methylated deoxycytosine.",
+      "sofa": true
+    },
+    "SO:0000161": {
+      "name": "methylated_adenine",
+      "meaning": "A modified base in which adenine has been methylated.",
+      "sofa": true
+    },
+    "SO:0001236": {
+      "name": "base",
+      "meaning": "One nucleotide unit of a polymer.",
+      "sofa": true
+    },
+    "SO:0002191": {
+      "name": "imprinting_control_region",
+      "meaning": "A regulatory region controlling allele- or parent-of-origin-specific imprinting.",
+      "sofa": false
+    },
+    "SO:0000104": {
+      "name": "polypeptide",
+      "meaning": "An amino acid sequence linked by peptide bonds.",
+      "sofa": true
+    },
+    "SO:0000839": {
+      "name": "polypeptide_region",
+      "meaning": "A subsequence of a polypeptide.",
+      "sofa": true
+    },
+    "SO:0001063": {
+      "name": "immature_peptide_region",
+      "meaning": "The extent of a translated peptide before processing.",
+      "sofa": true
+    },
+    "SO:0000419": {
+      "name": "mature_protein_region",
+      "meaning": "The polypeptide remaining after cleaved regions are removed.",
+      "sofa": true
+    },
+    "SO:0100011": {
+      "name": "cleaved_peptide_region",
+      "meaning": "A peptide region removed during maturation.",
+      "sofa": true
+    },
+    "SO:0001527": {
+      "name": "peptide_localization_signal",
+      "meaning": "A peptide region targeting a polypeptide to a cellular location.",
+      "sofa": true
+    },
+    "SO:0000418": {
+      "name": "signal_peptide",
+      "meaning": "An N-terminal peptide directing secretion or membrane localization.",
+      "sofa": true
+    },
+    "SO:0000725": {
+      "name": "transit_peptide",
+      "meaning": "An N-terminal peptide directing a protein to an organelle.",
+      "sofa": true
+    },
+    "SO:0000336": {
+      "name": "pseudogene",
+      "meaning": "A nonfunctional sequence resembling a functional gene at another locus.",
+      "sofa": true
+    },
+    "SO:0000462": {
+      "name": "pseudogenic_region",
+      "meaning": "A nonfunctional descendant of a functional sequence.",
+      "sofa": true
+    },
+    "SO:0000464": {
+      "name": "decayed_exon",
+      "meaning": "A nonfunctional descendant of an exon.",
+      "sofa": true
+    },
+    "SO:0000777": {
+      "name": "pseudogenic_rRNA",
+      "meaning": "A nonfunctional descendant of rRNA.",
+      "sofa": true
+    },
+    "SO:0000778": {
+      "name": "pseudogenic_tRNA",
+      "meaning": "A nonfunctional descendant of tRNA.",
+      "sofa": true
+    },
+    "SO:0000667": {
+      "name": "insertion",
+      "meaning": "One or more nucleotides added between adjacent nucleotides.",
+      "sofa": true
+    },
+    "SO:0000159": {
+      "name": "deletion",
+      "meaning": "The position where contiguous nucleotides were excised.",
+      "sofa": true
+    },
+    "SO:1000002": {
+      "name": "substitution",
+      "meaning": "A sequence alteration preserving the reference sequence length.",
+      "sofa": true
+    },
+    "SO:1000005": {
+      "name": "complex_substitution",
+      "meaning": "A substitution not readily described as a simple mutation event.",
+      "sofa": true
+    },
+    "SO:0001483": {
+      "name": "SNV",
+      "meaning": "A genomic nucleotide position with different sequence alternatives.",
+      "sofa": true
+    },
+    "SO:0000694": {
+      "name": "SNP",
+      "meaning": "A single-base polymorphic position within a population.",
+      "sofa": true
+    },
+    "SO:1000008": {
+      "name": "point_mutation",
+      "meaning": "A single nucleotide change at a corresponding position.",
+      "sofa": true
+    },
+    "SO:1000036": {
+      "name": "inversion",
+      "meaning": "A contiguous nucleotide sequence inverted at the same location.",
+      "sofa": true
+    },
+    "SO:0001411": {
+      "name": "biological_region",
+      "meaning": "A region defined by its disposition to participate in a biological process.",
+      "sofa": true
+    },
+    "SO:0000605": {
+      "name": "intergenic_region",
+      "meaning": "A region between genes, not overlapping any gene.",
+      "sofa": true
+    },
+    "SO:0001243": {
+      "name": "miRNA_primary_transcript_region",
+      "meaning": "General region of a primary miRNA transcript. Used as the broader plant hairpin mapping.",
+      "sofa": false
+    },
+    "SO:0001244": {
+      "name": "pre_miRNA",
+      "meaning": "Processed miRNA hairpin precursor. The formal definition explicitly specifies Drosha.",
+      "sofa": false
+    },
+    "SO:0001271": {
+      "name": "tmRNA_gene",
+      "meaning": "tmRNA gene. Use for a gene-level source annotation.",
+      "sofa": false
+    },
+    "SO:0001643": {
+      "name": "telomerase_RNA_gene",
+      "meaning": "Gene encoding the RNA component of telomerase. Use for a gene-level source annotation.",
+      "sofa": false
+    },
+    "SO:0001801": {
+      "name": "tasiRNA_primary_transcript",
+      "meaning": "Primary transcript producing a tasiRNA. Applies to a confirmed TAS transcript.",
+      "sofa": false
+    },
+    "SO:0000553": {
+      "name": "polyA_site",
+      "meaning": "Cleavage and polyadenylation position. Kept separate from signal motifs and clusters.",
+      "sofa": true
+    },
+    "SO:0002357": {
+      "name": "biosynthetic_gene_cluster",
+      "meaning": "A cluster of genes that encode a biosynthetic pathway.",
+      "sofa": false
+    }
+  },
+  "groups": [
+    {
+      "title": "Protein coding",
+      "rows": [
+        {
+          "label": "CDS",
+          "meaning": "Sequence translated into a protein.",
+          "terms": [
+            "SO:0000316",
+            "SO:0000851",
+            "SO:0000195",
+            "SO:0000004",
+            "SO:0000200",
+            "SO:0001215",
+            "SO:0000196",
+            "SO:0000197",
+            "SO:0000120"
+          ],
+          "feature": "cds"
+        },
+        {
+          "label": "Start and stop codons",
+          "meaning": "Codons that mark where translation begins and ends.",
+          "terms": [
+            "SO:0000318",
+            "SO:0000319",
+            "SO:0000360"
+          ],
+          "source_features": {
+            "translation-start": "matched",
+            "translation-stop": "matched"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Noncoding RNA",
+      "rows": [
+        {
+          "label": "tRNA",
+          "meaning": "Carries an amino acid to the ribosome.",
+          "terms": [
+            "SO:0000253"
+          ],
+          "feature": "trna"
+        },
+        {
+          "label": "rRNA",
+          "meaning": "Forms the structural and catalytic core of ribosomes.",
+          "terms": [
+            "SO:0000252",
+            "SO:0000650",
+            "SO:0000651",
+            "SO:0000652",
+            "SO:0000375",
+            "SO:0001000",
+            "SO:0000407",
+            "SO:0001001",
+            "SO:0001002",
+            "SO:0000653",
+            "SO:0000209",
+            "SO:0000325"
+          ],
+          "feature": "rrna"
+        },
+        {
+          "label": "lncRNA",
+          "meaning": "Long noncoding transcripts with diverse roles.",
+          "terms": [
+            "SO:0001877",
+            "SO:0001463",
+            "SO:0000644",
+            "SO:0000645",
+            "SO:0001870",
+            "SO:0002291"
+          ],
+          "feature": "lncrna"
+        },
+        {
+          "label": "snRNA",
+          "meaning": "Small nuclear RNAs that help splice transcripts.",
+          "terms": [
+            "SO:0000274",
+            "SO:0000391",
+            "SO:0000392",
+            "SO:0000393",
+            "SO:0000395",
+            "SO:0000396",
+            "SO:0000394",
+            "SO:0000397",
+            "SO:0000398",
+            "SO:0000399"
+          ],
+          "feature": "snrna",
+          "task_roles": {
+            "aido2-human-elements": "diagnostic"
+          }
+        },
+        {
+          "label": "snoRNA",
+          "meaning": "Guides RNA processing or modification.",
+          "terms": [
+            "SO:0000275",
+            "SO:0000593",
+            "SO:0000403",
+            "SO:0002095"
+          ],
+          "feature": "snorna",
+          "task_roles": {
+            "aido2-human-elements": "diagnostic"
+          }
+        },
+        {
+          "label": "miRNA",
+          "meaning": "Small RNA that guides repression of target transcripts.",
+          "terms": [
+            "SO:0000276",
+            "SO:0001244",
+            "SO:0001243"
+          ],
+          "priority": 1,
+          "estimate": [
+            "257 land plants · 110 animals",
+            "Precursor coordinate sources"
+          ],
+          "task_roles": {
+            "aido2-human-elements": "diagnostic",
+            "mrna-mirna-target": "related"
+          },
+          "scope": "Animals and green plants"
+        },
+        {
+          "label": "tmRNA",
+          "meaning": "Releases stalled ribosomes in bacteria.",
+          "terms": [
+            "SO:0000584",
+            "SO:0001271"
+          ],
+          "priority": 2,
+          "estimate": [
+            "135 / 138 sampled bacteria",
+            "One locus per positive reference"
+          ],
+          "scope": "Bacteria"
+        },
+        {
+          "label": "Telomerase RNA (TERC)",
+          "meaning": "Provides the template for extending chromosome ends.",
+          "terms": [
+            "SO:0000390",
+            "SO:0001643"
+          ],
+          "priority": 3,
+          "estimate": [
+            "443 / 4,731 vertebrates",
+            "Rfam family matches"
+          ],
+          "scope": "Vertebrates"
+        },
+        {
+          "label": "siRNA-producing loci",
+          "meaning": "Regions that produce small interfering RNAs.",
+          "terms": [
+            "SO:0000646",
+            "SO:0001801"
+          ],
+          "priority": 4,
+          "estimate": [
+            "45 land plants",
+            "24-nt signals · PHAS verified in 8 species"
+          ],
+          "scope": "Land plants"
+        },
+        {
+          "label": "piRNA-producing loci",
+          "meaning": "Regions that produce small RNAs linked to silencing mobile DNA.",
+          "terms": [
+            "SO:0001035",
+            "SO:0000454"
+          ]
+        },
+        {
+          "label": "Ribozymes",
+          "meaning": "RNA molecules that catalyze a reaction.",
+          "terms": [
+            "SO:0000374",
+            "SO:0000372",
+            "SO:0000380",
+            "SO:0000385",
+            "SO:0000386"
+          ],
+          "source_features": {
+            "ribozyme": "matched"
+          }
+        },
+        {
+          "label": "RNA-editing guide RNAs",
+          "meaning": "Small RNAs that determine where a transcript is edited.",
+          "terms": [
+            "SO:0000602"
+          ]
+        },
+        {
+          "label": "Signal recognition particle RNA",
+          "meaning": "Part of the complex that directs proteins to membranes.",
+          "terms": [
+            "SO:0000590"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Transcriptional regulation",
+      "rows": [
+        {
+          "label": "Promoter",
+          "meaning": "Controls where transcription starts.",
+          "terms": [
+            "SO:0000167",
+            "SO:0000315",
+            "SO:0002309",
+            "SO:0001668",
+            "SO:0000174"
+          ],
+          "feature": "promoter"
+        },
+        {
+          "label": "Enhancer",
+          "meaning": "Increases transcription in a particular context.",
+          "terms": [
+            "SO:0000165",
+            "SO:0001482",
+            "SO:0002205"
+          ],
+          "feature": "enhancer"
+        },
+        {
+          "label": "Silencer",
+          "meaning": "Reduces transcription in a particular context.",
+          "terms": [
+            "SO:0000625"
+          ],
+          "feature": "silencer"
+        },
+        {
+          "label": "Transcription factor binding sites",
+          "meaning": "Sequences where proteins that regulate transcription bind.",
+          "terms": [
+            "SO:0000235",
+            "SO:0000057",
+            "SO:0001654"
+          ],
+          "source_features": {
+            "tfbs": "matched"
+          }
+        },
+        {
+          "label": "Transcription terminator",
+          "meaning": "Signals where transcription ends.",
+          "terms": [
+            "SO:0000141",
+            "SO:0000616"
+          ],
+          "source_features": {
+            "terminator": "matched"
+          }
+        },
+        {
+          "label": "Operons",
+          "meaning": "Neighboring genes transcribed together.",
+          "terms": [
+            "SO:0000178",
+            "SO:1001284"
+          ],
+          "source_features": {
+            "operon": "matched"
+          }
+        }
+      ]
+    },
+    {
+      "title": "RNA processing and regulation",
+      "rows": [
+        {
+          "label": "Exon",
+          "meaning": "A segment retained in a mature transcript.",
+          "terms": [
+            "SO:0000147",
+            "SO:0000852",
+            "SO:0000198",
+            "SO:0001214"
+          ],
+          "source_features": {
+            "exon": "matched"
+          }
+        },
+        {
+          "label": "Intron",
+          "meaning": "A segment removed during splicing.",
+          "terms": [
+            "SO:0000188",
+            "SO:0000841",
+            "SO:0000662",
+            "SO:0000588",
+            "SO:0000587",
+            "SO:0000603"
+          ],
+          "feature": "intron"
+        },
+        {
+          "label": "5′ UTR",
+          "meaning": "Untranslated part of a transcript before the coding sequence.",
+          "terms": [
+            "SO:0000204",
+            "SO:0000203",
+            "SO:0000837",
+            "SO:0000486"
+          ],
+          "feature": "5utr"
+        },
+        {
+          "label": "3′ UTR",
+          "meaning": "Untranslated part of a transcript after the coding sequence.",
+          "terms": [
+            "SO:0000205",
+            "SO:0000484"
+          ],
+          "feature": "3utr"
+        },
+        {
+          "label": "Splice sites",
+          "meaning": "Positions and sequence signals that help determine where splicing occurs.",
+          "terms": [
+            "SO:0000162",
+            "SO:0001419",
+            "SO:0000163",
+            "SO:0000164",
+            "SO:0001420",
+            "SO:0000706",
+            "SO:0000611",
+            "SO:0000612"
+          ],
+          "source_features": {
+            "splice": "matched",
+            "splice-junction": "related"
+          }
+        },
+        {
+          "label": "Splicing regulators",
+          "meaning": "Sequences that change which splice sites are used.",
+          "terms": [
+            "SO:0001056",
+            "SO:0000344",
+            "SO:0000683",
+            "SO:0000320",
+            "SO:0002058",
+            "SO:0002056"
+          ],
+          "source_features": {
+            "splice-junction": "related"
+          }
+        },
+        {
+          "label": "Polyadenylation sites and signals",
+          "meaning": "Positions and signals for cleavage and addition of the RNA poly(A) tail.",
+          "terms": [
+            "SO:0000553",
+            "SO:0000551",
+            "SO:0002259",
+            "SO:0000610"
+          ],
+          "source_features": {
+            "polya": "matched"
+          }
+        },
+        {
+          "label": "Translation control signals",
+          "meaning": "Sequences that guide where translation starts or how a codon is read.",
+          "terms": [
+            "SO:0000139",
+            "SO:0001647",
+            "SO:0000243",
+            "SO:0000552",
+            "SO:1001274"
+          ],
+          "source_features": {
+            "translation-start": "related"
+          }
+        },
+        {
+          "label": "Upstream open reading frames",
+          "meaning": "Short translated regions upstream of the main coding sequence.",
+          "terms": [
+            "SO:0002027"
+          ]
+        },
+        {
+          "label": "Riboswitch",
+          "meaning": "Structured RNA segment that changes expression in response to a signal.",
+          "terms": [
+            "SO:0000035",
+            "SO:0000140",
+            "SO:0002168"
+          ],
+          "priority": 5,
+          "estimate": [
+            "129 / 138 bacteria · 19 / 40 archaea",
+            "Sampled RefSeq references"
+          ],
+          "scope": "Bacteria and archaea"
+        },
+        {
+          "label": "RNA stability and miRNA target sites",
+          "meaning": "Sequences that affect transcript lifetime or targeting by miRNAs.",
+          "terms": [
+            "SO:0001979",
+            "SO:0001180",
+            "SO:0000934"
+          ],
+          "task_roles": {
+            "mrna-mirna-target": "related"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Genome structure and organization",
+      "rows": [
+        {
+          "label": "Centromere",
+          "meaning": "Region where chromosome segregation machinery assembles.",
+          "terms": [
+            "SO:0000577",
+            "SO:0001797"
+          ]
+        },
+        {
+          "label": "Telomere",
+          "meaning": "Specialized sequence at a chromosome end.",
+          "terms": [
+            "SO:0000624",
+            "SO:0001496"
+          ]
+        },
+        {
+          "label": "Insulators",
+          "meaning": "Regions that restrict regulatory interactions or chromatin spreading.",
+          "terms": [
+            "SO:0000627",
+            "SO:0001974",
+            "SO:0002020",
+            "SO:0002190",
+            "SO:0000036"
+          ],
+          "source_features": {
+            "chromatin-boundary": "related"
+          }
+        },
+        {
+          "label": "TAD boundaries",
+          "meaning": "Edges of regions with frequent DNA contacts within them.",
+          "terms": [
+            "SO:0002305"
+          ],
+          "source_features": {
+            "chromatin-boundary": "related"
+          },
+          "task_roles": {
+            "ceno-tad": "matched",
+            "ceno-tad-attention": "diagnostic"
+          }
+        },
+        {
+          "label": "DNA methylation and imprinting",
+          "meaning": "Regions or bases marked by chemical changes that can regulate activity.",
+          "terms": [
+            "SO:0001720",
+            "SO:0000307",
+            "SO:0000305",
+            "SO:0000306",
+            "SO:0000114",
+            "SO:0000161",
+            "SO:0002191"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Genome maintenance",
+      "rows": [
+        {
+          "label": "Replication origins",
+          "meaning": "Regions where copying of DNA begins.",
+          "terms": [
+            "SO:0000296",
+            "SO:0000436",
+            "SO:0001235",
+            "SO:0001682",
+            "SO:0002203"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Genome mobility and recombination",
+      "rows": [
+        {
+          "label": "Transposable elements",
+          "meaning": "Sequences capable of moving or copying to new genomic sites.",
+          "terms": [
+            "SO:0000101",
+            "SO:0001037",
+            "SO:0001039",
+            "SO:0000180",
+            "SO:0000182",
+            "SO:0000194",
+            "SO:0000206",
+            "SO:0000186",
+            "SO:0000286",
+            "SO:0000481"
+          ],
+          "source_features": {
+            "repeat": "related"
+          }
+        },
+        {
+          "label": "Tandem repeats",
+          "meaning": "Repeated sequence units found next to one another.",
+          "terms": [
+            "SO:0000705",
+            "SO:0000657",
+            "SO:0000658",
+            "SO:0000314",
+            "SO:0000294",
+            "SO:0000005",
+            "SO:0000289",
+            "SO:0000643"
+          ],
+          "source_features": {
+            "repeat": "related"
+          }
+        },
+        {
+          "label": "Recombination sites",
+          "meaning": "Regions where DNA is exchanged or rearranged.",
+          "terms": [
+            "SO:0000299",
+            "SO:0000339",
+            "SO:0001532",
+            "SO:0000724"
+          ]
+        },
+        {
+          "label": "Integrated viral regions",
+          "meaning": "Viral DNA integrated into a host genome.",
+          "terms": [
+            "SO:0000113"
+          ],
+          "source_features": {
+            "prophage": "related"
+          }
+        },
+        {
+          "label": "Biosynthetic gene clusters",
+          "meaning": "Nearby genes that work together to make a compound.",
+          "terms": [
+            "SO:0002357"
+          ],
+          "source_features": {
+            "bgc": "matched"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Genome defense",
+      "rows": [
+        {
+          "label": "CRISPR arrays",
+          "meaning": "Repeat and spacer arrays used in microbial genome defense.",
+          "terms": [
+            "SO:0001459"
+          ],
+          "source_features": {
+            "crispr-array": "diagnostic"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Related sequence annotations",
+      "rows": [
+        {
+          "label": "Sequence context, variants and products",
+          "meaning": "General regions, variant types, and products described by SO.",
+          "terms": [
+            "SO:0000704",
+            "SO:0005855",
+            "SO:0000831",
+            "SO:0000842",
+            "SO:0000183",
+            "SO:0000673",
+            "SO:0000185",
+            "SO:0000483",
+            "SO:0000233",
+            "SO:0000234",
+            "SO:0000833",
+            "SO:0000835",
+            "SO:0000834",
+            "SO:0000836",
+            "SO:0000655",
+            "SO:0000370",
+            "SO:0000013",
+            "SO:0000404",
+            "SO:0000405",
+            "SO:0005836",
+            "SO:0001055",
+            "SO:0000727",
+            "SO:0000303",
+            "SO:0000581",
+            "SO:0000340",
+            "SO:0000830",
+            "SO:0000341",
+            "SO:0000628",
+            "SO:0000003",
+            "SO:0001683",
+            "SO:0000714",
+            "SO:0000715",
+            "SO:0000409",
+            "SO:0000410",
+            "SO:0000059",
+            "SO:0000684",
+            "SO:0001236",
+            "SO:0000104",
+            "SO:0000839",
+            "SO:0001063",
+            "SO:0000419",
+            "SO:0100011",
+            "SO:0001527",
+            "SO:0000418",
+            "SO:0000725",
+            "SO:0000336",
+            "SO:0000462",
+            "SO:0000464",
+            "SO:0000777",
+            "SO:0000778",
+            "SO:0000667",
+            "SO:0000159",
+            "SO:1000002",
+            "SO:1000005",
+            "SO:0001483",
+            "SO:0000694",
+            "SO:1000008",
+            "SO:1000036",
+            "SO:0001411",
+            "SO:0000605"
+          ],
+          "source_features": {
+            "gene": "related",
+            "transcript": "related",
+            "utr": "related",
+            "regulatory": "related",
+            "rna": "related",
+            "mrna": "related",
+            "ncrna": "related",
+            "aptamer": "related",
+            "intergenic": "related"
+          }
+        }
+      ]
+    }
+  ]
+}

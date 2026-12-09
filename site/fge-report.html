@@ -1,0 +1,41 @@
+<article class="fge-report">
+  <h2>What genomic elements do</h2>
+  <div class="fge-intro-grid">
+    <section aria-labelledby="fge-groups">
+      <h3 id="fge-groups">Functional groups</h3>
+      <dl class="fge-guide">
+        <dt>Protein coding</dt><dd>Instructions for making proteins, including coding sequences and start and stop codons.</dd>
+        <dt>Noncoding RNA</dt><dd>DNA regions that produce RNA molecules with their own roles, such as tRNA and miRNA.</dd>
+        <dt>Transcriptional regulation</dt><dd>Sequences such as promoters and enhancers that control when and how much RNA is made.</dd>
+        <dt>RNA processing and regulation</dt><dd>Regions that shape how RNA is cut, joined, stabilized, or translated.</dd>
+        <dt>Genome structure</dt><dd>Features that organize chromosomes, including centromeres, telomeres, and boundaries between contact domains.</dd>
+        <dt>Genome maintenance</dt><dd>Signals that help maintain or copy DNA, such as replication origins.</dd>
+        <dt>Genome mobility</dt><dd>Sequences that move within a genome or mark sites where DNA is exchanged.</dd>
+        <dt>Genome defense</dt><dd>Features such as CRISPR arrays that help microbes recognize foreign DNA or RNA.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="fge-discovery">
+      <h3 id="fge-discovery">How elements are discovered</h3>
+      <dl class="fge-guide">
+        <dt>Align RNA reads to the genome</dt><dd>A read that spans a join can map to two separated stretches of DNA. The gap helps locate an intron and its splice sites.</dd>
+        <dt>Align to a known protein</dt><dd>Translate candidate DNA and align it to proteins from related organisms. Matches across separated segments help locate coding exons.</dd>
+        <dt>Match RNA sequence and shape</dt><dd>Build a profile from aligned examples of an RNA family. Look for conserved bases and positions that change together to preserve pairing.</dd>
+        <dt>Measure access and binding</dt><dd>Sequence DNA that is exposed or bound by a particular protein. Peaks identify candidate regulatory regions in the cells assayed.</dd>
+        <dt>Measure the effect of a sequence</dt><dd>Test a fragment next to a measurable reporter, or change the region at its native site and measure the response. These tests can support promoter, enhancer, or silencer activity.</dd>
+        <dt>Map chromosome contacts</dt><dd>Count contacts between DNA regions. A drop in contacts across a position helps locate the boundary of a contact domain.</dd>
+      </dl>
+    </section>
+  </div>
+
+  <h2 id="fge-inventory">Functional element inventory</h2>
+  <p class="fge-lead">Sequence Ontology (SO) gives sequence features stable names and IDs. SOFA is its shorter annotation vocabulary. The table uses broader element classes, with more specific SO terms, products, and related features available in each row. Some labels, such as Intron and UTR, describe the structure of a transcript.</p>
+  <p class="fge-lead">The <strong>12 current classes</strong> match the <a href="#view=annotations">Annotations</a> atlas and the <a href="#view=architecture">Architecture</a> classifier. Numbered candidates show the proposed order for considering additions. The siRNA-producing locus is a pilot, and riboswitch is a candidate for expanding regulatory classes.</p>
+  <p id="fge-evidence-note" class="fge-evidence-note"><strong>Annotations</strong> counts species with T1 or T2 atlas labels. Rough public estimates come from preliminary counts in external datasets. Their reference builds and evidence need further review. <strong>Public evaluations</strong> counts unique linked tasks, including diagnostics and tasks that test a related feature.</p>
+  <div class="fge-scroll" role="region" tabindex="0" aria-labelledby="fge-inventory" aria-describedby="fge-evidence-note">
+    <table class="fge-table">
+      <colgroup><col class="fge-col-element"><col class="fge-col-meaning"><col class="fge-col-so"><col class="fge-col-annotations"><col class="fge-col-evals"></colgroup>
+      <thead><tr><th scope="col">Element</th><th scope="col">What it does</th><th scope="col">Sequence Ontology</th><th scope="col">Annotations</th><th scope="col">Public evaluations</th></tr></thead>
+      __FGE_ROWS__
+    </table>
+  </div>
+</article>

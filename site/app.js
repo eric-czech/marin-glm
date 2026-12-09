@@ -521,6 +521,8 @@
       const report=reports.find(r=>r.id===state.report);
       if(state.report==="splits"){
         splitsExplorer.render(state);
+      }else if(state.report==="functional-genomic-elements"){
+        renderFunctionalElements($("other-view"));
       }else if(report?.matrix){
         const frame=document.createElement('iframe');
         frame.className='report-matrix';
