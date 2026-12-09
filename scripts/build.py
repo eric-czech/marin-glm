@@ -6,6 +6,8 @@ from coverage_data import export_coverage
 from project_index import build_index, check_genomic_coverage, check_slices
 from architecture_code import render_architecture
 from evo_coverage_report import build_evo_report
+from fge_report import render_fge_report
+from site_copy import revise_catalogue_copy
 
 ROOT=Path(__file__).resolve().parents[1]
 INSERT_ORDER=['metadata','sources','papers','evidence','models','model_properties','model_summaries','populations','categories','metrics',
@@ -238,6 +240,7 @@ def build(test_data=False, source=None):
         'SELECT id AS task_id,track_count AS tracks FROM tasks WHERE track_count>0 ORDER BY id')]
     payload.pop('assay_tracks')
     payload.pop('task_tracks')
+    revise_catalogue_copy(payload)
     payload['coverage']=export_coverage(payload)
     atlas=project.atlas(snapshot)
     plan=project.planning(snapshot,payload['coverage'])
@@ -252,6 +255,7 @@ def build(test_data=False, source=None):
         atlas["volumes"]=project.config(snapshot,"window_counts")
     check_genomic_coverage(payload["coverage"],atlas)
     build_evo_report(payload,atlas)
+    fge_report = render_fge_report((ROOT / "site/fge-report.html").read_text(), snapshot, atlas, payload["coverage"])
     if atlas["features"] != [c["id"] for c in atlas["registry"]["classes"][1:]]:
         raise ValueError("Annotation columns must be in classifier order.")
     # Layout and mapping records are expanded for compatibility. The
@@ -277,8 +281,9 @@ def build(test_data=False, source=None):
     compact=encode_payload("catalogue",payload,previous)
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
+    template=template.replace('__FGE_REPORT_HTML__',fge_report)
     script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/data.js','site/sidebar.js','site/reports.js','site/app.js'])
-    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css','site/taxonomy.css','site/data.css'])
+    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css','site/taxonomy.css','site/data.css','site/fge-report.css'])
     annotation_data=encode_payload("annotation-evidence",project.compact_atlas(atlas),previous)
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)

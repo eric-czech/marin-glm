@@ -1,6 +1,6 @@
 # marin-glm
 
-An atlas of genomic annotation evidence and published evaluations, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
+Genomic annotation evidence and published evaluations, organized by species. A species appears when it has at least one usable T1–T3 interval on an identified reference or belongs to a published evaluation. The project selects whole species for development (ID) and final evaluation (OD).
 
 [Public site](https://eric-czech.github.io/marin-glm/) · [Project methods](METHODS.md) · [Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) · [Sources](https://eric-czech.github.io/marin-glm/#view=sources) · [Reports](https://eric-czech.github.io/marin-glm/#view=reports)
 

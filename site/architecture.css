@@ -32,7 +32,7 @@
 .dna-loss dt:nth-of-type(3),.dna-base h4 {color:#643d80}
 .dna-key {padding:6px 12px}
 .arch-model :not(pre) > code {font-family:ui-monospace,monospace;font-size:.94em}
-.arch-model code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.09em .32em;white-space:nowrap}
+code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.09em .32em;white-space:nowrap}
 .dna-objective {display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:5px 0 8px;padding:6px 9px;background:var(--soft);border-radius:4px;font-size:16px}
 .dna-objective span {white-space:nowrap}
 .dna-example {margin-top:3px;padding-left:9px;border-left:3px solid #b4cdbd}

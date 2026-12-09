@@ -239,8 +239,8 @@
       current='tree';label='Taxonomy';
       subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
     }else if(state.view==='annotations'){
-      current='atlas';label='Annotations pages';
-      subpages=[{id:current,name:'Annotation atlas',href:'#view=annotations'}];
+      current='coverage';label='Annotations pages';
+      subpages=[{id:current,name:'Annotation coverage',href:'#view=annotations'}];
     }else if(inDerived){
       current='derived';label='Derived Evaluations';
       subpages=[{id:current,name:'Evaluation coverage',href:'#view=evaluations&evalView=derived'}];
@@ -521,6 +521,8 @@
       const report=reports.find(r=>r.id===state.report);
       if(state.report==="splits"){
         splitsExplorer.render(state);
+      }else if(state.report==="functional-genomic-elements"){
+        renderFunctionalElements($("other-view"));
       }else if(report?.matrix){
         const frame=document.createElement('iframe');
         frame.className='report-matrix';

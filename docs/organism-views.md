@@ -12,7 +12,7 @@ The layout menu counts rows after filtering. Annotations and Taxonomy start with
 
 Each task appears once per cell, even when several species contribute. An expanded child also appears in its parent total. Published evidence limited to a broad population, subviral target, synthetic sequence or unknown organism stays separate. Experimental hosts do not determine origin.
 
-The [project taxonomy](project-taxonomy.md) defines membership, branch labels and representative order. The source catalogue retains its original organism mappings. The offline builder adds a mixed row and clade row to each source assignment, validates the atlas join, and checks each [published selection](evaluation-policy.md) against the species, protocol and collection. Row changes do not alter the source inventory.
+The [project taxonomy](project-taxonomy.md) defines membership, branch labels and representative order. The source catalogue retains its original organism mappings. The offline builder adds a mixed row and clade row to each source assignment, validates the join to the annotation records, and checks each [published selection](evaluation-policy.md) against the species, protocol and collection. Row changes do not alter the source inventory.
 
 ## PlantCAD2 species resolution
 
