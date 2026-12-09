@@ -761,10 +761,10 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 
 .fge-report{max-width:1500px}
 .fge-report h2{font-size:1.2rem;margin:1.45rem 0 .65rem}
-.fge-guide{margin:0;min-width:620px;border-top:1px solid var(--line);font-size:.81rem;line-height:1.42}
+.fge-guide{margin:0;min-width:720px;border-top:1px solid var(--line);font-size:.81rem;line-height:1.42}
 .fge-guide th,.fge-guide td{padding:.42rem .55rem}
 .fge-guide thead th:first-child{width:18%}
-.fge-guide thead th:nth-child(2){width:27%}
+.fge-guide thead th:nth-child(2),.fge-guide thead th:nth-child(3){width:19%}
 .fge-guide tbody th{color:var(--ink)}
 .fge-lead{font-size:.88rem;line-height:1.55;max-width:100ch;margin:.45rem 0}
 .fge-evidence-note{font-size:.78rem;max-width:118ch;margin:.7rem 0;color:var(--muted)}
@@ -1302,47 +1302,55 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   <h2 id="fge-groups">Genomic element groups and discovery methods</h2>
   <div class="table-wrap" role="region" tabindex="0" aria-labelledby="fge-groups">
     <table class="fge-guide">
-      <thead><tr><th scope="col">Functional group</th><th scope="col">What it does</th><th scope="col">Example assays and tools</th></tr></thead>
+      <thead><tr><th scope="col">Functional group</th><th scope="col">What it describes</th><th scope="col">Representative elements</th><th scope="col">Discovery methods</th></tr></thead>
       <tbody>
         <tr>
           <th scope="row">Protein coding</th>
-          <td>Encodes proteins and defines where translation starts and stops.</td>
-          <td><strong>miniprot</strong> aligns known proteins to genomic DNA to locate coding exons. <strong>Ribo-seq</strong> sequences RNA fragments protected by ribosomes to find regions being translated.</td>
+          <td>Sequence used to encode a protein or peptide.</td>
+          <td>Coding sequences (CDS), start and stop codons</td>
+          <td>Comparative genomics aligns corresponding regions across species and looks for patterns such as DNA changes that leave an amino acid unchanged. Ribosome profiling measures which parts of an RNA are being translated. See <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3117341/">PhyloCSF</a> for a comparative method.</td>
         </tr>
         <tr>
           <th scope="row">Noncoding RNA</th>
-          <td>Produces RNA molecules with their own roles, such as tRNA and miRNA.</td>
-          <td><strong>Infernal</strong> uses <strong>Rfam</strong> profiles of conserved sequence and base pairing to find known RNA families. <strong>miRDeep2</strong> uses small RNA-seq reads and predicted hairpin structures to identify miRNA candidates.</td>
+          <td>Loci that produce functional RNAs.</td>
+          <td>tRNA, rRNA, miRNA, lncRNA</td>
+          <td>RNA sequencing shows which RNAs are expressed. Searches for known RNA families look for characteristic bases and base pairs that preserve the RNA’s folded shape, as in <a href="https://docs.rfam.org/en/latest/genome-annotation.html">Infernal with Rfam</a>.</td>
         </tr>
         <tr>
           <th scope="row">Transcriptional regulation</th>
-          <td>Controls when and how much RNA is made. Examples include promoters, enhancers, and silencers.</td>
-          <td><strong>ATAC-seq</strong> locates accessible DNA and <strong>ChIP-seq</strong> maps where a protein binds. A <strong>massively parallel reporter assay (MPRA)</strong> measures how candidate sequences affect reporter expression. <strong>CRISPR interference (CRISPRi)</strong> can test their effects at their native genomic positions.</td>
+          <td>Sequence controlling transcription.</td>
+          <td>Promoters, enhancers, silencers, transcription factor binding sites</td>
+          <td>Chromatin profiling maps accessible DNA (ATAC-seq) or protein binding (ChIP-seq). Reporter assays measure whether a candidate sequence changes expression of a test gene. Perturbation experiments alter or silence the candidate at its original genomic site and measure the effect.</td>
         </tr>
         <tr>
-          <th scope="row">RNA processing and regulation</th>
-          <td>Shapes how RNA is cut, joined, stabilized, or translated.</td>
-          <td><strong>STAR</strong> aligns RNA-seq reads across splice junctions to locate intron boundaries. <strong>3′READS</strong> sequences RNA ends to map where transcripts are cut and given a poly(A) tail.</td>
+          <th scope="row">RNA processing and post-transcriptional regulation</th>
+          <td>Sequence governing transcript processing, stability, or translation.</td>
+          <td>Splice sites, poly(A) signals, riboswitches, upstream open reading frames (uORFs)</td>
+          <td>RNA-seq reads that span two joined exons reveal splice junctions when aligned to the genome, for example with <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3530905/">STAR</a>. Sequencing transcript ends locates where RNA is cut and a tail of A bases is added.</td>
         </tr>
         <tr>
-          <th scope="row">Genome structure</th>
-          <td>Organizes chromosomes through centromeres, telomeres, and boundaries between contact domains.</td>
-          <td><strong>Hi-C</strong> measures contacts between DNA regions. <strong>cooltools</strong> calls candidate domain boundaries where relatively few contacts cross a position. <strong>CENP-A ChIP-seq</strong> locates DNA associated with the centromeric histone.</td>
+          <th scope="row">Genome structure and organization</th>
+          <td>Sequence associated with chromosome structure or boundaries between regions.</td>
+          <td>Centromeres, telomeres, insulators, TAD boundaries</td>
+          <td>Chromosome contact mapping (Hi-C) measures how often DNA regions are near each other in the cell. Fewer contacts across a position can mark a domain boundary. Protein binding maps can locate DNA associated with centromeres.</td>
         </tr>
         <tr>
           <th scope="row">Genome maintenance</th>
-          <td>Helps maintain or copy DNA. Replication origins mark where copying starts.</td>
-          <td><strong>OK-seq</strong> sequences short DNA fragments made during replication. Shifts in the direction of DNA copying reveal zones where replication starts.</td>
+          <td>Sequence involved in copying or maintaining the genome.</td>
+          <td>Replication origins and termini</td>
+          <td>Replication profiling tracks where and in which direction DNA is copied. Changes in direction can reveal regions where copying starts or ends. OK-seq infers that direction from short DNA fragments made during replication.</td>
         </tr>
         <tr>
-          <th scope="row">Genome mobility</th>
-          <td>Moves sequences within a genome or marks sites where DNA is exchanged.</td>
-          <td><strong>RepeatModeler2</strong> finds families of transposable elements from recurring sequence patterns. <strong>RepeatMasker</strong> maps copies in the assembly by matching them to a repeat library.</td>
+          <th scope="row">Genome mobility and recombination</th>
+          <td>Sequence involved in movement or rearrangement.</td>
+          <td>Transposons, recombination sites</td>
+          <td>Repeat analysis finds recurring sequence patterns or matches them to known transposon families, as in <a href="https://repeatmasker.org/">RepeatMasker</a>. Aligning the same region in different genomes can reveal insertions or rearrangements.</td>
         </tr>
         <tr>
           <th scope="row">Genome defense</th>
-          <td>Helps microbes recognize foreign DNA or RNA. CRISPR arrays are one example.</td>
-          <td><strong>CRISPRCasFinder</strong> scans assembled genomes for arrays of short repeats separated by spacers and can identify associated <em>cas</em> genes.</td>
+          <td>Sequence involved in protecting the genome.</td>
+          <td>CRISPR arrays</td>
+          <td>Sequence pattern searches find CRISPR arrays by looking for short repeats separated by different spacer sequences. Nearby CRISPR-associated genes can support the identification.</td>
         </tr>
       </tbody>
     </table>

@@ -1,9 +1,9 @@
 .fge-report{max-width:1500px}
 .fge-report h2{font-size:1.2rem;margin:1.45rem 0 .65rem}
-.fge-guide{margin:0;min-width:620px;border-top:1px solid var(--line);font-size:.81rem;line-height:1.42}
+.fge-guide{margin:0;min-width:720px;border-top:1px solid var(--line);font-size:.81rem;line-height:1.42}
 .fge-guide th,.fge-guide td{padding:.42rem .55rem}
 .fge-guide thead th:first-child{width:18%}
-.fge-guide thead th:nth-child(2){width:27%}
+.fge-guide thead th:nth-child(2),.fge-guide thead th:nth-child(3){width:19%}
 .fge-guide tbody th{color:var(--ink)}
 .fge-lead{font-size:.88rem;line-height:1.55;max-width:100ch;margin:.45rem 0}
 .fge-evidence-note{font-size:.78rem;max-width:118ch;margin:.7rem 0;color:var(--muted)}
