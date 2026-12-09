@@ -241,10 +241,13 @@ def _registered_detail(db, path, directory, suffix):
     if (
         row is None
         or row["sha256"] != Path(path).stem
-        or row["access"] not in ("hf-public", "hf-private")
+        or row["bytes"] < 0
+        or row["access"] not in ("hf-public", "hf-private", "local")
+        or (row["access"] == "local" and row["hub_url"] is not None)
     ):
         raise ValueError(f"Unregistered {directory} evidence file: {path}")
-    unpack(row)
+    if row["access"] != "local":
+        unpack(row)
     return row["sha256"]
 
 

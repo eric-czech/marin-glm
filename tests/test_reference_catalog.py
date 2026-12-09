@@ -591,6 +591,20 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no measured window totals"):
                 project.reference_volumes(db)
 
+    def test_internal_reference_files_use_the_same_release_checks(self):
+        import project
+        from annotations.reference_totals import store_window_totals
+
+        with self.database() as db:
+            db.execute("""UPDATE detail_assets SET access='local',hub_url=NULL
+                          WHERE path IN (?,?)""", (self.files[0].path, self.loss_files[2]))
+            stage_release(db, **self.spec())
+            totals = store_window_totals(db, self.root)
+            self.assertEqual(project.reference_volumes(db)[1], totals)
+            (self.root / self.loss_files[2]).unlink()
+            with self.assertRaises(FileNotFoundError):
+                stage_release(db, **self.spec(version="2"))
+
     def test_only_catalog_vetted_omissions_can_reconcile_species(self):
         # A coordinate-processing job cannot make all its outstanding work disappear.
         with self.database() as db:

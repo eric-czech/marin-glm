@@ -213,7 +213,8 @@ def _native_inputs(manifest):
 def _read_manifest(db, root, manifest_name):
     relative = catalog_path(manifest_name)
     metadata = db.execute(
-        "SELECT sha256,bytes FROM detail_assets WHERE path=? AND hub_url IS NOT NULL",
+        """SELECT sha256,bytes FROM detail_assets WHERE path=?
+           AND (hub_url IS NOT NULL OR access='local')""",
         (relative,),
     ).fetchone()
     if metadata is None:
@@ -319,8 +320,8 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
     summary_sha = manifest.get("public_summary_sha256")
     if summary_sha:
         summaries = db.execute(
-            """SELECT path FROM detail_assets WHERE sha256=? AND hub_url IS NOT NULL
-               AND path LIKE 'data/support/local/references/reconciliation/%'""",
+            """SELECT path FROM detail_assets WHERE sha256=?
+               AND (hub_url IS NOT NULL OR access='local') AND path LIKE 'data/support/local/references/reconciliation/%'""",
             (summary_sha,),
         ).fetchall()
         if len(summaries) != 1:

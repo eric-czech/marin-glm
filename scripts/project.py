@@ -509,8 +509,10 @@ def reference_volumes(db):
                   WHERE sequence_manifest_path IS NOT NULL)
         SELECT f.path,f.digest,a.sha256,a.access,a.hub_url FROM files f
         LEFT JOIN detail_assets a ON a.path=f.path"""):
-        if row["access"] not in ("hf-public","hf-private") or row["digest"] != row["sha256"]:
+        if row["digest"] != row["sha256"]:
             raise ValueError(f"Reference file has no matching immutable storage location: {row['path']}")
+        if row["access"] == "local" and row["hub_url"] is None:
+            continue
         unpack(row)
     return release, envelope["groups"]
 
