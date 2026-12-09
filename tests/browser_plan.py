@@ -47,19 +47,10 @@ def projected_markers(page):
         "bs=>Object.fromEntries(bs.map(b=>[b.dataset.coverageTask,b.querySelector('svg').outerHTML]))"))
     index = catalog["coverage"]["projectIndex"]["species"]
     taxids = {index[str(t)]["id"]:str(t) for t in held}
-    rules = plan["featureMap"]
-    confirmed = {task["id"]:task.get("confirmed",[]) for task in plan["tasks"]}
-    expected = defaultdict(set)
-    for row, feature, task in source:
-        if row not in taxids:
-            continue
-        rule = rules[feature]
-        for dest in rule["classes"]:
-            # Direct labels already contribute their own marker. A broad label
-            # can add another only when a task explicitly identifies that part.
-            if rule["kind"] in ("direct","related") or dest in confirmed.get(task,[]):
-                expected[taxids[row],dest].add(task)
-    return sorted([t,f,k] for (t,f),keys in expected.items() for k in keys)
+    primary = set(atlas["features"])
+    return sorted([taxids[row], feature, task] for row, feature, task in source
+                  if row in taxids and feature in primary)
+
 
 
 with sync_playwright() as driver:

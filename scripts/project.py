@@ -377,48 +377,95 @@ def map_features(features, rules, confirmed):
     return mapped
 
 
-def planning(db, coverage):
-    """Project the same species × feature assignments used by the Evaluations matrix."""
+def genomic_coverage(db, coverage):
+    """Compile class assignments on the existing task and population records."""
+    registry = classes(db)
+    parents = registry["parents"]
+    columns = [
+        dict(id=c["id"], label=c["display_name"], group=parents[c["parent_id"]],
+             definition=c["definition"])
+        for c in registry["classes"] if c["index"] > 0
+    ]
+    primary = {f["id"] for f in columns}
+    columns.extend([
+        dict(id="element", label="Other element", group="Other",
+             definition="Evaluated genomic structures or features without a supported primary class."),
+        dict(id="whole", label="Whole sequence", group="Other",
+             definition="Evaluation of whole sequences, broad genomic regions or sequence context."),
+    ])
     rules = config(db, "evaluation_feature_map")
-    classes = {c for c, in db.execute('SELECT id FROM functional_classes WHERE "index">0')}
+    if set(rules) != {f["id"] for f in coverage["features"]}:
+        raise ValueError("Every source feature must have a project mapping.")
     for feature, rule in rules.items():
         kind, ids = rule["kind"], rule["classes"]
         if (kind not in {"none", "direct", "related", "conditional", "combined"}
-                or (kind == "none") != (not ids) or not set(ids) <= classes):
-            raise ValueError(f"Invalid Planning feature rule: {feature}")
+                or (kind == "none") != (not ids) or not set(ids) <= primary):
+            raise ValueError(f"Invalid project feature rule: {feature}")
 
-    selected = {str(t) for t, in db.execute(
-        "SELECT ncbi_taxid FROM holdouts WHERE selected=1"
-    )}
-    if set(rules) != {f["id"] for f in coverage["features"]}:
-        raise ValueError("Every Evaluations feature must have a Planning rule.")
     notes = config(db, "planning_task_notes")
     if notes.keys() - {task["id"] for task in coverage["tasks"]}:
-        raise ValueError("Planning notes refer to an unknown task.")
+        raise ValueError("Evaluation notes refer to an unknown task.")
 
-    tasks = {}
     for task in coverage["tasks"]:
         key = task["id"]
         details = notes.get(key, {})
         confirmed = details.get("confirmed", [])
-        scoped = defaultdict(set)
-        for m in task["mappings"]:
-            taxid = str(m.get("speciesId"))
-            if taxid in selected:
-                scoped[taxid].update(m["features"])
         if confirmed:
             candidates = {c for m in task["mappings"] for f in m["features"]
                           if rules[f]["kind"] in {"conditional", "combined"}
                           for c in rules[f]["classes"]}
             if not details.get("note") or not set(confirmed) <= candidates:
                 raise ValueError(f"Invalid subtype evidence: {key}")
-        species = {}
-        for t, features in scoped.items():
-            matches = map_features(features, rules, confirmed)
-            if matches:
-                species[t] = matches
+        for m in task["mappings"]:
+            sample = details.get("testSlices", {}).get(str(m.get("speciesId")))
+            # Keep training membership in the catalogue and exclude verified
+            # zero-test species from evaluation coverage across all layouts.
+            m["evaluated"] = sample is None or sample["positive"] + sample["negative"] > 0
+            features = m["features"]
+            mapped = map_features(features, rules, confirmed)
+            if not mapped:
+                broad = {"genome", "context-retrieval", "unspecified"}
+                other = [f for f in features if f != "context-retrieval"]
+                mapped = {"whole": features} if set(features) <= broad else {"element": other}
+            if "context-retrieval" in features and "whole" not in mapped:
+                mapped["whole"] = ["context-retrieval"]
+            m["genomic"] = mapped if m["evaluated"] else {}
+            m["collections"] = sorted({e for a in m.get("trainingAssignments", [])
+                                       for e in a["collections"]})
+        # Known sequence origins already represent the evaluated constructs.
+        if any(m["evaluated"] and m.get("allSpeciesRow") not in (None, "synthetic", "unknown")
+               for m in task["mappings"]):
+            for m in task["mappings"]:
+                if m.get("allSpeciesRow") == "synthetic":
+                    m["evaluated"] = False
+                    m["genomic"] = {}
+
+    coverage["genomicFeatures"] = columns
+    return rules, notes, primary
+
+
+def planning(db, coverage):
+    """Filter the shared genomic assignments to the species and classes in Derived Evaluations."""
+    rules, notes, primary = genomic_coverage(db, coverage)
+    selected = {str(t) for t, in db.execute("SELECT ncbi_taxid FROM holdouts WHERE selected=1")}
+    tasks = {}
+    for task in coverage["tasks"]:
+        key = task["id"]
+        species = defaultdict(lambda: defaultdict(set))
+        collections = defaultdict(lambda: defaultdict(set))
+        for m in task["mappings"]:
+            taxid = str(m.get("speciesId"))
+            if taxid not in selected:
+                continue
+            for feature, origins in m["genomic"].items():
+                if feature in primary:
+                    species[taxid][feature].update(origins)
+                    collections[taxid][feature].update(m["collections"])
         if species:
-            tasks[key] = dict(id=key, species=species, **details)
+            tasks[key] = dict(id=key,
+                species={t: {f: [s for s in rules if s in src] for f, src in fs.items()} for t, fs in species.items()},
+                collections={t: {f: sorted(es) for f, es in fs.items()} for t, fs in collections.items()},
+                **notes.get(key, {}))
     run = {}
     for id_, task, t, c in db.execute(
         "SELECT id,task_id,species_ncbi_taxid,planning_feature FROM evaluation_selections"

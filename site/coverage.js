@@ -47,31 +47,39 @@ function assignedRows(maps,field,expanded){
     assigned.add(m[field]);
     if(expanded.has(m[field]))assigned.add(m.allSpeciesRow);
   }
-  if(assigned.has('synthetic')&&[...assigned].some(r=>!['synthetic','unknown'].includes(r)))assigned.delete('synthetic');
   return assigned;
 }
-// One projection supplies both graphics. Policy choices are applied afterwards,
-// to the underlying organism/protocol assignments rather than the rolled-up row.
+// The task table and both column layouts apply the same organism, feature and collection filters.
+function evaluationMappings(task, populations, groups, state) {
+  return task.mappings.filter(m=>m.evaluated &&
+    (!state.population || state.population==='synthetic' || coveragePopulationIds(m.population,populations,groups).includes(state.population)) &&
+    (!state.region || m.features.includes(state.region)) &&
+    (!state.suite || m.collections.includes(state.suite)));
+}
+
+// Genomic class assignments are compiled before filtering or rolling up rows.
+const genomicColumns = (mapping, sourceFeature) => Object.keys(mapping.genomic).filter(
+  feature => !sourceFeature || mapping.genomic[feature].includes(sourceFeature));
 window.coverageProjection=function(db,taskList,populations,state={}){
   const view=state.taxonDetail||'mixed',field=matrixField(view);
   const visible=new Set(), expanded=new Set((state.expandedRows||'').split(','));
   const usedMaps=new Map();
   const grouped=state.featureDetail!=='individual',rowTasks={},cells={},ids=new Set(taskList.map(t=>t.id));
-  const specs=grouped?db.trainingFeatures:db.features.map(f=>({...f,group:db.featureGroups.find(g=>g.ids.includes(f.id))?.label||'Genomic features'}));
+  const specs=grouped?db.trainingFeatures:db.genomicFeatures;
   for(const [i,t] of db.tasks.entries()){
     if(!ids.has(t.id))continue;
-    const maps=t.mappings.filter(m=>(!state.population||state.population==='synthetic'||coveragePopulationIds(m.population,populations,db.populationGroups).includes(state.population))&&(!state.region||m.features.includes(state.region)));
+    const maps=evaluationMappings(t,populations,db.populationGroups,state);
     usedMaps.set(t.id,maps);
     for(const m of maps)if(m.speciesId)visible.add(m.speciesId);
     const assigned=assignedRows(maps,field,expanded);
     for(const row of assigned){
       (rowTasks[row]??=[]).push(i);
-      for(const f of new Set(maps.filter(m=>matrixMatch(m,row,field)).flatMap(m=>grouped?m.trainingComponents:m.features)))
-        if(grouped||!state.region||state.region===f)(cells[row+'|'+f]??=[]).push(i);
+      for(const f of new Set(maps.filter(m=>matrixMatch(m,row,field)).flatMap(m=>grouped?m.trainingComponents:genomicColumns(m,state.region))))
+        (cells[row+'|'+f]??=[]).push(i);
     }
   }
   const rows=projectRows(db.projectIndex,view,expanded,visible).filter(r=>rowTasks[r.id]?.length);
-  const features=state.region?specs.filter(f=>grouped?Object.keys(cells).some(k=>k.endsWith('|'+f.id)):f.id===state.region):specs;
+  const features=state.region?specs.filter(f=>Object.keys(cells).some(k=>k.endsWith('|'+f.id))):specs;
   return {view,field,grouped,rows,features,rowTasks,cells,usedMaps,visible,expanded};
 };
 // Reuse the filtered mappings to count alternate layouts without rebuilding task cells.
@@ -83,9 +91,9 @@ function evaluationLayoutCounts(db,p,state){
     for(const maps of p.usedMaps.values())for(const row of assignedRows(maps,matrixField(id),p.expanded))ids.add(row);
     rowCounts[id]=projectRows(db.projectIndex,id,p.expanded,p.visible).filter(r=>ids.has(r.id)).length;
   }
-  const columnCounts={grouped:db.trainingFeatures.length,individual:db.features.length};
+  const columnCounts={grouped:db.trainingFeatures.length,individual:db.genomicFeatures.length};
   if(state.region){
-    columnCounts.individual=db.features.filter(f=>f.id===state.region).length;
+    columnCounts.individual=new Set([...p.usedMaps.values()].flat().flatMap(m=>genomicColumns(m,state.region))).size;
     if(p.grouped)columnCounts.grouped=p.features.length;
     else{
       const components=new Set();
@@ -175,13 +183,17 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     const viewField=matrixField(state.taxonDetail||'mixed');
     const scope=contributing(meta,dot.dataset.row,dot.dataset.feature);
     const pops=new Set(scope.map(m=>m.population));
-    const context=dot.dataset.feature==='context-retrieval'?(meta.contextProtocols??[]).filter(c=>!c.population||pops.has(c.population)):[];
+    const genomic=state.featureDetail==='individual';
+    const sourceFeatures=genomic?[...new Set(scope.flatMap(m=>m.genomic[dot.dataset.feature]))]:[];
+    const context=sourceFeatures.includes('context-retrieval')?(meta.contextProtocols??[]).filter(c=>!c.population||pops.has(c.population)):[];
     const organisms=[...new Set(scope.map(m=>m.name))];
     const training=coverageCellAssignments({mappings:scope},dot.dataset.row,dot.dataset.feature,viewField);
-    const qualified=training.length?training:context;
+    const qualified=genomic?scope.flatMap(m=>m.trainingAssignments):training;
     const scopedSources=coverageProtocolSources(t,qualified);
-    const contextNames=[...new Set(qualified.map(c=>t._protocols.find(p=>p.id===c.protocol)?.name).filter(Boolean))];
-    placeTooltip(dot,`<strong>${esc(t.name)}</strong><br>${esc(db.modes[meta.mode])} · ${esc(t._outputLabel)}<dl><dt>Evaluation</dt><dd>${concise(scopedSources.collections.length?scopedSources.collections:t._collectionNames)}</dd><dt>Paper</dt><dd>${concise(scopedSources.papers.length?scopedSources.papers:t._paperNames)||'Source in task details'}</dd><dt>Models</dt><dd>${concise(scopedSources.models.length?scopedSources.models:t._modelNames)|| (t._collectionModelNames.length?concise(t._collectionModelNames)+' (collection participants; assay runs not specified)':'Dataset source; no task-specific model run cited')}</dd><dt>Organisms</dt><dd>${concise(organisms)}</dd>${contextNames.length?`<dt>Protocol</dt><dd>${concise(contextNames)}</dd>`:''}</dl><span>${esc(rows.find(r=>r.id===dot.dataset.row)?.label)} × ${esc(features.find(f=>f.id===dot.dataset.feature)?.label)}</span>${qualified.length?`<p>${esc(qualified[0].rationale)}</p>`:''}${note||limits?`<p>${esc([note,limits].filter(Boolean).join(' '))}</p>`:''}`,x,y);
+    const describedProtocols=context.length?context:qualified;
+    const featureNotes=sourceFeatures.map(id=>db.features.find(f=>f.id===id)?.label).filter(Boolean);
+    const contextNames=[...new Set(describedProtocols.map(c=>t._protocols.find(p=>p.id===c.protocol)?.name).filter(Boolean))];
+    placeTooltip(dot,`<strong>${esc(t.name)}</strong><br>${esc(db.modes[meta.mode])} · ${esc(t._outputLabel)}<dl><dt>Evaluation</dt><dd>${concise(scopedSources.collections.length?scopedSources.collections:['Project not specified'])}</dd><dt>Paper</dt><dd>${concise(scopedSources.papers.length?scopedSources.papers:t._paperNames)||'Source in task details'}</dd><dt>Models</dt><dd>${concise(scopedSources.models.length?scopedSources.models:t._modelNames)|| (t._collectionModelNames.length?concise(t._collectionModelNames)+' (collection participants; assay runs not specified)':'Dataset source; no task-specific model run cited')}</dd><dt>Organisms</dt><dd>${concise(organisms)}</dd>${contextNames.length?`<dt>Protocol</dt><dd>${concise(contextNames)}</dd>`:''}</dl><span>${esc(rows.find(r=>r.id===dot.dataset.row)?.label)} × ${esc(features.find(f=>f.id===dot.dataset.feature)?.label)}</span>${featureNotes.length?`<p><strong>Source features</strong> · ${esc(featureNotes.join(' · '))}</p>`:''}${describedProtocols.length?`<p>${esc(describedProtocols[0].rationale)}</p>`:''}${note||limits?`<p>${esc([note,limits].filter(Boolean).join(' '))}</p>`:''}`,x,y);
   }
   tooltip.id='coverage-task-tooltip';
   function describe(target,x,y){if(target.hasAttribute('data-coverage-feature'))showFeatureTooltip(target,x,y);else showTooltip(target,x,y);}
@@ -192,7 +204,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   wrap.addEventListener('scroll',()=>{tooltip.hidden=true;},{passive:true});
   function contributing(meta,row,feature){
     return usedMaps.get(meta.id).filter(m=>matrixMatch(m,row,matrixField(state.taxonDetail||'mixed')) &&
-      (feature==='*'||(state.featureDetail==='individual'?m.features:m.trainingComponents).includes(feature)));
+      (feature==='*'||(state.featureDetail==='individual'?genomicColumns(m,state.region):m.trainingComponents).includes(feature)));
   }
   function render(next,matched,unfiltered){
     const oldScroll={top:wrap.scrollTop,left:wrap.scrollLeft};state=next;matching=matched;

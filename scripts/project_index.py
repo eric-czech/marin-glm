@@ -130,3 +130,35 @@ def check_slices(payload, atlas):
                    for m in tasks[s["task_id"]]["mappings"] if m.get("speciesId") == tid
                    for a in m["trainingAssignments"]):
             raise ValueError("Missing species-specific protocol assignment: " + s["id"])
+
+
+
+def check_genomic_coverage(coverage, atlas):
+    """Validate all species, class and collection assignments in Derived Evaluations."""
+    index = coverage["projectIndex"]
+    rows = {r["id"]: set(r["ids"]) for r in index["rows"]}
+    clades = {r["id"]: set(r["ids"]) for r in index["clades"]}
+    selected = {int(t) for t, s in atlas["species"].items() if s.get("selected")}
+    primary = set(atlas["features"])
+    expected = defaultdict(lambda: (set(), set()))
+    for task in coverage["tasks"]:
+        for m in task["mappings"]:
+            t = m.get("speciesId")
+            if t in index["species"] and (t not in rows[m["projectRow"]] or t not in clades[m["cladeRow"]]):
+                raise ValueError(f"Evaluation taxonomy disagreement: {task['id']} / {t}")
+            if not m["evaluated"] and m["genomic"]:
+                raise ValueError(f"Non-evaluated population has a coverage assignment: {task['id']} / {t}")
+            if t not in selected:
+                continue
+            for feature, origins in m["genomic"].items():
+                if feature in primary:
+                    fs, collections = expected[task["id"], str(t), feature]
+                    fs.update(origins)
+                    collections.update(m["collections"])
+    derived = {}
+    for task in atlas["planning"]["tasks"]:
+        for t, classes in task["species"].items():
+            for feature, origins in classes.items():
+                derived[task["id"], t, feature] = (set(origins), set(task["collections"][t][feature]))
+    if derived != dict(expected):
+        raise ValueError("Derived evaluations disagree with public genomic assignments.")

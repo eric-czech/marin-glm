@@ -245,6 +245,15 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "ceno-evals",
+            "deepd-evals",
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -254,6 +263,15 @@
           "intron": [
             "gene",
             "intron"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "ceno-evals",
+            "deepd-evals",
+            "evo-original"
           ]
         }
       }
@@ -267,6 +285,16 @@
             "intron"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "carbon-evals",
+            "ceno-evals",
+            "deepd-evals",
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -276,6 +304,13 @@
           "cds": [
             "gene",
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -304,6 +339,28 @@
           ]
         }
       },
+      "collections": {
+        "9606": {
+          "intron": [
+            "evo-original"
+          ]
+        },
+        "10090": {
+          "intron": [
+            "evo-original"
+          ]
+        },
+        "7955": {
+          "intron": [
+            "evo-original"
+          ]
+        },
+        "88036": {
+          "intron": [
+            "evo-original"
+          ]
+        }
+      },
       "note": "Predict the label at the window midpoint. The full sampled cohort is unavailable."
     },
     {
@@ -312,6 +369,14 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original",
+            "evo1-original"
           ]
         }
       }
@@ -324,6 +389,14 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original",
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -332,6 +405,14 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original",
+            "evo1-original"
           ]
         }
       }
@@ -344,6 +425,14 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original",
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -354,6 +443,14 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original",
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -362,6 +459,14 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original",
+            "evo1-original"
           ]
         }
       }
@@ -375,6 +480,14 @@
             "trna"
           ]
         }
+      },
+      "collections": {
+        "4932": {
+          "trna": [
+            "evo-original",
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -384,6 +497,14 @@
           "trna": [
             "ncrna",
             "trna"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "trna": [
+            "evo-original",
+            "evo1-original"
           ]
         }
       }
@@ -412,6 +533,28 @@
           ]
         }
       },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "4932": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "562": {
+          "cds": [
+            "evo-original"
+          ]
+        }
+      },
       "note": "Two prompts per species. Reference protein identity is a small diagnostic."
     },
     {
@@ -428,6 +571,19 @@
             "trna"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -436,6 +592,13 @@
         "4932": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -464,6 +627,40 @@
             "regulatory"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "5utr": [
+            "carbon-evals",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "3utr": [
+            "carbon-evals",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "intron": [
+            "carbon-evals",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "promoter": [
+            "carbon-evals",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "enhancer": [
+            "carbon-evals",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ]
+        }
       }
     },
     {
@@ -490,6 +687,40 @@
             "regulatory"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "5utr": [
+            "alphagenome2-original",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "3utr": [
+            "alphagenome2-original",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "intron": [
+            "alphagenome2-original",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "promoter": [
+            "alphagenome2-original",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ],
+          "enhancer": [
+            "alphagenome2-original",
+            "ceno-evals",
+            "gpn-evals",
+            "traitgym"
+          ]
+        }
       }
     },
     {
@@ -499,6 +730,14 @@
           "intron": [
             "intron",
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "bend",
+            "spliceai2-evals"
           ]
         }
       }
@@ -511,6 +750,13 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "bend"
+          ]
+        }
       }
     },
     {
@@ -519,6 +765,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "bend"
           ]
         }
       }
@@ -531,6 +784,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "4932": {
+          "promoter": [
+            "guanine"
+          ]
+        }
       }
     },
     {
@@ -539,6 +799,13 @@
         "4932": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "promoter": [
+            "guanine"
           ]
         }
       }
@@ -551,6 +818,16 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
+          ]
+        }
       }
     },
     {
@@ -559,6 +836,16 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
           ]
         }
       }
@@ -571,6 +858,16 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
+          ]
+        }
       }
     },
     {
@@ -579,6 +876,16 @@
         "9606": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
           ]
         }
       }
@@ -591,6 +898,16 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
+          ]
+        }
       }
     },
     {
@@ -599,6 +916,16 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
           ]
         }
       }
@@ -611,6 +938,16 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
+          ]
+        }
       }
     },
     {
@@ -619,6 +956,16 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "geneb",
+            "generator-evals",
+            "generator2-evals",
+            "nt-revised"
           ]
         }
       }
@@ -631,6 +978,15 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        }
       }
     },
     {
@@ -639,6 +995,15 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "geneb",
+            "generator-evals",
+            "nt-original"
           ]
         }
       }
@@ -651,6 +1016,15 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        }
       }
     },
     {
@@ -659,6 +1033,16 @@
         "9606": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
           ]
         }
       }
@@ -671,6 +1055,16 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        }
       }
     },
     {
@@ -679,6 +1073,16 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
           ]
         }
       }
@@ -789,6 +1193,176 @@
         "136037": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "6239": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "7955": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9823": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9913": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "10090": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "10116": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "4787": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "5762": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "7375": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "8128": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9258": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9305": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9544": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9668": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9685": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "13249": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "13616": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "67593": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "81824": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "136037": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
           ]
         }
       },
@@ -1928,11 +2502,6 @@
             "splice"
           ]
         },
-        "13249": {
-          "intron": [
-            "splice"
-          ]
-        },
         "13616": {
           "intron": [
             "splice"
@@ -1943,14 +2512,163 @@
             "splice"
           ]
         },
-        "81824": {
+        "136037": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "6239": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "7955": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9823": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9913": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "10090": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "10116": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "4787": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "5762": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "7375": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "8128": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9258": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9305": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9544": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9668": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "9685": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "13616": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
+          ]
+        },
+        "67593": {
+          "intron": [
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
           ]
         },
         "136037": {
           "intron": [
-            "splice"
+            "dna-foundation",
+            "geneb",
+            "generator-evals",
+            "nt-original"
           ]
         }
       },
@@ -3015,6 +3733,17 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "dna-foundation",
+            "gb",
+            "genbench",
+            "geneb",
+            "generator-evals"
+          ]
+        }
       }
     },
     {
@@ -3025,6 +3754,17 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "dna-foundation",
+            "gb",
+            "genbench",
+            "geneb",
+            "generator-evals"
+          ]
+        }
       }
     },
     {
@@ -3033,6 +3773,17 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "gb",
+            "genbench",
+            "geneb",
+            "generator-evals"
           ]
         }
       }
@@ -3050,6 +3801,24 @@
             "regulatory"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "gb",
+            "genbench",
+            "geneb",
+            "generator-evals"
+          ],
+          "enhancer": [
+            "dna-foundation",
+            "gb",
+            "genbench",
+            "geneb",
+            "generator-evals"
+          ]
+        }
       }
     },
     {
@@ -3061,6 +3830,16 @@
           ]
         }
       },
+      "collections": {
+        "10090": {
+          "enhancer": [
+            "gb",
+            "genbench",
+            "geneb",
+            "generator-evals"
+          ]
+        }
+      },
       "note": "Small demonstration dataset with 242 test sequences. GENEB reuses this test."
     },
     {
@@ -3069,6 +3848,13 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "dgeb"
           ]
         }
       },
@@ -3086,6 +3872,16 @@
           "rrna": [
             "ncrna",
             "rrna"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "trna": [
+            "dgeb"
+          ],
+          "rrna": [
+            "dgeb"
           ]
         }
       }
@@ -3116,6 +3912,33 @@
         "74109": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "23": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "520": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "1061": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "43661": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "74109": {
+          "cds": [
+            "dgeb"
           ]
         }
       },
@@ -3181,6 +4004,63 @@
           ]
         }
       },
+      "collections": {
+        "158": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "818": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "907": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "1496": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "2336": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "3067": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "5762": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "35128": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "52226": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "66219": {
+          "cds": [
+            "dgeb"
+          ]
+        },
+        "115781": {
+          "cds": [
+            "dgeb"
+          ]
+        }
+      },
       "release": "https://huggingface.co/datasets/tattabio/fefe_phylogeny_sequences/resolve/bce06d79d9ce58413e7bcbed6943905d1afb8b26/data/train-00000-of-00001.parquet",
       "note": "Published membership in a scored distance matrix. The published result pools species. No separate annotation score is implied."
     },
@@ -3235,6 +4115,58 @@
         "37657": {
           "rrna": [
             "rrna"
+          ]
+        }
+      },
+      "collections": {
+        "122": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "562": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "1311": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "1396": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "1496": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "1639": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "1717": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "3702": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "5833": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "37657": {
+          "rrna": [
+            "dgeb"
           ]
         }
       },
@@ -3300,6 +4232,63 @@
           ]
         }
       },
+      "collections": {
+        "3635": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "3659": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "4577": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "5833": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "5855": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "7955": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "8030": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "9606": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "9823": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "136037": {
+          "rrna": [
+            "dgeb"
+          ]
+        },
+        "441921": {
+          "rrna": [
+            "dgeb"
+          ]
+        }
+      },
       "release": "https://huggingface.co/datasets/tattabio/euk_18S_sequences/resolve/5174cb3b2c5c46b61307fd1c2c08f5c432655196/data/train-00000-of-00001.parquet",
       "note": "Published membership in a scored distance matrix. The published result pools species. No separate annotation score is implied."
     },
@@ -3311,6 +4300,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "3983": {
+          "promoter": [
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3319,6 +4315,14 @@
         "3702": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
           ]
         }
       },
@@ -3333,6 +4337,14 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
+          ]
+        }
+      },
       "note": "Separate Arabidopsis classification cohort. The released sequence tables lack genomic coordinates."
     },
     {
@@ -3341,6 +4353,14 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
           ]
         }
       }
@@ -3353,6 +4373,14 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3361,6 +4389,14 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
           ]
         }
       }
@@ -3373,6 +4409,14 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3381,6 +4425,14 @@
         "1061": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "1061": {
+          "promoter": [
+            "dna-foundation",
+            "geneb"
           ]
         }
       }
@@ -3393,6 +4445,15 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3401,6 +4462,15 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
           ]
         }
       }
@@ -3413,6 +4483,15 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3421,6 +4500,15 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
           ]
         }
       }
@@ -3433,6 +4521,15 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3441,6 +4538,15 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
           ]
         }
       }
@@ -3453,6 +4559,15 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "dna-foundation",
+            "genbench",
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3461,6 +4576,13 @@
         "3983": {
           "lncrna": [
             "lncrna"
+          ]
+        }
+      },
+      "collections": {
+        "3983": {
+          "lncrna": [
+            "geneb"
           ]
         }
       }
@@ -3473,6 +4595,13 @@
             "lncrna"
           ]
         }
+      },
+      "collections": {
+        "4558": {
+          "lncrna": [
+            "geneb"
+          ]
+        }
       }
     },
     {
@@ -3481,6 +4610,13 @@
         "4577": {
           "lncrna": [
             "lncrna"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "lncrna": [
+            "geneb"
           ]
         }
       }
@@ -3493,6 +4629,14 @@
             "trna"
           ]
         }
+      },
+      "collections": {
+        "4932": {
+          "trna": [
+            "nabench",
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3501,6 +4645,14 @@
         "4932": {
           "trna": [
             "trna"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "trna": [
+            "nabench",
+            "rnagym"
           ]
         }
       }
@@ -3513,6 +4665,14 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "nabench",
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3521,6 +4681,14 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "nabench",
+            "rnagym"
           ]
         }
       }
@@ -3533,6 +4701,14 @@
             "trna"
           ]
         }
+      },
+      "collections": {
+        "4932": {
+          "trna": [
+            "nabench",
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3541,6 +4717,15 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
           ]
         }
       }
@@ -3553,6 +4738,15 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3561,6 +4755,15 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
           ]
         }
       }
@@ -3573,6 +4776,15 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3581,6 +4793,15 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
           ]
         }
       }
@@ -3593,6 +4814,15 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "593909": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3601,6 +4831,15 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals",
+            "loam-evals",
+            "rnagym"
           ]
         }
       }
@@ -3613,6 +4852,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "10116": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3621,6 +4867,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
           ]
         }
       }
@@ -3633,6 +4886,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3641,6 +4901,13 @@
         "10090": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "10090": {
+          "cds": [
+            "rnagym"
           ]
         }
       }
@@ -3653,6 +4920,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3661,6 +4935,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
           ]
         }
       }
@@ -3673,6 +4954,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3681,6 +4969,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
           ]
         }
       }
@@ -3693,6 +4988,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3701,6 +5003,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
           ]
         }
       }
@@ -3713,6 +5022,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3721,6 +5037,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
           ]
         }
       }
@@ -3733,6 +5056,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "rnagym"
+          ]
+        }
       }
     },
     {
@@ -3741,6 +5071,14 @@
         "3702": {
           "3utr": [
             "polya"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "3utr": [
+            "botanic1-evals",
+            "pgb"
           ]
         }
       },
@@ -3755,6 +5093,14 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "intron": [
+            "botanic1-evals",
+            "pgb"
+          ]
+        }
+      },
       "note": "Arabidopsis site classification."
     },
     {
@@ -3763,6 +5109,14 @@
         "3702": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "intron": [
+            "botanic1-evals",
+            "pgb"
           ]
         }
       },
@@ -3784,6 +5138,26 @@
         "4558": {
           "lncrna": [
             "lncrna"
+          ]
+        }
+      },
+      "collections": {
+        "3983": {
+          "lncrna": [
+            "botanic1-evals",
+            "pgb"
+          ]
+        },
+        "4577": {
+          "lncrna": [
+            "botanic1-evals",
+            "pgb"
+          ]
+        },
+        "4558": {
+          "lncrna": [
+            "botanic1-evals",
+            "pgb"
           ]
         }
       },
@@ -3809,6 +5183,26 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "botanic1-evals",
+            "pgb"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "botanic1-evals",
+            "pgb"
+          ]
+        },
+        "4558": {
+          "promoter": [
+            "botanic1-evals",
+            "pgb"
+          ]
+        }
+      },
       "note": "Insert origins are tagged. Each species counts once across assay conditions. The run list uses only the leaf assay."
     },
     {
@@ -3829,6 +5223,23 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "pgb"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "pgb"
+          ]
+        },
+        "3983": {
+          "promoter": [
+            "pgb"
+          ]
+        }
       }
     },
     {
@@ -3837,6 +5248,14 @@
         "3983": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "3983": {
+          "enhancer": [
+            "botanic1-evals",
+            "pgb"
           ]
         }
       }
@@ -3849,6 +5268,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "mrnabench"
+          ]
+        }
       }
     },
     {
@@ -3857,6 +5283,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "mrnabench"
           ]
         }
       }
@@ -3869,6 +5302,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "mrnabench"
+          ]
+        }
       }
     },
     {
@@ -3877,6 +5317,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "mrnabench"
           ]
         }
       }
@@ -3889,6 +5336,13 @@
             "utr5"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "5utr": [
+            "mrnabench"
+          ]
+        }
       }
     },
     {
@@ -3897,6 +5351,13 @@
         "9606": {
           "3utr": [
             "utr3"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "3utr": [
+            "mrnabench"
           ]
         }
       }
@@ -3912,6 +5373,16 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "5utr": [
+            "mrnabench"
+          ],
+          "3utr": [
+            "mrnabench"
+          ]
+        }
       }
     },
     {
@@ -3925,6 +5396,16 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "5utr": [
+            "mrnabench"
+          ],
+          "3utr": [
+            "mrnabench"
+          ]
+        }
       }
     },
     {
@@ -3933,6 +5414,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "generator-evals"
           ]
         }
       }
@@ -3945,6 +5433,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "generator2-evals"
+          ]
+        }
       }
     },
     {
@@ -3953,6 +5448,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "carbon-evals"
           ]
         }
       }
@@ -3971,6 +5473,19 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "carbon-evals"
+          ],
+          "5utr": [
+            "carbon-evals"
+          ],
+          "3utr": [
+            "carbon-evals"
+          ]
+        }
       }
     },
     {
@@ -3979,6 +5494,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "carbon-evals"
           ]
         }
       }
@@ -3996,6 +5518,18 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "carbon-evals"
+          ]
+        },
+        "10090": {
+          "cds": [
+            "carbon-evals"
+          ]
+        }
       }
     },
     {
@@ -4004,6 +5538,13 @@
         "4932": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "promoter": [
+            "carbon-evals"
           ]
         }
       }
@@ -4016,6 +5557,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
+          ]
+        }
       }
     },
     {
@@ -4024,6 +5572,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
           ]
         }
       }
@@ -4036,6 +5591,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
+          ]
+        }
       }
     },
     {
@@ -4044,6 +5606,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
           ]
         }
       }
@@ -4056,6 +5625,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
+          ]
+        }
       }
     },
     {
@@ -4066,6 +5642,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
+          ]
+        }
       }
     },
     {
@@ -4074,6 +5657,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ceno-evals"
           ]
         }
       }
@@ -4102,6 +5692,28 @@
           ]
         }
       },
+      "collections": {
+        "4932": {
+          "cds": [
+            "ceno-evals"
+          ]
+        },
+        "9606": {
+          "cds": [
+            "ceno-evals"
+          ]
+        },
+        "562": {
+          "cds": [
+            "ceno-evals"
+          ]
+        },
+        "2242": {
+          "cds": [
+            "ceno-evals"
+          ]
+        }
+      },
       "note": "Natural reference gene suffixes. The published species panel is identifiable but the selected gene IDs are unavailable."
     },
     {
@@ -4110,6 +5722,13 @@
         "10090": {
           "enhancer": [
             "regulatory"
+          ]
+        }
+      },
+      "collections": {
+        "10090": {
+          "enhancer": [
+            "ceno-evals"
           ]
         }
       },
@@ -4124,6 +5743,13 @@
         "10090": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "10090": {
+          "enhancer": [
+            "ceno-evals"
           ]
         }
       },
@@ -4175,6 +5801,36 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "cds": [
+            "botanic1-evals"
+          ],
+          "5utr": [
+            "botanic1-evals"
+          ],
+          "3utr": [
+            "botanic1-evals"
+          ],
+          "intron": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "botanic1-evals"
+          ],
+          "5utr": [
+            "botanic1-evals"
+          ],
+          "3utr": [
+            "botanic1-evals"
+          ],
+          "intron": [
+            "botanic1-evals"
+          ]
+        }
+      },
       "note": "Seven window labels include CDS, intron and distinct 5′ and 3′ UTR classes. Broad ncRNA has no subtype resolution. The exact windows and chromosome assignments are unavailable."
     },
     {
@@ -4199,6 +5855,23 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        }
+      },
       "note": "Site recognition. Arabidopsis is the within-species readout. Maize and sorghum use a probe fit on Arabidopsis. That published transfer protocol would expose OD data during ID development."
     },
     {
@@ -4220,6 +5893,23 @@
           "cds": [
             "cds",
             "translation-stop"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "botanic1-evals"
           ]
         }
       },
@@ -4253,6 +5943,32 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "botanic1-evals"
+          ],
+          "intron": [
+            "botanic1-evals"
+          ],
+          "promoter": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "botanic1-evals"
+          ],
+          "intron": [
+            "botanic1-evals"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        }
       }
     },
     {
@@ -4268,6 +5984,18 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "10090": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -4278,6 +6006,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -4286,6 +6021,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
           ]
         }
       }
@@ -4336,6 +6078,48 @@
           ],
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "1437190": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "33412": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "3467": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "4155": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "9913": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
           ]
         }
       }
@@ -4399,6 +6183,48 @@
           ]
         }
       },
+      "collections": {
+        "1437190": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "33412": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "3467": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "4155": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        },
+        "9913": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        }
+      },
       "note": "Exact coding structures on a named test assembly. Linked readouts vary by species. Released prediction files are gated. Coding segments and the introns linking them are assessed as a structure. Both UTRs are outside the target."
     },
     {
@@ -4414,6 +6240,18 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -4424,6 +6262,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "4577": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -4432,6 +6277,13 @@
         "7955": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "7955": {
+          "promoter": [
+            "ntv3-evals"
           ]
         }
       }
@@ -4447,6 +6299,18 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "alphagenome2-original",
+            "ntv3-evals"
+          ],
+          "enhancer": [
+            "alphagenome2-original",
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -4455,6 +6319,13 @@
         "4577": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "promoter": [
+            "deepd-evals"
           ]
         }
       },
@@ -4468,6 +6339,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "carbonx-evals"
+          ]
+        }
       }
     },
     {
@@ -4476,6 +6354,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "gpn-evals"
           ]
         }
       }
@@ -4488,6 +6373,14 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "ceno-evals",
+            "gpn-evals"
+          ]
+        }
       }
     },
     {
@@ -4498,6 +6391,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "gpn-evals"
+          ]
+        }
       }
     },
     {
@@ -4506,6 +6406,14 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "ceno-evals",
+            "gpn-evals"
           ]
         }
       }
@@ -4527,6 +6435,22 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "10090": {
+          "cds": [
+            "gpn-evals"
+          ],
+          "intron": [
+            "gpn-evals"
+          ],
+          "5utr": [
+            "gpn-evals"
+          ],
+          "3utr": [
+            "gpn-evals"
+          ]
+        }
       }
     },
     {
@@ -4536,6 +6460,13 @@
           "cds": [
             "gene",
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "gpn-evals"
           ]
         }
       }
@@ -4563,6 +6494,28 @@
             "lncrna"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "gpn-evals"
+          ],
+          "5utr": [
+            "gpn-evals"
+          ],
+          "3utr": [
+            "gpn-evals"
+          ],
+          "promoter": [
+            "gpn-evals"
+          ],
+          "enhancer": [
+            "gpn-evals"
+          ],
+          "lncrna": [
+            "gpn-evals"
+          ]
+        }
       }
     },
     {
@@ -4571,6 +6524,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "gpn-evals"
           ]
         }
       }
@@ -4584,6 +6544,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "bend"
+          ]
+        }
       }
     },
     {
@@ -4595,6 +6562,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "bend"
+          ]
+        }
       }
     },
     {
@@ -4603,6 +6577,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "bend"
           ]
         }
       }
@@ -4616,6 +6597,13 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "cds": [
+            "bgcs"
+          ]
+        }
+      },
       "note": "CDS versus intergenic bases in a small set of annotated biosynthetic gene clusters. Arabidopsis contributes two clusters to the dense subset."
     },
     {
@@ -4624,6 +6612,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "deepd-evals"
           ]
         }
       }
@@ -4636,6 +6631,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "deepd-evals"
+          ]
+        }
       }
     },
     {
@@ -4644,6 +6646,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "deepd-evals"
           ]
         }
       }
@@ -4670,6 +6679,25 @@
             "rrna"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "aido2-evals"
+          ],
+          "5utr": [
+            "aido2-evals"
+          ],
+          "3utr": [
+            "aido2-evals"
+          ],
+          "lncrna": [
+            "aido2-evals"
+          ],
+          "rrna": [
+            "aido2-evals"
+          ]
+        }
       }
     },
     {
@@ -4678,6 +6706,14 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "aido2-evals",
+            "ntv3-evals"
           ]
         }
       }
@@ -4736,6 +6772,68 @@
           ]
         }
       },
+      "collections": {
+        "95486": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "197": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "1717": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "1718": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "562": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "210": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "103690": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "623": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "311400": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        },
+        "339": {
+          "promoter": [
+            "genosm-evals",
+            "ipro-mp-evals"
+          ]
+        }
+      },
       "note": "Strain-specific binary test partitions. This is a within-strain split in the publication."
     },
     {
@@ -4744,6 +6842,13 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "genosm-evals"
           ]
         }
       }
@@ -4756,6 +6861,13 @@
             "trna"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "trna": [
+            "genosm-evals"
+          ]
+        }
       }
     },
     {
@@ -4764,6 +6876,13 @@
         "562": {
           "rrna": [
             "rrna"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "rrna": [
+            "genosm-evals"
           ]
         }
       }
@@ -4776,6 +6895,13 @@
             "translation-start"
           ]
         }
+      },
+      "collections": {
+        "4577": {
+          "cds": [
+            "plantcad2-zero"
+          ]
+        }
       }
     },
     {
@@ -4784,6 +6910,13 @@
         "4577": {
           "cds": [
             "translation-start"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "cds": [
+            "plantcad2-zero"
           ]
         }
       }
@@ -4796,6 +6929,13 @@
             "translation-stop"
           ]
         }
+      },
+      "collections": {
+        "4577": {
+          "cds": [
+            "plantcad2-zero"
+          ]
+        }
       }
     },
     {
@@ -4804,6 +6944,13 @@
         "4577": {
           "cds": [
             "translation-stop"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "cds": [
+            "plantcad2-zero"
           ]
         }
       }
@@ -4816,6 +6963,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "4577": {
+          "intron": [
+            "plantcad2-zero"
+          ]
+        }
       }
     },
     {
@@ -4824,6 +6978,13 @@
         "4577": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "intron": [
+            "plantcad2-zero"
           ]
         }
       }
@@ -4836,6 +6997,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "4577": {
+          "intron": [
+            "plantcad2-zero"
+          ]
+        }
       }
     },
     {
@@ -4844,6 +7012,13 @@
         "4577": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "intron": [
+            "plantcad2-zero"
           ]
         }
       }
@@ -4863,6 +7038,19 @@
             "regulatory"
           ]
         }
+      },
+      "collections": {
+        "4113": {
+          "cds": [
+            "plantcad2-zero"
+          ],
+          "intron": [
+            "plantcad2-zero"
+          ],
+          "promoter": [
+            "plantcad2-zero"
+          ]
+        }
       }
     },
     {
@@ -4871,6 +7059,13 @@
         "4577": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "promoter": [
+            "plantcad2-ft"
           ]
         }
       }
@@ -4883,6 +7078,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "4577": {
+          "promoter": [
+            "plantcad2-ft"
+          ]
+        }
       }
     },
     {
@@ -4891,6 +7093,13 @@
         "4577": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "promoter": [
+            "plantcad2-ft"
           ]
         }
       }
@@ -4906,6 +7115,18 @@
         "4577": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "plantcad2-ft"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "plantcad2-ft"
           ]
         }
       }
@@ -4936,6 +7157,33 @@
         "3218": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3218": {
+          "cds": [
+            "genecad"
           ]
         }
       },
@@ -4972,6 +7220,38 @@
         "3702": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3218": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "genecad"
           ]
         }
       }
@@ -5022,6 +7302,48 @@
           "intron": [
             "intron",
             "splice-junction"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3218": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
           ]
         }
       }
@@ -5082,6 +7404,48 @@
             "transcript",
             "intron",
             "splice-junction"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3218": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
           ]
         }
       }
@@ -5150,6 +7514,56 @@
           ]
         }
       },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3218": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        }
+      },
       "confirmed": [
         "intron"
       ],
@@ -5213,6 +7627,56 @@
           ]
         }
       },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3218": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        }
+      },
       "confirmed": [
         "intron"
       ],
@@ -5243,6 +7707,32 @@
           ],
           "intron": [
             "intron"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
           ]
         }
       },
@@ -5278,6 +7768,32 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ],
+          "intron": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -5302,6 +7818,23 @@
             "gene",
             "transcript",
             "splice-junction"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "genecad"
           ]
         }
       },
@@ -5338,6 +7871,33 @@
             "translation-start"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -5366,6 +7926,33 @@
         "3702": {
           "cds": [
             "translation-stop"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "genecad"
           ]
         }
       }
@@ -5398,6 +7985,33 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "intron": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -5426,6 +8040,33 @@
         "3702": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "intron": [
+            "genecad"
           ]
         }
       }
@@ -5458,6 +8099,33 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -5468,6 +8136,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "deepd-evals"
+          ]
+        }
       }
     },
     {
@@ -5476,6 +8151,14 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "genbench",
+            "spliceai-evals"
           ]
         }
       }
@@ -5491,6 +8174,16 @@
             "lncrna"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
+          ],
+          "lncrna": [
+            "spliceai-evals"
+          ]
+        }
       }
     },
     {
@@ -5499,6 +8192,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
           ]
         }
       }
@@ -5511,6 +8211,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
+          ]
+        }
       }
     },
     {
@@ -5519,6 +8226,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
           ]
         }
       }
@@ -5531,6 +8245,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
+          ]
+        }
       }
     },
     {
@@ -5539,6 +8260,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
           ]
         }
       }
@@ -5551,6 +8279,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
+          ]
+        }
       }
     },
     {
@@ -5559,6 +8294,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
           ]
         }
       }
@@ -5570,6 +8312,13 @@
           "intron": [
             "intron",
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
           ]
         }
       }
@@ -5585,6 +8334,13 @@
             "splice-junction"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
+          ]
+        }
       }
     },
     {
@@ -5593,6 +8349,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
           ]
         }
       }
@@ -5605,6 +8368,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
+          ]
+        }
       }
     },
     {
@@ -5613,6 +8383,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
           ]
         }
       }
@@ -5625,6 +8402,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
+          ]
+        }
       }
     },
     {
@@ -5633,6 +8417,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
           ]
         }
       }
@@ -5645,6 +8436,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
+          ]
+        }
       }
     },
     {
@@ -5653,6 +8451,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
           ]
         }
       }
@@ -5665,6 +8470,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
+          ]
+        }
       }
     },
     {
@@ -5675,6 +8487,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
+          ]
+        }
       }
     },
     {
@@ -5683,6 +8502,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai2-evals"
           ]
         }
       }
@@ -5702,6 +8528,16 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "bend-original"
+          ],
+          "intron": [
+            "bend-original"
+          ]
+        }
       }
     },
     {
@@ -5710,6 +8546,13 @@
         "9606": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "bend-original"
           ]
         }
       }
@@ -5729,6 +8572,19 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "bend-original"
+          ],
+          "5utr": [
+            "bend-original"
+          ],
+          "3utr": [
+            "bend-original"
+          ]
+        }
       }
     },
     {
@@ -5746,6 +8602,19 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "bend-original"
+          ],
+          "5utr": [
+            "bend-original"
+          ],
+          "3utr": [
+            "bend-original"
+          ]
+        }
       }
     },
     {
@@ -5754,6 +8623,13 @@
         "562": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "promoter": [
+            "evo1-original"
           ]
         }
       }
@@ -5766,6 +8642,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "promoter": [
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -5776,6 +8659,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "promoter": [
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -5784,6 +8674,13 @@
         "562": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "promoter": [
+            "evo1-original"
           ]
         }
       }
@@ -5799,6 +8696,16 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "5utr": [
+            "evo1-original"
+          ],
+          "promoter": [
+            "evo1-original"
+          ]
+        }
       }
     },
     {
@@ -5809,6 +8716,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "nabench"
+          ]
+        }
       }
     },
     {
@@ -5817,6 +8731,13 @@
         "4932": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "promoter": [
+            "nabench"
           ]
         }
       }
@@ -5834,6 +8755,16 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "nabench"
+          ],
+          "intron": [
+            "nabench"
+          ]
+        }
       }
     },
     {
@@ -5842,6 +8773,13 @@
         "4932": {
           "trna": [
             "trna"
+          ]
+        }
+      },
+      "collections": {
+        "4932": {
+          "trna": [
+            "nabench"
           ]
         }
       }
@@ -5854,6 +8792,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "4932": {
+          "promoter": [
+            "nabench"
+          ]
+        }
       }
     },
     {
@@ -5862,6 +8807,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "lrb"
           ]
         }
       }
@@ -5874,6 +8826,14 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "genbench",
+            "lrb"
+          ]
+        }
       }
     },
     {
@@ -5882,6 +8842,14 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "genbench",
+            "lrb"
           ]
         }
       }
@@ -5894,6 +8862,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "lrb"
+          ]
+        }
       }
     },
     {
@@ -5902,6 +8877,13 @@
         "9606": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "lrb"
           ]
         }
       }
@@ -5917,6 +8899,16 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dnalongbench"
+          ],
+          "enhancer": [
+            "dnalongbench"
+          ]
+        }
       }
     },
     {
@@ -5925,6 +8917,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "dnalongbench"
           ]
         }
       }
@@ -5937,6 +8936,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "genbench"
+          ]
+        }
       }
     },
     {
@@ -5945,6 +8951,13 @@
         "4577": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "cds": [
+            "deepd-evals"
           ]
         }
       },
@@ -5959,6 +8972,13 @@
           ]
         }
       },
+      "collections": {
+        "4577": {
+          "intron": [
+            "deepd-evals"
+          ]
+        }
+      },
       "note": "Position-level probe specific to the model’s expert routing. The publication does not supply the complete test partitions."
     },
     {
@@ -5970,6 +8990,16 @@
           ],
           "3utr": [
             "utr"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "5utr": [
+            "deepd-evals"
+          ],
+          "3utr": [
+            "deepd-evals"
           ]
         }
       },
@@ -5988,6 +9018,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "deepd-evals"
+          ]
+        }
       }
     },
     {
@@ -5996,6 +9033,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "deepd-evals"
           ]
         }
       }
@@ -6093,6 +9137,83 @@
             "translation-stop"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "1148": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "818": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "338192": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "485": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "311400": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "3702": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "6239": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "7955": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "9606": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "9544": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "10090": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "49451": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "4932": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "35128": {
+          "cds": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6174,6 +9295,74 @@
           "rrna": [
             "ncrna",
             "rrna"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "1148": {
+          "cds": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "818": {
+          "cds": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "338192": {
+          "cds": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "485": {
+          "cds": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "311400": {
+          "cds": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
           ]
         }
       }
@@ -6415,6 +9604,215 @@
             "rrna"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "6239": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "7955": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "9606": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "9544": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "10090": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "49451": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "4932": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        },
+        "35128": {
+          "cds": [
+            "evo-original"
+          ],
+          "intron": [
+            "evo-original"
+          ],
+          "5utr": [
+            "evo-original"
+          ],
+          "3utr": [
+            "evo-original"
+          ],
+          "lncrna": [
+            "evo-original"
+          ],
+          "trna": [
+            "evo-original"
+          ],
+          "rrna": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6433,6 +9831,23 @@
         "35128": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "9606": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "35128": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -6455,6 +9870,23 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "4932": {
+          "cds": [
+            "evo-original"
+          ]
+        },
+        "562": {
+          "cds": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6463,6 +9895,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "dna-foundation"
           ]
         }
       }
@@ -6478,6 +9917,16 @@
             "polya"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "dna-foundation"
+          ],
+          "3utr": [
+            "dna-foundation"
+          ]
+        }
       }
     },
     {
@@ -6486,6 +9935,13 @@
         "9606": {
           "3utr": [
             "polya"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "3utr": [
+            "dna-foundation"
           ]
         }
       }
@@ -6498,6 +9954,13 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "spliceai-evals"
+          ]
+        }
       }
     },
     {
@@ -6506,6 +9969,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "carbon-evals"
           ]
         }
       }
@@ -6524,6 +9994,18 @@
           ]
         }
       },
+      "collections": {
+        "4558": {
+          "intron": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "botanic1-evals"
+          ]
+        }
+      },
       "note": "The published probe fits on Arabidopsis, an OD species here. Its transfer protocol would expose OD during ID development. The report also flags sampling bias."
     },
     {
@@ -6537,6 +10019,18 @@
         "4577": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "4558": {
+          "intron": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "botanic1-evals"
           ]
         }
       },
@@ -6580,6 +10074,36 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "cds": [
+            "botanic1-evals"
+          ],
+          "5utr": [
+            "botanic1-evals"
+          ],
+          "3utr": [
+            "botanic1-evals"
+          ],
+          "intron": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "botanic1-evals"
+          ],
+          "5utr": [
+            "botanic1-evals"
+          ],
+          "3utr": [
+            "botanic1-evals"
+          ],
+          "intron": [
+            "botanic1-evals"
+          ]
+        }
+      },
       "note": "Supplementary Table S17 reports separate 5′ UTR and 3′ UTR scores as well as CDS and intron scores. The full annotation masks are unavailable.",
       "evidence": "https://huggingface.co/spaces/living-models/botanic1-report/resolve/1a1826804938e6320e20f037956b3818b9c40700/botanic1-report-v3.pdf",
       "confirmed": [
@@ -6615,6 +10139,30 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "intron": [
+            "botanic1-evals"
+          ],
+          "cds": [
+            "botanic1-evals"
+          ],
+          "promoter": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "botanic1-evals"
+          ],
+          "cds": [
+            "botanic1-evals"
+          ],
+          "promoter": [
+            "botanic1-evals"
+          ]
+        }
+      },
       "note": "Promoter coverage is limited to transcription start sites. Site scores appear in Supplementary Table S17.",
       "evidence": "https://huggingface.co/spaces/living-models/botanic1-report/resolve/1a1826804938e6320e20f037956b3818b9c40700/botanic1-report-v3.pdf"
     },
@@ -6631,6 +10179,18 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "botanic1-evals"
+          ]
+        }
       }
     },
     {
@@ -6639,6 +10199,13 @@
         "3702": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "intron": [
+            "botanic1-evals"
           ]
         }
       },
@@ -6652,6 +10219,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6660,6 +10234,13 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -6672,6 +10253,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6680,6 +10268,13 @@
         "562": {
           "trna": [
             "trna"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "trna": [
+            "evo-original"
           ]
         }
       }
@@ -6692,6 +10287,13 @@
             "rrna"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "rrna": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6700,6 +10302,13 @@
         "562": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -6712,6 +10321,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "562": {
+          "cds": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6720,6 +10336,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -6732,6 +10355,13 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6740,6 +10370,13 @@
         "9606": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "evo-original"
           ]
         }
       }
@@ -6752,6 +10389,13 @@
             "intron"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "evo-original"
+          ]
+        }
       }
     },
     {
@@ -6760,6 +10404,13 @@
         "9606": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
           ]
         }
       }
@@ -6776,6 +10427,16 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "9913": {
+          "cds": [
+            "ntv3-evals"
+          ],
+          "intron": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -6784,6 +10445,13 @@
         "9913": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9913": {
+          "cds": [
+            "ntv3-evals"
           ]
         }
       }
@@ -6796,6 +10464,13 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "9913": {
+          "cds": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -6804,6 +10479,13 @@
         "9913": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "9913": {
+          "cds": [
+            "ntv3-evals"
           ]
         }
       }
@@ -6827,6 +10509,23 @@
           ]
         }
       },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "4558": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
+      },
       "note": "This species contributes native reference DNA. NTv3 conditions on activity and assay context. The pooled generated sequences have no species assignments and plant activity is evaluated computationally."
     },
     {
@@ -6845,6 +10544,23 @@
         "4558": {
           "enhancer": [
             "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        },
+        "4577": {
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        },
+        "4558": {
+          "enhancer": [
+            "ntv3-evals"
           ]
         }
       },
@@ -6893,6 +10609,48 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "10090": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "9823": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "3635": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "6239": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "7955": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -6936,6 +10694,48 @@
         "7955": {
           "promoter": [
             "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "10090": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "9823": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "3635": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "6239": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "7955": {
+          "promoter": [
+            "ntv3-evals"
           ]
         }
       }
@@ -6983,6 +10783,48 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "4577": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "10090": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "9823": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "3635": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "6239": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        },
+        "7955": {
+          "promoter": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -7008,6 +10850,28 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        },
+        "9606": {
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        },
+        "10090": {
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        },
+        "6239": {
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -7021,6 +10885,16 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "ntv3-evals"
+          ],
+          "enhancer": [
+            "ntv3-evals"
+          ]
+        }
       }
     },
     {
@@ -7029,6 +10903,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "ntv3-evals"
           ]
         }
       }
@@ -7042,6 +10923,13 @@
             "regulatory"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "alphagenome2-original"
+          ]
+        }
       }
     },
     {
@@ -7051,6 +10939,13 @@
           "enhancer": [
             "enhancer",
             "regulatory"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "alphagenome2-original"
           ]
         }
       }
@@ -7063,6 +10958,13 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "alphagenome2-original"
+          ]
+        }
       }
     },
     {
@@ -7073,6 +10975,13 @@
             "enhancer"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "alphagenome2-original"
+          ]
+        }
       }
     },
     {
@@ -7081,6 +10990,14 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "alphagenome-original",
+            "alphagenome2-original"
           ]
         }
       }
@@ -7094,6 +11011,14 @@
             "polya"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "3utr": [
+            "alphagenome-original",
+            "alphagenome2-original"
+          ]
+        }
       }
     },
     {
@@ -7102,6 +11027,14 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "alphagenome-original",
+            "alphagenome2-original"
           ]
         }
       }
@@ -7121,6 +11054,18 @@
             "utr3"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "3utr": [
+            "cerberus-original"
+          ]
+        },
+        "10090": {
+          "3utr": [
+            "cerberus-original"
+          ]
+        }
       }
     },
     {
@@ -7136,6 +11081,18 @@
             "promoter"
           ]
         }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "cerberus-original"
+          ]
+        },
+        "10090": {
+          "promoter": [
+            "cerberus-original"
+          ]
+        }
       }
     },
     {
@@ -7144,6 +11101,13 @@
         "9606": {
           "intron": [
             "splice"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "intron": [
+            "cerberus-original"
           ]
         }
       }
@@ -7155,6 +11119,13 @@
           "3utr": [
             "utr3",
             "polya"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "3utr": [
+            "cerberus-original"
           ]
         }
       }
@@ -7182,6 +11153,28 @@
             "translation-start"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "3635": {
+          "cds": [
+            "plantcad1"
+          ]
+        }
       }
     },
     {
@@ -7205,6 +11198,28 @@
         "3635": {
           "cds": [
             "translation-stop"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "4558": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "3635": {
+          "cds": [
+            "plantcad1"
           ]
         }
       }
@@ -7232,6 +11247,28 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "intron": [
+            "plantcad1"
+          ]
+        },
+        "4558": {
+          "intron": [
+            "plantcad1"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "plantcad1"
+          ]
+        },
+        "3635": {
+          "intron": [
+            "plantcad1"
+          ]
+        }
       }
     },
     {
@@ -7257,6 +11294,28 @@
             "splice"
           ]
         }
+      },
+      "collections": {
+        "3702": {
+          "intron": [
+            "plantcad1"
+          ]
+        },
+        "4558": {
+          "intron": [
+            "plantcad1"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "plantcad1"
+          ]
+        },
+        "3635": {
+          "intron": [
+            "plantcad1"
+          ]
+        }
       }
     },
     {
@@ -7272,6 +11331,18 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "4558": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "plantcad1"
+          ]
+        }
       }
     },
     {
@@ -7285,6 +11356,18 @@
         "4577": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "cds": [
+            "plantcad1"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "plantcad1"
           ]
         }
       }
@@ -7322,6 +11405,33 @@
             "splice-junction"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "intron": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -7357,6 +11467,33 @@
             "splice-junction"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3702": {
+          "intron": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -7380,6 +11517,28 @@
         "4577": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
           ]
         }
       }
@@ -7407,6 +11566,28 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -7422,6 +11603,18 @@
           "intron": [
             "intron",
             "splice-junction"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "intron": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "intron": [
+            "genecad"
           ]
         }
       }
@@ -7444,6 +11637,23 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4265": {
+          "cds": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -7459,6 +11669,18 @@
             "cds"
           ]
         }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        }
       }
     },
     {
@@ -7467,6 +11689,13 @@
         "4577": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "4577": {
+          "cds": [
+            "genecad"
           ]
         }
       }
@@ -7487,6 +11716,23 @@
         "4577": {
           "cds": [
             "cds"
+          ]
+        }
+      },
+      "collections": {
+        "51240": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "3885": {
+          "cds": [
+            "genecad"
+          ]
+        },
+        "4577": {
+          "cds": [
+            "genecad"
           ]
         }
       }

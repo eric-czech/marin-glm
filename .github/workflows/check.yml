@@ -14,4 +14,4 @@ jobs:
       - run: python scripts/build.py --test-data
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Verify committed generated files
-        run: git diff --exit-code -- index.html data/support/site
+        run: git diff --exit-code -- index.html reports/evo-evaluation-coverage.html data/support/site

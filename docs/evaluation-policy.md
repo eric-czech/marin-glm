@@ -4,9 +4,9 @@
 
 ## Published coverage
 
-At the T1–2 cutoff, **187 species × feature cells** have both positive windows and at least one published evaluation. They span 78 species. Another seven cells have published evaluations without positive windows at this cutoff.
+The matrix shows current counts for species and primary genomic classes at the selected annotation tier. Public evaluations, Derived Evaluations and the Evo coverage report use the same [feature mapping](../data/support/site/planning-features.json). Each assignment retains its cited source feature, the contributing population and the scoped collections.
 
-Each symbol links to a task in the species’ [Evaluations cells](https://eric-czech.github.io/marin-glm/#view=evaluations&taxonDetail=allSpecies&featureDetail=individual). The [published column mapping](../data/support/site/planning-features.json) is the only feature filter. Each distinct task ID appears once per destination cell, including reused benchmarks, pooled studies, generation tasks and tasks with restricted inputs. Annotation cutoffs and protocol selections never remove these markers.
+Each task appears once per cell, including reused benchmarks, pooled studies, generation tasks and tasks with restricted inputs. Annotation cutoffs and protocol selections leave the public assignment in place. The report shows these public tasks on its Evo and annotation-supported cells.
 
 - A feature can be the target or the context of a task. Select the marker to see the scored target, column mapping and species evidence.
 - Gene bodies and transcript structures share the conditional mapping to CDS, intron and both UTRs. Assign each component only when it is identified in the task. Splice sites map to intron and poly(A) sites to 3′ UTR as related boundaries.
@@ -16,7 +16,7 @@ Each symbol links to a task in the species’ [Evaluations cells](https://eric-c
 
 Use species of origin where documented. A broad population or an assay host alone cannot identify the source species. Unspecified populations remain separate records in Evaluations.
 
-- The [Nucleotide Transformer files](https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08) include species tags. Test and fitting counts are separate. Protein accessions disambiguate shared tags. A species found only in the fitting partition has no test examples in that release.
+- The [Nucleotide Transformer files](https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08) include species tags. Test and fitting counts are separate. Protein accessions disambiguate shared tags. Species with verified training rows and zero test examples remain in the task evidence and are excluded from evaluation coverage.
 - The [DGEB panels](https://github.com/TattaBio/DGEB) contain identifiable sequences in pooled comparisons. For their ribosomal panels the reference accessions establish membership. A eukaryotic reference in a microbial panel can represent an organelle or an entry of uncertain origin. Species-specific notes record that distinction. Membership alone contributes no coordinate evidence.
 
 ## Planned published evaluations
