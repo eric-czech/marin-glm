@@ -48,6 +48,7 @@ with sync_playwright() as p:
     assert cell.is_visible()
     page.goto(url+'#view=annotations')
     assert page.locator('[data-at-row="focus-10090"] [data-feature="cds"]').inner_text()=='1'
+    assert page.locator('.at-scroll').evaluate('el=>el.clientHeight')==700
     rec=payload('annotation-evidence')['species']
     selected=sum(bool(s.get('selected')) for s in rec.values())
     reserved=sum(bool(s.get('owner')) for s in rec.values())
@@ -76,6 +77,21 @@ with sync_playwright() as p:
     assert not page.locator('.at-matrix tbody .child .project-toggle').count()
     toggle.press('Enter')
     assert not page.locator('.at-matrix tbody .child').count()
+    page.goto(url+'#view=annotations&taxonDetail=branches&branch=mammals&species=10090&element=cds')
+    expect(page.locator('.at-view')).to_have_value('branches')
+    expect(page.locator('tr[data-at-row]')).to_have_count(1)
+    expect(page.locator('tr[data-at-row="branch-mammals"]')).to_be_visible()
+    expect(page.get_by_label('Link to this species and feature')).to_have_attribute(
+        'href','#view=annotations&species=10090&element=cds&subset=all&taxonDetail=branches')
+    page.select_option('.at-view','clades')
+    assert 'taxonDetail=clades' in page.url and 'branch=mammals' in page.url
+    page.reload()
+    expect(page.locator('.at-view')).to_have_value('clades')
+    page.locator('.at-reset').click()
+    assert 'taxonDetail=' not in page.url
+    page.goto(url+'#view=annotations&taxonDetail=unknown')
+    expect(page.locator('.at-view')).to_have_value('mixed')
+    page.goto(url+'#view=annotations')
     page.select_option('.at-view','mixed')
     page.locator('.scope-trigger').press('ArrowDown')
     page.wait_for_function("document.activeElement.dataset.scope==='all'")
@@ -112,8 +128,9 @@ with sync_playwright() as p:
     assert 'Villar' in page.locator('.at-info').inner_text()
     page.locator('.at-info button[data-pick]').last.evaluate('(b)=>b.click()')
     assert page.locator('.at-species').count()==1
-    page.set_viewport_size({'width':390,'height':844})
+    page.set_viewport_size({'width':390,'height':740})
     page.locator('.at-reset').click()
+    assert abs(page.locator('.at-scroll').evaluate('el=>el.clientHeight')-740*.91)<1
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert page.locator('.at-scroll').evaluate('(e)=>e.scrollWidth>e.clientWidth')
     page.locator('.scope-trigger').click()
