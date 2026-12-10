@@ -54,22 +54,42 @@ class SnapshotTests(unittest.TestCase):
         from site_payload import payload
 
         atlas = payload("annotation-evidence")
-        expected = Counter()
+        taxonomy = atlas["taxonomy"]
+        branches = taxonomy["branches"]
+        groups = {
+            branch for branch, spec in branches.items()
+            if spec["parent_id"] == "eukaryotes" or (spec["parent_id"] is None and branch != "eukaryotes")
+        }
+        expected, population = Counter(), Counter()
         for s in atlas["species"].values():
             p = s.get("role") or ("outside" if s["placed"] else "unmapped")
+            branch = taxonomy["clades"][s["clade_id"]]["branch"]
+            lineage = [*branches[branch]["ancestors"], branch]
+            group = lineage[1] if lineage[0] == "eukaryotes" else lineage[0]
+            population[p, group] += 1
             best = min(
                 (int(atlas["symbols"][i]["cat"][1:]) for items in s["features"].values() for i in items),
                 default=4,
             )
             for k in range(best, 4):
-                expected[p, k] += 1
+                expected[p, k, group] += 1
         for part, cutoffs in atlas["volumes"].items():
             self.assertEqual(set(cutoffs), {"1", "2"} if part in ("ID", "OD") else {"2", "3"})
             for k, summary in cutoffs.items():
-                self.assertEqual(summary["species"], expected[part, int(k)])
+                by_group = summary["by_group"]
+                self.assertEqual(set(by_group), groups)
+                self.assertEqual(summary["species"], sum(expected[part, int(k), group] for group in groups))
+                self.assertEqual(summary["total_species"], sum(population[part, group] for group in groups))
+                for group, counts in by_group.items():
+                    self.assertEqual(counts["species"], expected[part, int(k), group])
+                    self.assertEqual(counts["total_species"], population[part, group])
                 self.assertLessEqual(summary["measured_species"], summary["species"])
                 for w in WIDTHS:
                     n, b = summary["counts"][str(w)]
+                    self.assertEqual((n, b), tuple(map(sum, zip(*(g["counts"][str(w)] for g in by_group.values())))))
+                    for g in by_group.values():
+                        gn, gb = g["counts"][str(w)]
+                        self.assertTrue(0 <= gn <= gb <= w * gn)
                     self.assertTrue(summary["species"] <= n <= b <= w * n)
                     self.assertTrue(all(x > 0 for x in summary["baseline"][str(w)]))
                     direct_n, direct_b = summary["measured"][str(w)]

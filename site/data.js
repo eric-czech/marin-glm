@@ -4,16 +4,9 @@ function renderData(root){
   const num=matrixNumber;
   const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
   const count=x=>`<td aria-label="Approximately ${compact.format(x)}">${compact.format(x)}</td>`;
-  const groups={ID:[0,0,0,0],OD:[0,0,0,0],outside:[0,0,0,0],unmapped:[0,0,0,0]};
-  for(const s of Object.values(annotationRecords)){
-    const counts=groups[s.role||(s.placed?'outside':'unmapped')];
-    counts[0]++;
-    let first=4;
-    for(const items of Object.values(s.features)){
-      for(const e of items)first=Math.min(first,Number(e.cat.slice(1)));
-    }
-    for(let k=first;k<=3;k++)counts[k]++;
-  }
+  const branches=annotationAtlas.taxonomy.branches;
+  const volumes=annotationAtlas.volumes;
+  const taxonGroups=Object.keys(volumes.ID['2'].by_group);
   const choices=(name,title,values,labels,initial)=>`<fieldset><legend>${title}</legend><div>
     ${values.map((v,i)=>`<label><input type="radio" name="${name}" value="${v}" ${v===initial?'checked':''}><span>${labels[i]}</span></label>`).join('')}
     </div></fieldset>`;
@@ -24,7 +17,7 @@ function renderData(root){
       ${choices('trainTier','Potential training evidence',[2,3],['T1 + T2','T1 + T2 + T3'],3)}
     </form>
     <div class="volume-table" aria-live="polite"></div>
-    <p>The species column shows how many species in each <a href="#view=taxonomy">Taxonomy</a> group have evidence at the selected cutoff. For non-reserved species, a TimeTree match establishes that they fall outside the reservation radii.</p>
+    <p>Expand a row to see counts by <a href="#view=taxonomy">taxonomic group</a>. The species column counts those with evidence at the selected cutoff. For non-reserved species, a TimeTree match establishes that they fall outside the reservation radii.</p>
     <p><b>Counting windows.</b> Divide each chromosome or contig into non-overlapping windows. Count a window once if any qualifying annotation overlaps it, across all providers and feature classes. Count one token per base, including flanking DNA. Keep short final windows at their actual length.</p>
     <p><b>Estimating totals.</b> Count directly where all qualifying annotations have been checked against the primary assembly. For the rest, adjust the previous estimates using the measured change on comparable species. Few completed species required liftover, so those estimates are less certain. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#data-page">Method and limitations ↗</a></p>
     <p class="volume-note"></p>
@@ -34,25 +27,43 @@ function renderData(root){
     ['Derived evaluations','evalTier',[['ID','ID + relatives'],['OD','OD + relatives']]],
     ['Potential training','trainTier',[['outside','Has TimeTree match'],['unmapped','No TimeTree match']]]
   ];
+  const table=root.querySelector('.volume-table');
+  const expanded=new Set();
+  const metrics=(summary,width)=>[summary.species,summary.total_species,...summary.counts[width]];
+  const combined=(rows)=>rows.reduce((a,b)=>a.map((value,i)=>value+b[i]));
+  const cells=([species,all,windows,tokens])=>`<td>${num(species)} <small>of ${num(all)}</small></td>${count(windows)}${count(tokens)}`;
+  function dataRow(id,label,values,groups,width,subtotal=false){
+    return `<tbody><tr class="volume-parent${subtotal?' volume-subtotal':''}" data-group="${id}"><th scope="row">
+      <button type="button" class="volume-toggle" data-toggle="${id}" aria-expanded="${expanded.has(id)}" aria-controls="volume-${id}-taxa">${label}</button></th>
+      ${cells(values)}</tr></tbody>
+      <tbody class="volume-breakdown" id="volume-${id}-taxa"${expanded.has(id)?'':' hidden'}>
+      ${taxonGroups.map(group=>`<tr data-taxon="${group}"><th scope="row">${branches[group].label}</th>${cells(combined(groups.map(g=>metrics(g.by_group[group],width))))}</tr>`).join('')}</tbody>`;
+  }
   const show=()=>{
-    const settings=new FormData(form);
+    const settings=new FormData(form),width=settings.get('width');
     const notes=[];
-    root.querySelector('.volume-table').innerHTML=`<table aria-label="Annotated examples and single-base tokens">
+    table.innerHTML=`<table aria-label="Annotated examples and single-base tokens">
       <thead><tr><th scope="col">Species group</th><th scope="col">Species</th><th scope="col">Est. windows</th><th scope="col">Est. tokens</th></tr></thead>
       ${groupsForDisplay.map(([title,name,rows])=>{
-        const tier=settings.get(name),width=settings.get('width');
-        const values=rows.map(([id])=>[groups[id][tier],groups[id][0],...annotationAtlas.volumes[id][tier].counts[width]]);
-        const total=values[0].map((v,i)=>v+values[1][i]);
-        const stats=rows.map(([id])=>annotationAtlas.volumes[id][tier]);
+        const stats=rows.map(([id])=>volumes[id][settings.get(name)]);
+        const values=stats.map(row=>metrics(row,width));
+        const total=combined(values);
         const measured=stats.reduce((sum,row)=>sum+row.measured[width][1],0);
         notes.push(total[3] ? (100*measured/total[3]).toFixed(1)+'%' : '0%');
-        const row=(id,label,[species,all,windows,tokens])=>`<tr data-group="${id}"><th scope="row">${label}</th>
-          <td>${num(species)} <small>of ${num(all)}</small></td>${count(windows)}${count(tokens)}</tr>`;
-        return '<tbody>'+row(name,title,total)+
-          rows.map(([k,label],i)=>row(k,label,values[i])).join('')+'</tbody>';
+        return dataRow(name,title,total,stats,width,true)+
+          rows.map(([id,label],i)=>dataRow(id,label,values[i],[stats[i]],width)).join('');
       }).join('')}</table>`;
     const [e,t]=notes;
     root.querySelector('.volume-note').textContent=`Direct counts cover ${e} of estimated evaluation tokens and ${t} of estimated potential training tokens.`;
+  };
+  table.onclick=event=>{
+    const button=event.target.closest('.volume-toggle');
+    if(!button)return;
+    const id=button.dataset.toggle,open=!expanded.has(id);
+    if(open)expanded.add(id);
+    else expanded.delete(id);
+    button.setAttribute('aria-expanded',String(open));
+    table.querySelector(`#volume-${id}-taxa`).hidden=!open;
   };
   form.onchange=show;
   show();
