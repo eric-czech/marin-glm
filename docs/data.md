@@ -67,7 +67,7 @@ For new data, validate the file locally, determine its redistribution terms, the
 
 ## Data page
 
-The table uses the Taxonomy species groups. ID and OD include reserved relatives. The species column counts catalog evidence at the selected cutoff. Window and token totals cover derived evaluations and annotated windows for potential training.
+Each row expands into the Taxonomy groups. ID and OD include reserved relatives. The species column counts catalog evidence at the selected cutoff. Window and token totals cover derived evaluations and annotated windows for potential training.
 
 ### Counting windows
 
@@ -77,6 +77,6 @@ Start a non-overlapping grid at base zero of each chromosome or contig. A window
 
 Use direct counts when every provider record at the selected cutoff has a placement decision on the species’ primary assembly. For the other species, start with the previous estimates, which used native coordinates where available and annotation coverage summaries elsewhere. At each width and cutoff, divide the sum of direct counts by the sum of prior estimates for the same species. Apply that ratio separately to windows and tokens, distinguishing species whose source coordinates can be used directly from those that need liftover.
 
-At T1, only one species needing liftover had complete results, so both groups use the factor from species with directly usable coordinates. At T2 and T3 there are 13 and 11 liftover pairs. Removing the five largest pairs changes the 131,072-bp token estimate by 2.8% for evaluations and 5.1% for potential training at the default cutoffs. Species without a selected reference and viruses retain their earlier estimates.
+The liftover adjustment uses 13 T2 and 10 T3 species. T1 uses the direct-coordinate adjustment because only one liftover pair is complete. Giant salvinia contributes its direct count. Its two separately deposited subgenomes are combined on the reference, so that gain is omitted from the liftover adjustment. Viruses and species without a selected reference retain their earlier estimates. [Assembly decision](../METHODS.md)
 
 The catalog stores the totals in `window_counts` and the paired comparisons in `window_calibration`, both in `detail_settings`. The baseline comes from `window-estimates.parquet`, produced by `scripts/annotations/window_report.py`. Local inputs and scripts for the adjustment are in `data/support/cache/window-calibration/`.

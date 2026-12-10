@@ -1,4 +1,4 @@
-"""Check all twelve control combinations against the shipped summary."""
+"""Check the Data disclosures and all twelve table scenarios against the shipped summary."""
 
 from itertools import product
 from pathlib import Path
@@ -7,7 +7,10 @@ from playwright.sync_api import expect, sync_playwright
 from site_payload import payload
 
 ROOT = Path(__file__).resolve().parents[1]
-totals = payload("annotation-evidence")["volumes"]
+atlas = payload("annotation-evidence")
+totals = atlas["volumes"]
+groups = list(totals["ID"]["2"]["by_group"])
+
 with sync_playwright() as driver:
     browser = driver.chromium.launch()
     page = browser.new_page(viewport={"width": 1200, "height": 850})
@@ -15,29 +18,54 @@ with sync_playwright() as driver:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto((ROOT / "index.html").as_uri() + "#view=data")
     expect(page.locator("#page-title")).to_have_text("Data")
-    expect(page.locator(".volume tbody tr")).to_have_count(6)
+    expect(page.locator(".volume-parent:visible")).to_have_count(6)
+    expect(page.locator(".volume-breakdown:visible")).to_have_count(0)
+    first = page.get_by_role("button", name="Derived evaluations", exact=True)
+    first.focus()
+    first.press("Enter")
+    expect(first).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#volume-evalTier-taxa tr:visible")).to_have_count(len(groups))
+    first.press("Space")
+    expect(first).to_have_attribute("aria-expanded", "false")
+    expect(page.locator(".volume-breakdown:visible")).to_have_count(0)
+    for button in page.locator(".volume-toggle").all():
+        button.click()
+        expect(button).to_have_attribute("aria-expanded", "true")
     for w, e, t in product((8192, 131072, 1048576), (1, 2), (2, 3)):
         for name, val in zip(("width", "evalTier", "trainTier"), (w, e, t)):
             page.locator(f'label:has([name="{name}"][value="{val}"])').click()
-        for keys, level, label in [(("ID", "OD"), e, "evalTier"), (("outside", "unmapped"), t, "trainTier")]:
-            values = {}
-            for key in keys:
+        expect(page.locator(".volume-breakdown:visible")).to_have_count(6)
+        expected = {}
+        for keys, level, label in [(('ID', 'OD'), e, 'evalTier'), (('outside', 'unmapped'), t, 'trainTier')]:
+            def by_row(key, group):
                 spec = totals[key][str(level)]
-                values[key] = [spec["species"], *spec["counts"][str(w)]]
-            values[label] = list(map(sum, zip(*values.values())))
-            for key, (species, n, b) in values.items():
-                cells = page.locator(f'.volume [data-group="{key}"] td')
-                expect(cells.first).to_contain_text(f"{species:,}")
-                for i, v in enumerate((n, b), start=1):
-                    expected = page.evaluate(
-                        "x=>new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3}).format(x)",
-                        v,
-                    )
-                    expect(cells.nth(i)).to_have_text(expected)
+                if group is not None:
+                    spec = spec['by_group'][group]
+                return [spec['species'], spec['total_species'], *spec['counts'][str(w)]]
+
+            for group in [None, *groups]:
+                values = {key: by_row(key, group) for key in keys}
+                values[label] = list(map(sum, zip(*values.values())))
+                for key, metrics in values.items():
+                    selector = f'[data-group="{key}"]' if group is None else f'#volume-{key}-taxa [data-taxon="{group}"]'
+                    expected[selector] = metrics
+        rendered = page.locator(".volume table").evaluate('''(table, rows)=>{
+            const compact = new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
+            const integer = new Intl.NumberFormat('en-US');
+            return Object.entries(rows).flatMap(([key,[species,total,windows,tokens]])=>{
+                const cells = table.querySelector(key).cells;
+                const actual = Array.from(cells).slice(1).map(c=>c.textContent.trim());
+                const expected = [`${integer.format(species)} of ${integer.format(total)}`, compact.format(windows), compact.format(tokens)];
+                return String(actual)===String(expected) ? [] : [key, actual, expected];
+            });
+        }''', expected)
+        assert not rendered, (w, e, t, rendered)
+    for group in groups:
+        expect(page.locator(f'#volume-unmapped-taxa [data-taxon="{group}"] th')).to_have_text(atlas['taxonomy']['branches'][group]['label'])
     for width in (390, 320):
         page.set_viewport_size({"width": width, "height": 844})
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
         assert page.locator(".volume-table").evaluate("d=>d.scrollWidth<=d.clientWidth")
     assert not errors, errors
     browser.close()
-print("All Data scenarios and totals verified.")
+print("All Data scenarios and taxonomic disclosures verified.")
