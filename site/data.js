@@ -24,9 +24,9 @@ function renderData(root){
       ${choices('trainTier','Potential training evidence',[2,3],['T1 + T2','T1 + T2 + T3'],3)}
     </form>
     <div class="volume-table" aria-live="polite"></div>
-    <p>Species counts show how many in each <a href="#view=taxonomy">Taxonomy</a> group meet the cutoff. Within potential training, matched species fall outside every reservation radius according to TimeTree. For unmatched species the distance is unknown.</p>
-    <p><b>How we count.</b> Tile each chromosome or contig from its first base. Count each window once if any qualifying annotation overlaps it. Count every base in that window, including flanking DNA. Keep short final windows without padding.</p>
-    <p><b>How we estimate.</b> The assembly chosen for each species serves as its reference for counting windows across providers. Prefer a build with evidence at the stricter cutoff, then the one covering the most classes. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#choosing-a-reference-assembly">Assembly selection and example ↗</a> Where coordinates or lengths are missing, estimate the union from comparable measured annotations. In a sample of potential training species, applying assembly limits reduced estimated 1,048,576-bp window counts by 11% for matched species and 16% for unmatched species. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#checks-on-the-largest-uncertainties">Checks on the largest uncertainties ↗</a></p>
+    <p>The species column shows how many species in each <a href="#view=taxonomy">Taxonomy</a> group have evidence at the selected cutoff. For non-reserved species, a TimeTree match establishes that they fall outside the reservation radii.</p>
+    <p><b>Counting windows.</b> Divide each chromosome or contig into non-overlapping windows. Count a window once if any qualifying annotation overlaps it, across all providers and feature classes. Count one token per base, including flanking DNA. Keep short final windows at their actual length.</p>
+    <p><b>Estimating totals.</b> Count directly where all qualifying annotations have been checked against the primary assembly. For the rest, adjust the previous estimates using the measured change on comparable species. Few completed species required liftover, so those estimates are less certain. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#data-page">Method and limitations ↗</a></p>
     <p class="volume-note"></p>
   </section>`;
   const form=root.querySelector('form');
@@ -44,19 +44,15 @@ function renderData(root){
         const values=rows.map(([id])=>[groups[id][tier],groups[id][0],...annotationAtlas.volumes[id][tier].counts[width]]);
         const total=values[0].map((v,i)=>v+values[1][i]);
         const stats=rows.map(([id])=>annotationAtlas.volumes[id][tier]);
-        const share=(key,base=0)=>(100*((stats[0][key][width][1]+stats[1][key][width][1])/total[3]-base));
-        const pct=x=>Math.abs(x).toFixed(1)+'%';
-        const change=share('breadth',1);
-        notes.push({direct:pct(share('measured')),missing:num(stats[0].missing+stats[1].missing),
-          change:(change<0?'−':'+')+pct(change)});
+        const measured=stats.reduce((sum,row)=>sum+row.measured[width][1],0);
+        notes.push(total[3] ? (100*measured/total[3]).toFixed(1)+'%' : '0%');
         const row=(id,label,[species,all,windows,tokens])=>`<tr data-group="${id}"><th scope="row">${label}</th>
           <td>${num(species)} <small>of ${num(all)}</small></td>${count(windows)}${count(tokens)}</tr>`;
         return '<tbody>'+row(name,title,total)+
           rows.map(([k,label],i)=>row(k,label,values[i])).join('')+'</tbody>';
       }).join('')}</table>`;
     const [e,t]=notes;
-    root.querySelector('.volume-note').innerHTML=`<b>Direct counts</b> on the chosen references cover ${e.direct} of evaluation tokens and ${t.direct} of potential training tokens.
-      <br><b>Reference choice.</b> ${e.missing} evaluation species and ${t.missing} potential training species have a qualifying class only on another assembly. Ranking assemblies by class coverage first changes estimated tokens by ${e.change} for evaluations and ${t.change} for potential training.`;
+    root.querySelector('.volume-note').textContent=`Direct counts cover ${e} of estimated evaluation tokens and ${t} of estimated potential training tokens.`;
   };
   form.onchange=show;
   show();

@@ -67,11 +67,13 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(set(cutoffs), {"1", "2"} if part in ("ID", "OD") else {"2", "3"})
             for k, summary in cutoffs.items():
                 self.assertEqual(summary["species"], expected[part, int(k)])
-                self.assertLessEqual(summary["measured_tokens"], summary["measured_windows"])
+                self.assertLessEqual(summary["measured_species"], summary["species"])
                 for w in WIDTHS:
                     n, b = summary["counts"][str(w)]
                     self.assertTrue(summary["species"] <= n <= b <= w * n)
+                    self.assertTrue(all(x > 0 for x in summary["baseline"][str(w)]))
+                    direct_n, direct_b = summary["measured"][str(w)]
+                    self.assertTrue(summary["measured_species"] <= direct_n <= direct_b <= w * direct_n)
                     for i, y in enumerate((n, b)):
-                        self.assertLessEqual(summary["floor"][str(w)][i], y)
                         self.assertLessEqual(summary["measured"][str(w)][i], y)
                         self.assertLessEqual(y, cutoffs[max(cutoffs)]["counts"][str(w)][i])
