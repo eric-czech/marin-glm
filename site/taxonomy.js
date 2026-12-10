@@ -1,6 +1,6 @@
 "use strict";
 
-// The tree projects project branches into seven groups. A kingdom is a rail, never another node.
+// The tree projects project branches into seven groups. The rail marks the top branch.
 
 function renderTaxonomy(root,{db,esc,state}) {
   const atlas=annotationAtlas, def=atlas.taxonomy, fields=atlas.features;
@@ -8,7 +8,7 @@ function renderTaxonomy(root,{db,esc,state}) {
   const branches=def.branches;
   const species=t=>idx.species[t], label=t=>species(t).label;
   const focal=t=>records[t].owner===t;
-  const groupName=k=>k==='other-eukaryotes'?'Other eukaryotes':branches[k].label;
+  const groupName=k=>branches[k].label;
   let members=new Set();
   const relatives=t=>(records[t]?.buffer||[]).filter(id=>members.has(id));
   const lookup=new Map();

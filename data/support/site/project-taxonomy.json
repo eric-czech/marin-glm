@@ -149,14 +149,14 @@
     },
     "green-plants": {
       "parent_id": "eukaryotes",
-      "label": "Green plants",
+      "label": "Plants",
       "leads": [],
       "ancestors": [
         "eukaryotes"
       ],
       "path": [
         "Eukaryotes",
-        "Green plants"
+        "Plants"
       ]
     },
     "land-plants": {
@@ -169,7 +169,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Green plants",
+        "Plants",
         "Land plants"
       ]
     },
@@ -184,7 +184,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Green plants",
+        "Plants",
         "Land plants",
         "Flowering plants"
       ]
@@ -204,7 +204,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Green plants",
+        "Plants",
         "Land plants",
         "Flowering plants",
         "Monocots"
@@ -222,7 +222,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Green plants",
+        "Plants",
         "Land plants",
         "Flowering plants",
         "Eudicots"
@@ -244,7 +244,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Green plants",
+        "Plants",
         "Land plants",
         "Flowering plants",
         "Eudicots",
@@ -267,7 +267,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Green plants",
+        "Plants",
         "Land plants",
         "Flowering plants",
         "Eudicots",
@@ -335,7 +335,7 @@
     },
     "other-eukaryotes": {
       "parent_id": "eukaryotes",
-      "label": "Other eukaryotic lineages",
+      "label": "Protists",
       "leads": [
         5911,
         44689
@@ -345,7 +345,7 @@
       ],
       "path": [
         "Eukaryotes",
-        "Other eukaryotic lineages"
+        "Protists"
       ]
     },
     "bacteria": {

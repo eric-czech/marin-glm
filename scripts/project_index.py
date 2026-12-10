@@ -89,10 +89,12 @@ def build_index(coverage, atlas):
         if legacy["kind"]=="species" or rid in leaf_ids.values():
             continue
         kind = legacy["kind"]
-        lineage = [n["label"] for n in legacy["indexPath"]]
         lane = "Species unspecified" if kind=="scope" else "Other records"
-        label = lineage[-1] if kind=="scope" else legacy["label"]
-        label = "Eukaryotes" if label=="Eukaryota" else label
+        label = legacy["label"]
+        if kind == "scope":
+            scope = legacy["indexPath"][-1]
+            branch_id = {"plants": "green-plants", "eukaryota": "eukaryotes"}.get(scope["id"], scope["id"])
+            label = branches.get(branch_id, scope)["label"]
         make(misc,rid,label,"unplaced",[lane],lane,kind=kind)
     task_ids = defaultdict(set)
     for task in coverage["tasks"]:
