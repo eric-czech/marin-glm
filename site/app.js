@@ -129,9 +129,8 @@
     if(state.cellRow)state.cellRow=migrateRow(state.cellRow);
     if(state.expandedRows)state.expandedRows=state.expandedRows.split(',').map(migrateRow).join(',');
     if(state.cellRow?.startsWith('pool-')){delete state.cellRow;delete state.cellFeature;}
-    const rowLayouts=state.view==='annotations'?annotationMatrixViews:matrixViews;
-    if(!rowLayouts.some(v=>v.id===state.taxonDetail))state.taxonDetail='mixed';
-    if(state.view==='evaluations' && state.cellRow && !state.expandedRows){
+    if(!matrixView(state.taxonDetail))state.taxonDetail=state.evalView==='derived'?'allSpecies':'mixed';
+    if(state.view==='evaluations' && state.cellRow && !state.expandedRows && state.taxonDetail!==branchLayout.id){
       const idx=db.coverage.projectIndex;
       if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='mixed'; }
       else if(idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='clades';
@@ -513,7 +512,7 @@
       });
       return;
     }
-    if(state.view==='evaluations'){derivedEvaluations.render();return;}
+    if(state.view==='evaluations'){derivedEvaluations.render(state);return;}
     if(state.view==='plan'){
       $("other-view").innerHTML='<ol><li>Set evaluation policy</li><li>Determine training scope</li><li>Determine architecture</li></ol>';
       return;

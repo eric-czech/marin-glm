@@ -12,9 +12,9 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'index.html').as_uri();page.goto(url+'#view=evaluations');page.wait_for_selector('.coverage-dot')
     assert page.locator('.coverage-detail').input_value()=='mixed'
-    assert len(page.locator('.coverage-detail option').all_text_contents())==3
+    assert len(page.locator('.coverage-detail option').all_text_contents())==4
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
-    for view,field in [('mixed','projectRow'),('clades','cladeRow'),('allSpecies','allSpeciesRow')]:
+    for view,field in [('mixed','projectRow'),('clades','cladeRow'),('allSpecies','allSpeciesRow'),('branches','branchRow')]:
         page.locator('.coverage-detail').select_option(view)
         expected=set()
         for t in C['tasks']:
@@ -25,8 +25,11 @@ with sync_playwright() as p:
         rails=page.locator('.coverage-matrix tbody .matrix-domain')
         assert rails.evaluate_all('(es)=>es.map(e=>e.dataset.domain)')==['Eukaryotes','Bacteria','Archaea','Viruses','']
         assert rails.evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==len({r for r,_,_ in expected})
-        assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
-        assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon] .matrix-organism:not(.wide)').count()
+        if view=='branches':
+            assert not page.locator('.coverage-matrix tbody :is(.matrix-division,.matrix-group)').count()
+        else:
+            assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
+            assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon] .matrix-organism:not(.wide)').count()
         assert not page.locator('.coverage-division,.coverage-section,a[href="undefined"],a[href="null"]').count()
     page.locator('.coverage-detail').select_option('mixed')
     assert page.locator('tr[data-taxon="focus-9606"]').count()==1

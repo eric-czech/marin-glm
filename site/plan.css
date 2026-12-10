@@ -8,6 +8,9 @@
 .pl-role{display:inline-block;font:650 10px/1.4 system-ui;border-radius:4px;padding:1px 5px;background:#d8f0ef;color:#115a5e}
 .pl-role.OD{background:#f8e2d1;color:#91441f}
 .at-matrix.plan-matrix td{height:39px;text-align:center;vertical-align:middle}
+.pl-branch-value{font-variant-numeric:tabular-nums;color:#164737}
+.pl-branch-value.has-windows{background:#eff6f2}
+.pl-branch-value small{display:block}
 .at-matrix.plan-matrix :is(td,.pl-pair)>.pl-empty{display:flex;justify-content:center;padding-bottom:var(--mark-space)}
 .plan-matrix td button{line-height:1.2;display:grid;align-content:center;justify-items:center}
 .at-matrix td .pl-anno{background:#eff6f2;font-weight:570}
