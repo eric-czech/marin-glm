@@ -99,10 +99,11 @@ def build_index(coverage, atlas):
         for m in task["mappings"]:
             t = m.get("speciesId")
             if m["allSpeciesRow"] in misc:
-                m["projectRow"] = m["cladeRow"] = m["allSpeciesRow"]
+                m["projectRow"] = m["cladeRow"] = m["branchRow"] = m["allSpeciesRow"]
             else:
                 assert t in details, m
                 m["projectRow"],m["cladeRow"] = by_id[t]
+                m["branchRow"] = "branch-" + clades[details[t]["clade_id"]]["branch"]
                 task_ids[t].add(task["id"])
     assert len(details)==len(atlas["species"])
     for t,facts in details.items():

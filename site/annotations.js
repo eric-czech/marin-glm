@@ -102,7 +102,7 @@ function loadAnnotationDistances(){
 
 function renderAnnotations(root,{db,esc,state}){
   const a=annotationAtlas,index=db.coverage.projectIndex,clades=Object.fromEntries(index.clades.map(c=>[c.clade_id,c]));
-  const layouts=annotationMatrixViews;
+  const layouts=matrixViews;
   const records=annotationRecords;
   const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
   const focal=t=>records[t].owner===t;
@@ -167,14 +167,6 @@ function renderAnnotations(root,{db,esc,state}){
   const updatePicker=speciesPicker($('.scope-control'));
   const table=$('.at-matrix'),wrap=$('.at-scroll'),info=$('.at-info');
   const layout=$('.at-view');
-  function includeLayout(params){
-    if(layout.value==='mixed')params.delete('taxonDetail');
-    else params.set('taxonDetail',layout.value);
-    return params;
-  }
-  function syncLayout(){
-    history.replaceState(null,'','#'+includeLayout(new URLSearchParams(location.hash.slice(1))));
-  }
   const date=n=>n==null?'':' · '+num(n)+' Myr';
   const badge=(ids,role)=>{
     const picks=ids.filter(q=>records[q].selected&&records[q].role===role);
@@ -263,7 +255,7 @@ function renderAnnotations(root,{db,esc,state}){
     const totals=breakdown[0]?.[1];
     const group=rows.find(row=>row.id===current);
     const taxonomy=`#view=taxonomy&taxid=${t}&subset=${speciesScope}`;
-    const permalink=includeLayout(new URLSearchParams({view:'annotations',species:t,element:f,subset:speciesScope}));
+    const permalink=withRowLayout(new URLSearchParams({view:'annotations',species:t,element:f,subset:speciesScope}),layout.value,'mixed');
     info.innerHTML=`<div class="source-detail">
       <section class="group-sources"><h3>${esc(group?.label||name(t))} · ${className(f)}</h3>
         ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> species with T1–3 evidence · ${num(totals.T4)} with T4 records.</p>
@@ -330,7 +322,7 @@ function renderAnnotations(root,{db,esc,state}){
     const b=e.target.closest('button,[data-pick]');
     if(!b)return;
     if(b.dataset.step){page+=Number(b.dataset.step);render();wrap.scrollTop=0;return;}
-    if(b.matches('.at-reset')){page=0;resetFilters();expanded.clear();layout.value='mixed';syncLayout();render();wrap.scrollTop=0;return;}
+    if(b.matches('.at-reset')){page=0;resetFilters();expanded.clear();layout.value='mixed';syncRowLayout(layout.value,'mixed');render();wrap.scrollTop=0;return;}
     if(b.dataset.lens){
       focus.provider=b.closest('tr').dataset.provider;
       focus.cat=b.dataset.lens;
@@ -355,7 +347,7 @@ function renderAnnotations(root,{db,esc,state}){
   });
   panel.addEventListener('change',e=>{
     if(e.target.matches('.at-species,.at-feature')){t=+$('.at-species').value;f=$('.at-feature').value;inspect();}
-    if(e.target===layout)syncLayout();
+    if(e.target===layout)syncRowLayout(layout.value,'mixed');
     if(e.target.matches('.at-controls select')){page=0;render();wrap.scrollTop=0;}
   });
   let delay;

@@ -193,6 +193,23 @@ with sync_playwright() as driver:
         assert page.locator(".pl-on-run").count() == len(choices)
         assert page.locator(".pl-pair button").evaluate_all(
             "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)")
+    page.select_option(".pl-view","branches")
+    assert "taxonDetail=branches" in page.url
+    page.reload()
+    expect(page.locator(".pl-view")).to_have_value("branches")
+    assert not markers()
+    mammal_clades = {c["clade_id"] for c in coverage["projectIndex"]["clades"] if c["branch"]=="mammals"}
+    mammals = {str(t) for t,s in held.items() if s["clade_id"] in mammal_clades}
+    branch = page.locator('[data-plan-row="branch-mammals"]')
+    cds = branch.locator(".pl-branch-value").first
+    n = sum(any(e["cat"] in ("T1","T2") and (e.get("t") or 0)>0 for e in features(int(t)).get("cds",[])) for t in mammals)
+    tasks = {k for t,f,k in initial if t in mammals and f=="cds"}
+    expect(cds).to_contain_text(f"{n}/{len(mammals)}")
+    expect(cds).to_contain_text(f"{len(tasks)} tasks")
+    branch.locator(".project-toggle").press("Enter")
+    assert markers() == [mark for mark in initial if mark[0] in mammals]
+    assert not page.locator(".plan-matrix .matrix-organism.child .project-toggle").count()
+    page.select_option(".pl-view","clades")
     for s in choices:
         cell = page.locator(f'.pl-pair.{s["distribution"]} [data-ncbi-taxid="{s["species_ncbi_taxid"]}"][data-plan-feature="{mapping[s["id"]]}"]')
         cell.click()

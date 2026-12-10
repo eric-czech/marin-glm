@@ -43,9 +43,10 @@ window.coverageSizeColumns=function(table,available,fixedWidths,minimum){
 };
 function assignedRows(maps,field,expanded){
   const assigned=new Set();
+  const childField=matrixChildField(field);
   for(const m of maps){
     assigned.add(m[field]);
-    if(expanded.has(m[field]))assigned.add(m.allSpeciesRow);
+    if(expanded.has(m[field]))assigned.add(m[childField]);
   }
   return assigned;
 }
@@ -133,7 +134,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   const $=selector=>element.querySelector(selector),wrap=$('.coverage-scroll'),table=$('.coverage-matrix');
   function resizeColumns(){
     if(!features.length)return;
-    coverageSizeColumns(table,wrap.clientWidth,indexWidths(wrap.clientWidth),state.featureDetail==='individual'?58:66);
+    coverageSizeColumns(table,wrap.clientWidth,indexWidths(wrap.clientWidth,state.taxonDetail),state.featureDetail==='individual'?58:66);
     const headerRows=table.tHead?.rows;
     if(headerRows?.length===3){table.style.setProperty('--stage-header-height',headerRows[0].getBoundingClientRect().height+'px');table.style.setProperty('--leaf-header-offset',(headerRows[0].getBoundingClientRect().height+headerRows[1].getBoundingClientRect().height)+'px');}
     if(table.tHead)table.style.setProperty('--matrix-header-height',table.tHead.getBoundingClientRect().height+'px');
@@ -226,7 +227,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
       const count=`<button type="button" class="coverage-row-count" data-select-row="${esc(r.id)}" title="Show matching tasks" aria-label="${esc('Show '+rowTasks[r.id].length+' matching tasks: '+r.displayLineage+'; '+r.label)}">${rowTasks[r.id].length}</button>`;
       return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.clade_id||r.id)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;
     }).join('')+'</tbody>';
-    resizeColumns();bindMatrixPaths(table,$('.project-trail'));
+    resizeColumns();bindMatrixPaths(table,$('.project-trail'),view===branchLayout.id?'Point to a row for its lineage.':undefined);
     wrap.hidden=!rows.length;
     for(const b of element.querySelectorAll('[data-jump]'))b.hidden=!table.querySelector(`[data-groups~="${b.dataset.jump}"]`);
     wrap.scrollTop=oldScroll.top;wrap.scrollLeft=oldScroll.left;

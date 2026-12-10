@@ -7,7 +7,7 @@
 .atlas :is(select,input,.at-reset){min-width:0;max-width:100%;font:inherit;font-size:12px;padding:4px 7px;height:30px;border:1px solid #b6c8bd;border-radius:5px;background:white;color:var(--ink)}
 .at-scope{margin:9px 0}.at-layout{--annotation-table-height:min(700px,91dvh);display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .at-main{min-width:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.at-scroll{overflow:auto;height:var(--annotation-table-height);position:relative;scrollbar-gutter:stable}
+.at-scroll{overflow:auto;height:var(--annotation-table-height,min(500px,65dvh));position:relative;scrollbar-gutter:stable}
 .at-caption{padding:6px 9px;background:#f4f7f4}
 .at-matrix{--division-width:calc(96px + var(--rail-width));--group-width:88px;--matrix-header-height:32px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(708px + var(--rail-width));width:100%;font-size:12px}
 .at-matrix thead th{position:sticky;top:0;height:32px;background:#e6efe9;z-index:6;text-align:center;font-size:11px;border-bottom:1px solid #aabeb4;padding:3px}

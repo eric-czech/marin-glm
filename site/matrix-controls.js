@@ -1,13 +1,21 @@
 "use strict";
 
+const branchLayout={id:"branches",label:"Branch",note:"Each row counts clades assigned directly to that branch. Expand a branch to see its clades."};
 const matrixViews=[
   {id:"mixed",label:"Species + Clade",note:"Human, mouse, maize, rice, Arabidopsis, soybean, tomato and E. coli get separate rows when present. Other species stay within their clade, the taxonomy level directly above species."},
   {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species."},
-  {id:"allSpecies",label:"Species",note:"One row per identified species."}
+  {id:"allSpecies",label:"Species",note:"One row per identified species."},
+  branchLayout
 ];
-const branchLayout={id:"branches",label:"Branch",note:"Each row counts clades assigned directly to that branch. Expand a branch to see its clades."};
-const annotationMatrixViews=[...matrixViews,branchLayout];
-const matrixView=id=>id===branchLayout.id?branchLayout:matrixViews.find(v=>v.id===id);
+const matrixView=id=>matrixViews.find(v=>v.id===id);
+function withRowLayout(params,view,defaultView){
+  if(view===defaultView)params.delete('taxonDetail');
+  else params.set('taxonDetail',view);
+  return params;
+}
+function syncRowLayout(view,defaultView){
+  history.replaceState(null,'','#'+withRowLayout(new URLSearchParams(location.hash.slice(1)),view,defaultView));
+}
 const matrixColumns=[
   {id:"grouped",label:"Training data",note:"Data types a task can inform, grouped by training stage."},
   {id:"individual",label:"Genomic features",note:"Project annotation classes, plus other elements and whole sequence. Task details show the source feature and scored target."}

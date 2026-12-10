@@ -1,8 +1,9 @@
 "use strict";
 // A view changes membership presentation only. Evidence stays attached to its
 // original organism, feature and protocol even when its row is expanded.
-const matrixField=view=>({mixed:"projectRow",clades:"cladeRow",allSpecies:"allSpeciesRow"})[view];
-const matrixMatch=(m,row,field)=>m[field]===row||m.allSpeciesRow===row;
+const matrixField=view=>({mixed:"projectRow",clades:"cladeRow",allSpecies:"allSpeciesRow",branches:"branchRow"})[view];
+const matrixChildField=field=>field==="branchRow"?"cladeRow":"allSpeciesRow";
+const matrixMatch=(m,row,field)=>m[field]===row||m[matrixChildField(field)]===row;
 const withinBranch=(index,branch,ancestor)=>!ancestor||branch===ancestor||index.ancestors[branch]?.includes(ancestor);
 function speciesExamples(index,ids){
   return ids.slice(0,2).map(t=>index.species[t].label).join(" · ")+(ids.length>2?" +"+(ids.length-2):"");
@@ -10,20 +11,22 @@ function speciesExamples(index,ids){
 function projectBranchRows(index,expanded,visible){
   // Clade memberships are disjoint. Use the assigned branch so nested
   // branches never count the same species again.
-  const byBranch=new Map();
+  const byBranch=new Map(),unplaced=[];
   for(const clade of index.clades){
+    if(clade.branch==="unplaced"){unplaced.push({...clade});continue;}
     const ids=clade.ids.filter(t=>visible.has(t));
     if(!ids.length)continue;
     if(!byBranch.has(clade.branch))byBranch.set(clade.branch,[]);
     byBranch.get(clade.branch).push({...clade,ids,child:true,common:speciesExamples(index,ids)});
   }
-  return [...byBranch].flatMap(([branch,clades])=>{
+  const rows=[...byBranch].flatMap(([branch,clades])=>{
     const trail=index.branches[branch],id="branch-"+branch;
     const ids=clades.flatMap(c=>c.ids),open=expanded.has(id);
     const group={id,branch,trail,ids,label:trail.at(-1),kind:"branch",canExpand:true,expanded:open,
       common:matrixQuantity(clades.length,"clades")+" · "+matrixQuantity(ids.length,"species")};
     return open?[group,...clades]:[group];
   });
+  return rows.concat(unplaced);
 }
 function projectOrganismRows(index,view,expanded,visible){
   const rows=[], clades=new Map(index.clades.map(c=>[c.clade_id,c]));
@@ -78,7 +81,8 @@ function projectRows(index,view,expanded,visible){
   return rows;
 }
 const indexRailWidth=18;
-const indexWidths=n=>[indexRailWidth,...(n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
+const indexWidths=(n,view)=>[indexRailWidth,...(view===branchLayout.id?[1,1,n>740?249:148]:
+  n>1060?[108,107,251]:n>740?[98,92,208]:[96,88,181])];
 // The rail and organism stay frozen on narrow screens. Only the two branch lanes scroll away.
 function indexCorner(view,extra=""){
   const grouped=view===branchLayout.id;
