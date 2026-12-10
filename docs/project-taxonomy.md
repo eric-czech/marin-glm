@@ -33,6 +33,6 @@ Clades balance useful distinctions and available species. Familiar mammal and fl
 
 ## Presentation
 
-The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) shows **Root → Group → Clade → Species**. Within Eukaryotes the groups are Animals, Green plants, Fungi and Other eukaryotes. Bacteria, Archaea and Viruses are separate groups. Thin colored rails identify the top branches. The nested branches remain available in the selector and clade details.
+The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) shows **Root → Group → Clade → Species**. Within Eukaryotes the groups are Animals, Plants, Fungi and Protists. Plants follows NCBI Viridiplantae and includes land plants and green algae. Protists groups the remaining eukaryotes, including red algae and glaucophytes. Bacteria, Archaea and Viruses are separate groups. Thin colored rails identify the top branches. The nested branches remain available in the selector and clade details.
 
 Each mark counts one species from the same population and active subset as Annotations. Colored bands show evaluation selections and relatives reserved to protect those evaluations. Positions in the visual do not encode evolutionary distance. Open a clade to see representative names and individual species. The [matrix layouts](organism-views.md) determine how to combine or break out rows without changing the taxonomy.

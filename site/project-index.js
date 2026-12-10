@@ -73,10 +73,7 @@ function projectRows(index,view,expanded,visible){
     row.displayParent=row.branch;
     const path=index.branches[row.branch]||[];
     row.domain=path[0] || (row.branch==="viruses"?"Viruses":"");
-    row.displayPath=[row.branch];
-    if(path[0]==="Eukaryotes"){
-      row.displayPath.push("eukaryota",({"Green plants":"plants",Animals:"animals",Fungi:"fungi"})[path[1]]||"other-euk");
-    }else if(path[0]==="Bacteria")row.displayPath.push("bacteria");
+    row.displayPath=[...(index.ancestors[row.branch]||[]),row.branch];
   }
   return rows;
 }

@@ -103,7 +103,10 @@ def report_payload(payload, atlas):
                    kind=r["kind"], branch=r["branch"])
         # Species used for annotation counts are exactly those in the public row.
         facts = details["index"][rid]
-        facts.update(label=r["label"], sub=r["sub"], hint=r["hint"], kind=r["kind"],
+        lineage = [*idx["ancestors"].get(r["branch"], ()), r["branch"]]
+        group = lineage[1] if lineage[0] == "eukaryotes" else lineage[0]
+        facts.pop("kingdom", None)
+        facts.update(label=r["label"], sub=r["sub"], hint=r["hint"], kind=r["kind"], group=group,
                      displayLabel=" › ".join(r["trail"]),
                      indexDivision=[dict(id=r["lane"] if r["branch"]=="unplaced" else r["branch"], label=r["lane"])],
                      indexPath=[dict(id=r["clade_id"], label=r["sub"])] if r["sub"] else [])

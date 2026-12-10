@@ -200,10 +200,14 @@ with sync_playwright() as p:
     assert page.locator('.coverage-matrix thead .matrix-division').inner_text().startswith('Branch')
     assert page.locator('.coverage-matrix tbody .matrix-division').count()>5
     assert 'Cellular life' not in page.locator('.coverage-matrix tbody').inner_text()
-    page.locator('[data-jump="plants"]').click()
-    cell=page.locator('tr[data-groups~="plants"] th.matrix-organism').first
+    page.locator('[data-jump="green-plants"]').click()
+    cell=page.locator('tr[data-groups~="green-plants"] th.matrix-organism').first
     cell.hover()
-    assert 'Green plants' in page.locator('.coverage-pane .project-trail').inner_text()
+    assert 'Eukaryotes › Plants' in page.locator('.coverage-pane .project-trail').inner_text()
+    page.locator('[data-jump="other-eukaryotes"]').click()
+    cell=page.locator('tr[data-groups~="other-eukaryotes"] th.matrix-organism').first
+    cell.hover()
+    assert 'Eukaryotes › Protists' in page.locator('.coverage-pane .project-trail').inner_text()
     page.locator('[data-jump="bacteria"]').click()
     cell=page.locator('tr[data-groups~="bacteria"] th.matrix-organism').first
     cell.hover()

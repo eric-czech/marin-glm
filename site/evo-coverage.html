@@ -58,8 +58,8 @@ thead th{height:30px}
 .coverage-matrix tbody .matrix-group{background:#f5f7f2;color:#516658;font-weight:520}
 .coverage-matrix tbody .matrix-index-sticky{position:sticky;top:calc(var(--matrix-header-height) + 3px);padding:1px 0}
 .coverage-matrix tbody .matrix-index-sticky small{font-size:9px;line-height:1.07;color:#586a61;margin-bottom:2px;white-space:normal}
-.coverage-matrix [data-kingdom="Green plants"] .matrix-division{border-left:3px solid #7b9d68;background:#edf3e9}
-.coverage-matrix [data-kingdom="Green plants"] .matrix-index-sticky small{color:#436b39}
+.coverage-matrix [data-branch-group="green-plants"] .matrix-division{border-left:3px solid #7b9d68;background:#edf3e9}
+.coverage-matrix [data-branch-group="green-plants"] .matrix-index-sticky small{color:#436b39}
 .coverage-matrix .matrix-organism{padding:2px 5px 2px 6px;max-width:none;vertical-align:middle}
 .coverage-matrix .matrix-row-label,.coverage-matrix .project-name{display:block;min-width:0}.coverage-matrix .matrix-organism span.project-name{overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.15}
 .coverage-matrix .matrix-organism a{text-decoration:none;color:inherit}.coverage-matrix .matrix-organism a:hover{text-decoration:underline}
@@ -133,8 +133,8 @@ main{gap:5px}.scope-note{font-size:11px}.encoding{margin:0;gap:4px 13px}.legendb
 .reprolegend #ratingkeys{gap:1px 12px}.rating-key{padding:0;background:none;border:0;font-size:10.5px;cursor:default}
 .rating-key:hover{background:transparent}.rating-key .sw{width:13px;margin-right:3px}
 #matrix [data-domain]{--rail:#a3b1a7;--rail-bg:#eaf0eb;--rail-ink:#405448}
-#matrix [data-kingdom="Green plants"] .matrix-division{border-left-color:#9bac9f;background:#eff3ee}
-#matrix [data-kingdom="Green plants"] .matrix-index-sticky small{color:#526458}
+#matrix [data-branch-group="green-plants"] .matrix-division{border-left-color:#9bac9f;background:#eff3ee}
+#matrix [data-branch-group="green-plants"] .matrix-index-sticky small{color:#526458}
 .provider-line{margin:2px 0;font-size:11px;line-height:1.35}.provider-line b{font-weight:650}
 .examples a{color:#315d45}.dirgroup h3{gap:0}
 @media(max-width:780px){.reprolegend #ratingkeys{gap:1px 6px}.rating-key{font-size:10px}.legendblock{gap:6px}.scope-note{font-size:10px}}
@@ -483,7 +483,7 @@ function drawMatrix(){
  const body=window.coverageIndexLayout(rr).map(entry=>{
   const r=entry.row;
   const taxIndex=matrixIndex(entry,{esc}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
-  return '<tr data-row="'+esc(r.id)+'" data-kingdom="'+esc(r.kingdom)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
+  return '<tr data-row="'+esc(r.id)+'" data-branch-group="'+esc(r.group)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
  }).join('');
  const colGroup='<col class="taxrail"><col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
  el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr><th class="matrix-rail-head" scope="col" aria-label="Domain"></th><th class="matrix-division" colspan="2" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Clade</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
