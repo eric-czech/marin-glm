@@ -100,9 +100,9 @@ function loadAnnotationDistances(){
   return annotationDistancesReady;
 }
 
-function renderAnnotations(root,{db,esc}){
+function renderAnnotations(root,{db,esc,state}){
   const a=annotationAtlas,index=db.coverage.projectIndex,clades=Object.fromEntries(index.clades.map(c=>[c.clade_id,c]));
-  const layouts=[...matrixViews,branchLayout];
+  const layouts=annotationMatrixViews;
   const records=annotationRecords;
   const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
   const focal=t=>records[t].owner===t;
@@ -166,6 +166,15 @@ function renderAnnotations(root,{db,esc}){
   const panel=root.querySelector('.atlas'),$=s=>panel.querySelector(s);
   const updatePicker=speciesPicker($('.scope-control'));
   const table=$('.at-matrix'),wrap=$('.at-scroll'),info=$('.at-info');
+  const layout=$('.at-view');
+  function includeLayout(params){
+    if(layout.value==='mixed')params.delete('taxonDetail');
+    else params.set('taxonDetail',layout.value);
+    return params;
+  }
+  function syncLayout(){
+    history.replaceState(null,'','#'+includeLayout(new URLSearchParams(location.hash.slice(1))));
+  }
   const date=n=>n==null?'':' · '+num(n)+' Myr';
   const badge=(ids,role)=>{
     const picks=ids.filter(q=>records[q].selected&&records[q].role===role);
@@ -187,7 +196,7 @@ function renderAnnotations(root,{db,esc}){
     }).map(q=>records[q]);
     const sets=Object.fromEntries(speciesScopes.map(o=>[o.id,scope.filter(o.match)]));
     const speciesNote=updatePicker(sets);
-    const ids=sets[filter].map(s=>s.ncbi_taxid),visible=new Set(ids),view=$('.at-view').value;
+    const ids=sets[filter].map(s=>s.ncbi_taxid),visible=new Set(ids),view=layout.value;
     const counts={};
     for(const {id} of layouts){
       if(id==='allSpecies'&&view!==id){counts[id]=ids.length;continue;}
@@ -195,7 +204,7 @@ function renderAnnotations(root,{db,esc}){
       counts[id]=projected.length;
       if(id===view)rows=projected;
     }
-    countOptions($('.at-view'),layouts,counts,'rows');
+    countOptions(layout,layouts,counts,'rows');
     matrixNotes($('.matrix-notes'),[
       ['Rows',rowNote(view,rows),'at-row-note'],['Species',speciesNote,'species-note'],
       ['Columns',fields.length+' functional classes.']
@@ -254,6 +263,7 @@ function renderAnnotations(root,{db,esc}){
     const totals=breakdown[0]?.[1];
     const group=rows.find(row=>row.id===current);
     const taxonomy=`#view=taxonomy&taxid=${t}&subset=${speciesScope}`;
+    const permalink=includeLayout(new URLSearchParams({view:'annotations',species:t,element:f,subset:speciesScope}));
     info.innerHTML=`<div class="source-detail">
       <section class="group-sources"><h3>${esc(group?.label||name(t))} · ${className(f)}</h3>
         ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> species with T1–3 evidence · ${num(totals.T4)} with T4 records.</p>
@@ -261,7 +271,7 @@ function renderAnnotations(root,{db,esc}){
       </section>
       <section class="species-sources"><div class="at-pick"><select aria-label="Species in selected row" class="at-species">${choices.map(q=>option(q,name(q)+(records[q].role?' · '+status(q):'')+(relevant(q,f)?' ✓':''))).join('')}</select><select aria-label="Feature" class="at-feature">${fields.map(x=>option(x,className(x))).join('')}</select></div>
       <small>${esc(at.trail.slice(0,-1).join(' › '))} · <a href="${taxonomy}">${esc(at.label)} ↗</a></small>
-      <h3>${esc(n.name)} <a href="#view=annotations&species=${t}&element=${f}&subset=${speciesScope}" aria-label="Link to this species and feature">↗</a></h3>
+      <h3>${esc(n.name)} <a href="#${esc(permalink)}" aria-label="Link to this species and feature">↗</a></h3>
       <small>${external('https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+t,'NCBI TaxID '+t)}${s.tasks?' · '+matrixQuantity(s.tasks,'published tasks'):''}</small>
       <p><b>${status(t)}</b>${which?' · '+which:''}${!s.placed?' · Cannot check the reservation radius.':''}</p>
       ${!s.annotated?'<p>Included through published evaluations. No usable T1–3 annotation.</p>':''}
@@ -320,7 +330,7 @@ function renderAnnotations(root,{db,esc}){
     const b=e.target.closest('button,[data-pick]');
     if(!b)return;
     if(b.dataset.step){page+=Number(b.dataset.step);render();wrap.scrollTop=0;return;}
-    if(b.matches('.at-reset')){page=0;resetFilters();expanded.clear();$('.at-view').value='mixed';render();wrap.scrollTop=0;return;}
+    if(b.matches('.at-reset')){page=0;resetFilters();expanded.clear();layout.value='mixed';syncLayout();render();wrap.scrollTop=0;return;}
     if(b.dataset.lens){
       focus.provider=b.closest('tr').dataset.provider;
       focus.cat=b.dataset.lens;
@@ -345,10 +355,12 @@ function renderAnnotations(root,{db,esc}){
   });
   panel.addEventListener('change',e=>{
     if(e.target.matches('.at-species,.at-feature')){t=+$('.at-species').value;f=$('.at-feature').value;inspect();}
+    if(e.target===layout)syncLayout();
     if(e.target.matches('.at-controls select')){page=0;render();wrap.scrollTop=0;}
   });
   let delay;
   $('.at-search').oninput=()=>{clearTimeout(delay);delay=setTimeout(()=>{page=0;render();wrap.scrollTop=0;},120);};
+  layout.value=state.taxonDetail;
   $('.at-filter').value=initialScope(params,params.has('species')?records[t]:null);
   if(params.has('branch')&&index.branches[params.get('branch')])$('.at-branch').value=params.get('branch');
   if(params.has('provider')&&a.providers[params.get('provider')])focus.provider=params.get('provider');

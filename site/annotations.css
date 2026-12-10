@@ -5,9 +5,9 @@
 .at-controls{align-items:flex-end}.at-controls label{display:grid;gap:3px;min-width:0;max-width:100%;font-weight:600}
 .at-controls label:nth-child(3){flex:1 1 225px}.at-controls label:nth-child(4){flex:1 1 158px}
 .atlas :is(select,input,.at-reset){min-width:0;max-width:100%;font:inherit;font-size:12px;padding:4px 7px;height:30px;border:1px solid #b6c8bd;border-radius:5px;background:white;color:var(--ink)}
-.at-scope{margin:9px 0}.at-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.at-scope{margin:9px 0}.at-layout{--annotation-table-height:min(700px,91dvh);display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .at-main{min-width:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.at-scroll{overflow:auto;height:min(500px,65dvh);position:relative;scrollbar-gutter:stable}
+.at-scroll{overflow:auto;height:var(--annotation-table-height);position:relative;scrollbar-gutter:stable}
 .at-caption{padding:6px 9px;background:#f4f7f4}
 .at-matrix{--division-width:calc(96px + var(--rail-width));--group-width:88px;--matrix-header-height:32px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(708px + var(--rail-width));width:100%;font-size:12px}
 .at-matrix thead th{position:sticky;top:0;height:32px;background:#e6efe9;z-index:6;text-align:center;font-size:11px;border-bottom:1px solid #aabeb4;padding:3px}
@@ -34,7 +34,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .at-overflow{overflow:auto}.at-reach table{min-width:620px;width:100%;text-align:center;font-variant-numeric:tabular-nums;border-collapse:collapse}
 .at-reach td,.at-reach th{border-bottom:1px solid var(--line);padding:4px 7px}.at-reach tbody th{text-align:left}
 .at-chart svg{max-width:1000px;min-width:660px;width:100%;font-size:11px}.at-chart circle{cursor:pointer;opacity:.67}.at-chart circle:hover{opacity:1;stroke:#222}
-@container(min-width:1030px){.at-layout{grid-template-columns:minmax(735px,2.2fr) minmax(275px,1fr)}.at-info{overflow:auto;max-height:calc(min(500px,65dvh) + 56px)}}
+@container(min-width:1030px){.at-layout{grid-template-columns:minmax(735px,2.2fr) minmax(275px,1fr)}.at-info{overflow:auto;max-height:calc(var(--annotation-table-height) + 56px)}}
 /* Shared class bands and frozen index. A single sticky thead keeps both tiers aligned. */
 .feature-grid{--matrix-header-height:60px;min-width:1150px}
 .feature-grid thead{position:sticky;top:0;z-index:9}
@@ -49,7 +49,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .feature-grid [data-group=regulatory_elements]+[data-group=noncoding_rna]{border-left:2px solid #c2cfca}
 .atlas .at-layout{grid-template-columns:1fr;min-width:0}.at-main,.at-info{min-width:0}
 .atlas .at-info{max-height:none}
-@container(min-width:1440px){.atlas .at-layout{grid-template-columns:minmax(1150px,1fr) minmax(270px,320px)}.atlas .at-info{max-height:calc(min(500px,65dvh) + 56px)}}
+@container(min-width:1440px){.atlas .at-layout{grid-template-columns:minmax(1150px,1fr) minmax(270px,320px)}.atlas .at-info{max-height:calc(var(--annotation-table-height) + 56px)}}
 .at-matrix.feature-grid{--lane:79px;--group-width:74px;--leaf:166px;--division-width:calc(var(--lane) + var(--rail-width));min-width:calc(var(--division-width) + var(--group-width) + var(--leaf) + var(--columns,12) * 59px)}
 .feature-grid col:nth-child(2){width:var(--lane)!important}
 .feature-grid col:nth-child(3){width:var(--group-width)!important}

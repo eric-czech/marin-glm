@@ -129,8 +129,9 @@
     if(state.cellRow)state.cellRow=migrateRow(state.cellRow);
     if(state.expandedRows)state.expandedRows=state.expandedRows.split(',').map(migrateRow).join(',');
     if(state.cellRow?.startsWith('pool-')){delete state.cellRow;delete state.cellFeature;}
-    if(!matrixViews.some(v=>v.id===state.taxonDetail))state.taxonDetail='mixed';
-    if(state.cellRow && !state.expandedRows){
+    const rowLayouts=state.view==='annotations'?annotationMatrixViews:matrixViews;
+    if(!rowLayouts.some(v=>v.id===state.taxonDetail))state.taxonDetail='mixed';
+    if(state.view==='evaluations' && state.cellRow && !state.expandedRows){
       const idx=db.coverage.projectIndex;
       if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='mixed'; }
       else if(idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='clades';
@@ -492,7 +493,7 @@
   function renderOther(){
     if(state.view==='data'){renderData($('other-view'));return;}
     if(state.view==='taxonomy'){renderTaxonomy($('other-view'),{db,esc,state});return;}
-    if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc});return;}
+    if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc,state});return;}
     if(state.view==="architecture"){
       const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);

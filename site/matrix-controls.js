@@ -6,6 +6,7 @@ const matrixViews=[
   {id:"allSpecies",label:"Species",note:"One row per identified species."}
 ];
 const branchLayout={id:"branches",label:"Branch",note:"Each row counts clades assigned directly to that branch. Expand a branch to see its clades."};
+const annotationMatrixViews=[...matrixViews,branchLayout];
 const matrixView=id=>id===branchLayout.id?branchLayout:matrixViews.find(v=>v.id===id);
 const matrixColumns=[
   {id:"grouped",label:"Training data",note:"Data types a task can inform, grouped by training stage."},
