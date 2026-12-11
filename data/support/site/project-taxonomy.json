@@ -264,7 +264,7 @@
     },
     "glires": {
       "branch": "glires",
-      "label": "Rodents & rabbits",
+      "label": "Glires",
       "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
       "ncbi_include": [
         314147
@@ -338,8 +338,8 @@
     },
     "fowl": {
       "branch": "galloanserae",
-      "label": "Landfowl & waterfowl",
-      "description": "Landfowl and waterfowl include many domesticated birds.",
+      "label": "Galloanserans",
+      "description": "Includes chickens, turkeys, quail, ducks and geese.",
       "ncbi_include": [
         1549675
       ],
@@ -365,8 +365,8 @@
     },
     "hawks": {
       "branch": "other-birds",
-      "label": "Hawks, eagles & relatives",
-      "description": "Includes Accipitriformes.",
+      "label": "Accipitriformes",
+      "description": "Includes hawks, eagles, ospreys and vultures. The project's NCBI mapping includes New World vultures such as condors.",
       "ncbi_include": [
         2558200
       ],
@@ -374,8 +374,8 @@
     },
     "shorebirds": {
       "branch": "other-birds",
-      "label": "Shorebirds, gulls & auks",
-      "description": "Includes Charadriiformes.",
+      "label": "Charadriiformes",
+      "description": "Includes sandpipers, plovers, gulls, terns and auks.",
       "ncbi_include": [
         8906
       ],
@@ -398,8 +398,8 @@
     },
     "otomorpha": {
       "branch": "fish",
-      "label": "Carp, catfish, herring & relatives",
-      "description": "Carp, minnows, catfish, tetras, herring and relatives.",
+      "label": "Otomorpha",
+      "description": "Includes zebrafish, carp, catfish, tetras, herring and slickheads.",
       "ncbi_include": [
         186634
       ],
@@ -407,8 +407,8 @@
     },
     "cichlids": {
       "branch": "fish",
-      "label": "Cichlids & relatives",
-      "description": "Includes Cichliformes.",
+      "label": "Cichliformes",
+      "description": "Includes cichlids and convict blennies. The project includes both.",
       "ncbi_include": [
         1489911
       ],
@@ -416,8 +416,8 @@
     },
     "killifish": {
       "branch": "fish",
-      "label": "Killifish & livebearers",
-      "description": "Includes Cyprinodontiformes.",
+      "label": "Cyprinodontiformes",
+      "description": "Includes killifish, guppies, mollies and platyfish.",
       "ncbi_include": [
         28738
       ],
@@ -437,8 +437,8 @@
     },
     "salmon-relatives": {
       "branch": "fish",
-      "label": "Salmon, trout, pike & relatives",
-      "description": "Salmonids, pikes and a few smaller fish lineages.",
+      "label": "Protacanthopterygii",
+      "description": "The project's NCBI group for salmon, trout, pikes, mudminnows, galaxiids and relatives.",
       "ncbi_include": [
         41705
       ],
@@ -513,8 +513,8 @@
     },
     "fruit-flies": {
       "branch": "flies",
-      "label": "Drosophila & relatives",
-      "description": "Includes Drosophilidae.",
+      "label": "Drosophilids",
+      "description": "The family containing Drosophila and related genera.",
       "ncbi_include": [
         7214
       ],
@@ -561,8 +561,8 @@
     },
     "hymenoptera": {
       "branch": "hymenoptera",
-      "label": "Wasps & sawflies",
-      "description": "Hymenoptera outside lineages assigned to other project taxa.",
+      "label": "Other hymenopterans",
+      "description": "Wasps, sawflies and other Hymenoptera outside the project's Ants and Bees taxa.",
       "ncbi_include": [
         7399
       ],
@@ -582,7 +582,7 @@
     },
     "hemiptera": {
       "branch": "other-arthropods",
-      "label": "True bugs & relatives",
+      "label": "Hemipterans",
       "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
       "ncbi_include": [
         7524
@@ -638,8 +638,8 @@
     },
     "gastropods": {
       "branch": "mollusks",
-      "label": "Snails & slugs",
-      "description": "Includes Gastropoda.",
+      "label": "Gastropods",
+      "description": "Includes snails, slugs, limpets and abalones.",
       "ncbi_include": [
         6448
       ],
@@ -704,8 +704,8 @@
     },
     "echinoderms": {
       "branch": "other-invertebrates",
-      "label": "Sea stars, urchins & relatives",
-      "description": "Includes Echinodermata.",
+      "label": "Echinoderms",
+      "description": "Includes sea stars, sea urchins, brittle stars and sea cucumbers.",
       "ncbi_include": [
         7586
       ],
@@ -750,8 +750,8 @@
     },
     "zingiberales": {
       "branch": "monocots",
-      "label": "Bananas, ginger & relatives",
-      "description": "Includes Zingiberales.",
+      "label": "Zingiberales",
+      "description": "Includes bananas, ginger and cannas.",
       "ncbi_include": [
         4618
       ],
@@ -759,8 +759,8 @@
     },
     "asparagales": {
       "branch": "monocots",
-      "label": "Orchids, onions & relatives",
-      "description": "Includes Asparagales.",
+      "label": "Asparagales",
+      "description": "Includes orchids, onions, asparagus and irises.",
       "ncbi_include": [
         73496
       ],
@@ -808,8 +808,8 @@
     },
     "malpighiales": {
       "branch": "rosids",
-      "label": "Willows, cassava & relatives",
-      "description": "Includes Malpighiales.",
+      "label": "Malpighiales",
+      "description": "Includes willows, poplars, cassava and flax.",
       "ncbi_include": [
         3646
       ],
@@ -817,8 +817,8 @@
     },
     "malvales": {
       "branch": "rosids",
-      "label": "Cotton, cacao & relatives",
-      "description": "Includes Malvales.",
+      "label": "Malvales",
+      "description": "Includes cotton, cacao, hibiscus and durian.",
       "ncbi_include": [
         41938
       ],
@@ -826,8 +826,8 @@
     },
     "myrtales": {
       "branch": "rosids",
-      "label": "Eucalypts & relatives",
-      "description": "Includes Myrtales.",
+      "label": "Myrtales",
+      "description": "Includes eucalypts, guavas and pomegranates.",
       "ncbi_include": [
         41944
       ],
@@ -835,8 +835,8 @@
     },
     "fagales": {
       "branch": "rosids",
-      "label": "Oaks, walnuts & relatives",
-      "description": "Includes Fagales.",
+      "label": "Fagales",
+      "description": "Includes oaks, walnuts, beeches and birches.",
       "ncbi_include": [
         3502
       ],
@@ -844,8 +844,8 @@
     },
     "cucurbits": {
       "branch": "rosids",
-      "label": "Gourds & relatives",
-      "description": "Includes Cucurbitales.",
+      "label": "Cucurbitales",
+      "description": "Includes cucumbers, melons, squash and begonias.",
       "ncbi_include": [
         71239
       ],
@@ -853,8 +853,8 @@
     },
     "sapindales": {
       "branch": "rosids",
-      "label": "Citrus, maples & relatives",
-      "description": "Includes Sapindales.",
+      "label": "Sapindales",
+      "description": "Includes citrus, maples, mangoes and pistachios.",
       "ncbi_include": [
         41937
       ],
@@ -899,8 +899,8 @@
     },
     "lamiales": {
       "branch": "asterids",
-      "label": "Mints, olives & relatives",
-      "description": "Includes Lamiales.",
+      "label": "Lamiales",
+      "description": "Includes mints, olives, sesame and snapdragons.",
       "ncbi_include": [
         4143
       ],
@@ -908,8 +908,8 @@
     },
     "ericales": {
       "branch": "asterids",
-      "label": "Heaths, tea & relatives",
-      "description": "Includes Ericales.",
+      "label": "Ericales",
+      "description": "Includes blueberries, tea, kiwifruit and persimmons.",
       "ncbi_include": [
         41945
       ],
@@ -942,7 +942,7 @@
     },
     "bryophytes": {
       "branch": "other-plants",
-      "label": "Mosses & relatives",
+      "label": "Bryophytes",
       "description": "Mosses, liverworts and hornworts.",
       "ncbi_include": [
         3193
@@ -953,8 +953,8 @@
     },
     "ferns-lycophytes": {
       "branch": "other-plants",
-      "label": "Ferns & lycophytes",
-      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
+      "label": "Pteridophytes",
+      "description": "Seedless vascular plants. Includes ferns and horsetails, and lycophytes such as spikemosses.",
       "ncbi_include": [
         58023
       ],
@@ -975,8 +975,8 @@
     },
     "caryophyllales": {
       "branch": "other-plants",
-      "label": "Beets, cacti & relatives",
-      "description": "Includes Caryophyllales.",
+      "label": "Caryophyllales",
+      "description": "Includes beets, cacti, quinoa and carnations.",
       "ncbi_include": [
         3524
       ],
@@ -1017,8 +1017,8 @@
     },
     "saccharomycetes": {
       "branch": "budding-yeasts",
-      "label": "Baker’s yeast & relatives",
-      "description": "Includes Saccharomyces, Kluyveromyces and Hanseniaspora.",
+      "label": "Saccharomycetes",
+      "description": "The class containing baker's yeast, Kluyveromyces and Hanseniaspora within the broader budding-yeast group.",
       "ncbi_include": [
         4891
       ],
@@ -1026,8 +1026,8 @@
     },
     "serinales": {
       "branch": "budding-yeasts",
-      "label": "Candida & relatives",
-      "description": "Serinales, including Candida albicans. Some other species historically called Candida belong to other clades.",
+      "label": "Serinales",
+      "description": "The order containing Candida albicans. Other species historically named Candida occur elsewhere.",
       "ncbi_include": [
         2916678
       ],
@@ -1035,8 +1035,8 @@
     },
     "pichia": {
       "branch": "budding-yeasts",
-      "label": "Pichia & relatives",
-      "description": "Pichiomycetes outside the Candida group. Includes Pichia, Komagataella and Brettanomyces.",
+      "label": "Other pichiomycetes",
+      "description": "Pichiomycetes outside Serinales. Includes Pichia, Komagataella, Brettanomyces and Pachysolen.",
       "ncbi_include": [
         3239874
       ],
@@ -1059,8 +1059,8 @@
     },
     "hypocreales": {
       "branch": "other-ascomycetes",
-      "label": "Fusarium & relatives",
-      "description": "Includes Hypocreales.",
+      "label": "Hypocreales",
+      "description": "Includes Fusarium, Trichoderma and Cordyceps.",
       "ncbi_include": [
         5125
       ],
@@ -1111,8 +1111,8 @@
     },
     "agaricales": {
       "branch": "basidiomycetes",
-      "label": "Agarics & relatives",
-      "description": "Includes Agaricales.",
+      "label": "Agaricales",
+      "description": "Includes the button mushroom, oyster mushroom and common puffball.",
       "ncbi_include": [
         5338
       ],
@@ -9800,7 +9800,7 @@
     },
     "remainderLabels": {
       "primates": "Non-human primates",
-      "glires": "Other rodents & rabbits",
+      "glires": "Other Glires",
       "grasses": "Other grasses",
       "mustards": "Other mustards",
       "legumes": "Other legumes",
