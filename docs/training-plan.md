@@ -22,25 +22,21 @@
 
 ### Secondary
 
-* Run in silico validation of novel, sparsely annotated, non-coding genomic elements
-  * Cherry-pick novel predictions to complement empirical validation via evals on OD species
-  * This may not be possible – it depends on where any predictions like this fall
-* Demonstrate at least one productive semi-supervised SAM-like “engine” iteration involving prediction curation and mixture/model re-optimization
-  * A process like this for expanding the known world of non-coding functional sequence would be very valuable IMO, even if it only works for a single functional type
 * Produce a pre-training dataset optimized over taxa x function
+  * Aiming for something analogous to DCLM but a bit more opinionated on balance
   * Stratify by \~30x12 cell matrix as in [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations&taxonDetail=branches) (by “Branch”)
   * Estimated max size is 5.8T tokens (\~4.5T animals, \~1T plants)
     * See [Potential training data](https://eric-czech.github.io/marin-glm/#view=data) pool
-* Produce a normalized annotations dataset that enables projection to a single reference assembly for any species
-  * This is effectively a “map” of pre-training data worth generating across the tree of life, but in an unmaterialized form
-  * This anchor costs \~1% of what it costs to generate an opinionated dataset from it
-  * This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations
 * Produce evaluations over the same taxa x function grid
   * I wish this was possible with published evals, but it does not appear to be
     * See [Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&sourceView=models&mode=coverage&taxonDetail=mixed&featureDetail=individual) and  [Evo 1 and Evo 2 Evaluation Coverage](https://eric-czech.github.io/marin-glm/#view=reports&report=evo-coverage)
     * The latter report shows that annotations exist to cover what Evo 2 did if limited to only recognition/generation of functional elements
   * Time-permitting, produce generative variants of these evals in addition to the discriminative ones
     * I.e. they are “is an enhancer in this window” by default, but many examples could likely be recast as unconditional “complete this enhancer” tasks
+* Produce a normalized annotations dataset that enables projection to a single reference assembly for any species
+  * This is effectively a “map” of pre-training data worth generating across the tree of life, but in an unmaterialized form
+  * This anchor costs \~1% of what it costs to generate an opinionated dataset from it
+  * This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations
 * Demonstrate degradation beyond training data up to 10M years in divergence
   * 10M year is roughly the time between humans and gorillas (short)
   * See [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals
@@ -51,6 +47,11 @@
   * Mmseqs2-derived batch ordering in training (a la PoET)
   * Curriculum-based batch ordering vs random shuffle
   * [NSA](https://arxiv.org/abs/2502.11089) vs Mamba
+* Run in silico validation of novel, sparsely annotated, non-coding genomic elements
+  * Cherry-pick novel predictions to complement empirical validation via evals on OD species
+  * This may not be possible – it depends on where any predictions like this fall
+* Demonstrate at least one productive semi-supervised SAM-like “engine” iteration involving prediction curation and mixture/model re-optimization
+  * A process like this for expanding the known world of non-coding functional sequence would be very valuable IMO, even if it only works for a single functional type
 
 ## Implementation
 
