@@ -1,0 +1,30 @@
+col.matrix-domain-col{width:18px}
+col.matrix-tag-col{width:14px}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead th.matrix-tag-head,tbody th.matrix-tag){
+  position:sticky;left:18px;padding:0;vertical-align:top
+}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) thead th.matrix-tag-head{z-index:10}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) tbody th.matrix-tag{
+  z-index:5;border:0;background:#f5f7f5
+}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) th.matrix-tag[data-lineage-tag="vertebrates"]{
+  background:#e3ebe4;box-shadow:inset 2px 0 #8da994;color:#476350
+}
+:is(.coverage-matrix,.plan-matrix,.at-matrix) th.matrix-tag[data-lineage-tag="invertebrates"]{
+  background:#e8ebee;box-shadow:inset 2px 0 #a0aab6;color:#506070
+}
+.matrix-tag>span{
+  display:block;position:sticky;top:calc(var(--matrix-header-height,0px) + 7px);
+  writing-mode:vertical-rl;white-space:nowrap;margin:6px 0 6px 2px;
+  font:600 9px/11px system-ui,sans-serif
+}
+.taxonomy-scope-cue{
+  margin-left:3px;color:#506e61;font:650 10px/1 system-ui,sans-serif;
+  vertical-align:super;cursor:help;border-bottom:1px dotted currentColor
+}
+.taxonomy-scope-cue:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+.taxonomy-scope-tip{
+  position:fixed;z-index:100;pointer-events:none;width:max-content;max-width:min(360px,calc(100vw - 16px));
+  padding:7px 9px;border:1px solid #bdcbc3;border-radius:4px;background:#f9fbf9;color:#263a30;
+  box-shadow:0 3px 10px #172d211a;font:12px/1.45 system-ui,sans-serif
+}

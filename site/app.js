@@ -8,6 +8,7 @@
   annotationAtlas.index=idx;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  bindTaxonomyNotes();
   const index = rows => Object.fromEntries(rows.map(r => [r.id,r]));
   const group = (rows,key) => {const out={};for(const r of rows)(out[r[key]]??=[]).push(r);return out;};
   const sources=index(db.sources), evidence=index(db.evidence), suites=index(db.evaluations), categories=index(db.categories), populations=index(db.populations), models=index(db.models), papers=index(db.papers), metrics=index(db.metrics), projects=index(db.projects), reviews=index(db.project_reviews);
@@ -104,6 +105,15 @@
       params.set("evalView","derived");
       params.delete("step");
       history.replaceState(null,"","#"+params);
+    }
+    for(const key of ['branch','population']){
+      const value=params.get(key);
+      if(!value||(key==='population'&&!value.startsWith('branch:')))continue;
+      const resolved=taxonomyScope(value,taxonomy);
+      if(value!==resolved){
+        params.set(key,resolved);
+        history.replaceState(null,"","#"+params);
+      }
     }
     state=Object.fromEntries(params);
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
@@ -506,7 +516,7 @@
     if(state.paper)$('other-view').querySelector(`[data-paper-id="${CSS.escape(state.paper)}"]`)?.scrollIntoView({block:'nearest'});
   }
   function renderOther(){
-    if(state.view==='data'){renderData($('other-view'));return;}
+    if(state.view==='data'){renderData($('other-view'),esc);return;}
     if(state.view==='taxonomy'){renderTaxonomy($('other-view'),{db,esc,state});return;}
     if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc,state});return;}
     if(state.view==="architecture"){

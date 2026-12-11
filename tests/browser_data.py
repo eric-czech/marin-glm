@@ -61,7 +61,10 @@ with sync_playwright() as driver:
         }''', expected)
         assert not rendered, (w, e, t, rendered)
     for group in groups:
-        expect(page.locator(f'#volume-unmapped-taxa [data-taxon="{group}"] th')).to_have_text(atlas['taxonomy']['divisions'][group]['label'])
+        heading = page.locator(f'#volume-unmapped-taxa [data-taxon="{group}"] th')
+        assert heading.evaluate('(node) => node.firstChild.textContent') == atlas['taxonomy']['divisions'][group]['label']
+        notes = atlas['taxonomy']['metadata']['nodes'].get('division:' + group, {}).get('notes', [])
+        expect(heading.locator('.taxonomy-scope-cue')).to_have_count(int(bool(notes)))
     for width in (390, 320):
         page.set_viewport_size({"width": width, "height": 844})
         assert page.evaluate("document.body.scrollWidth<=innerWidth")

@@ -80,6 +80,7 @@ def report_payload(payload, atlas):
     report, details = seed["data"], seed["row-details"]
     cv = payload["coverage"]
     idx = cv["projectIndex"]
+    details["taxonomyMetadata"] = atlas["taxonomy"]["metadata"]
     rows = keyed(idx["rows"])
     collections, documents, citations = (keyed(payload[t]) for t in ("evaluations", "sources", "evidence"))
     tasks, labels = keyed(payload["tasks"]), keyed(cv["features"])
@@ -115,7 +116,10 @@ def report_payload(payload, atlas):
             lane = dict(id=r["lane"],label=r["lane"])
         facts.update(label=r["label"], kind=r["kind"], domain=domain, group=group,
                      displayLabel=" › ".join(dict.fromkeys(r["trail"])),
-                     indexDivision=[lane], indexPath=index_path)
+                     indexDivision=[lane], indexPath=index_path,
+                     domainNode=f"domain:{path['domain']}" if path else None,
+                     taxonomyNode=(f"species:{r['ids'][0]}" if r["kind"] == "species" else
+                                   f"taxon:{r['taxon_id']}" if r.get("taxon_id") else None))
         for f in report["cols"]:
             taxids = [t for t in r["ids"] if any(e.get("cat") in ("T1", "T2")
                       for e in atlas["species"][str(t)]["features"].get(f, ()))]
@@ -189,7 +193,11 @@ def report_payload(payload, atlas):
 def build_evo_report(payload, atlas):
     report, details = report_payload(payload, atlas)
     template = (ROOT / "site/evo-coverage.html").read_text()
-    template = template.replace("/*__PROJECT_INDEX__*/", (ROOT / "site/project-index.js").read_text())
+    shared = ("taxonomy-metadata.js", "project-index.js")
+    template = template.replace("/*__PROJECT_INDEX__*/", "\n".join(
+        (ROOT / "site" / name).read_text() for name in shared
+    ))
+    template = template.replace("/*__TAXONOMY_STYLE__*/", (ROOT / "site/taxonomy-metadata.css").read_text())
     for marker, data in (("DATA", report), ("ROW_DETAILS", details)):
         value = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
         template = template.replace(f"__EVO_COVERAGE_{marker}__", value)

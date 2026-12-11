@@ -26,6 +26,16 @@ ORDER BY t.sort_order;
 
 The species registry uses resolved NCBI TaxIDs. `detail_ncbi_taxon_rules` maps NCBI lineages to project taxa using included subtrees and recorded exceptions. `detail_ncbi_taxa` names the NCBI boundaries. For example, the Ungulates taxon covers even- and odd-toed ungulates with Cetacea assigned to its own taxon. TimeTree supplies evolutionary distances independently of the project hierarchy.
 
+## Tags and scope notes
+
+A tag or note attaches to a typed node reference such as `division:plants`, `branch:other-mammals`, or `taxon:ferns-lycophytes`. Nodes at any level, including domains and species, can carry metadata. The Vertebrates tag includes NCBI TaxID 7742. The Invertebrates tag includes TaxID 33208 and excludes 7742. Tags describe the species under a node and are available in the database and the public taxonomy export.
+
+Notes have a type, plain English text, and structured scope statements. A scope takes the union of its included NCBI subtrees or project nodes and subtracts the union of its exclusions. A statement checks that this set matches or is contained in a specified project node. `label_exception` adds a small mark to the displayed label. `scope_clarification` provides additional scope details.
+
+The build checks these statements and tag assignments against the catalog using the retained NCBI subtree memberships in `detail_ncbi_scope_members`. When a catalog update affects a referenced NCBI subtree, use `python scripts/project.py refresh-taxonomy-scope --ncbi path/to/taxa.sqlite` on the working database with a local NCBI snapshot that resolves the catalog species. Then validate and commit the working database as usual.
+
 ## Presentation
 
 The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) and Annotations have the same species population and filters. Domain colors and Division headings frame Branch labels, Taxon rows and individual species marks. The marks show evaluation selections, reserved relatives and TimeTree mapping status. Open a taxon for its NCBI mapping, species list and annotation coverage. The [matrix layouts](organism-views.md) roll up these same memberships. Data totals use the seven divisions.
+
+The organism matrices show the two Animal lineage tags in a narrow side rail and expose scope notes from the row index on hover or keyboard focus.

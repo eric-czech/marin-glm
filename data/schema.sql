@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=7;
+PRAGMA user_version=8;
 
 -- Taxonomy, annotation evidence, policies and evaluation targets
 CREATE TABLE domains (
@@ -21,6 +21,34 @@ CREATE TABLE species(ncbi_taxid INTEGER PRIMARY KEY, scientific_name TEXT NOT NU
   taxon_id TEXT NOT NULL REFERENCES taxa(id), display_name TEXT, timetree_match INTEGER NOT NULL DEFAULT 0 CHECK(timetree_match IN (0,1)),
   context TEXT CHECK(context IS NULL OR json_valid(context)));
 CREATE INDEX species_by_taxon ON species(taxon_id);
+CREATE TABLE taxonomy_node_refs (
+  kind TEXT NOT NULL CHECK(kind IN ('domain','division','branch','taxon','species')),
+  id TEXT NOT NULL,
+  domain_id TEXT GENERATED ALWAYS AS (CASE WHEN kind='domain' THEN id END) REFERENCES domains(id),
+  division_id TEXT GENERATED ALWAYS AS (CASE WHEN kind='division' THEN id END) REFERENCES divisions(id),
+  branch_id TEXT GENERATED ALWAYS AS (CASE WHEN kind='branch' THEN id END) REFERENCES branches(id),
+  taxon_id TEXT GENERATED ALWAYS AS (CASE WHEN kind='taxon' THEN id END) REFERENCES taxa(id),
+  species_id INTEGER GENERATED ALWAYS AS (CASE WHEN kind='species' THEN id END) REFERENCES species(ncbi_taxid),
+  CHECK(kind<>'species' OR CAST(species_id AS TEXT)=id),
+  PRIMARY KEY(kind,id)
+);
+CREATE TABLE taxonomy_tags (
+  id TEXT PRIMARY KEY NOT NULL, type TEXT NOT NULL CHECK(type='ncbi_lineage'),
+  label TEXT NOT NULL, scope TEXT NOT NULL CHECK(json_valid(scope))
+);
+CREATE TABLE taxonomy_node_tags (
+  node_kind TEXT NOT NULL, node_id TEXT NOT NULL, tag_id TEXT NOT NULL REFERENCES taxonomy_tags(id),
+  PRIMARY KEY(node_kind,node_id,tag_id),
+  FOREIGN KEY(node_kind,node_id) REFERENCES taxonomy_node_refs(kind,id)
+);
+CREATE TABLE taxonomy_notes (
+  node_kind TEXT NOT NULL, node_id TEXT NOT NULL,
+  type TEXT NOT NULL CHECK(type IN ('label_exception','scope_clarification')),
+  description TEXT NOT NULL CHECK(length(trim(description))>0),
+  statements TEXT NOT NULL CHECK(json_valid(statements)),
+  PRIMARY KEY(node_kind,node_id,type),
+  FOREIGN KEY(node_kind,node_id) REFERENCES taxonomy_node_refs(kind,id)
+);
 CREATE TABLE assemblies(ncbi_taxid INTEGER REFERENCES species, id TEXT NOT NULL, name TEXT, PRIMARY KEY(ncbi_taxid,id));
 CREATE TABLE functional_classes(id TEXT PRIMARY KEY, display_name TEXT NOT NULL, parent_id TEXT NOT NULL,
   "index" INTEGER NOT NULL UNIQUE, definition TEXT NOT NULL);
@@ -129,6 +157,10 @@ CREATE TABLE evaluation_selections (
 -- Supporting sources, mappings, protocol records and presentation
 CREATE TABLE detail_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL CHECK(json_valid(value)));
 CREATE TABLE detail_ncbi_taxa (ncbi_taxid INTEGER PRIMARY KEY, scientific_name TEXT NOT NULL);
+CREATE TABLE detail_ncbi_scope_members (
+  ncbi_taxid INTEGER PRIMARY KEY REFERENCES detail_ncbi_taxa(ncbi_taxid),
+  species_ids TEXT NOT NULL CHECK(json_valid(species_ids) AND json_type(species_ids)='array')
+);
 CREATE TABLE detail_ncbi_taxon_rules (
   taxon_id TEXT NOT NULL REFERENCES taxa(id),
   ncbi_taxid INTEGER NOT NULL REFERENCES detail_ncbi_taxa(ncbi_taxid),

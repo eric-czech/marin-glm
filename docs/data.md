@@ -13,6 +13,7 @@
 | Subject | Tables | Meaning |
 |---|---|---|
 | [Taxonomy](project-taxonomy.md) | `domains`, `divisions`, `branches`, `taxa`, `species` | Project hierarchy, scientific identity and TimeTree match. |
+| [Taxonomy metadata](project-taxonomy.md#tags-and-scope-notes) | `taxonomy_node_refs`, `taxonomy_tags`, `taxonomy_node_tags`, `taxonomy_notes` | Typed tags and scope notes attached to hierarchy nodes. |
 | Annotation sources | `functional_classes`, `assemblies`, `providers`, `releases` | Class indices, coordinate references, distributors, producers and specific inputs. |
 | [Evidence](annotation-sources.md) | `evidence_tiers`, `annotation_decisions`, `annotation_evidence` | Tier definitions, rules with citations, and counts by release, feature and tier. |
 | [Holdouts](annotation-policy.md) | `holdout_policies`, `holdouts` | Each row reserves one species from gLM pretraining and supervised head training to protect evaluation. `selected` marks species used for evaluation. `focal_ncbi_taxid` identifies the species setting the radius. |
@@ -31,7 +32,7 @@ The `detail_` prefix separates supporting tables in the same database.
 
 | Area | Table names after `detail_` |
 |---|---|
-| External mapping and site configuration | `ncbi_taxa`, `ncbi_taxon_rules`, `settings` |
+| External mapping and site configuration | `ncbi_taxa`, `ncbi_taxon_rules`, `ncbi_scope_members`, `settings` |
 | Evidence and stored files | `transfers`, `assets`, `documents`, `citations`, `field_citations`, `resources`, `data_licenses` |
 | Publications | `papers`, `models`, `model_runs`, `projects`, `project_reviews` |
 | Evaluation details | `protocols`, `variants`, `populations`, `evaluation_categories` |

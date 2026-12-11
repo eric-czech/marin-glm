@@ -42,6 +42,23 @@ class TestProjectTaxonomy(unittest.TestCase):
                              ("timetree_match","placed")):
                 self.assertEqual(int(r[col]), data[flag])
 
+    def test_taxonomy_metadata_matches_public_hierarchy(self):
+        branches = {k: v['label'] for k, v in self.model['branches'].items() if v['division'] == 'animals'}
+        self.assertEqual(list(branches.values()), [
+            'Primates', 'Mammals', 'Birds', 'Fish', 'Amphibians', 'Reptiles', 'Hexapods',
+            'Arthropods', 'Mollusks', 'Other animals',
+        ])
+        metadata = self.model['metadata']
+        nodes = metadata['nodes']
+        self.assertEqual(metadata, payload('annotation-evidence')['taxonomy']['metadata'])
+        self.assertEqual(metadata['tags']['vertebrates']['scope'], {'include': [7742], 'exclude': []})
+        self.assertEqual(metadata['tags']['invertebrates']['scope'], {'include': [33208], 'exclude': [7742]})
+        self.assertEqual([nodes[f'branch:{b}']['tags'] for b in branches],
+                         [['vertebrates']] * 6 + [['invertebrates']] * 4)
+        self.assertIn('Caryophyllales', nodes['division:plants']['notes'][0]['description'])
+        self.assertEqual(nodes['taxon:ferns-lycophytes']['notes'][0]['type'], 'scope_clarification')
+        self.assertEqual(nodes['branch:other-invertebrates']['notes'][0]['type'], 'label_exception')
+
     @unittest.skipUnless((DATA/"support/cache/ncbi/taxa.sqlite").exists(), "Local NCBI taxonomy")
     def test_all_rule_boundaries_and_species(self):
         from annotations.ncbi_taxa import Taxonomy

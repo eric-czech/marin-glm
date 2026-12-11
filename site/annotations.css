@@ -51,9 +51,9 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .atlas .at-info{max-height:none}
 @container(min-width:1440px){.atlas .at-layout{grid-template-columns:minmax(1150px,1fr) minmax(270px,320px)}.atlas .at-info{max-height:calc(var(--annotation-table-height) + 56px)}}
 .at-matrix.feature-grid{--lane:79px;--group-width:74px;--leaf:166px;--division-width:calc(var(--lane) + var(--rail-width));min-width:calc(var(--division-width) + var(--group-width) + var(--leaf) + var(--columns,12) * 59px)}
-.feature-grid col:nth-child(2){width:var(--lane)!important}
-.feature-grid col:nth-child(3){width:var(--group-width)!important}
-.feature-grid col:nth-child(4){width:var(--leaf)!important}
+.feature-grid .matrix-division-col{width:var(--lane)!important}
+.feature-grid .matrix-group-col{width:var(--group-width)!important}
+.feature-grid .matrix-organism-col{width:var(--leaf)!important}
 .feature-grid thead th[data-col="gene-completion"]{font-size:10px;line-height:1.12;padding-inline:1px}
 .feature-grid thead th:is([data-col="promoter"],[data-col="promoter-strength"]){line-height:1.12;padding-inline:1px}
 @media(max-width:640px){

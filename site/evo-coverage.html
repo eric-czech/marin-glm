@@ -49,7 +49,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
 
 /* Preserve the Species + Taxon index, with compact branch lanes for this matrix. */
 .frame{--rail-width:18px;--branch:100px;--group-width:85px;--name:175px;--matrix-header-height:30px;--division-width:calc(var(--rail-width) + var(--branch))}
-table{min-width:1140px}col.taxrail{width:var(--rail-width)}col.taxbranch{width:var(--branch)}col.taxsub{width:var(--group-width)}col.taxname{width:var(--name)}col.busy{width:6.7%}
+table{min-width:1140px}col.taxbranch{width:var(--branch)}col.taxsub{width:var(--group-width)}col.taxname{width:var(--name)}col.busy{width:6.7%}
 thead th{height:30px}
 .coverage-matrix .matrix-rail-head{left:0}.coverage-matrix .matrix-division{left:var(--rail-width)}.coverage-matrix .matrix-group,.coverage-matrix .matrix-organism.wide{left:var(--division-width)}.coverage-matrix .matrix-organism{left:calc(var(--division-width) + var(--group-width))}
 .coverage-matrix thead .matrix-division,.coverage-matrix thead .matrix-organism{z-index:6}
@@ -234,6 +234,7 @@ table{min-width:1060px}col.busy{width:7.5%}
 #report-intro p{margin:4px 0;font-size:14px;max-width:90ch}
 html[data-embedded]{background:transparent}
 html[data-embedded] main{padding:0;min-height:0}
+/*__TAXONOMY_STYLE__*/
 </style></head>
 <body><main>
 <section id="report-intro">
@@ -444,13 +445,15 @@ function mappingDetail(c,p,ks){
 
 function drawMatrix(){
  const rr=D.rows.map(r=>({...r,...details.index[r.id]}));
- const body=window.coverageIndexLayout(rr).map(entry=>{
+ const {entries,tagRail}=window.coverageIndexLayout(rr,details.taxonomyMetadata);
+ setIndexRail(document.querySelector('.frame'),tagRail);
+ const body=entries.map(entry=>{
   const r=entry.row;
-  const taxIndex=matrixIndex(entry,{esc}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
+  const taxIndex=matrixIndex(entry,{esc,tagRail}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
   return '<tr data-row="'+esc(r.id)+'" data-division="'+esc(r.group)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
  }).join('');
- const colGroup='<col class="taxrail"><col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
- el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr><th class="matrix-rail-head" scope="col" aria-label="Domain"></th><th class="matrix-division" scope="col">Division</th><th class="matrix-group" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Taxon</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
+ const colGroup=indexRailColumns(tagRail)+'<col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
+ el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr>'+indexRailHead(tagRail).replaceAll('__ROWSPAN__','1')+'<th class="matrix-division" scope="col">Division</th><th class="matrix-group" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Taxon</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
 }
 function scopeList(c,ts,keys=null){
  if(!isOther(c))return '';
@@ -469,6 +472,7 @@ function scopeList(c,ts,keys=null){
 const evoCells=D.cells.filter(c=>Object.keys(c.e).length), pubMatch=evoCells.filter(c=>Object.keys(c.p).length).length, recovered=evoCells.filter(c=>!Object.keys(c.p).length&&c.d).length, beyond=D.cells.length-evoCells.length;
 el('meta').textContent=pubMatch+' of '+evoCells.length+' Evo cells have a public match ('+Math.round(100*pubMatch/evoCells.length)+'%) · '+(pubMatch+recovered)+' with public or derived coverage ('+Math.round(100*(pubMatch+recovered)/evoCells.length)+'%) · '+beyond+' derived cells beyond Evo';
 drawMatrix();
+bindTaxonomyNotes();
 el('sourcelegend').innerHTML='<b>Public evaluations</b>'+markerKeys.map(k=>'<button type="button" class="source-key" data-key="'+k+'">'+mark(k)+esc(markerTitle(k))+'</button>').join('')+'<span class="reach">'+esc(namedSummary)+'</span>';
 el('sourcelegend').addEventListener('click',e=>{const key=e.target.closest('[data-key]');if(key)projectDirectory(key.dataset.key)});
 let tipOwner=null;

@@ -25,6 +25,8 @@ with sync_playwright() as p:
         rails=page.locator('.coverage-matrix tbody .matrix-domain')
         assert rails.evaluate_all('(es)=>es.map(e=>e.dataset.domain)')==['Eukaryotes','Bacteria','Archaea','Viruses','']
         assert rails.evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==len({r for r,_,_ in expected})
+        assert set(page.locator('.coverage-matrix [data-lineage-tag]').evaluate_all(
+            '(es)=>es.map(e=>e.dataset.lineageTag)'))=={'vertebrates','invertebrates'}
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         if view=='branches':
             assert not page.locator('.coverage-matrix tbody .matrix-group').count()
@@ -73,21 +75,24 @@ with sync_playwright() as p:
         branch:[sum(column) for column in zip(*(taxon_counts[c] for c in taxa))]
         for branch,taxa in branch_taxa.items()
     }
-    toggle=page.locator('[data-expand-organisms="branch-glires"]')
+    toggle=page.locator('[data-expand-organisms="branch-other-mammals"]')
     toggle.press('Enter')
     assert toggle.get_attribute('aria-expanded')=='true'
-    assert page.locator('.at-matrix tbody .child').count()==len(branch_taxa['branch-glires'])
+    assert page.locator('.at-matrix tbody .child').count()==len(branch_taxa['branch-other-mammals'])
     assert not page.locator('.at-matrix tbody .child .project-toggle').count()
     toggle.press('Enter')
     assert not page.locator('.at-matrix tbody .child').count()
     page.goto(url+'#view=annotations&taxonDetail=branches&branch=branch%3Aglires&species=10090&element=cds')
     expect(page.locator('.at-view')).to_have_value('branches')
     expect(page.locator('tr[data-at-row]')).to_have_count(1)
-    expect(page.locator('tr[data-at-row="branch-glires"]')).to_be_visible()
+    expect(page.locator('tr[data-at-row="branch-other-mammals"]')).to_be_visible()
+    mammal_note=page.locator('tr[data-at-row="branch-other-mammals"] .taxonomy-scope-cue')
+    mammal_note.hover()
+    expect(page.locator('.taxonomy-scope-tip')).to_contain_text('excluding Primates')
     expect(page.get_by_label('Link to this species and feature')).to_have_attribute(
         'href','#view=annotations&species=10090&element=cds&subset=all&taxonDetail=branches')
     page.select_option('.at-view','taxa')
-    assert 'taxonDetail=taxa' in page.url and 'branch=branch%3Aglires' in page.url
+    assert 'taxonDetail=taxa' in page.url and 'branch=branch%3Aother-mammals' in page.url
     page.reload()
     expect(page.locator('.at-view')).to_have_value('taxa')
     page.locator('.at-reset').click()
