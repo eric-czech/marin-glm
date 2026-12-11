@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_top">
+<title>Marin gLM training · Visual abstract</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #e9eeea;
+    --paper: #f7f9f6;
+    --panel: #fff;
+    --ink: #1d312c;
+    --muted: #476058;
+    --line: #c9d6cf;
+    --soft: #edf3ef;
+    --tap: #235d4b;
+    --data: #42685b;
+    --meta: #6a7c76;
+    --repeat: #79569a;
+    --transcript: #5577a6;
+    --regulatory: #24715d;
+    --rna: #855186;
+    --id: #14697c;
+    --od: #954e27;
+    font: 15px/1.35 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--page); color: var(--ink); }
+  .board { position: relative; width: 1900px; height: 1370px; margin: 0 auto; background: var(--paper);
+    isolation: isolate; box-shadow: 0 8px 34px #29423514; }
+  .embedded body { padding: 0; overflow: hidden; background: var(--paper); }
+  .embedded .board { margin: 0; box-shadow: none; transform: scale(var(--diagram-scale, 1)); transform-origin: top left; }
+  .intro { position: absolute; left: 36px; top: 24px; right: 36px; display: flex;
+    justify-content: space-between; align-items: end; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 34px; font-weight: 675; letter-spacing: -.035em; line-height: 1.18; margin-bottom: 7px; }
+  h2 { font-size: 23px; font-weight: 670; letter-spacing: -.028em; line-height: 1.2; }
+  h3 { font-size: 14px; font-weight: 680; }
+  .subtitle { font-size: 17px; color: var(--muted); }
+  .small { font-size: 13px; color: var(--muted); }
+  .faint { color: var(--muted); }
+  .legend { display: flex; gap: 22px; align-items: center; padding-bottom: 3px; color: var(--muted); font-size: 13px; }
+  .legend span { display: flex; gap: 7px; align-items: center; }
+  .legend i { width: 21px; border-top: 2px solid var(--data); }
+  .legend .metadata i { border-top: 2px dashed var(--meta); }
+  .legend .feedback i { border-color: var(--repeat); }
+  .card { position: absolute; z-index: 1; padding: 17px 18px 16px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 9px; }
+  .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  a { color: var(--tap); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .heading a { font-size: 13px; white-space: nowrap; }
+  .raw { left: 36px; top: 134px; width: 419px; height: 407px; }
+  .strata { left: 486px; top: 134px; width: 907px; height: 407px; border: 2px solid #74a08c;
+    background: #fcfefb; padding: 16px 17px 15px; }
+  .taxonomy { left: 1424px; top: 134px; width: 440px; height: 407px; }
+  .pool { left: 36px; top: 607px; width: 419px; height: 318px; }
+  .regmix { left: 488px; top: 607px; width: 315px; height: 318px; }
+  .training { left: 836px; top: 607px; width: 494px; height: 318px; }
+  .classifier { left: 1363px; top: 607px; width: 501px; height: 318px; }
+  .next { left: 36px; top: 1032px; width: 642px; height: 294px; }
+  .evaluation { left: 751px; top: 1032px; width: 1113px; height: 294px; }
+  .sources { display: grid; gap: 2px; margin: 0; font-size: 13px; }
+  .sources div { display: grid; grid-template-columns: 108px minmax(0,1fr); column-gap: 7px; align-items: baseline;
+    min-height: 26px; padding: 4px 0; border-bottom: 1px solid #e6ede8; }
+  .sources dt { font-weight: 660; }
+  .sources dd { margin: 0; color: var(--muted); line-height: 1.3; }
+  .down { width: min-content; margin: 7px auto; color: var(--data); font-size: 17px; line-height: 1; }
+  .tiers { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; }
+  .tier { padding: 6px; background: var(--soft); border-radius: 4px; min-height: 50px; line-height: 1.2; }
+  .tier b, .tier span { display: block; }
+  .tier b { font-size: 14px; margin-bottom: 3px; }
+  .tier span { font-size: 12px; color: var(--muted); }
+  .tier.t4 { background: #f3f1ef; }
+  .raw-total { margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--line); display: grid;
+    grid-template-columns: auto 1fr; gap: 3px 11px; align-items: baseline; }
+  .raw-total strong { font-size: 25px; letter-spacing: -.035em; color: var(--tap); grid-row: 1 / span 2; }
+  .raw-total span { font-size: 13px; }
+  .raw-total .sub { grid-column: 1 / -1; margin-top: 1px; color: var(--muted); font-size: 12.5px; }
+  .raw-split { height: 6px; margin-top: 6px; border-radius: 3px; overflow: hidden; display: flex; background: #dce7df; }
+  .raw-split i { width: 74.4%; background: #538172; }
+  .table-note { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .strata table { width: 100%; font-size: 13px; border-collapse: collapse; table-layout: fixed; }
+  .strata col.division { width: 96px; }
+  .strata col.branch { width: 153px; }
+  th { font-weight: 660; }
+  .strata th, .strata td { border-bottom: 1px solid #e1eae3; text-align: center; padding: 3px 5px; height: 25px; }
+  .strata thead tr:first-child th { padding-block: 4px; font-size: 13px; }
+  .strata thead th { background: #eaf1ec; white-space: nowrap; }
+  .strata thead th[rowspan], .strata th[scope=row], .strata th[scope=rowgroup] { text-align: left; padding-inline-start: 8px; }
+  .strata th[scope=row] { background: #f5f8f4; }
+  .strata th[scope=rowgroup] { background: #eaf1ec; font-weight: 570; color: var(--muted); }
+  .strata .ts { color: #325785; background: #e9eff7; }
+  .strata .re { color: #21634f; background: #e2f0e7; }
+  .strata .nr { color: #764978; background: #f1e9f3; }
+  .strata :is(.start,.cut) { border-left: 2px solid #d3dfd7; }
+  .strata tbody tr.break :is(th,td) { border-top: 2px solid #d3dfd7; }
+  .strata td { font-variant-numeric: tabular-nums; }
+  .strata .none { color: #697b73; }
+  .strata .keyline { margin-top: 7px; font-size: 12.5px; color: var(--muted); }
+  .tree { width: 100%; height: 197px; margin-top: 5px; display: block; }
+  .tree text { fill: var(--ink); font: 13px "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  .tree .range { fill: #e4f0f5; stroke: #a0c4cb; }
+  .tree .range.final { fill: #f7ebe4; stroke: #d5b194; }
+  .tree .branches { fill: none; stroke: #6b8077; stroke-width: 1.8; stroke-linejoin: round; }
+  .tree .selected { fill: var(--id); }
+  .tree .selected.final { fill: var(--od); }
+  .tree .relative { fill: none; stroke: var(--id); stroke-width: 1.8; }
+  .tree .relative.final { stroke: var(--od); }
+  .tree .outside { fill: #538172; }
+  .tree .label { fill: var(--muted); font-size: 12.5px; }
+  .tree .id-label { fill: var(--id); font-weight: 650; }
+  .tree .od-label { fill: var(--od); font-weight: 650; }
+  .tree-notes { display: grid; gap: 6px; margin-top: 2px; font-size: 13px; }
+  .tree-notes b { font-weight: 670; }
+  .tree-notes span { color: var(--muted); }
+  .intake { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 9px; }
+  .intake strong { font-size: 27px; color: var(--tap); letter-spacing: -.04em; white-space: nowrap; }
+  .intake strong small { font-size: 14px; font-weight: 650; letter-spacing: 0; }
+  .mixline { margin-top: 9px; }
+  .mixline h3 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .mixline h3 span { font-size: 12px; font-weight: 450; color: var(--muted); }
+  .mix-bar { display: flex; width: 100%; height: 23px; overflow: hidden; border-radius: 4px; }
+  .mix-bar b { display: grid; place-items: center; font-size: 12px; font-weight: 650; color: white; }
+  .mix-bar > .core { display: flex; flex: 70; border-right: 3px solid white; }
+  .struct { background: var(--transcript); }
+  .reg { background: var(--regulatory); }
+  .nc { background: var(--rna); }
+  .mix-bar .enh { background: #3d6c2c; }
+  .mix-key { display: flex; flex-wrap: wrap; gap: 3px 11px; margin-top: 6px; color: var(--muted); font-size: 12px; }
+  .mix-key span { white-space: nowrap; }
+  .mix-key span::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--c); margin: 0 4px 1px 0; }
+  .pool > .small:last-child { margin-top: 8px; }
+  .regmix .process { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+  .regmix .process li { position: relative; padding: 7px 9px; background: var(--soft); border-radius: 4px; line-height: 1.23; }
+  .regmix .process li + li::before { content: '↓'; position: absolute; left: 13px; top: -15px; color: var(--data); }
+  .regmix li .small { display: block; margin-top: 3px; }
+  .model-tune { display: grid; grid-template-columns: 1fr 18px 1fr; gap: 5px; align-items: stretch; margin-top: 12px; }
+  .tune { padding: 9px; background: var(--soft); border-radius: 5px; }
+  .tune span { display: block; margin-top: 3px; }
+  .model-tune i { align-self: center; font-style: normal; text-align: center; color: var(--data); }
+  .ablate { margin: 8px 0 11px; color: var(--repeat); font-size: 13px; padding-left: 8px; border-left: 2px solid #b49dc7; }
+  .stages { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; align-items: start; gap: 3px; }
+  .stages .arrow { padding-top: 8px; color: var(--data); text-align: center; }
+  .stages div { border-top: 2px solid #87a698; padding-top: 5px; }
+  .stages small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.25; }
+  .training > .small:last-child { margin-top: 9px; }
+  .classifier-io { display: flex; gap: 7px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .classifier-io span { padding: 4px 7px; background: var(--soft); border-radius: 4px; white-space: nowrap; }
+  .classifier-io i { color: var(--data); font-style: normal; }
+  .reads { display: grid; grid-template-columns: 1.2fr 1fr; gap: 7px; margin-bottom: 7px; }
+  .reads div { background: #edf5ef; padding: 6px 8px; border-radius: 4px; }
+  .reads div + div { background: #edf2f6; }
+  .reads strong, .reads span { display: block; }
+  .reads span { color: var(--muted); font-size: 12px; }
+  .feature-groups { margin: 6px 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 9px; font-size: 13px; }
+  .feature-groups dt { font-weight: 660; }
+  .feature-groups dd { margin: 0; }
+  .feature-groups dt:nth-of-type(1) { color: #325785; }
+  .feature-groups dt:nth-of-type(2) { color: #21634f; }
+  .feature-groups dt:nth-of-type(3) { color: #764978; }
+  .classification-strip { display: flex; gap: 3px; margin: 6px 0; height: 11px; }
+  .classification-strip i { background: #dfe9e2; border-radius: 2px; flex: 1; }
+  .classification-strip .hit { background: var(--regulatory); }
+  .classification-strip .unknown { background: repeating-linear-gradient(135deg,#d8eddf 0 3px,#6aa18b 3px 4px); }
+  .next .heading { margin-bottom: 12px; }
+  .next h2 { color: #654286; }
+  .review-row { display: flex; align-items: stretch; gap: 9px; margin: 12px 0 14px; }
+  .review-row span { flex: 1; padding: 8px 9px; background: #f2edf6; border-radius: 5px; font-size: 13px; }
+  .review-row b { display: block; margin-bottom: 4px; }
+  .review-row i { align-self: center; color: var(--repeat); font-style: normal; }
+  .carry { display: grid; grid-template-columns: 158px 1fr; gap: 7px 9px; font-size: 13px; padding-top: 7px;
+    border-top: 1px solid var(--line); }
+  .carry b { font-weight: 670; }
+  .carry span { color: var(--muted); }
+  .evaluation .heading { margin-bottom: 3px; }
+  .evaluation .heading .small { display: inline-block; }
+  .eval-content { display: grid; grid-template-columns: minmax(0,1fr) 232px; gap: 16px; align-items: center; }
+  .eval-plot { display: block; width: 100%; height: 230px; }
+  .eval-plot text { fill: var(--ink); font: 13px "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  .eval-plot .axis-title { font-weight: 670; }
+  .eval-plot .dim { fill: var(--muted); }
+  .eval-plot .grid { stroke: #d9e4dd; stroke-width: 1; }
+  .eval-plot .axis { stroke: #82998d; stroke-width: 1.1; }
+  .eval-plot .run1 { stroke: var(--regulatory); fill: none; stroke-width: 3; }
+  .eval-plot .run2 { stroke: var(--repeat); fill: none; stroke-width: 3; }
+  .eval-plot text.run1 { fill: var(--regulatory); stroke: none; font-weight: 680; }
+  .eval-plot text.run2 { fill: var(--repeat); stroke: none; font-weight: 680; }
+  .eval-notes { border-left: 1px solid var(--line); padding-left: 14px; display: grid; gap: 10px; }
+  .eval-notes p { font-size: 13px; color: var(--muted); }
+  .eval-notes b { color: var(--ink); }
+  .flows { position: absolute; inset: 0; z-index: 0; width: 1900px; height: 1370px; }
+  .flows .edge { fill: none; stroke: var(--data); stroke-width: 2; stroke-linejoin: round; }
+  .flows .metadata { stroke: var(--meta); stroke-dasharray: 5 4; stroke-width: 1.7; }
+  .flows .feedback { stroke: var(--repeat); stroke-width: 2.4; }
+  .flows text { fill: var(--muted); font: 600 13px "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    paint-order: stroke; stroke: var(--paper); stroke-width: 6px; stroke-linejoin: round; }
+  .flows text.return { fill: #674389; }
+  .flows text.row-label { font-size: 15px; fill: var(--ink); }
+  @media print {
+    body { padding: 0; background: white; }
+    .board { margin: 0; box-shadow: none; print-color-adjust: exact; }
+  }
+</style>
+<main class="board" aria-labelledby="abstract-title">
+  <div class="intro">
+    <div>
+      <h1 id="abstract-title">Marin gLM training</h1>
+      <p class="subtitle">Balance training and evaluation across taxa and genomic features.</p>
+    </div>
+    <div class="legend" aria-label="Arrow legend">
+      <span><i></i>Data or model</span>
+      <span class="metadata"><i></i>Grouping or holdouts</span>
+      <span class="feedback"><i></i>Feedback for the next iteration</span>
+    </div>
+  </div>
+
+  <svg class="flows" viewBox="0 0 1900 1370" aria-hidden="true">
+    <defs>
+      <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#42685b"/></marker>
+      <marker id="meta-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#6a7c76"/></marker>
+      <marker id="feedback-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#79569a"/></marker>
+    </defs>
+    <path class="edge" d="M220 540 V603" marker-end="url(#flow-arrow)"/>
+    <path class="edge metadata" d="M555 540 V571 H390 V603" marker-end="url(#meta-arrow)"/>
+    <path class="edge metadata" d="M658 540 V603" marker-end="url(#meta-arrow)"/>
+    <path class="edge metadata" d="M819 540 V750 M819 760 V1006 H896 V1028" marker-end="url(#meta-arrow)"/>
+    <path class="edge metadata" d="M1617 540 V603" marker-end="url(#meta-arrow)"/>
+    <path class="edge metadata" d="M1863 419 H1883 V1003 H1797 V1028" marker-end="url(#meta-arrow)"/>
+    <path class="edge" d="M454 755 H484" marker-end="url(#flow-arrow)"/>
+    <path class="edge" d="M802 755 H832" marker-end="url(#flow-arrow)"/>
+    <path class="edge" d="M1329 755 H1359" marker-end="url(#flow-arrow)"/>
+    <path class="edge" d="M1086 924 V1028" marker-end="url(#flow-arrow)"/>
+    <path class="edge" d="M1496 924 V1028" marker-end="url(#flow-arrow)"/>
+    <path class="edge feedback" d="M1724 924 V962 H1502 M1490 962 H1092 M1080 962 H825 M813 962 H351 V1028" marker-end="url(#feedback-arrow)"/>
+    <path class="edge feedback" d="M750 1187 H682" marker-end="url(#feedback-arrow)"/>
+    <path class="edge feedback" d="M37 1142 H24 Q15 1142 15 1133 V588 Q15 579 24 579 H99 Q108 579 108 588 V603" marker-end="url(#feedback-arrow)"/>
+    <text x="36" y="559" class="row-label">Training loop</text>
+    <text x="229" y="569">Reference windows</text>
+    <text x="394" y="565">Stratified downsampling</text>
+    <text x="667" y="576">Mixture weights by cell</text>
+    <text x="1627" y="569">Species embeddings</text>
+    <text x="1667" y="992">Reserved species</text>
+    <text x="903" y="1009">Composite cells</text>
+    <text x="1096" y="1009">Base PPL</text>
+    <text x="1506" y="1009">Window ROC</text>
+    <text x="582" y="954" class="return">High-scoring windows</text>
+    <text x="690" y="1179" class="return">Scores</text>
+    <text x="119" y="596" class="return">Next mixture</text>
+  </svg>
+
+  <section class="card raw" aria-labelledby="raw-heading">
+    <div class="heading"><h2 id="raw-heading">Raw data</h2><a href="https://eric-czech.github.io/marin-glm/#view=sources&amp;sourceView=providers">88 providers ↗</a></div>
+    <dl class="sources">
+      <div><dt>Broad coverage</dt><dd>RefSeq · tRNADB-CE · Carbon-A</dd></div>
+      <div><dt>Several taxa</dt><dd>Y1000+ · TOGA · Phytozome</dd></div>
+      <div><dt>Single taxon</dt><dd>Diatom BRAKER · Primate Genome Project</dd></div>
+      <div><dt>Single species</dt><dd>RegulonDB · Rice STARR-seq</dd></div>
+    </dl>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="tiers" aria-label="Evidence tiers assigned to annotation records">
+      <div class="tier"><b>T1</b><span>Strong support</span></div>
+      <div class="tier"><b>T2</b><span>Partial support</span></div>
+      <div class="tier"><b>T3</b><span>Uncorroborated</span></div>
+      <div class="tier t4"><b>T4</b><span>Excluded</span></div>
+    </div>
+    <div class="raw-total">
+      <strong>10.14T</strong>
+      <span>Estimated potential training tokens</span>
+      <span class="faint">131,072 bp windows · T1–T3 · 1 token/bp</span>
+      <span class="sub"><b>7.55T</b> outside radii · <b>2.59T</b> without TimeTree match</span>
+    </div>
+    <div class="raw-split" role="img" aria-label="About 74 percent of estimated potential training tokens have TimeTree matches outside the holdout radii."><i></i></div>
+    <p class="small" style="margin-top:6px"><a href="https://eric-czech.github.io/marin-glm/#view=data">Data estimates ↗</a></p>
+  </section>
+
+  <section class="card strata" aria-labelledby="strata-heading">
+    <div class="heading"><h2 id="strata-heading">Strata</h2><a href="https://eric-czech.github.io/marin-glm/#view=annotations&amp;taxonDetail=branches">Annotations · Branch view ↗</a></div>
+    <p class="table-note">Species with T1 or T2 evidence in each branch × feature cell. Selected branches and features.</p>
+    <table aria-label="Selected annotation strata and their T1 or T2 species counts">
+      <colgroup><col class="division"><col class="branch"></colgroup><colgroup span="3"></colgroup><colgroup span="2"></colgroup><colgroup span="3"></colgroup>
+      <thead>
+        <tr><th scope="col" rowspan="2">Division</th><th scope="col" rowspan="2">Branch</th><th class="ts start" scope="colgroup" colspan="3">Transcript structure</th><th class="re start" scope="colgroup" colspan="2">Regulatory elements</th><th class="nr start" scope="colgroup" colspan="3">Non-coding RNA</th></tr>
+        <tr><th class="start" scope="col">CDS</th><th scope="col">5′ UTR</th><th scope="col">Intron</th><th class="start" scope="col">Promoter</th><th scope="col">Enhancer</th><th class="start" scope="col">tRNA</th><th scope="col">rRNA</th><th scope="col">lncRNA</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="rowgroup" rowspan="2">Animals</th><th scope="row">Primates</th><td class="start" style="background:color-mix(in srgb,#5577a6 22.4%,white)">137</td><td class="" style="background:color-mix(in srgb,#5577a6 24.2%,white)">40</td><td class="" style="background:color-mix(in srgb,#5577a6 25.6%,white)">129</td><td class="start" style="background:color-mix(in srgb,#24715d 24.8%,white)">4</td><td class="" style="background:color-mix(in srgb,#24715d 34.0%,white)">5</td><td class="start" style="background:color-mix(in srgb,#855186 17.9%,white)">35</td><td class="" style="background:color-mix(in srgb,#855186 18.5%,white)">41</td><td class="" style="background:color-mix(in srgb,#855186 24.8%,white)">41</td></tr>
+        <tr><th scope="row">Birds</th><td class="start" style="background:color-mix(in srgb,#5577a6 30.2%,white)">1,446</td><td class="" style="background:color-mix(in srgb,#5577a6 33.7%,white)">287</td><td class="" style="background:color-mix(in srgb,#5577a6 32.1%,white)">649</td><td class="start" style="background:color-mix(in srgb,#24715d 14.1%,white)">1</td><td class="" style="background:color-mix(in srgb,#24715d 16.8%,white)">1</td><td class="start" style="background:color-mix(in srgb,#855186 22.8%,white)">158</td><td class="" style="background:color-mix(in srgb,#855186 26.7%,white)">495</td><td class="" style="background:color-mix(in srgb,#855186 34.0%,white)">257</td></tr>
+      </tbody>
+      <tbody>
+        <tr class="break"><th scope="rowgroup" rowspan="2">Plants</th><th scope="row">Monocotyledons</th><td class="start" style="background:color-mix(in srgb,#5577a6 26.4%,white)">453</td><td class="" style="background:color-mix(in srgb,#5577a6 29.9%,white)">132</td><td class="" style="background:color-mix(in srgb,#5577a6 26.6%,white)">165</td><td class="start" style="background:color-mix(in srgb,#24715d 26.9%,white)">5</td><td class="" style="background:color-mix(in srgb,#24715d 27.7%,white)">3</td><td class="start" style="background:color-mix(in srgb,#855186 20.6%,white)">81</td><td class="" style="background:color-mix(in srgb,#855186 21.4%,white)">101</td><td class="" style="background:color-mix(in srgb,#855186 27.4%,white)">69</td></tr>
+        <tr><th scope="row">Rosids</th><td class="start" style="background:color-mix(in srgb,#5577a6 29.3%,white)">1,086</td><td class="" style="background:color-mix(in srgb,#5577a6 34.0%,white)">306</td><td class="" style="background:color-mix(in srgb,#5577a6 30.2%,white)">405</td><td class="start" style="background:color-mix(in srgb,#24715d 18.8%,white)">2</td><td class="" style="background:color-mix(in srgb,#24715d 16.8%,white)">1</td><td class="start" style="background:color-mix(in srgb,#855186 23.6%,white)">201</td><td class="" style="background:color-mix(in srgb,#855186 24.3%,white)">240</td><td class="" style="background:color-mix(in srgb,#855186 32.4%,white)">186</td></tr>
+      </tbody>
+      <tbody>
+        <tr class="break"><th scope="rowgroup" rowspan="1">Fungi</th><th scope="row">Budding yeasts</th><td class="start" style="background:color-mix(in srgb,#5577a6 29.2%,white)">1,064</td><td class="" style="background:color-mix(in srgb,#5577a6 23.9%,white)">38</td><td class="" style="background:color-mix(in srgb,#5577a6 34.0%,white)">1,047</td><td class="start" style="background:color-mix(in srgb,#24715d 32.9%,white)">9</td><td class="" style="background:color-mix(in srgb,#24715d 23.2%,white)">2</td><td class="start" style="background:color-mix(in srgb,#855186 29.1%,white)">1,042</td><td class="" style="background:color-mix(in srgb,#855186 21.0%,white)">89</td><td class="" style="background:color-mix(in srgb,#855186 25.5%,white)">47</td></tr>
+      </tbody>
+      <tbody>
+        <tr class="break"><th scope="rowgroup" rowspan="1">Protists</th><th scope="row">Stramenopiles</th><td class="start" style="background:color-mix(in srgb,#5577a6 25.5%,white)">346</td><td class="" style="background:color-mix(in srgb,#5577a6 25.4%,white)">52</td><td class="" style="background:color-mix(in srgb,#5577a6 23.5%,white)">76</td><td class="none start" aria-label="No T1 or T2 evidence">—</td><td class="" style="background:color-mix(in srgb,#24715d 16.8%,white)">1</td><td class="start" style="background:color-mix(in srgb,#855186 16.8%,white)">25</td><td class="" style="background:color-mix(in srgb,#855186 19.6%,white)">57</td><td class="" style="background:color-mix(in srgb,#855186 17.1%,white)">8</td></tr>
+      </tbody>
+      <tbody>
+        <tr class="break"><th scope="rowgroup" rowspan="1">Bacteria</th><th scope="row">Bacillota</th><td class="start" style="background:color-mix(in srgb,#5577a6 34.0%,white)">4,490</td><td class="none" aria-label="No T1 or T2 evidence">—</td><td class="" style="background:color-mix(in srgb,#5577a6 15.3%,white)">9</td><td class="start" style="background:color-mix(in srgb,#24715d 34.0%,white)">10</td><td class="none" aria-label="No T1 or T2 evidence">—</td><td class="start" style="background:color-mix(in srgb,#855186 34.0%,white)">4,574</td><td class="" style="background:color-mix(in srgb,#855186 34.0%,white)">4,374</td><td class="none" aria-label="No T1 or T2 evidence">—</td></tr>
+      </tbody>
+      <tbody>
+        <tr class="break"><th scope="rowgroup" rowspan="1">Archaea</th><th scope="row">Halobacteria</th><td class="start" style="background:color-mix(in srgb,#5577a6 26.5%,white)">467</td><td class="" style="background:color-mix(in srgb,#5577a6 11.4%,white)">2</td><td class="" style="background:color-mix(in srgb,#5577a6 30.7%,white)">466</td><td class="start" style="background:color-mix(in srgb,#24715d 18.8%,white)">2</td><td class="none" aria-label="No T1 or T2 evidence">—</td><td class="start" style="background:color-mix(in srgb,#855186 26.4%,white)">467</td><td class="" style="background:color-mix(in srgb,#855186 26.5%,white)">464</td><td class="none" aria-label="No T1 or T2 evidence">—</td></tr>
+      </tbody>
+      <tbody>
+        <tr class="break"><th scope="rowgroup" rowspan="1">Viruses</th><th scope="row">Tailed phages</th><td class="start" style="background:color-mix(in srgb,#5577a6 31.0%,white)">1,820</td><td class="none" aria-label="No T1 or T2 evidence">—</td><td class="" style="background:color-mix(in srgb,#5577a6 12.5%,white)">4</td><td class="none start" aria-label="No T1 or T2 evidence">—</td><td class="none" aria-label="No T1 or T2 evidence">—</td><td class="start" style="background:color-mix(in srgb,#855186 31.2%,white)">1,993</td><td class="" style="background:color-mix(in srgb,#855186 8.3%,white)">1</td><td class="none" aria-label="No T1 or T2 evidence">—</td></tr>
+      </tbody>
+    </table>
+    <p class="keyline">Darker cells have more supported species within the column. A dash means no T1–T2 evidence.</p>
+  </section>
+
+  <section class="card taxonomy" aria-labelledby="taxonomy-heading">
+    <div class="heading"><h2 id="taxonomy-heading">Taxonomy</h2><a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxon=grasses">Grasses in Taxonomy ↗</a></div>
+    <p><strong>Grasses</strong> <span class="small">· a taxon within Monocotyledons</span></p>
+    <svg class="tree" viewBox="0 0 402 197" role="img" aria-label="Schematic tree of six grasses, showing actual project assignments. Maize alone is held out for development. Sorghum, Sudan grass and Sorghum virgatum are held out for final evaluation. Rice and bread wheat fall outside the holdout radii.">
+      <rect class="range" x="187" y="71" width="24" height="22" rx="5"/>
+      <rect class="range final" x="136" y="99" width="75" height="82" rx="5"/>
+      <path class="branches" d="M17 77 H42 M42 41 V108 M42 41 H76 M76 28 V54 M76 28 H199 M76 54 H199 M42 108 H105 M105 82 V139 M105 82 H199 M105 139 H149 M149 112 V166 M149 112 H199 M149 139 H199 M149 166 H199"/>
+      <circle class="outside" cx="199" cy="28" r="4"/>
+      <circle class="outside" cx="199" cy="54" r="4"/>
+      <path class="selected" d="M199 76 l6 6 -6 6 -6 -6 Z"/>
+      <path class="selected final" d="M199 106 l6 6 -6 6 -6 -6 Z"/>
+      <circle class="relative final" cx="199" cy="139" r="4"/>
+      <circle class="relative final" cx="199" cy="166" r="4"/>
+      <text x="222" y="32">Rice</text>
+      <text x="222" y="58">Bread wheat</text>
+      <text class="id-label" x="222" y="86">Maize (corn) · ID</text>
+      <text class="od-label" x="222" y="116">Sorghum · OD</text>
+      <text class="label" x="222" y="143">Sudan grass · reserved relative</text>
+      <text class="label" x="222" y="170"><tspan font-style="italic">S. virgatum</tspan> · reserved relative</text>
+    </svg>
+    <div class="tree-notes">
+      <p><b>ID · development</b> <span>· Maize only.</span></p>
+      <p><b>OD · final evaluation</b> <span>· Sorghum and two relatives within 5 Myr.</span></p>
+      <p class="small">Rice and bread wheat are outside the holdout radii. Tree spacing is schematic.</p>
+    </div>
+  </section>
+
+  <section class="card pool" aria-labelledby="pool-heading">
+    <div class="heading"><h2 id="pool-heading">Pre-training data</h2></div>
+    <div class="intake"><strong>≈3T <small>tokens</small></strong><p class="small">Materialize a downsampled pool from training-eligible windows.</p></div>
+    <div class="mixline">
+      <h3>Iteration 1 <span>Baseline mix</span></h3>
+      <div class="mix-bar" role="img" aria-label="Illustrative baseline mix across transcript structure, regulatory elements and non-coding RNA."><b class="struct" style="flex:58">Structure</b><b class="reg" style="flex:17">Reg.</b><b class="nc" style="flex:25">ncRNA</b></div>
+    </div>
+    <div class="mixline">
+      <h3>Iteration 2 <span>70% baseline + 30% targeted in this example</span></h3>
+      <div class="mix-bar" role="img" aria-label="Illustrative mixture retains the same baseline proportions in 70 percent of draws. Additional promoter, enhancer and lncRNA windows fill the remaining 30 percent at different rates.">
+        <div class="core"><b class="struct" style="flex:58"></b><b class="reg" style="flex:17"></b><b class="nc" style="flex:25"></b></div>
+        <b class="reg" style="flex:9">P</b><b class="enh" style="flex:13">E</b><b class="nc" style="flex:8">L</b>
+      </div>
+      <div class="mix-key"><span style="--c:var(--regulatory)">Promoter</span><span style="--c:#3d6c2c">Enhancer</span><span style="--c:var(--rna)">lncRNA</span></div>
+    </div>
+    <p class="small">Bars show illustrative sampling shares. Keep the full baseline pool available in iteration 2.</p>
+  </section>
+
+  <section class="card regmix" aria-labelledby="mix-heading">
+    <div class="heading"><h2 id="mix-heading">Mixture optimization</h2></div>
+    <p class="small"><a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/5f67d864aae6115374fed7beddd119e0-Abstract-Conference.html">RegMix</a> adapted to branch × feature weights.</p>
+    <ol class="process">
+      <li><h3>Sample trial mixtures</h3><span class="small">Vary strata weights and train small proxy models.</span></li>
+      <li><h3>Fit a regression</h3><span class="small">Predict held-out composite PPL from mixture weights.</span></li>
+      <li><h3>Select weights</h3><span class="small">Score unseen mixes and train with the best predicted mix.</span></li>
+    </ol>
+  </section>
+
+  <section class="card training" aria-labelledby="training-heading">
+    <div class="heading"><h2 id="training-heading">Training</h2><a href="https://eric-czech.github.io/marin-glm/#view=architecture&amp;archView=base">Base architecture ↗</a></div>
+    <div class="model-tune">
+      <div class="tune"><h3>Hyperparameter transfer</h3><span class="small">Fit transfer heuristics from small runs.</span></div>
+      <i aria-hidden="true">→</i>
+      <div class="tune"><h3>IsoFLOP sweeps</h3><span class="small">Sweep model sizes and token counts at matched compute.</span></div>
+    </div>
+    <p class="ablate">↺ Fit scaling laws to compare ablations and revise architecture and training choices.</p>
+    <div class="stages">
+      <div><h3>Pre-train</h3><small>8,192 bp context</small></div><span class="arrow" aria-hidden="true">→</span>
+      <div><h3>Mid-train</h3><small>131,072 bp context</small></div><span class="arrow" aria-hidden="true">→</span>
+      <div><h3>Fine-tune</h3><small>Supervise the classifier on 12 feature classes</small></div>
+    </div>
+    <p class="small">Continue from the previous checkpoint in iteration 2.</p>
+  </section>
+
+  <section class="card classifier" aria-labelledby="classifier-heading">
+    <div class="heading"><h2 id="classifier-heading">Classifier</h2><a href="https://eric-czech.github.io/marin-glm/#view=architecture">Classifier architecture ↗</a></div>
+    <div class="classifier-io"><span>Per-base gLM states</span> + <span>Phylogenetic embedding</span><i aria-hidden="true">→</i><strong>12 classes</strong></div>
+    <div class="reads">
+      <div><strong>Window presence</strong><span>Primary readout for screening</span></div>
+      <div><strong>Nucleotide supervision</strong><span>Localize features where labels exist</span></div>
+    </div>
+    <dl class="feature-groups">
+      <dt>Transcript structure</dt><dd>CDS · 5′ UTR · 3′ UTR · Intron</dd>
+      <dt>Regulatory elements</dt><dd>Promoter · Enhancer · Silencer</dd>
+      <dt>Non-coding RNA</dt><dd>tRNA · rRNA · lncRNA · snRNA · snoRNA</dd>
+    </dl>
+    <div class="classification-strip" role="img" aria-label="Example window with a known feature in solid green and a predicted feature at a previously unlabeled position in stripes.">
+      <i></i><i></i><i></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i class="unknown"></i><i class="unknown"></i><i class="unknown"></i><i class="unknown"></i><i></i><i></i>
+    </div>
+    <p class="small">Infer candidates at unannotated loci (striped). Architecture baseline trains the head on frozen gLM states.</p>
+  </section>
+
+  <section class="card next" aria-labelledby="next-heading">
+    <div class="heading"><h2 id="next-heading">Next iteration</h2><span class="small">Candidate review and continued training</span></div>
+    <p>Review high-scoring windows from sparsely annotated training strata.</p>
+    <div class="review-row">
+      <span><b>Screen</b>Prioritize candidates by branch × feature.</span><i aria-hidden="true">→</i>
+      <span><b>Review</b>Check available assays and transcript evidence.</span><i aria-hidden="true">→</i>
+      <span><b>Reweight</b>Update class-specific sampling shares.</span>
+    </div>
+    <div class="carry">
+      <b>Baseline pool</b><span>Retain a fixed share of draws from the iteration 1 mixture.</span>
+      <b>Evaluation feedback</b><span>Use composite PPL to tune the mix and scaling curves to compare model choices. Track ROC-AUC for window detection.</span>
+    </div>
+  </section>
+
+  <section class="card evaluation" aria-labelledby="evaluation-heading">
+    <div class="heading"><h2 id="evaluation-heading">Evaluation</h2><span class="small">Illustrative scaling curves</span><a href="https://eric-czech.github.io/marin-glm/#view=evaluations&amp;evalView=derived">Derived Evaluations ↗</a></div>
+    <div class="eval-content">
+      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Two illustrative trajectories with a log-scaled incremental FLOPs axis that includes zero. Iteration 1 rises steeply. Iteration 2 begins at the same quality where iteration 1 ends, with its extra FLOPs reset to zero, and has a shallower slope. Higher vertical positions mean higher composite ROC AUC or lower composite perplexity.">
+        <path class="grid" d="M105 47 H710 M105 84 H710 M105 121 H710 M105 158 H710 M105 195 H710"/>
+        <path class="axis" fill="none" d="M105 47 V195 H710 V47 M105 195 V200 M262 195 V200 M408 195 V200 M559 195 V200 M710 195 V200"/>
+        <text class="axis-title" x="103" y="29" text-anchor="start">Composite ROC-AUC ↑</text>
+        <text class="axis-title" x="710" y="29" text-anchor="end">Composite PPL ↓ (inverted)</text>
+        <text class="dim" x="94" y="52" text-anchor="end">Higher</text>
+        <text class="dim" x="94" y="194" text-anchor="end">Lower</text>
+        <text class="dim" x="721" y="52">Lower</text>
+        <text class="dim" x="721" y="194">Higher</text>
+        <path d="M105 101 H710" fill="none" stroke="#a4ab9f" stroke-dasharray="3 4"/>
+        <path class="run1" d="M105 184 L710 101"/>
+        <path class="run2" d="M105 101 L710 61"/>
+        <circle cx="710" cy="101" r="4.5" fill="#24715d"/><circle cx="105" cy="101" r="4.5" fill="#79569a"/>
+        <text class="run1" x="505" y="149">Iteration 1</text>
+        <text class="run2" x="505" y="68">Iteration 2</text>
+        <text class="dim" x="122" y="92">Resume checkpoint</text>
+        <g text-anchor="middle">
+          <text x="105" y="214">0</text><text x="262" y="214">10¹⁹</text><text x="408" y="214">10²⁰</text><text x="559" y="214">10²¹</text><text x="710" y="214">10²²</text>
+          <text class="dim" x="408" y="229">Additional FLOPs per iteration · log₁₀(1 + FLOPs / 10¹⁸)</text>
+        </g>
+      </svg>
+      <div class="eval-notes">
+        <p><b>Classifier</b> · Average window ROC-AUC across eligible branch × feature cells.</p>
+        <p><b>Base model</b> · Aggregate masked-base perplexity across eligible cells.</p>
+        <p><b>Protocol</b> · Tune on ID. Report on OD with the protocol fixed.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  if (new URLSearchParams(location.search).has("embed")) {
+    const board = document.querySelector(".board");
+    document.documentElement.classList.add("embedded");
+    function fitDiagram() {
+      board.style.setProperty("--diagram-scale", Math.min(1, innerWidth / board.offsetWidth));
+    }
+    fitDiagram();
+    addEventListener("resize", fitDiagram);
+  }
+</script>
+</html>

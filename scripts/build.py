@@ -1,6 +1,7 @@
 """Build the self-contained site offline from the reviewed project snapshot."""
 from pathlib import Path
 import json
+import re
 import sqlite3
 from markdown_it import MarkdownIt
 from coverage_data import export_coverage
@@ -289,6 +290,12 @@ def build(test_data=False, source=None):
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
     planning_html = MarkdownIt("commonmark", {"html": False}).enable("table").render(
         (ROOT / "docs/training-plan.md").read_text(encoding="utf-8")
+    )
+    planning_html = re.sub(
+        r'<p><a href="\.\./site/planning-abstract\.html">(.+?)</a></p>',
+        r'<figure class="planning-visual"><figcaption><a href="site/planning-abstract.html" target="_blank" rel="noopener">\1</a></figcaption>'
+        '<iframe src="site/planning-abstract.html?embed" title="Marin gLM training visual abstract" loading="lazy"></iframe></figure>',
+        planning_html, count=1,
     )
     html=html.replace('__TRAINING_PLAN_HTML__',planning_html,1)
     (ROOT/'index.html').write_text(html)

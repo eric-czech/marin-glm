@@ -88,10 +88,16 @@ with sync_playwright() as driver:
     }""")
     expect(page.locator("#page-title")).to_have_text(title)
     expect(page.locator("#page-description")).to_have_text("Work in progress")
+    expect(page.locator(".planning-status")).to_have_text("Work in progress")
     expect(page.locator("header .title > span")).to_have_text(
         "Research, analysis and planning for 2026 Marin gLM training")
     article = page.locator(".training-plan")
     assert article.inner_html() == content
+    expect(article.locator("h2").first).to_have_text("Abstract")
+    abstract = article.frame_locator(".planning-visual iframe")
+    expect(abstract.get_by_text("Maize (corn) · ID", exact=True)).to_be_visible()
+    expect(abstract.get_by_text("Sorghum · OD", exact=True)).to_be_visible()
+    expect(abstract.get_by_text("S. virgatum · reserved relative", exact=True)).to_be_visible()
     expect(page.locator("#section-sidebar")).to_be_visible()
     if headings:
         if page.locator("#outline-toggle").get_attribute("aria-expanded") == "false":

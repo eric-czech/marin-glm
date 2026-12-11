@@ -1,5 +1,9 @@
 # Planning
 
+## Abstract
+
+[Open full-size figure](../site/planning-abstract.html)
+
 ## Objectives
 
 ### Primary
