@@ -9,6 +9,7 @@ TYPES = ("cds", "5utr", "3utr", "intron", "promoter", "enhancer", "silencer",
          "trna", "rrna", "lncrna", "snrna", "snorna")
 CLASSES = ("neutral",) + TYPES  # label IDs and marginal columns
 N_TYPES = len(TYPES)
+N_PAIRS = N_TYPES * (N_TYPES - 1) // 2
 N_STATES = 1 << N_TYPES
 
 
@@ -36,13 +37,16 @@ class GenomicHead(nn.Module):
         self.key = nn.Linear(width, d, bias=False)
         self.value = nn.Linear(width, d, bias=False)
         self.query = nn.Parameter(torch.randn(M, d) * 0.02)
-        self.readout = nn.Linear(M * d, N_STATES)  # one row per complete joint state
+        self.readout = nn.Linear(M * d, N_TYPES + N_PAIRS)
         self.coverage = nn.Linear(M * d + 1, N_TYPES * config.coverage_bins)
         self.base = nn.Linear(d, N_TYPES)
 
         ids = torch.arange(N_STATES)[:, None]
         bits = ((ids >> torch.arange(N_TYPES)) & 1).float()
         self.register_buffer("states", torch.cat((ids == 0, bits), dim=1))
+        i, j = torch.triu_indices(N_TYPES, N_TYPES, offset=1)
+        state_terms = torch.cat((bits, bits[:, i] * bits[:, j]), dim=1)
+        self.register_buffer("state_terms", state_terms, persistent=False)
 
     def gate(self, e, alpha):
         alpha = self.config.alpha if alpha is None else alpha
@@ -90,7 +94,9 @@ class GenomicHead(nn.Module):
         A = attn.float().softmax(-1)                   # [B,M,L]
         h = ((A.to(V.dtype) @ V) * g).flatten(1)       # [B,M*d]
 
-        scores = self.adjust_scores(self.readout(h).float(), offsets)
+        coefficients = self.readout(h)                # [B,78], unary then pairwise
+        scores = F.linear(coefficients, self.state_terms).float()  # [B,4096]
+        scores = self.adjust_scores(scores, offsets)
         joint = scores.softmax(-1)                     # [B,4096]
         bins = self.positive_bins(h, H.size(1)) if coverage else None
         bases = self.base(V * g).float() if dense else None

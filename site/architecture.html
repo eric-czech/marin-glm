@@ -8,7 +8,7 @@
     <details><summary>Evidence tiers for individual features</summary><div class="arch-tiers"></div><a href="#view=sources&amp;sourceView=providers">Provider-specific decisions</a></details></li>
     <li><b>Feature labels.</b> Three groups organize the 12 types in the <a href="data/support/site/genomic-classes.json">class registry</a>. RNA labels cover exons. Introns belong to transcript structure, including those in non-coding transcripts.</li>
     <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code class="feature-label">neutral</code> only if all 12 features are absent. The joint loss requires all 12 labels to be known. Use a verified negative window for state zero. A missing annotation or negative prediction cannot establish biological neutrality. The <a href="#view=evaluations&amp;evalView=derived">Derived Evaluations matrix</a> reports positive evidence per class.</li>
-    <li><b>Fast screening.</b> Score all combinations of features directly for a window of any length within the model’s context. Flanking DNA informs the prediction but contributes no labels. Screening requires neither a coverage estimate nor a prediction at every base.</li>
+    <li><b>Fast screening.</b> Score all combinations of features from class scores and learned pairwise interactions. Score windows of any length within the model’s context. Flanking DNA informs the prediction but contributes no labels. Screening requires neither a coverage estimate nor a prediction at every base.</li>
     <li><b>Coverage supervision.</b> Teach the window classifier to distinguish a tiny overlap from extensive coverage. For each feature present, predict a range for the fraction of the window it covers. Overlaps count toward each applicable feature, so fractions can sum to more than 100%.</li>
     <li><b>Nucleotide supervision.</b> When locations are available, use errors at labeled bases to improve the shared sequence features. Give rare and abundant labels equal weight within each window. At inference, local scores can disagree with the window call and cannot override it.</li>
     <li><b>Phylogenetic influence.</b> Use an external embedding of each species’ evolutionary relationships to interpret DNA patterns. Allow that influence to be reduced or disabled for poorly represented lineages.</li>
@@ -38,10 +38,12 @@
     <svg class="dna-fork dna-split" viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v6H150v10 M300 6h150v10 M146 12l4 5 4-5 M446 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-win">
       <h4>Presence <small>Primary</small></h4>
-      <div>h → Linear(Md,4096) → z <code>[4096]</code></div>
+      <div>h → Linear(Md,78) → class scores a <code>[12]</code> and pair scores J <code>[66]</code></div>
+      <div>For each state x <code>[12]</code> of presence bits, sum the active terms</div>
+      <div><b>z(x) = ∑<sub>k</sub> a<sub>k</sub>x<sub>k</sub> + ∑<sub>k&lt;j</sub> J<sub>kj</sub>x<sub>k</sub>x<sub>j</sub></b> → z <code>[4096]</code></div>
       <div><b>P = softmax(z + δ)</b> <code>[4096]</code></div>
       <div>State offsets δ are zero during training.</div>
-      <p>One probability per feature combination. State 0 is <code class="feature-label">neutral</code>. Screen for <b>any feature with 1 − P₀</b>.</p>
+      <p>A pair score contributes only when both features are present. All bits are zero in the <code class="feature-label">neutral</code> state, so z(0) = 0. Screen for <b>any feature with 1 − P₀</b>.</p>
       <p class="dna-marginal">The marginal m<sub>k</sub> sums P over states containing k. Use it for per-class thresholds, binary evaluations and coverage.</p>
     </section>
     <section class="dna-cover">
@@ -91,13 +93,13 @@
       <tbody>
         <tr><td>LayerNorm, value and species projections</td><td>All three</td><td>2D + Dd + Ed</td></tr>
         <tr><td>Key projection and queries</td><td>Window + coverage</td><td>Dd + Md</td></tr>
-        <tr><td>Joint readout</td><td>Window only</td><td>4,096(Md + 1) = 4,198,400</td></tr>
+        <tr><td>Class and pairwise readout</td><td>Window only</td><td>78(Md + 1) = 79,950</td></tr>
         <tr><td>Coverage readout</td><td>Coverage only</td><td>12K(Md + 2) = 147,744</td></tr>
         <tr><td>Nucleotide readout</td><td>Base only</td><td>12(d + 1) = 1,548</td></tr>
       </tbody>
     </table>
-    <p>The joint readout expands from 32 to 4,096 states. This linear layer requires 128× as many multiply-adds per window and produces 16 KiB of float32 logits. The encoder and attention costs are unchanged. The old five-feature readout weights and state offsets are incompatible with the new layout. Many combinations may be too rare for reliable prevalence estimates.</p>
-    <div><strong>Total = 258D + 128E + 4,348,716.</strong> For D = 1,024 and E = 64, screening uses 4,471,808 of 4,621,100 parameters.</div>
+    <p>A fixed matrix of state indicators maps the 12 class and 66 pairwise scores to all 4,096 joint logits. This shares learned scores across states that contain the same features and pairs.</p>
+    <div><strong>Total = 258D + 128E + 230,266.</strong> For D = 1,024 and E = 64, screening uses 353,358 of 502,650 parameters.</div>
     <small>Counts exclude the frozen gLM, external embeddings and post-training offsets.</small>
   </section>
 </figure>
