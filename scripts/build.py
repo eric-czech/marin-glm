@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import sqlite3
+from markdown_it import MarkdownIt
 from coverage_data import export_coverage
 from project_index import build_index, check_genomic_coverage, check_slices
 from architecture_code import render_architecture
@@ -286,6 +287,10 @@ def build(test_data=False, source=None):
     annotation_data=encode_payload("annotation-evidence",project.compact_atlas(atlas),previous)
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
+    planning_html = MarkdownIt("commonmark", {"html": False}).enable("table").render(
+        (ROOT / "docs/training-plan.md").read_text(encoding="utf-8")
+    )
+    html=html.replace('__TRAINING_PLAN_HTML__',planning_html,1)
     (ROOT/'index.html').write_text(html)
     print(f'Built {len(payload["tasks"])} tasks and {len(atlas["species"])} indexed species.')
 

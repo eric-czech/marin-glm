@@ -9,15 +9,15 @@
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
-  <div class="title"><a href="#view=evaluations">marin-glm</a><span>Genomic language models</span></div>
+  <div class="title"><a href="#view=plan">marin-glm</a><span>Research, analysis and planning for 2026 Marin gLM training</span></div>
   <div class="header-meta"><a href="https://github.com/eric-czech/marin-glm">Repository</a></div>
 </header>
 <nav aria-label="Catalogue sections" id="navigation">
   <a href="#view=plan" data-view="plan">Planning</a>
-  <a href="#view=architecture" data-view="architecture">Architecture</a>
-  <a href="#view=evaluations" data-view="evaluations">Evaluations</a>
-  <a href="#view=annotations" data-view="annotations">Annotations</a>
   <a href="#view=taxonomy" data-view="taxonomy">Taxonomy</a>
+  <a href="#view=annotations" data-view="annotations">Annotations</a>
+  <a href="#view=evaluations" data-view="evaluations">Evaluations</a>
+  <a href="#view=architecture" data-view="architecture">Architecture</a>
   <a href="#view=data" data-view="data">Data</a>
   <a href="#view=reports" data-view="reports">Reports</a>
   <a href="#view=sources" data-view="sources">Sources</a>
@@ -34,7 +34,7 @@
   <div id="section-body">
   <section class="intro">
     <a class="report-back" id="report-back" href="#view=reports" hidden>Back to reports</a>
-    <h1 id="page-title">Evaluations</h1>
+    <h1 id="page-title">Planning</h1>
     <nav class="evaluation-sections" id="evaluation-sections" aria-label="Evaluation sections" hidden>
       <a id="public-evaluations" href="#view=evaluations">Public Evaluations</a>
       <a id="derived-evaluations" href="#view=evaluations&amp;evalView=derived">Derived Evaluations</a>
@@ -42,7 +42,7 @@
     <p id="page-description"></p>
     <p class="muted" id="coverage"></p>
   </section>
-  <section id="eval-view" aria-label="Evaluation explorer">
+  <section id="eval-view" aria-label="Evaluation explorer" hidden>
     <form id="filters" aria-label="Filter evaluation tasks">
       <div class="primary-filters">
         <label class="search">Search<input id="search" name="q" type="search" placeholder="Dataset, target, method or source…" autocomplete="off"></label>
@@ -76,10 +76,11 @@
   </section>
   <section id="other-view" hidden></section>
   </div>
+  <template id="training-plan-page"><article class="training-plan">__TRAINING_PLAN_HTML__</article></template>
   <template id="architecture-page">__ARCHITECTURE_HTML__</template>
   <template id="fge-report-page">__FGE_REPORT_HTML__</template>
 </main>
-<footer>Updated <span id="updated"></span> · Counts refer to the cited releases. ID and OD describe planned evaluations.</footer>
+<footer><span id="updated-label">Updated</span> <span id="updated"></span><span id="catalogue-footer-note"> · Counts refer to the cited releases. ID and OD describe planned evaluations.</span></footer>
 <script id="annotation-evidence" type="application/gzip">__ANNOTATION_JSON__</script>
 <script id="catalogue" type="application/gzip">__CATALOGUE_JSON__</script>
 <script type="module">
