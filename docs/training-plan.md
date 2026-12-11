@@ -8,14 +8,14 @@
 
 ### Primary
 
-* Exceed SOTA on recognition of select non-coding genomic elements
+* Match or exceed SOTA on recognition of select non-coding genomic elements
   * Remain competitive on others and demonstrate a net-gain on taxa x function composite
   * Evaluate on derived taxa x function evals as well as select published evals
     * See [Derived x Published Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived&taxonDetail=mixed), which demonstrates where this is likely possible given the current choice in held-out species
+    * Derived evals will be a much lower bar since, like MarinDNA, we are moving the goal posts in defining balanced measures of performance across evolutionary and functional diversity
   * Focus on promoters, enhancers and lncRNA to start
 * Produce a base model capable of 131kbp inference across a genome at X% the cost of sequencing that same genome
   * X TBD, but ideally \< 15% assuming \$100 is about as much an academic would want to spend on the human genome (16% \* \$600 for 30x sequencing in 2025 \[[1](https://onlinelibrary.wiley.com/doi/10.1002/mbo3.70104)\] \= \~\$100)
-  * TODO: Confirm Codex estimates that long genes over 131kbp are rare on the order of .1-1% across all species, and look for references
 * Produce a high-quality sequence (not nucleotide) classifier for junk detection
   * “Can this 131kbp DNA sequence be ignored?” is the kind of fastText-like building block that would greatly aid in curating high-quality genomic datasets
   * Draft design for this model: [Classifier Architecture](https://eric-czech.github.io/marin-glm/#view=architecture)
