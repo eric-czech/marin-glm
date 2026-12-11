@@ -10,6 +10,8 @@ A species needs at least one positive interval on an identifiable reference at T
 
 Assess the specific feature using the producer’s files, methods and evidence it adopted. Expert curation, direct measurement or strong joint evidence can qualify for **T1**. An evidence-guided but incompletely supported feature is **T2**. An identifiable model without that support is **T3**. **T4** records an exclusion and its basis. Tiers describe evidence strength, without assuming comparable error rates across providers. The [database](data.md) stores the definitions and all applied rules.
 
+Noncoding RNA classes label exonic sequence. Introns from coding and noncoding transcripts are labeled separately as `intron`.
+
 Evidence from an independent provider never promotes a tier. A donor entry can describe a direct projection or a named member of an input panel. Its scope distinguishes these cases. A panel may give no way to identify the donor for an individual model. Donor relationships do not expand holdouts.
 
 ## Scope of the census

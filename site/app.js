@@ -523,8 +523,6 @@
       const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
-      const registry=$("other-view").querySelector('.arch-tiers');
-      if(registry)registry.innerHTML=tierDefinitions(esc);
       for(const copy of $("other-view").querySelectorAll('.copy-code'))copy.addEventListener('click',async()=>{
         const code=copy.closest('.head-code').querySelector('pre code');
         try {
