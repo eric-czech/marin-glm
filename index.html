@@ -357,9 +357,13 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .query-net figcaption strong {font-size:17px}
 .query-net small,.query-net figcaption span,.dna-key {font-size:12px;font-weight:400;color:var(--muted)}
 .query-net code {font:13px ui-monospace,monospace;color:#314654}
+.query-net var {font-family:Cambria,Georgia,serif;font-size:1.1em;font-weight:600;white-space:nowrap}
+.query-net var sub {font-size:.75em;line-height:0}
+.query-net .dna-shared {padding:.02em .26em;border-radius:3px;background:#d7eaf1;color:#165165}
+.query-net .dna-marginal {background:#f7e2a7;color:#654408}
 .dna-phylo {margin:4px 0;padding-left:9px;border-left:3px solid #6e8579;font-size:13.5px}
 .dna-fork {width:100%;height:17px;display:block;color:#6e8579}
-.dna-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"window window local" "split split down" "presence coverage base";column-gap:7px;margin:0 8px}
+.dna-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"window window local" "split split down" "presence coverage base" "presence coverage base";column-gap:7px;margin:0 8px}
 .dna-window {grid-area:window;background:#eff6f1;border-color:#b4cdbd}
 .dna-local,.dna-base {background:#f4f1f9;border-color:#cbbfd9}
 .dna-local {grid-area:local}
@@ -367,12 +371,20 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .dna-down {grid-area:down}
 .dna-win {grid-area:presence;background:#e2f2e8;border-color:#9dbfab}
 .dna-cover {grid-area:coverage;background:#edf5f9;border-color:#b1ccd8}
+.dna-win,.dna-cover {display:grid;grid-template-rows:subgrid;row-gap:6px}
 .dna-base {grid-area:base}
 .dna-paths section {min-width:0;padding:7px 10px;border-style:solid;border-width:1px;border-radius:4px;font-size:13.5px}
 .query-net h4 {display:flex;align-items:baseline;gap:1px 8px;flex-wrap:wrap;font-size:16px;margin:0 0 4px}
 .query-net .dna-paths p {font-size:13px;margin:4px 0 0;line-height:1.4}
-.dna-paths .dna-marginal,.dna-paths .dna-result {border-top:1px solid #0002;margin-top:5px;padding-top:5px}
-.dna-marginal {color:var(--muted)}
+.dna-paths .dna-result {border-top:1px solid #0002;margin-top:5px;padding-top:5px}
+.dna-handoff {position:relative;padding:5px 8px;border:1px solid #d7b772;border-radius:4px;background:#fff7e4}
+@supports (grid-template-rows:subgrid){
+ @container(min-width:551px){
+  .dna-cover .dna-handoff::before,.dna-cover .dna-handoff::after {content:"";position:absolute;right:100%;color:#99712e}
+  .dna-cover .dna-handoff::before {top:1em;width:30px;border-top:2px solid}
+  .dna-cover .dna-handoff::after {top:calc(1em - 3px);width:6px;height:6px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+ }
+}
 .dna-train {padding:8px 12px;border-top:1px solid var(--line)}
 .dna-train dl {display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:4px 0;font-size:13.5px}
 .dna-train dt {font-weight:600}.dna-train dd {margin:0}
@@ -399,13 +411,15 @@ code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.
 @container(max-width:720px){.coverage-bins {grid-template-columns:1fr}}
 @container(max-width:360px){.coverage-bins table {font-size:12px}.coverage-bins th,.coverage-bins td {padding:4px 3px}}
 @container(max-width:800px){
- .dna-paths {grid-template-columns:1fr 1fr;grid-template-areas:"window window" "split split" "presence coverage" "local base"}
+ .dna-paths {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"window window" "split split" "presence coverage" "presence coverage" "local base"}
  .query-net > .dna-fork,.dna-down {display:none}
  .dna-local,.dna-base {margin-top:7px}
  .dna-encoder {margin-bottom:7px}
 }
 @container(max-width:550px){
  .dna-paths {grid-template-columns:1fr;grid-template-areas:"window" "presence" "coverage" "local" "base";gap:4px}
+ .dna-win,.dna-cover {display:block}
+ .dna-handoff {margin-top:6px}
  .dna-fork {display:none}.dna-base {margin:0}
  .dna-train dl {grid-template-columns:1fr;row-gap:2px}
  .dna-train dt:not(:first-child) {margin-top:5px}
@@ -944,51 +958,63 @@ col.matrix-tag-col{width:14px}
   <h3>Model implementation</h3>
   <p>The window head answers <b>which features?</b> and optionally <b>how much of each?</b> from the same attention summaries. The nucleotide head answers <b>where?</b> directly from the per-base features. Only the first readout is required for screening.</p>
 
-<figure class="query-net" aria-label="Shared DNA and phylogenetic features feed two window readouts through attention and a separate nucleotide readout. The training objective, gradient paths and parameter counts follow.">
-  <figcaption><strong>Shared features</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span><span>K positive coverage bins (12)</span></figcaption>
+<figure class="query-net" aria-label="Shared DNA and phylogenetic features feed the window and nucleotide heads. Coverage combines its bin probabilities with the class presence probabilities. The training objective, gradient paths and parameter counts follow.">
+  <figcaption><strong>Shared features</strong><span><var>M</var> query count (8)</span><span><var>d</var> projection width (128)</span><span><var>α</var> phylogenetic strength (0.25)</span><span><var>K</var> positive coverage bins (12)</span></figcaption>
   <div class="dna-encoder">
-    <div><b>Sequence</b> &nbsp; Frozen gLM states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code> → Linear(D,d) → V <code>[L,d]</code></div>
-    <div><b>Phylogeny</b> &nbsp; Species embedding e <code>[E]</code> → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
-    <div class="dna-phylo">All three readouts can weight the same DNA pattern differently across lineages. Lower α to reduce this effect. At α = 0, only DNA informs the features.</div>
-    <small>L scored bases · D backbone width · E phylogenetic embedding width · ⊙ applies g to each row · shapes omit the batch dimension.</small>
+    <div><b>Sequence</b> &nbsp; Frozen gLM states <var>H</var> <code>[L,D]</code> → LayerNorm(<var>D</var>) → <var>X</var> <code>[L,D]</code> → Linear(<var>D,d</var>) → <var class="dna-shared">V</var> <code>[L,d]</code></div>
+    <div><b>Phylogeny</b> &nbsp; Species embedding <var>e</var> <code>[E]</code> → Linear(<var>E,d</var>) → <var>u</var> <code>[d]</code> → <var class="dna-shared">g</var> = 1 + <var>α</var> tanh(<var>u</var>) <code>[d]</code></div>
+    <div class="dna-phylo">All three readouts can weight the same DNA pattern differently across lineages. Lower <var>α</var> to reduce this effect. At <var>α</var> = 0, only DNA informs the features.</div>
+    <small><var>L</var> scored bases · <var>D</var> backbone width · <var>E</var> phylogenetic embedding width · ⊙ applies <var>g</var> to each row · shapes omit the batch dimension.</small>
   </div>
   <svg class="dna-fork" viewBox="0 0 900 18" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0v6H300v10 M450 6h300v10 M296 12l4 5 4-5 M746 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
   <div class="dna-paths">
     <section class="dna-window">
       <h4>Window head <small>Cross-attention over bases</small></h4>
-      <div>X → Linear(D,d) → keys <code>[L,d]</code> · learned queries Q <code>[M,d]</code></div>
-      <div>A = softmax<sub>bases</sub>(Q · keysᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
-      <div><b>h = flatten(S ⊙ g)</b> <code>[Md]</code> · Presence and coverage errors both teach the queries which bases to emphasize.</div>
+      <div><var>X</var> → Linear(<var>D,d</var>) → keys <code>[L,d]</code> · learned queries <var>Q</var> <code>[M,d]</code></div>
+      <div><var>A</var> = softmax<sub>bases</sub>(<var>Q</var> · keysᵀ / √<var>d</var>) <code>[M,L]</code> → <var>S</var> = <var>A</var> · <var class="dna-shared">V</var> <code>[M,d]</code></div>
+      <div><var class="dna-shared">h</var> = flatten(<var>S</var> ⊙ <var class="dna-shared">g</var>) <code>[Md]</code> · Presence and coverage errors both teach the queries which bases to emphasize.</div>
     </section>
     <svg class="dna-fork dna-split" viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v6H150v10 M300 6h150v10 M146 12l4 5 4-5 M446 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-win">
-      <h4>Presence <small>Primary</small></h4>
-      <div>h → Linear(Md,78) → class scores a <code>[12]</code> and pair scores J <code>[66]</code></div>
-      <div>For each state x <code>[12]</code> of presence bits, sum the active terms</div>
-      <div><b>z(x) = ∑<sub>k</sub> a<sub>k</sub>x<sub>k</sub> + ∑<sub>k&lt;j</sub> J<sub>kj</sub>x<sub>k</sub>x<sub>j</sub></b> → z <code>[4096]</code></div>
-      <div><b>P = softmax(z + δ)</b> <code>[4096]</code></div>
-      <div>State offsets δ are zero during training.</div>
-      <p>A pair score contributes only when both features are present. All bits are zero in the <code class="feature-label">neutral</code> state, so z(0) = 0. Screen for <b>any feature with 1 − P₀</b>.</p>
-      <p class="dna-marginal">The marginal m<sub>k</sub> sums P over states containing k. Use it for per-class thresholds, binary evaluations and coverage.</p>
+      <div>
+        <h4>Presence <small>Primary</small></h4>
+        <div><var class="dna-shared">h</var> → Linear(<var>Md</var>, 78)</div>
+        <div><var>a</var> <code>[12]</code> class scores · <var>J</var> <code>[66]</code> pair scores</div>
+        <div>Each state <var>x</var> <code>[12]</code> has one bit per feature.</div>
+        <div><var>z</var>(<var>x</var>) = ∑<sub><var>k</var></sub> <var>a<sub>k</sub>x<sub>k</sub></var> + ∑<sub><var>k</var>&lt;<var>j</var></sub> <var>J<sub>kj</sub>x<sub>k</sub>x<sub>j</sub></var></div>
+        <div><var>P</var> = softmax(<var>z</var> + <var>δ</var>) <code>[4096]</code></div>
+        <p>Offsets <var>δ</var> are zero during training. For <code class="feature-label">neutral</code>, <var>z</var>(0) = 0. Screen for any feature with <b>1 − <var>P<sub>0</sub></var></b>.</p>
+      </div>
+      <div class="dna-handoff">
+        <div><var class="dna-shared dna-marginal">m<sub>k</sub></var> = ∑<sub><var>x</var>: <var>x<sub>k</sub></var> = 1</sub> <var>P</var>(<var>x</var>)</div>
+        <div>Probability that feature <var>k</var> is present.</div>
+        <div>Use for per-class calls and evaluations.</div>
+      </div>
     </section>
     <section class="dna-cover">
-      <h4>Coverage <small>Optional</small></h4>
-      <div>Concat(h, log L) → Linear(Md+1,12K)</div>
-      <div>Reshape → mask unreachable bins</div>
-      <div><b>q = softmax<sub>bins</sub>(masked logits)</b> <code>[12,K]</code></div>
-      <p>Given that k is present, q<sub>kb</sub> is the probability its coverage falls in bin b.</p>
-      <div class="dna-result">Pr(zero coverage) = 1 − m<sub>k</sub><br>Pr(positive bin b) = m<sub>k</sub> q<sub>kb</sub></div>
+      <div>
+        <h4>Coverage <small>Optional</small></h4>
+        <div>Concat(<var class="dna-shared">h</var>, log <var>L</var>) → Linear(<var>Md</var> + 1, 12<var>K</var>)</div>
+        <div>Reshape → mask unreachable bins</div>
+        <div><var>q</var> = softmax<sub>bins</sub>(masked logits) <code>[12,K]</code></div>
+        <p><var>q<sub>kb</sub></var> is the probability of bin <var>b</var> given that feature <var>k</var> is present.</p>
+      </div>
+      <div class="dna-handoff">
+        <div><var class="dna-shared dna-marginal">m<sub>k</sub></var> from Presence</div>
+        <div>Pr(zero coverage) = 1 − <var class="dna-shared dna-marginal">m<sub>k</sub></var></div>
+        <div>Pr(positive bin <var>b</var>) = <var class="dna-shared dna-marginal">m<sub>k</sub></var> · <var>q<sub>kb</sub></var></div>
+      </div>
     </section>
     <section class="dna-local">
       <h4>Nucleotide head <small>Per-base features</small></h4>
-      <div><b>V ⊙ g</b> <code>[L,d]</code></div>
+      <div><var class="dna-shared">V</var> ⊙ <var class="dna-shared">g</var> <code>[L,d]</code></div>
       <p>Each position keeps its own feature vector. Base errors train the shared layers upstream of attention.</p>
     </section>
     <svg class="dna-fork dna-down" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0v16 M146 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-base">
       <h4>Location <small>Optional</small></h4>
-      <div>V ⊙ g → Linear(d,12) → U <code>[L,12]</code></div>
-      <div><b>p = sigmoid(U)</b> <code>[L,12]</code></div>
+      <div><var class="dna-shared">V</var> ⊙ <var class="dna-shared">g</var> → Linear(<var>d</var>, 12) → <var>U</var> <code>[L,12]</code></div>
+      <div><var>p</var> = sigmoid(<var>U</var>) <code>[L,12]</code></div>
       <p>Several features can score highly at the same base. All-zero calls indicate no predicted target at that base.</p>
       <p class="dna-result">Window scores leave these probabilities unchanged. No base score determines a window call.</p>
     </section>

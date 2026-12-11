@@ -8,9 +8,13 @@
 .query-net figcaption strong {font-size:17px}
 .query-net small,.query-net figcaption span,.dna-key {font-size:12px;font-weight:400;color:var(--muted)}
 .query-net code {font:13px ui-monospace,monospace;color:#314654}
+.query-net var {font-family:Cambria,Georgia,serif;font-size:1.1em;font-weight:600;white-space:nowrap}
+.query-net var sub {font-size:.75em;line-height:0}
+.query-net .dna-shared {padding:.02em .26em;border-radius:3px;background:#d7eaf1;color:#165165}
+.query-net .dna-marginal {background:#f7e2a7;color:#654408}
 .dna-phylo {margin:4px 0;padding-left:9px;border-left:3px solid #6e8579;font-size:13.5px}
 .dna-fork {width:100%;height:17px;display:block;color:#6e8579}
-.dna-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"window window local" "split split down" "presence coverage base";column-gap:7px;margin:0 8px}
+.dna-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"window window local" "split split down" "presence coverage base" "presence coverage base";column-gap:7px;margin:0 8px}
 .dna-window {grid-area:window;background:#eff6f1;border-color:#b4cdbd}
 .dna-local,.dna-base {background:#f4f1f9;border-color:#cbbfd9}
 .dna-local {grid-area:local}
@@ -18,12 +22,20 @@
 .dna-down {grid-area:down}
 .dna-win {grid-area:presence;background:#e2f2e8;border-color:#9dbfab}
 .dna-cover {grid-area:coverage;background:#edf5f9;border-color:#b1ccd8}
+.dna-win,.dna-cover {display:grid;grid-template-rows:subgrid;row-gap:6px}
 .dna-base {grid-area:base}
 .dna-paths section {min-width:0;padding:7px 10px;border-style:solid;border-width:1px;border-radius:4px;font-size:13.5px}
 .query-net h4 {display:flex;align-items:baseline;gap:1px 8px;flex-wrap:wrap;font-size:16px;margin:0 0 4px}
 .query-net .dna-paths p {font-size:13px;margin:4px 0 0;line-height:1.4}
-.dna-paths .dna-marginal,.dna-paths .dna-result {border-top:1px solid #0002;margin-top:5px;padding-top:5px}
-.dna-marginal {color:var(--muted)}
+.dna-paths .dna-result {border-top:1px solid #0002;margin-top:5px;padding-top:5px}
+.dna-handoff {position:relative;padding:5px 8px;border:1px solid #d7b772;border-radius:4px;background:#fff7e4}
+@supports (grid-template-rows:subgrid){
+ @container(min-width:551px){
+  .dna-cover .dna-handoff::before,.dna-cover .dna-handoff::after {content:"";position:absolute;right:100%;color:#99712e}
+  .dna-cover .dna-handoff::before {top:1em;width:30px;border-top:2px solid}
+  .dna-cover .dna-handoff::after {top:calc(1em - 3px);width:6px;height:6px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+ }
+}
 .dna-train {padding:8px 12px;border-top:1px solid var(--line)}
 .dna-train dl {display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:4px 0;font-size:13.5px}
 .dna-train dt {font-weight:600}.dna-train dd {margin:0}
@@ -50,13 +62,15 @@ code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.
 @container(max-width:720px){.coverage-bins {grid-template-columns:1fr}}
 @container(max-width:360px){.coverage-bins table {font-size:12px}.coverage-bins th,.coverage-bins td {padding:4px 3px}}
 @container(max-width:800px){
- .dna-paths {grid-template-columns:1fr 1fr;grid-template-areas:"window window" "split split" "presence coverage" "local base"}
+ .dna-paths {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"window window" "split split" "presence coverage" "presence coverage" "local base"}
  .query-net > .dna-fork,.dna-down {display:none}
  .dna-local,.dna-base {margin-top:7px}
  .dna-encoder {margin-bottom:7px}
 }
 @container(max-width:550px){
  .dna-paths {grid-template-columns:1fr;grid-template-areas:"window" "presence" "coverage" "local" "base";gap:4px}
+ .dna-win,.dna-cover {display:block}
+ .dna-handoff {margin-top:6px}
  .dna-fork {display:none}.dna-base {margin:0}
  .dna-train dl {grid-template-columns:1fr;row-gap:2px}
  .dna-train dt:not(:first-child) {margin-top:5px}
