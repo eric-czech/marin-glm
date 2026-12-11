@@ -9948,13 +9948,11 @@
         ]
       },
       "branch:other-invertebrates": {
-        "tags": [
-          "invertebrates"
-        ],
+        "tags": [],
         "notes": [
           {
             "type": "label_exception",
-            "description": "Covers invertebrates outside the arthropod and mollusk lineages, including roundworms, sponges, and sea stars. The NCBI definition starts with animals (Metazoa, 33208) and excludes vertebrates (7742), all arthropods (6656), and mollusks (6447).",
+            "description": "Animals (Metazoa, NCBI 33208) outside the other Animal branches. The current taxa are all invertebrates, including roundworms, sponges, and sea stars.",
             "statements": [
               {
                 "relation": "equals",
@@ -9963,9 +9961,15 @@
                     33208
                   ],
                   "exclude": [
-                    7742,
-                    6656,
-                    6447
+                    "branch:primates",
+                    "branch:other-mammals",
+                    "branch:birds",
+                    "branch:fish",
+                    "branch:amphibians",
+                    "branch:non-avian-reptiles",
+                    "branch:hexapods",
+                    "branch:other-arthropods",
+                    "branch:mollusks"
                   ]
                 }
               }
