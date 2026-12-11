@@ -1,11 +1,11 @@
 "use strict";
 
-// Domain rails and Division headings frame Branch labels and Taxon rows.
+// Taxon rows sit directly under their Division headings.
 
 function renderTaxonomy(root,{db,esc,state}) {
   const atlas=annotationAtlas, def=atlas.taxonomy, fields=atlas.features;
   const idx=db.coverage.projectIndex, records=annotationRecords, num=matrixNumber;
-  const {branches,divisions,domains}=def;
+  const {divisions,domains}=def;
   const species=t=>idx.species[t], label=t=>species(t).label;
   const focal=t=>records[t].owner===t;
   let members=new Set();
@@ -51,11 +51,13 @@ function renderTaxonomy(root,{db,esc,state}) {
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
   const status=t=>!records[t].placed?'No TimeTree match · distance unknown':
     records[t].owner?speciesStatus(records[t])+' · TimeTree match':'TimeTree match · outside all radii';
-  const branchOptions=taxonomyOptions(idx,def,esc);
+  const linkedScope=taxonomyScope(state.branch,def);
+  const linkedBranch=linkedScope.startsWith('branch:')?linkedScope.slice(7):linkedScope;
+  const scopeOptions=taxonomyOptions(idx,def,esc,undefined,b=>b===linkedBranch);
   root.innerHTML=`<section class="tx">
     <div class="tx-controls">
       <div class="scope-control"><label for="tree-scope">Species included</label><select id="tree-scope" class="counted">${speciesScopes.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')}</select></div>
-      <label>Taxonomy<select class="tx-branch"><option value="">All taxa</option>${branchOptions}</select></label>
+      <label>Taxonomy<select class="tx-scope"><option value="">All taxa</option>${scopeOptions}</select></label>
       <label>Taxon order<select class="tx-sort"><option>Taxonomy</option><option>Highest % reserved</option></select></label>
       <div class="tx-search"><label>Find in taxonomy<input type="search" placeholder="Taxon, species or NCBI ID" autocomplete="off"></label><div class="tx-results" hidden></div></div>
     </div>
@@ -64,13 +66,13 @@ function renderTaxonomy(root,{db,esc,state}) {
     <details class="tx-guide"><summary>Reading the tree</summary>
       <p>One mark per species in the chosen Annotations subset. Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
       <p>Blue circles mark species that TimeTree places outside every reservation radius. Gray squares mark species without a TimeTree match. Recovering a match would let us check whether the species falls inside a radius. Gray says nothing about annotation quality. Neither group is reserved, and training membership is undecided.</p>
-      <p>Within each taxon, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own taxon and only species in the chosen subset are shown. Branch lengths have no time scale.</p>
-      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a taxon. Choose a taxon name for a species list and coverage totals. Click a Branch or Division to narrow the tree.</p>
+      <p>Within each taxon, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own taxon and only species in the chosen subset are shown. Spacing has no time scale.</p>
+      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a taxon. Choose a taxon name for a species list and coverage totals. Click a Division to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
       <div class="tx-legend">
         <button data-home title="Show the whole taxonomy">All</button>
-        <span>Domain › Division › Branch › Taxon › Species</span>
+        <span>Domain › Division › Taxon › Species</span>
         <span class="tx-band" data-role="ID">◆ ● ID · development</span>
         <span class="tx-band" data-role="OD">◆ ● OD · final</span>
         <span>◆ Selected</span><span>● Reserved relative</span><span><i></i> Outside all radii</span>
@@ -82,7 +84,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     <dialog class="tx-dialog" aria-labelledby="tx-title"><form method="dialog"><button aria-label="Close">×</button></form><article></article></dialog>
   </section>`;
   const tx=root.querySelector('.tx'),q=sel=>tx.querySelector(sel);
-  const tip=q('.tx-tip'),tree=q('.tx-tree'),branch=q('.tx-branch'),sort=q('.tx-sort');
+  const tip=q('.tx-tip'),tree=q('.tx-tree'),scopeSelect=q('.tx-scope'),sort=q('.tx-sort');
   const dialog=q('dialog'),search=q('input'),results=q('.tx-results');
   // The key wraps on phones. Keep the current group immediately below it while scrolling.
   const key=q('.tx-legend');
@@ -177,11 +179,13 @@ function renderTaxonomy(root,{db,esc,state}) {
   }).observe(tree);
   function draw(){
     hideTip();results.hidden=true;
-    const scope=taxa.filter(c=>withinScope(idx,c.branch,branch.value)).flatMap(c=>c.all.map(t=>records[t]));
+    const linkedOption=scopeSelect.querySelector('option[value^="branch:"]');
+    if(linkedOption&&!linkedOption.selected)linkedOption.remove();
+    const scope=taxa.filter(c=>withinScope(idx,c.branch,scopeSelect.value)).flatMap(c=>c.all.map(t=>records[t]));
     const sets=Object.fromEntries(speciesScopes.map(s=>[s.id,scope.filter(s.match)]));
     syncScope(subset.value);
     const note=picker(sets);
-    q('#species-note').innerHTML=esc(note)+' <a href="#view=annotations&subset='+subset.value+(branch.value?'&branch='+encodeURIComponent(branch.value):'')+'">Annotations ↗</a>';
+    q('#species-note').innerHTML=esc(note)+' <a href="#view=annotations&subset='+subset.value+(scopeSelect.value?'&branch='+encodeURIComponent(scopeSelect.value):'')+'">Annotations ↗</a>';
     members=new Set(sets[subset.value].map(s=>s.ncbi_taxid));
     for(const c of taxa)c.ids=c.all.filter(t=>members.has(t));
     const nodes=taxa.filter(c=>c.ids.length),v=tally(nodes);
@@ -191,37 +195,27 @@ function renderTaxonomy(root,{db,esc,state}) {
     if(!v.total){tree.innerHTML='<p>No species in this subset and taxonomy filter.</p>';return;}
     const byDivision=new Map();
     for(const c of nodes){
-      if(!byDivision.has(c.division))byDivision.set(c.division,new Map());
-      const byBranch=byDivision.get(c.division);
-      if(!byBranch.has(c.branch))byBranch.set(c.branch,[]);
-      byBranch.get(c.branch).push(c);
+      if(!byDivision.has(c.division))byDivision.set(c.division,[]);
+      byDivision.get(c.division).push(c);
     }
     tree.classList.toggle('tx-wide',byDivision.size>1);
-    const fraction=v=>v.total?v.held/v.total:-1;
-    tree.innerHTML=[...byDivision].map(([division,byBranch])=>{
-      const list=[...byBranch.values()].flat();
+    const fraction=v=>v.held/v.total;
+    tree.innerHTML=[...byDivision].map(([division,list])=>{
       const totals=tally(list),domain=domains[list[0].domain].label,name=divisions[division].label;
-      const groups=[...byBranch].map(([branch,taxa])=>[branch,taxa,tally(taxa)]);
-      if(sort.selectedIndex)groups.sort((a,b)=>fraction(b[2])-fraction(a[2]));
+      const rows=list.map(c=>[c,tally([c])]);
+      if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
       return `<section class="tx-group domain-name" data-domain="${esc(domain)}" data-division="${division}">
         <button class="tx-parent" data-scope="division:${division}" title="${esc(rateText(totals)+' · '+summary(totals))}">
           <span>${domain!==name?esc(domain)+' › ':''}<b>${esc(name)}</b>
             <small>${matrixQuantity(list.length,'taxa')}</small></span>
           ${rateCells(totals,true)}
         </button>
-        ${groups.map(([branch,taxa])=>{
-          const rows=taxa.map(c=>[c,tally([c])]);
-          if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
-          return `<div class="tx-branch-group" data-branch="${branch}">
-            <button class="tx-branch-heading" data-scope="branch:${branch}">${esc(branches[branch].label)}</button>
-            <div class="tx-branch-taxa">${rows.map(([c,v])=>taxonRow(c,v)).join('')}</div>
-          </div>`;
-        }).join('')}
+        ${rows.map(([c,v])=>taxonRow(c,v)).join('')}
       </section>`;
     }).join('');
     resize();
   }
-  const path=c=>readablePath(c.trail);
+  const path=c=>readablePath([domains[c.domain].label,divisions[c.division].label,c.label]);
   const entry=species;
   const chip=t=>`<button data-spec="${t}">${esc(entry(t).label)}</button>`;
   function detail(title,body) {
@@ -281,8 +275,8 @@ function renderTaxonomy(root,{db,esc,state}) {
       <div class="tx-links">${fields.map(f=>`<a data-class="${f}" href="${annot(t,f)}">${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></a>`).join('')}</div>`);
   }
   function reveal(c,t){
-    if(!withinScope(idx,c.branch,branch.value)){
-      branch.value='';
+    if(!withinScope(idx,c.branch,scopeSelect.value)){
+      scopeSelect.value='';
       draw();
     }
     const row=tree.querySelector('[data-taxon="'+c.k+'"]');
@@ -364,7 +358,7 @@ function renderTaxonomy(root,{db,esc,state}) {
       if(text.some(n=>n.includes(value)))hits.push({
         score:rank+(text.includes(value)?0:text.some(n=>n.startsWith(value))?10:20),attr,title,note});
     }
-    for(const c of taxa)if(c.ids.length)add([c.label],0,'data-inspect="'+c.k+'"',c.label,'Taxon · '+branches[c.branch].label);
+    for(const c of taxa)if(c.ids.length)add([c.label],0,'data-inspect="'+c.k+'"',c.label,'Taxon · '+divisions[c.division].label);
     for(const t of members){
       const r=species(t),c=lookup.get(r.taxon_id),example=examples.get(t);
       add([r.name,r.label,t,example?.display_ncbi_taxid,r.alias],example?.tier||3,'data-spec="'+t+'"',r.label,
@@ -393,9 +387,9 @@ function renderTaxonomy(root,{db,esc,state}) {
     const b=e.target.closest('button');
     if(!b)return;
     const {scope,home,inspect:k,spec}=b.dataset;
-    if(b.matches('.tx-parent,.tx-branch-heading,[data-home]')){
-      branch.value=scope||'';
-      syncTaxonomyScope(branch.value);
+    if(b.matches('.tx-parent,[data-home]')){
+      scopeSelect.value=scope||'';
+      syncTaxonomyScope(scopeSelect.value);
       draw();
       q('.tx-frame').scrollIntoView({block:'nearest'});
     }else if(k||spec){
@@ -408,21 +402,21 @@ function renderTaxonomy(root,{db,esc,state}) {
         const t=Number(spec);
         if(!members.has(t)){
           if(!speciesScopes.find(s=>s.id===subset.value).match(records[t]))subset.value='all';
-          branch.value='';draw();reveal(lookup.get(records[t].taxon_id),t);
+          scopeSelect.value='';draw();reveal(lookup.get(records[t].taxon_id),t);
         }
         showSpecies(t);
       }
     }
   };
-  branch.onchange=()=>{syncTaxonomyScope(branch.value);draw();};
+  scopeSelect.onchange=()=>{syncTaxonomyScope(scopeSelect.value);draw();};
   for(const select of [sort,subset])select.onchange=()=>draw();
   const legacy=state.taxon||state.clade||state.unit,selected=lookup.get(def.redirects.taxa[legacy]||legacy);
-  restoreTaxonomyScope(branch,state.branch||'',def);
+  restoreTaxonomyScope(scopeSelect,state.branch||'',def);
   draw();
   const taxid=Number(state.ncbi_taxid||state.taxid);
   const mapped=records[taxid]?taxid:[...examples.values()].find(e=>e.display_ncbi_taxid===taxid)?.ncbi_taxid;
   if(mapped){
-    if(!members.has(mapped)){subset.value='all';branch.value='';draw();}
+    if(!members.has(mapped)){subset.value='all';scopeSelect.value='';draw();}
     reveal(lookup.get(species(mapped).taxon_id),mapped);
     showSpecies(mapped);
   }

@@ -36,6 +36,6 @@ The build checks these statements and tag assignments against the catalog using 
 
 ## Presentation
 
-The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) and Annotations have the same species population and filters. Domain colors and Division headings frame Branch labels, Taxon rows and individual species marks. The marks show evaluation selections, reserved relatives and TimeTree mapping status. Open a taxon for its NCBI mapping, species list and annotation coverage. The [matrix layouts](organism-views.md) roll up these same memberships. Data totals use the seven divisions.
+The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) and Annotations use the same species population and evidence subsets. The tree lists Taxa directly under each Division, with Domain colors and individual species marks. The marks show evaluation selections, reserved relatives and TimeTree mapping status. Open a taxon for its NCBI mapping, species list and annotation coverage. The [matrix layouts](organism-views.md) roll up these same memberships. Data totals use the seven divisions.
 
 The organism matrices mark lineage groups inside the Branch column for Animals and Plants. The five named flowering-plant branches carry the Angiosperm tag. Other plants contains the rest of Viridiplantae. Scope notes open from the row index on hover or keyboard focus.

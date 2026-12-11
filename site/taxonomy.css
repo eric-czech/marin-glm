@@ -41,9 +41,6 @@
   color:var(--rail-ink);border-radius:0 5px 0 0;padding:3px 5px 3px 10px}
 .tx-parent{position:sticky;top:var(--key-height);z-index:2}
 .tx-parent small{font-size:11px;color:inherit}
-.tx-branch-group{display:grid;grid-template-columns:minmax(55px,20%) minmax(0,1fr);align-items:start;border-bottom:1px solid var(--line)}
-.tx .tx-branch-heading{font-size:11px;font-weight:650;color:var(--rail-ink);padding:4px 3px 3px 7px;overflow-wrap:anywhere}
-.tx-branch-taxa{border-left:1px solid var(--twig)}
 .tx-taxon{position:relative;display:grid;grid-template-columns:min(37%,180px) minmax(0,1fr) var(--rate-width);
   align-items:center;gap:5px;min-height:19px;padding:1px 5px 2px 14px;line-height:1.18}
 .tx-taxon::before{content:"";position:absolute;top:0;left:0;width:10px;height:50%;border-bottom:1px solid var(--twig)}
