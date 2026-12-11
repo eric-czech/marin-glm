@@ -64,7 +64,7 @@
     * A flattened structure is necessary for usable aggregations
       * The “flattening” is largely a choice of dominant NCBI subtrees with all other paths relegated to an “Other” group for better overall balance
     * Using NCBI directly provides no good way to do this
-      * Here is a comparison of NCBI to the proposed taxonomy for Mammals: [ncbi-and-marin-mammal-taxonomy.png](https://gist.githubusercontent.com/eric-czech/80def12cedb6584b8b994f5d5451922b/raw/8ce4db59ab0f9d17080621f12735c269f4ddd68c/ncbi-and-marin-mammal-taxonomy.png)
+      * Here is a comparison of NCBI to the proposed taxonomy for Mammals: [ncbi-and-marin-mammal-taxonomy.png](https://gist.githubusercontent.com/eric-czech/80def12cedb6584b8b994f5d5451922b/raw/ncbi-and-marin-mammal-taxonomy.png)
       * Similarly, this shows what it would look like to pick two levels within NCBI to model mammals: [mammal-taxonomy-rollups.md](https://gist.github.com/eric-czech/007bbad16f322dd8ebaae8ad6461011e)
 * Training sequences clustered and deduplicated by mmseqs2
   * Cluster serialized randomly a la PoET-1 \[[1](https://arxiv.org/abs/2306.06156)\] and PoET-2 \[[2](https://arxiv.org/abs/2508.04724)\]
