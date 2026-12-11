@@ -88,16 +88,17 @@ def validate(db, tree, species_taxa):
             *(resolve(term) for term in exclude)
         )
 
+    tag_members = {}
     for tag_id, tag in metadata["tags"].items():
         scope = tag["scope"]
-        members = evaluate(scope)
+        tag_members[tag_id] = evaluate(scope)
         if any(type(term) is not int for terms in scope.values() for term in terms):
             raise ValueError(f"Lineage tag requires NCBI TaxIDs: {tag_id}")
-        attached = [project[ref] for ref, node in metadata["nodes"].items() if tag_id in node["tags"]]
-        if set().union(*attached) != members:
-            raise ValueError(f"Tag assignments disagree with lineage scope: {tag_id}")
 
     for ref, node in metadata["nodes"].items():
+        for tag_id in node["tags"]:
+            if not project[ref].issubset(tag_members[tag_id]):
+                raise ValueError(f"Tag assignment falls outside lineage scope: {ref}, {tag_id}")
         for note in node["notes"]:
             if not note["statements"]:
                 raise ValueError(f"Missing taxonomy note scope: {ref}")

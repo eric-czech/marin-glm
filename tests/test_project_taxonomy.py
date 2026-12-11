@@ -54,10 +54,18 @@ class TestProjectTaxonomy(unittest.TestCase):
         self.assertEqual(metadata['tags']['vertebrates']['scope'], {'include': [7742], 'exclude': []})
         self.assertEqual(metadata['tags']['invertebrates']['scope'], {'include': [33208], 'exclude': [7742]})
         self.assertEqual([nodes[f'branch:{b}']['tags'] for b in branches],
-                         [['vertebrates']] * 6 + [['invertebrates']] * 4)
+                         [['vertebrates']] * 6 + [['invertebrates']] * 3 + [[]])
         self.assertIn('Caryophyllales', nodes['division:plants']['notes'][0]['description'])
         self.assertEqual(nodes['taxon:ferns-lycophytes']['notes'][0]['type'], 'scope_clarification')
-        self.assertEqual(nodes['branch:other-invertebrates']['notes'][0]['type'], 'label_exception')
+        note = nodes['branch:other-invertebrates']['notes'][0]
+        self.assertEqual(note['type'], 'label_exception')
+        self.assertEqual(note['statements'], [{
+            'relation': 'equals',
+            'scope': {
+                'include': [33208],
+                'exclude': [f'branch:{b}' for b in branches if b != 'other-invertebrates'],
+            },
+        }])
 
     @unittest.skipUnless((DATA/"support/cache/ncbi/taxa.sqlite").exists(), "Local NCBI taxonomy")
     def test_all_rule_boundaries_and_species(self):

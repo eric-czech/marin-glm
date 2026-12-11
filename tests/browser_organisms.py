@@ -32,6 +32,7 @@ with sync_playwright() as p:
             e.closest('tr').dataset.lineage==='animals' &&
             getComputedStyle(e).backgroundImage.startsWith('linear-gradient('))''')
         assert set(stripes.locator('.matrix-lineage-label').all_text_contents())=={'Vertebrates','Invertebrates'}
+        expect(page.locator('tr[data-parent-node="other-invertebrates"] [data-lineage-tag]')).to_have_count(0)
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         if view=='branches':
             assert not page.locator('.coverage-matrix tbody .matrix-group').count()
@@ -159,7 +160,11 @@ with sync_playwright() as p:
     assert page.locator('.scope-trigger').evaluate("e=>e===document.activeElement")
     page.goto((ROOT/'reports/evo-evaluation-coverage.html').as_uri())
     short_group=page.locator('#matrix .matrix-group[data-lineage-tag="invertebrates"]')
-    expect(short_group).to_have_count(2)
+    expect(short_group).to_have_count(1)
+    other_animals=page.locator('#matrix .matrix-group').filter(has_text='Other animals')
+    expect(other_animals).to_have_count(1)
+    expect(other_animals.locator('.matrix-lineage-label')).to_have_count(0)
+    expect(other_animals).to_have_css('background-image','none')
     group_label=short_group.locator('.matrix-lineage-label')
     expect(group_label).to_have_text('Invertebrates')
     expect(group_label).to_have_css('display','block')
