@@ -1,514 +1,260 @@
 {
-  "schemaVersion": 2,
-  "version": 2,
+  "schemaVersion": 3,
+  "version": 3,
   "ncbi_snapshot": "2026-12-05",
-  "branches": {
+  "domains": {
     "eukaryotes": {
-      "parent_id": null,
-      "label": "Eukaryotes",
-      "leads": [],
-      "ancestors": [],
-      "path": [
-        "Eukaryotes"
-      ]
-    },
-    "animals": {
-      "parent_id": "eukaryotes",
-      "label": "Animals",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals"
-      ]
-    },
-    "vertebrates": {
-      "parent_id": "animals",
-      "label": "Vertebrates",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "animals"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates"
-      ]
-    },
-    "mammals": {
-      "parent_id": "vertebrates",
-      "label": "Mammals",
-      "leads": [
-        9606,
-        10090
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "animals",
-        "vertebrates"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Mammals"
-      ]
-    },
-    "birds": {
-      "parent_id": "vertebrates",
-      "label": "Birds",
-      "leads": [
-        9031,
-        59729
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "animals",
-        "vertebrates"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Birds"
-      ]
-    },
-    "fishes": {
-      "parent_id": "vertebrates",
-      "label": "Fish",
-      "leads": [
-        7955,
-        8030
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "animals",
-        "vertebrates"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Fish"
-      ]
-    },
-    "amphibians-reptiles": {
-      "parent_id": "vertebrates",
-      "label": "Amphibians & non-avian reptiles",
-      "leads": [
-        8364,
-        28377
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "animals",
-        "vertebrates"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Vertebrates",
-        "Amphibians & non-avian reptiles"
-      ]
-    },
-    "invertebrates": {
-      "parent_id": "animals",
-      "label": "Invertebrates",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "animals"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Invertebrates"
-      ]
-    },
-    "arthropods": {
-      "parent_id": "invertebrates",
-      "label": "Arthropods",
-      "leads": [
-        7227,
-        7460
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "animals",
-        "invertebrates"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Animals",
-        "Invertebrates",
-        "Arthropods"
-      ]
-    },
-    "green-plants": {
-      "parent_id": "eukaryotes",
-      "label": "Plants",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants"
-      ]
-    },
-    "land-plants": {
-      "parent_id": "green-plants",
-      "label": "Land plants",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "green-plants"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants",
-        "Land plants"
-      ]
-    },
-    "flowering-plants": {
-      "parent_id": "land-plants",
-      "label": "Flowering plants",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "green-plants",
-        "land-plants"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants",
-        "Land plants",
-        "Flowering plants"
-      ]
-    },
-    "monocots": {
-      "parent_id": "flowering-plants",
-      "label": "Monocots",
-      "leads": [
-        4577,
-        4530
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "green-plants",
-        "land-plants",
-        "flowering-plants"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants",
-        "Land plants",
-        "Flowering plants",
-        "Monocots"
-      ]
-    },
-    "eudicots": {
-      "parent_id": "flowering-plants",
-      "label": "Eudicots",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "green-plants",
-        "land-plants",
-        "flowering-plants"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants",
-        "Land plants",
-        "Flowering plants",
-        "Eudicots"
-      ]
-    },
-    "rosids": {
-      "parent_id": "eudicots",
-      "label": "Rosids",
-      "leads": [
-        3702,
-        3847
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "green-plants",
-        "land-plants",
-        "flowering-plants",
-        "eudicots"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants",
-        "Land plants",
-        "Flowering plants",
-        "Eudicots",
-        "Rosids"
-      ]
-    },
-    "asterids": {
-      "parent_id": "eudicots",
-      "label": "Asterids",
-      "leads": [
-        4081,
-        4097
-      ],
-      "ancestors": [
-        "eukaryotes",
-        "green-plants",
-        "land-plants",
-        "flowering-plants",
-        "eudicots"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Plants",
-        "Land plants",
-        "Flowering plants",
-        "Eudicots",
-        "Asterids"
-      ]
-    },
-    "fungi": {
-      "parent_id": "eukaryotes",
-      "label": "Fungi",
-      "leads": [
-        4932,
-        4896
-      ],
-      "ancestors": [
-        "eukaryotes"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Fungi"
-      ]
-    },
-    "ascomycetes": {
-      "parent_id": "fungi",
-      "label": "Ascomycetes",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "fungi"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Fungi",
-        "Ascomycetes"
-      ]
-    },
-    "budding-yeast-lineages": {
-      "parent_id": "ascomycetes",
-      "label": "Budding yeasts",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "fungi",
-        "ascomycetes"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Fungi",
-        "Ascomycetes",
-        "Budding yeasts"
-      ]
-    },
-    "basidiomycetes": {
-      "parent_id": "fungi",
-      "label": "Basidiomycetes",
-      "leads": [],
-      "ancestors": [
-        "eukaryotes",
-        "fungi"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Fungi",
-        "Basidiomycetes"
-      ]
-    },
-    "other-eukaryotes": {
-      "parent_id": "eukaryotes",
-      "label": "Protists",
-      "leads": [
-        5911,
-        44689
-      ],
-      "ancestors": [
-        "eukaryotes"
-      ],
-      "path": [
-        "Eukaryotes",
-        "Protists"
-      ]
+      "label": "Eukaryotes"
     },
     "bacteria": {
-      "parent_id": null,
-      "label": "Bacteria",
-      "leads": [],
-      "ancestors": [],
-      "path": [
-        "Bacteria"
-      ]
-    },
-    "proteobacteria": {
-      "parent_id": "bacteria",
-      "label": "Proteobacteria",
-      "leads": [
-        562,
-        303
-      ],
-      "ancestors": [
-        "bacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Proteobacteria"
-      ]
-    },
-    "alphaproteobacteria": {
-      "parent_id": "proteobacteria",
-      "label": "Alphaproteobacteria",
-      "leads": [],
-      "ancestors": [
-        "bacteria",
-        "proteobacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Proteobacteria",
-        "Alphaproteobacteria"
-      ]
-    },
-    "gammaproteobacteria": {
-      "parent_id": "proteobacteria",
-      "label": "Gammaproteobacteria",
-      "leads": [],
-      "ancestors": [
-        "bacteria",
-        "proteobacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Proteobacteria",
-        "Gammaproteobacteria"
-      ]
-    },
-    "actinobacteria": {
-      "parent_id": "bacteria",
-      "label": "Actinobacteria",
-      "leads": [
-        1902,
-        1718
-      ],
-      "ancestors": [
-        "bacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Actinobacteria"
-      ]
-    },
-    "firmicutes": {
-      "parent_id": "bacteria",
-      "label": "Firmicutes",
-      "leads": [
-        1423,
-        1358
-      ],
-      "ancestors": [
-        "bacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Firmicutes"
-      ]
-    },
-    "bacteroidota": {
-      "parent_id": "bacteria",
-      "label": "Bacteroidetes",
-      "leads": [
-        818,
-        986
-      ],
-      "ancestors": [
-        "bacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Bacteroidetes"
-      ]
-    },
-    "other-bacteria": {
-      "parent_id": "bacteria",
-      "label": "Other phyla",
-      "leads": [
-        1148,
-        1299
-      ],
-      "ancestors": [
-        "bacteria"
-      ],
-      "path": [
-        "Bacteria",
-        "Other phyla"
-      ]
+      "label": "Bacteria"
     },
     "archaea": {
-      "parent_id": null,
-      "label": "Archaea",
-      "leads": [
-        2246,
-        311400
-      ],
-      "ancestors": [],
-      "path": [
-        "Archaea"
-      ]
+      "label": "Archaea"
     },
     "viruses": {
-      "parent_id": null,
-      "label": "Viruses",
-      "leads": [],
-      "ancestors": [],
-      "path": [
-        "Viruses"
-      ]
-    },
-    "dna-viruses": {
-      "parent_id": "viruses",
-      "label": "DNA viruses",
-      "leads": [],
-      "ancestors": [
-        "viruses"
-      ],
-      "path": [
-        "Viruses",
-        "DNA viruses"
-      ]
-    },
-    "rna-viruses": {
-      "parent_id": "viruses",
-      "label": "RNA & reverse-transcribing viruses",
-      "leads": [],
-      "ancestors": [
-        "viruses"
-      ],
-      "path": [
-        "Viruses",
-        "RNA & reverse-transcribing viruses"
-      ]
+      "label": "Viruses"
     }
   },
-  "clades": {
+  "divisions": {
+    "animals": {
+      "domain": "eukaryotes",
+      "label": "Animals"
+    },
+    "plants": {
+      "domain": "eukaryotes",
+      "label": "Plants"
+    },
+    "fungi": {
+      "domain": "eukaryotes",
+      "label": "Fungi"
+    },
+    "protists": {
+      "domain": "eukaryotes",
+      "label": "Protists"
+    },
+    "bacteria": {
+      "domain": "bacteria",
+      "label": "Bacteria"
+    },
+    "archaea": {
+      "domain": "archaea",
+      "label": "Archaea"
+    },
+    "viruses": {
+      "domain": "viruses",
+      "label": "Viruses"
+    }
+  },
+  "branches": {
     "primates": {
-      "branch": "mammals",
+      "division": "animals",
+      "label": "Primates"
+    },
+    "glires": {
+      "division": "animals",
+      "label": "Glires"
+    },
+    "ungulates": {
+      "division": "animals",
+      "label": "Ungulates"
+    },
+    "carnivorans": {
+      "division": "animals",
+      "label": "Carnivorans"
+    },
+    "bats": {
+      "division": "animals",
+      "label": "Bats"
+    },
+    "cetaceans": {
+      "division": "animals",
+      "label": "Cetaceans"
+    },
+    "other-mammals": {
+      "division": "animals",
+      "label": "Other mammals"
+    },
+    "galloanserae": {
+      "division": "animals",
+      "label": "Galloanserae"
+    },
+    "passerines": {
+      "division": "animals",
+      "label": "Passerines"
+    },
+    "parrots": {
+      "division": "animals",
+      "label": "Parrots"
+    },
+    "other-birds": {
+      "division": "animals",
+      "label": "Other birds"
+    },
+    "fish": {
+      "division": "animals",
+      "label": "Fish"
+    },
+    "amphibians": {
+      "division": "animals",
+      "label": "Amphibians"
+    },
+    "non-avian-reptiles": {
+      "division": "animals",
+      "label": "Non-avian reptiles"
+    },
+    "lepidoptera": {
+      "division": "animals",
+      "label": "Lepidoptera"
+    },
+    "flies": {
+      "division": "animals",
+      "label": "Flies"
+    },
+    "hymenoptera": {
+      "division": "animals",
+      "label": "Hymenoptera"
+    },
+    "beetles": {
+      "division": "animals",
+      "label": "Beetles"
+    },
+    "other-arthropods": {
+      "division": "animals",
+      "label": "Other arthropods"
+    },
+    "mollusks": {
+      "division": "animals",
+      "label": "Mollusks"
+    },
+    "roundworms": {
+      "division": "animals",
+      "label": "Roundworms"
+    },
+    "other-invertebrates": {
+      "division": "animals",
+      "label": "Other invertebrates"
+    },
+    "monocots": {
+      "division": "plants",
+      "label": "Monocots"
+    },
+    "rosids": {
+      "division": "plants",
+      "label": "Eudicots (Rosids)"
+    },
+    "asterids": {
+      "division": "plants",
+      "label": "Eudicots (Asterids)"
+    },
+    "other-plants": {
+      "division": "plants",
+      "label": "Other plants"
+    },
+    "budding-yeasts": {
+      "division": "fungi",
+      "label": "Budding yeasts"
+    },
+    "other-ascomycetes": {
+      "division": "fungi",
+      "label": "Other ascomycetes"
+    },
+    "basidiomycetes": {
+      "division": "fungi",
+      "label": "Basidiomycetes"
+    },
+    "other-fungi": {
+      "division": "fungi",
+      "label": "Other fungi"
+    },
+    "stramenopiles": {
+      "division": "protists",
+      "label": "Stramenopiles"
+    },
+    "alveolates": {
+      "division": "protists",
+      "label": "Alveolates"
+    },
+    "discoba": {
+      "division": "protists",
+      "label": "Discoba"
+    },
+    "red-algae": {
+      "division": "protists",
+      "label": "Red algae"
+    },
+    "other-protists": {
+      "division": "protists",
+      "label": "Other protists"
+    },
+    "alphaproteobacteria": {
+      "division": "bacteria",
+      "label": "Alphaproteobacteria"
+    },
+    "gammaproteobacteria": {
+      "division": "bacteria",
+      "label": "Gammaproteobacteria"
+    },
+    "other-proteobacteria": {
+      "division": "bacteria",
+      "label": "Other proteobacteria"
+    },
+    "actinobacteria": {
+      "division": "bacteria",
+      "label": "Actinobacteria"
+    },
+    "firmicutes": {
+      "division": "bacteria",
+      "label": "Firmicutes"
+    },
+    "bacteroidetes": {
+      "division": "bacteria",
+      "label": "Bacteroidetes"
+    },
+    "other-bacteria": {
+      "division": "bacteria",
+      "label": "Other bacteria"
+    },
+    "halobacteria": {
+      "division": "archaea",
+      "label": "Halobacteria"
+    },
+    "methanomicrobia": {
+      "division": "archaea",
+      "label": "Methanomicrobia"
+    },
+    "thermoproteota": {
+      "division": "archaea",
+      "label": "Thermoproteota"
+    },
+    "other-archaea": {
+      "division": "archaea",
+      "label": "Other archaea"
+    },
+    "tailed-phages": {
+      "division": "viruses",
+      "label": "Tailed phages"
+    },
+    "other-dna-viruses": {
+      "division": "viruses",
+      "label": "Other DNA viruses"
+    },
+    "rna-viruses": {
+      "division": "viruses",
+      "label": "RNA viruses"
+    },
+    "reverse-transcribing-viruses": {
+      "division": "viruses",
+      "label": "Reverse-transcribing viruses"
+    },
+    "other-viruses": {
+      "division": "viruses",
+      "label": "Other viruses"
+    }
+  },
+  "taxa": {
+    "primates": {
+      "branch": "primates",
       "label": "Primates",
       "description": "Apes, monkeys, lemurs, lorises and tarsiers.",
       "ncbi_include": [
@@ -517,7 +263,7 @@
       "ncbi_exclude": []
     },
     "glires": {
-      "branch": "mammals",
+      "branch": "glires",
       "label": "Rodents & rabbits",
       "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
       "ncbi_include": [
@@ -525,18 +271,20 @@
       ],
       "ncbi_exclude": []
     },
-    "ungulates-cetaceans": {
-      "branch": "mammals",
-      "label": "Hoofed mammals & whales",
-      "description": "Includes cattle, pigs, horses, deer and their relatives, plus whales, dolphins and porpoises.",
+    "ungulates": {
+      "branch": "ungulates",
+      "label": "Ungulates",
+      "description": "Even-toed hoofed mammals and their relatives, including hippos, plus odd-toed ungulates. Cetaceans have their own taxon.",
       "ncbi_include": [
         9787,
         91561
       ],
-      "ncbi_exclude": []
+      "ncbi_exclude": [
+        9721
+      ]
     },
     "carnivora": {
-      "branch": "mammals",
+      "branch": "carnivorans",
       "label": "Carnivorans",
       "description": "The dog and cat families, bears, weasels, seals and relatives.",
       "ncbi_include": [
@@ -545,7 +293,7 @@
       "ncbi_exclude": []
     },
     "bats": {
-      "branch": "mammals",
+      "branch": "bats",
       "label": "Bats",
       "description": "Fruit bats, insect-eating bats and their relatives.",
       "ncbi_include": [
@@ -553,8 +301,17 @@
       ],
       "ncbi_exclude": []
     },
+    "cetaceans": {
+      "branch": "cetaceans",
+      "label": "Cetaceans",
+      "description": "Whales, dolphins and porpoises. In NCBI, Cetacea is part of Artiodactyla.",
+      "ncbi_include": [
+        9721
+      ],
+      "ncbi_exclude": []
+    },
     "marsupials": {
-      "branch": "mammals",
+      "branch": "other-mammals",
       "label": "Marsupials",
       "description": "Includes Metatheria.",
       "ncbi_include": [
@@ -563,7 +320,7 @@
       "ncbi_exclude": []
     },
     "other-mammals": {
-      "branch": "mammals",
+      "branch": "other-mammals",
       "label": "Other mammals",
       "description": "Includes elephants, armadillos, shrews, tree shrews, colugos and monotremes.",
       "ncbi_include": [
@@ -580,7 +337,7 @@
       ]
     },
     "fowl": {
-      "branch": "birds",
+      "branch": "galloanserae",
       "label": "Landfowl & waterfowl",
       "description": "Landfowl and waterfowl include many domesticated birds.",
       "ncbi_include": [
@@ -589,7 +346,7 @@
       "ncbi_exclude": []
     },
     "perching-birds": {
-      "branch": "birds",
+      "branch": "passerines",
       "label": "Perching birds",
       "description": "Songbirds and other perching birds.",
       "ncbi_include": [
@@ -598,7 +355,7 @@
       "ncbi_exclude": []
     },
     "parrots": {
-      "branch": "birds",
+      "branch": "parrots",
       "label": "Parrots",
       "description": "Includes Psittaciformes.",
       "ncbi_include": [
@@ -607,7 +364,7 @@
       "ncbi_exclude": []
     },
     "hawks": {
-      "branch": "birds",
+      "branch": "other-birds",
       "label": "Hawks, eagles & relatives",
       "description": "Includes Accipitriformes.",
       "ncbi_include": [
@@ -616,7 +373,7 @@
       "ncbi_exclude": []
     },
     "shorebirds": {
-      "branch": "birds",
+      "branch": "other-birds",
       "label": "Shorebirds, gulls & auks",
       "description": "Includes Charadriiformes.",
       "ncbi_include": [
@@ -625,9 +382,9 @@
       "ncbi_exclude": []
     },
     "other-birds": {
-      "branch": "birds",
+      "branch": "other-birds",
       "label": "Other birds",
-      "description": "Aves outside the other named clades in this branch.",
+      "description": "Aves outside lineages assigned to other project taxa.",
       "ncbi_include": [
         8782
       ],
@@ -640,7 +397,7 @@
       ]
     },
     "otomorpha": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Carp, catfish, herring & relatives",
       "description": "Carp, minnows, catfish, tetras, herring and relatives.",
       "ncbi_include": [
@@ -649,7 +406,7 @@
       "ncbi_exclude": []
     },
     "cichlids": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Cichlids & relatives",
       "description": "Includes Cichliformes.",
       "ncbi_include": [
@@ -658,7 +415,7 @@
       "ncbi_exclude": []
     },
     "killifish": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Killifish & livebearers",
       "description": "Includes Cyprinodontiformes.",
       "ncbi_include": [
@@ -667,9 +424,9 @@
       "ncbi_exclude": []
     },
     "percomorphs": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Other percomorph fish",
-      "description": "Percomorphaceae outside the other named clades in this branch.",
+      "description": "Percomorphaceae outside lineages assigned to other project taxa.",
       "ncbi_include": [
         1489872
       ],
@@ -679,7 +436,7 @@
       ]
     },
     "salmon-relatives": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Salmon, trout, pike & relatives",
       "description": "Salmonids, pikes and a few smaller fish lineages.",
       "ncbi_include": [
@@ -688,7 +445,7 @@
       "ncbi_exclude": []
     },
     "other-ray-finned": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Other ray-finned fish",
       "description": "Includes cods, eels, sturgeons, gars and bonytongues.",
       "ncbi_include": [
@@ -701,7 +458,7 @@
       ]
     },
     "other-fishes": {
-      "branch": "fishes",
+      "branch": "fish",
       "label": "Other fish",
       "description": "Cartilaginous, jawless and lobe-finned fish.",
       "ncbi_include": [
@@ -715,7 +472,7 @@
       ]
     },
     "amphibians": {
-      "branch": "amphibians-reptiles",
+      "branch": "amphibians",
       "label": "Amphibians",
       "description": "Frogs, toads, salamanders and caecilians.",
       "ncbi_include": [
@@ -724,7 +481,7 @@
       "ncbi_exclude": []
     },
     "reptiles": {
-      "branch": "amphibians-reptiles",
+      "branch": "non-avian-reptiles",
       "label": "Non-avian reptiles",
       "description": "Lizards, snakes, turtles, crocodilians and tuatara.",
       "ncbi_include": [
@@ -735,7 +492,7 @@
       ]
     },
     "butterflies": {
-      "branch": "arthropods",
+      "branch": "lepidoptera",
       "label": "Butterflies",
       "description": "Includes Papilionoidea.",
       "ncbi_include": [
@@ -744,7 +501,7 @@
       "ncbi_exclude": []
     },
     "lepidoptera": {
-      "branch": "arthropods",
+      "branch": "lepidoptera",
       "label": "Moths",
       "description": "Lepidoptera outside the butterfly superfamily Papilionoidea.",
       "ncbi_include": [
@@ -755,7 +512,7 @@
       ]
     },
     "fruit-flies": {
-      "branch": "arthropods",
+      "branch": "flies",
       "label": "Drosophila & relatives",
       "description": "Includes Drosophilidae.",
       "ncbi_include": [
@@ -764,7 +521,7 @@
       "ncbi_exclude": []
     },
     "mosquitoes": {
-      "branch": "arthropods",
+      "branch": "flies",
       "label": "Mosquitoes",
       "description": "Includes Culicidae.",
       "ncbi_include": [
@@ -773,9 +530,9 @@
       "ncbi_exclude": []
     },
     "diptera": {
-      "branch": "arthropods",
+      "branch": "flies",
       "label": "Other flies",
-      "description": "Diptera outside the other named clades in this branch.",
+      "description": "Diptera outside lineages assigned to other project taxa.",
       "ncbi_include": [
         7147
       ],
@@ -785,7 +542,7 @@
       ]
     },
     "ants": {
-      "branch": "arthropods",
+      "branch": "hymenoptera",
       "label": "Ants",
       "description": "Includes Formicoidea.",
       "ncbi_include": [
@@ -794,7 +551,7 @@
       "ncbi_exclude": []
     },
     "bees": {
-      "branch": "arthropods",
+      "branch": "hymenoptera",
       "label": "Bees",
       "description": "Includes Anthophila.",
       "ncbi_include": [
@@ -803,9 +560,9 @@
       "ncbi_exclude": []
     },
     "hymenoptera": {
-      "branch": "arthropods",
+      "branch": "hymenoptera",
       "label": "Wasps & sawflies",
-      "description": "Hymenoptera outside the other named clades in this branch.",
+      "description": "Hymenoptera outside lineages assigned to other project taxa.",
       "ncbi_include": [
         7399
       ],
@@ -815,7 +572,7 @@
       ]
     },
     "coleoptera": {
-      "branch": "arthropods",
+      "branch": "beetles",
       "label": "Beetles",
       "description": "Beetles and weevils.",
       "ncbi_include": [
@@ -824,7 +581,7 @@
       "ncbi_exclude": []
     },
     "hemiptera": {
-      "branch": "arthropods",
+      "branch": "other-arthropods",
       "label": "True bugs & relatives",
       "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
       "ncbi_include": [
@@ -833,7 +590,7 @@
       "ncbi_exclude": []
     },
     "other-hexapods": {
-      "branch": "arthropods",
+      "branch": "other-arthropods",
       "label": "Other hexapods",
       "description": "Other insects and their six-legged relatives.",
       "ncbi_include": [
@@ -848,7 +605,7 @@
       ]
     },
     "crustaceans": {
-      "branch": "arthropods",
+      "branch": "other-arthropods",
       "label": "Crustaceans",
       "description": "Aquatic and terrestrial crustaceans, from plankton to shellfish.",
       "ncbi_include": [
@@ -859,7 +616,7 @@
       ]
     },
     "arachnids": {
-      "branch": "arthropods",
+      "branch": "other-arthropods",
       "label": "Arachnids",
       "description": "Includes Arachnida.",
       "ncbi_include": [
@@ -868,9 +625,9 @@
       "ncbi_exclude": []
     },
     "other-arthropods": {
-      "branch": "arthropods",
+      "branch": "other-arthropods",
       "label": "Other arthropods",
-      "description": "Arthropoda outside the other named clades in this branch.",
+      "description": "Arthropoda outside lineages assigned to other project taxa.",
       "ncbi_include": [
         6656
       ],
@@ -880,7 +637,7 @@
       ]
     },
     "gastropods": {
-      "branch": "invertebrates",
+      "branch": "mollusks",
       "label": "Snails & slugs",
       "description": "Includes Gastropoda.",
       "ncbi_include": [
@@ -889,7 +646,7 @@
       "ncbi_exclude": []
     },
     "bivalves": {
-      "branch": "invertebrates",
+      "branch": "mollusks",
       "label": "Bivalves",
       "description": "Includes Bivalvia.",
       "ncbi_include": [
@@ -898,7 +655,7 @@
       "ncbi_exclude": []
     },
     "mollusks": {
-      "branch": "invertebrates",
+      "branch": "mollusks",
       "label": "Other mollusks",
       "description": "Includes cephalopods, chitons and tusk shells.",
       "ncbi_include": [
@@ -910,7 +667,7 @@
       ]
     },
     "nematodes": {
-      "branch": "invertebrates",
+      "branch": "roundworms",
       "label": "Roundworms",
       "description": "Roundworms, including soil models and plant-associated species.",
       "ncbi_include": [
@@ -919,7 +676,7 @@
       "ncbi_exclude": []
     },
     "flatworms": {
-      "branch": "invertebrates",
+      "branch": "other-invertebrates",
       "label": "Flatworms",
       "description": "Planarians and related flatworms, including flukes and tapeworms.",
       "ncbi_include": [
@@ -928,7 +685,7 @@
       "ncbi_exclude": []
     },
     "cnidarians": {
-      "branch": "invertebrates",
+      "branch": "other-invertebrates",
       "label": "Cnidarians",
       "description": "Sea anemones, corals, hydras and jellyfish.",
       "ncbi_include": [
@@ -937,7 +694,7 @@
       "ncbi_exclude": []
     },
     "annelids": {
-      "branch": "invertebrates",
+      "branch": "other-invertebrates",
       "label": "Segmented worms",
       "description": "Includes Annelida.",
       "ncbi_include": [
@@ -946,7 +703,7 @@
       "ncbi_exclude": []
     },
     "echinoderms": {
-      "branch": "invertebrates",
+      "branch": "other-invertebrates",
       "label": "Sea stars, urchins & relatives",
       "description": "Includes Echinodermata.",
       "ncbi_include": [
@@ -955,7 +712,7 @@
       "ncbi_exclude": []
     },
     "sponges": {
-      "branch": "invertebrates",
+      "branch": "other-invertebrates",
       "label": "Sponges",
       "description": "Includes Porifera.",
       "ncbi_include": [
@@ -964,7 +721,7 @@
       "ncbi_exclude": []
     },
     "other-invertebrates": {
-      "branch": "invertebrates",
+      "branch": "other-invertebrates",
       "label": "Other invertebrates",
       "description": "Includes sea squirts, lancelets, rotifers, comb jellies and tardigrades.",
       "ncbi_include": [
@@ -980,50 +737,6 @@
         6656,
         7586,
         7742
-      ]
-    },
-    "green-algae": {
-      "branch": "green-plants",
-      "label": "Green algae",
-      "description": "Green algal lineages outside land plants, from plankton to seaweeds.",
-      "ncbi_include": [
-        33090
-      ],
-      "ncbi_exclude": [
-        3193
-      ]
-    },
-    "bryophytes": {
-      "branch": "land-plants",
-      "label": "Mosses & relatives",
-      "description": "Mosses, liverworts and hornworts.",
-      "ncbi_include": [
-        3193
-      ],
-      "ncbi_exclude": [
-        58023
-      ]
-    },
-    "ferns-lycophytes": {
-      "branch": "land-plants",
-      "label": "Ferns & lycophytes",
-      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
-      "ncbi_include": [
-        58023
-      ],
-      "ncbi_exclude": [
-        58024
-      ]
-    },
-    "gymnosperms": {
-      "branch": "land-plants",
-      "label": "Gymnosperms",
-      "description": "Seed plants including conifers, ginkgo and cycads.",
-      "ncbi_include": [
-        58024
-      ],
-      "ncbi_exclude": [
-        3398
       ]
     },
     "grasses": {
@@ -1150,7 +863,7 @@
     "other-rosids": {
       "branch": "rosids",
       "label": "Other rosids",
-      "description": "rosids outside the other named clades in this branch.",
+      "description": "rosids outside lineages assigned to other project taxa.",
       "ncbi_include": [
         71275
       ],
@@ -1205,7 +918,7 @@
     "other-asterids": {
       "branch": "asterids",
       "label": "Other asterids",
-      "description": "asterids outside the other named clades in this branch.",
+      "description": "asterids outside lineages assigned to other project taxa.",
       "ncbi_include": [
         71274
       ],
@@ -1216,8 +929,52 @@
         41945
       ]
     },
+    "green-algae": {
+      "branch": "other-plants",
+      "label": "Green algae",
+      "description": "Green algal lineages outside land plants, from plankton to seaweeds.",
+      "ncbi_include": [
+        33090
+      ],
+      "ncbi_exclude": [
+        3193
+      ]
+    },
+    "bryophytes": {
+      "branch": "other-plants",
+      "label": "Mosses & relatives",
+      "description": "Mosses, liverworts and hornworts.",
+      "ncbi_include": [
+        3193
+      ],
+      "ncbi_exclude": [
+        58023
+      ]
+    },
+    "ferns-lycophytes": {
+      "branch": "other-plants",
+      "label": "Ferns & lycophytes",
+      "description": "Seedless vascular plants including ferns, horsetails and spikemosses.",
+      "ncbi_include": [
+        58023
+      ],
+      "ncbi_exclude": [
+        58024
+      ]
+    },
+    "gymnosperms": {
+      "branch": "other-plants",
+      "label": "Gymnosperms",
+      "description": "Seed plants including conifers, ginkgo and cycads.",
+      "ncbi_include": [
+        58024
+      ],
+      "ncbi_exclude": [
+        3398
+      ]
+    },
     "caryophyllales": {
-      "branch": "eudicots",
+      "branch": "other-plants",
       "label": "Beets, cacti & relatives",
       "description": "Includes Caryophyllales.",
       "ncbi_include": [
@@ -1226,9 +983,9 @@
       "ncbi_exclude": []
     },
     "other-eudicots": {
-      "branch": "eudicots",
+      "branch": "other-plants",
       "label": "Other eudicots",
-      "description": "Ranunculales, eudicotyledons, Proteales, Buxales, Trochodendrales outside the other named clades in this branch.",
+      "description": "Ranunculales, eudicotyledons, Proteales, Buxales, Trochodendrales outside lineages assigned to other project taxa.",
       "ncbi_include": [
         41768,
         71240,
@@ -1243,7 +1000,7 @@
       ]
     },
     "other-angiosperms": {
-      "branch": "flowering-plants",
+      "branch": "other-plants",
       "label": "Other flowering plants",
       "description": "Magnoliids, water lilies and other early flowering lineages.",
       "ncbi_include": [
@@ -1259,7 +1016,7 @@
       ]
     },
     "saccharomycetes": {
-      "branch": "budding-yeast-lineages",
+      "branch": "budding-yeasts",
       "label": "Baker’s yeast & relatives",
       "description": "Includes Saccharomyces, Kluyveromyces and Hanseniaspora.",
       "ncbi_include": [
@@ -1268,7 +1025,7 @@
       "ncbi_exclude": []
     },
     "serinales": {
-      "branch": "budding-yeast-lineages",
+      "branch": "budding-yeasts",
       "label": "Candida & relatives",
       "description": "Serinales, including Candida albicans. Some other species historically called Candida belong to other clades.",
       "ncbi_include": [
@@ -1277,7 +1034,7 @@
       "ncbi_exclude": []
     },
     "pichia": {
-      "branch": "budding-yeast-lineages",
+      "branch": "budding-yeasts",
       "label": "Pichia & relatives",
       "description": "Pichiomycetes outside the Candida group. Includes Pichia, Komagataella and Brettanomyces.",
       "ncbi_include": [
@@ -1288,9 +1045,9 @@
       ]
     },
     "budding-yeasts": {
-      "branch": "budding-yeast-lineages",
+      "branch": "budding-yeasts",
       "label": "Other budding yeasts",
-      "description": "Includes Yarrowia and Lipomyces outside the named budding yeast clades.",
+      "description": "Includes Yarrowia and Lipomyces outside the named budding yeast taxa.",
       "ncbi_include": [
         147537
       ],
@@ -1301,7 +1058,7 @@
       ]
     },
     "hypocreales": {
-      "branch": "ascomycetes",
+      "branch": "other-ascomycetes",
       "label": "Fusarium & relatives",
       "description": "Includes Hypocreales.",
       "ncbi_include": [
@@ -1310,9 +1067,9 @@
       "ncbi_exclude": []
     },
     "sordariomycetes": {
-      "branch": "ascomycetes",
+      "branch": "other-ascomycetes",
       "label": "Other Sordariomycetes",
-      "description": "Sordariomycetes outside the other named clades in this branch.",
+      "description": "Sordariomycetes outside lineages assigned to other project taxa.",
       "ncbi_include": [
         147550
       ],
@@ -1321,7 +1078,7 @@
       ]
     },
     "eurotiomycetes": {
-      "branch": "ascomycetes",
+      "branch": "other-ascomycetes",
       "label": "Eurotiomycetes",
       "description": "Includes the Aspergillus and Penicillium molds.",
       "ncbi_include": [
@@ -1330,7 +1087,7 @@
       "ncbi_exclude": []
     },
     "dothideomycetes": {
-      "branch": "ascomycetes",
+      "branch": "other-ascomycetes",
       "label": "Dothideomycetes",
       "description": "Includes leaf blotch, scab and other plant-associated fungi.",
       "ncbi_include": [
@@ -1339,7 +1096,7 @@
       "ncbi_exclude": []
     },
     "other-ascomycetes": {
-      "branch": "ascomycetes",
+      "branch": "other-ascomycetes",
       "label": "Other ascomycetes",
       "description": "Fission yeasts, truffles, morels and many lichen-forming fungi.",
       "ncbi_include": [
@@ -1364,7 +1121,7 @@
     "agaricomycotina": {
       "branch": "basidiomycetes",
       "label": "Other Agaricomycotina",
-      "description": "Agaricomycotina outside the other named clades in this branch.",
+      "description": "Agaricomycotina outside lineages assigned to other project taxa.",
       "ncbi_include": [
         5302
       ],
@@ -1384,7 +1141,7 @@
       ]
     },
     "other-fungi": {
-      "branch": "fungi",
+      "branch": "other-fungi",
       "label": "Other fungi",
       "description": "Includes pin molds, root symbionts, chytrids and microsporidia.",
       "ncbi_include": [
@@ -1396,7 +1153,7 @@
       ]
     },
     "oomycetes": {
-      "branch": "other-eukaryotes",
+      "branch": "stramenopiles",
       "label": "Water molds",
       "description": "Includes Oomycota.",
       "ncbi_include": [
@@ -1405,7 +1162,7 @@
       "ncbi_exclude": []
     },
     "diatoms": {
-      "branch": "other-eukaryotes",
+      "branch": "stramenopiles",
       "label": "Diatoms",
       "description": "Includes Bacillariophyta.",
       "ncbi_include": [
@@ -1414,9 +1171,9 @@
       "ncbi_exclude": []
     },
     "stramenopiles": {
-      "branch": "other-eukaryotes",
+      "branch": "stramenopiles",
       "label": "Other stramenopiles",
-      "description": "Stramenopiles outside the other named clades in this branch.",
+      "description": "Stramenopiles outside lineages assigned to other project taxa.",
       "ncbi_include": [
         33634
       ],
@@ -1426,7 +1183,7 @@
       ]
     },
     "alveolates": {
-      "branch": "other-eukaryotes",
+      "branch": "alveolates",
       "label": "Alveolates",
       "description": "Ciliates, dinoflagellates and apicomplexans.",
       "ncbi_include": [
@@ -1435,7 +1192,7 @@
       "ncbi_exclude": []
     },
     "discoba": {
-      "branch": "other-eukaryotes",
+      "branch": "discoba",
       "label": "Discoba",
       "description": "Euglenids, kinetoplastids and related single-celled organisms.",
       "ncbi_include": [
@@ -1444,7 +1201,7 @@
       "ncbi_exclude": []
     },
     "red-algae": {
-      "branch": "other-eukaryotes",
+      "branch": "red-algae",
       "label": "Red algae",
       "description": "Includes Rhodophyta.",
       "ncbi_include": [
@@ -1453,9 +1210,9 @@
       "ncbi_exclude": []
     },
     "other-eukaryotes": {
-      "branch": "other-eukaryotes",
-      "label": "Other eukaryotes",
-      "description": "Eukaryota outside the other named clades in this branch.",
+      "branch": "other-protists",
+      "label": "Other protists",
+      "description": "Eukaryotes assigned to the Protists division outside Stramenopiles, Alveolates, Discoba and Red algae.",
       "ncbi_include": [
         2759
       ],
@@ -1508,7 +1265,7 @@
     "other-alpha": {
       "branch": "alphaproteobacteria",
       "label": "Other Alphaproteobacteria",
-      "description": "Alphaproteobacteria outside the other named clades in this branch.",
+      "description": "Alphaproteobacteria outside lineages assigned to other project taxa.",
       "ncbi_include": [
         28211
       ],
@@ -1585,7 +1342,7 @@
     "other-gamma": {
       "branch": "gammaproteobacteria",
       "label": "Other Gammaproteobacteria",
-      "description": "Gammaproteobacteria outside the other named clades in this branch.",
+      "description": "Gammaproteobacteria outside lineages assigned to other project taxa.",
       "ncbi_include": [
         1236
       ],
@@ -1600,7 +1357,7 @@
       ]
     },
     "burkholderiales": {
-      "branch": "proteobacteria",
+      "branch": "other-proteobacteria",
       "label": "Burkholderiales",
       "description": "Includes Burkholderiales.",
       "ncbi_include": [
@@ -1609,7 +1366,7 @@
       "ncbi_exclude": []
     },
     "neisseriales": {
-      "branch": "proteobacteria",
+      "branch": "other-proteobacteria",
       "label": "Neisseriales",
       "description": "Includes Neisseriales.",
       "ncbi_include": [
@@ -1618,9 +1375,9 @@
       "ncbi_exclude": []
     },
     "other-proteobacteria": {
-      "branch": "proteobacteria",
+      "branch": "other-proteobacteria",
       "label": "Other Proteobacteria",
-      "description": "Pseudomonadota outside the other named clades in this branch.",
+      "description": "Pseudomonadota outside lineages assigned to other project taxa.",
       "ncbi_include": [
         1224
       ],
@@ -1706,7 +1463,7 @@
     "other-actinobacteria": {
       "branch": "actinobacteria",
       "label": "Other Actinomycetota",
-      "description": "Actinomycetota outside the other named clades in this branch.",
+      "description": "Actinomycetota outside lineages assigned to other project taxa.",
       "ncbi_include": [
         201174
       ],
@@ -1751,7 +1508,7 @@
     "caryophanales": {
       "branch": "firmicutes",
       "label": "Other Caryophanales",
-      "description": "Caryophanales outside the other named clades in this branch.",
+      "description": "Caryophanales outside lineages assigned to other project taxa.",
       "ncbi_include": [
         1385
       ],
@@ -1793,7 +1550,7 @@
       ]
     },
     "flavobacteriia": {
-      "branch": "bacteroidota",
+      "branch": "bacteroidetes",
       "label": "Flavobacteriia",
       "description": "Includes aquatic bacteria that break down organic material or live with fish.",
       "ncbi_include": [
@@ -1802,7 +1559,7 @@
       "ncbi_exclude": []
     },
     "bacteroidia": {
-      "branch": "bacteroidota",
+      "branch": "bacteroidetes",
       "label": "Bacteroidia",
       "description": "Includes many gut bacteria that metabolize complex carbohydrates.",
       "ncbi_include": [
@@ -1811,7 +1568,7 @@
       "ncbi_exclude": []
     },
     "cytophagia": {
-      "branch": "bacteroidota",
+      "branch": "bacteroidetes",
       "label": "Cytophagia",
       "description": "Includes Cytophagia.",
       "ncbi_include": [
@@ -1820,7 +1577,7 @@
       "ncbi_exclude": []
     },
     "sphingobacteriia": {
-      "branch": "bacteroidota",
+      "branch": "bacteroidetes",
       "label": "Sphingobacteriia",
       "description": "Includes Sphingobacteriia.",
       "ncbi_include": [
@@ -1829,9 +1586,9 @@
       "ncbi_exclude": []
     },
     "other-bacteroidota": {
-      "branch": "bacteroidota",
+      "branch": "bacteroidetes",
       "label": "Other Bacteroidota",
-      "description": "Bacteroidota outside the other named clades in this branch.",
+      "description": "Bacteroidota outside lineages assigned to other project taxa.",
       "ncbi_include": [
         976
       ],
@@ -1917,7 +1674,7 @@
     "other-bacteria": {
       "branch": "other-bacteria",
       "label": "Other bacteria",
-      "description": "Bacteria outside the other named clades in this branch.",
+      "description": "Bacteria outside lineages assigned to other project taxa.",
       "ncbi_include": [
         2
       ],
@@ -1937,7 +1694,7 @@
       ]
     },
     "halobacteria": {
-      "branch": "archaea",
+      "branch": "halobacteria",
       "label": "Halobacteria",
       "description": "Salt-loving archaea, including microbes of salt lakes and brines.",
       "ncbi_include": [
@@ -1946,7 +1703,7 @@
       "ncbi_exclude": []
     },
     "methanomicrobia": {
-      "branch": "archaea",
+      "branch": "methanomicrobia",
       "label": "Methanomicrobia",
       "description": "Includes Methanomicrobia.",
       "ncbi_include": [
@@ -1954,10 +1711,19 @@
       ],
       "ncbi_exclude": []
     },
+    "thermoproteota": {
+      "branch": "thermoproteota",
+      "label": "Thermoproteota",
+      "description": "Includes Thermoproteota.",
+      "ncbi_include": [
+        28889
+      ],
+      "ncbi_exclude": []
+    },
     "other-methanobacteriota": {
-      "branch": "archaea",
+      "branch": "other-archaea",
       "label": "Other Methanobacteriota",
-      "description": "Methanobacteriota outside the other named clades in this branch.",
+      "description": "Methanobacteriota outside lineages assigned to other project taxa.",
       "ncbi_include": [
         28890
       ],
@@ -1966,19 +1732,10 @@
         224756
       ]
     },
-    "thermoproteota": {
-      "branch": "archaea",
-      "label": "Thermoproteota",
-      "description": "Includes Thermoproteota.",
-      "ncbi_include": [
-        28889
-      ],
-      "ncbi_exclude": []
-    },
     "other-archaea": {
-      "branch": "archaea",
+      "branch": "other-archaea",
       "label": "Other archaea",
-      "description": "Archaea outside the other named clades in this branch.",
+      "description": "Archaea outside lineages assigned to other project taxa.",
       "ncbi_include": [
         2157
       ],
@@ -1988,7 +1745,7 @@
       ]
     },
     "viral-tailed": {
-      "branch": "dna-viruses",
+      "branch": "tailed-phages",
       "label": "Tailed phages",
       "description": "Includes Uroviricota.",
       "ncbi_include": [
@@ -1997,7 +1754,7 @@
       "ncbi_exclude": []
     },
     "viral-cress": {
-      "branch": "dna-viruses",
+      "branch": "other-dna-viruses",
       "label": "CRESS DNA viruses",
       "description": "Includes Cressdnaviricota.",
       "ncbi_include": [
@@ -2006,9 +1763,9 @@
       "ncbi_exclude": []
     },
     "viral-dna": {
-      "branch": "dna-viruses",
+      "branch": "other-dna-viruses",
       "label": "Other DNA viruses",
-      "description": "Includes Duplodnaviria, Floreoviria, Varidnaviria, Adnaviria outside the separately named clades.",
+      "description": "Includes Duplodnaviria, Floreoviria, Varidnaviria, Adnaviria outside the separately named taxa.",
       "ncbi_include": [
         2731341,
         2731342,
@@ -2056,19 +1813,10 @@
       ],
       "ncbi_exclude": []
     },
-    "viral-pararnavirae": {
-      "branch": "rna-viruses",
-      "label": "Reverse-transcribing viruses",
-      "description": "Includes Pararnavirae.",
-      "ncbi_include": [
-        2732397
-      ],
-      "ncbi_exclude": []
-    },
     "viral-rna": {
       "branch": "rna-viruses",
       "label": "Other RNA viruses",
-      "description": "Includes Riboviria, Ribozyviria outside the separately named clades.",
+      "description": "Includes Riboviria, Ribozyviria outside the separately named taxa.",
       "ncbi_include": [
         2559587,
         2842242
@@ -2081,8 +1829,17 @@
         2732408
       ]
     },
+    "viral-pararnavirae": {
+      "branch": "reverse-transcribing-viruses",
+      "label": "Reverse-transcribing viruses",
+      "description": "Includes Pararnavirae.",
+      "ncbi_include": [
+        2732397
+      ],
+      "ncbi_exclude": []
+    },
     "viral-other": {
-      "branch": "viruses",
+      "branch": "other-viruses",
       "label": "Other viruses",
       "description": "Viruses outside the listed realms. Includes some DNA viruses and satellite viruses.",
       "ncbi_include": [
@@ -2098,7 +1855,6 @@
       ]
     }
   },
-  "collections": {},
   "ncbi_taxa": {
     "2": "Bacteria",
     "356": "Hyphomicrobiales",
@@ -2165,6 +1921,7 @@
     "9263": "Metatheria",
     "9397": "Chiroptera",
     "9443": "Primates",
+    "9721": "Cetacea",
     "9787": "Perissodactyla",
     "10239": "Viruses",
     "28211": "Alphaproteobacteria",
@@ -2361,56 +2118,6 @@
       },
       {
         "ncbi_taxid": 73861,
-        "tier": 2
-      }
-    ],
-    "ungulates-cetaceans": [
-      {
-        "tier": 1,
-        "ncbi_taxid": 9913
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 9823
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 9796
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 9940
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 9749
-      },
-      {
-        "tier": 1,
-        "ncbi_taxid": 9739
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9860
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9925
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9838
-      },
-      {
-        "tier": 2,
-        "ncbi_taxid": 9833
-      },
-      {
-        "ncbi_taxid": 273791,
-        "tier": 2
-      },
-      {
-        "ncbi_taxid": 27602,
         "tier": 2
       }
     ],
@@ -9922,21 +9629,148 @@
         "ncbi_taxid": 3426195,
         "tier": 3
       }
+    ],
+    "ungulates": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 9913
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9823
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9796
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9940
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 9860
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 9925
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 9838
+      },
+      {
+        "tier": 2,
+        "ncbi_taxid": 9833
+      },
+      {
+        "ncbi_taxid": 273791,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9807,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9793,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 59515,
+        "tier": 3
+      }
+    ],
+    "cetaceans": [
+      {
+        "tier": 1,
+        "ncbi_taxid": 9749
+      },
+      {
+        "tier": 1,
+        "ncbi_taxid": 9739
+      },
+      {
+        "ncbi_taxid": 27602,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9755,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9728,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 9733,
+        "tier": 2
+      },
+      {
+        "ncbi_taxid": 103582,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 160595,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 27616,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 52114,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 3371155,
+        "tier": 3
+      },
+      {
+        "ncbi_taxid": 9767,
+        "tier": 3
+      }
     ]
   },
   "redirects": {
-    "branches": {
-      "other-invertebrates": "invertebrates",
-      "green-algae": "green-plants",
-      "bryophytes": "land-plants",
-      "ferns-lycophytes": "land-plants",
-      "gymnosperms": "land-plants",
-      "other-eudicots": "eudicots",
-      "other-angiosperms": "flowering-plants"
+    "scopes": {
+      "eukaryotes": "domain:eukaryotes",
+      "animals": "division:animals",
+      "plants": "division:plants",
+      "fungi": "division:fungi",
+      "protists": "division:protists",
+      "bacteria": "division:bacteria",
+      "archaea": "division:archaea",
+      "viruses": "division:viruses",
+      "green-plants": "division:plants",
+      "other-eukaryotes": "division:protists",
+      "vertebrates": "division:animals",
+      "mammals": "division:animals",
+      "birds": "division:animals",
+      "invertebrates": "division:animals",
+      "arthropods": "division:animals",
+      "amphibians-reptiles": "division:animals",
+      "fishes": "branch:fish",
+      "land-plants": "division:plants",
+      "flowering-plants": "division:plants",
+      "eudicots": "division:plants",
+      "green-algae": "branch:other-plants",
+      "bryophytes": "branch:other-plants",
+      "ferns-lycophytes": "branch:other-plants",
+      "gymnosperms": "branch:other-plants",
+      "other-eudicots": "branch:other-plants",
+      "other-angiosperms": "branch:other-plants",
+      "ascomycetes": "division:fungi",
+      "proteobacteria": "division:bacteria",
+      "other-phyla": "branch:other-bacteria",
+      "bacteroidota": "branch:bacteroidetes",
+      "dna-viruses": "division:viruses",
+      "rna-reverse-transcribing": "division:viruses",
+      "budding-yeast-lineages": "branch:budding-yeasts"
     },
-    "clades": {
+    "taxa": {
       "primates-rodents": "primates",
-      "tree-shrews-colugos": "other-mammals"
+      "tree-shrews-colugos": "other-mammals",
+      "ungulates-cetaceans": "ungulates"
     }
   },
   "matrix": {

@@ -32,7 +32,7 @@ def extras(p, plan, held):
             need = p.broad[peer] - p.broad[a.t]
             options = {}
             for q in a.extra:
-                if p.s[q]["clade_id"] != c or not p.option(q, a.r).held <= a.held:
+                if p.s[q]["taxon_id"] != c or not p.option(q, a.r).held <= a.held:
                     continue
                 if not similar(p.first(q, held)[1], p.first(peer, held)[1]):
                     continue
@@ -69,7 +69,7 @@ def install(db, p, plan, date):
                 if not p.members[c] & p.placed
                 else "Fewer than two dated species with counted T1 or T2 windows."
                 if len(p.candidates[c]) < 2
-                else "No pair with nonoverlapping reservations and a shared T1 or T2 feature."
+                else "No ID and OD pair is designated in the saved selection."
             )
             decisions[c] = {"reason": reason}
             continue

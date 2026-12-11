@@ -27,10 +27,9 @@ with sync_playwright() as driver:
     page.route("https://example.org/**", serve)
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
-    page.goto("https://example.org/taxonomy/#branch=land-plants")
-    land=sum(c["branch"]=="land-plants" or "land-plants" in defs["branches"][c["branch"]]["ancestors"]
-             for c in defs["clades"].values())
-    expect(page.locator(".tx-clade")).to_have_count(land)
+    page.goto("https://example.org/taxonomy/#branch=branch%3Amonocots")
+    monocots=sum(c["branch"]=="monocots" for c in defs["taxa"].values())
+    expect(page.locator(".tx-taxon")).to_have_count(monocots)
     page.locator(".tx-title[data-inspect=grasses]").click()
     expect(page.locator("dialog[open]")).to_contain_text("Rice")
     page.locator("dialog[open] .tx-mapping summary").click()
@@ -40,7 +39,7 @@ with sync_playwright() as driver:
     assert page.locator('.tx-results [data-spec="9606"]').count()==0
     page.locator("[data-home]").click()
     assert page.locator(".tx-group").evaluate_all("gs=>new Set(gs.map(g=>g.dataset.domain)).size")==4
-    expect(page.locator(".tx-clade")).to_have_count(len(defs["clades"]))
+    expect(page.locator(".tx-taxon")).to_have_count(len(defs["taxa"]))
     expect(page.locator(".tx-overview")).to_contain_text("reserved")
     expect(page.locator(".tx-legend")).to_contain_text("Reserved relative")
     expect(page.locator("#page-description")).to_contain_text("held out of gLM pretraining")
@@ -73,18 +72,18 @@ with sync_playwright() as driver:
     expect(page.locator("#tree-scope")).to_have_value("reserved")
     assert 'subset=reserved' in page.url
     for name,ok in checks.items():
-        ids={t:v["clade_id"] for t,v in taxa.items() if ok(v)}
+        ids={t:v["taxon_id"] for t,v in taxa.items() if ok(v)}
         page.locator(".scope-trigger").click()
         page.locator(f'[data-scope="{name}"]').click()
         entries=page.locator("canvas.tx-marks").evaluate_all("""es=>es.flatMap(e=>
-            e.points.map(p=>[p.t,e.closest('.tx-clade').dataset.clade]))""")
+            e.points.map(p=>[p.t,e.closest('.tx-taxon').dataset.taxon]))""")
         assert len(entries)==len(ids) and dict(entries)==ids
         # Compare every pair to independently counted species from the same subset.
         stats = page.locator(".tx-rates").evaluate_all("""els=>els.map(el=>{
-          const parent=el.closest('.tx-clade, .tx-group')||document.querySelector('.tx-tree');
-          const clades=parent.dataset.clade?[parent.dataset.clade]:
-            [...parent.querySelectorAll('.tx-clade')].map(c=>c.dataset.clade);
-          return [clades,[...el.querySelectorAll('b')].map(b=>b.textContent)];
+          const parent=el.closest('.tx-taxon, .tx-group')||document.querySelector('.tx-tree');
+          const taxa=parent.dataset.taxon?[parent.dataset.taxon]:
+            [...parent.querySelectorAll('.tx-taxon')].map(c=>c.dataset.taxon);
+          return [taxa,[...el.querySelectorAll('b')].map(b=>b.textContent)];
         })""")
         assert len(stats) == 1 + page.locator('.tx-group').count() + len(set(ids.values()))
         totals, reserved, unmapped = Counter(), Counter(), Counter()
@@ -92,18 +91,18 @@ with sync_playwright() as driver:
             totals[k] += 1
             reserved[k] += bool(taxa[t].get("owner"))
             unmapped[k] += not taxa[t]["placed"]
-        for clades, labels in stats:
-            n = sum(totals[k] for k in clades)
+        for taxon_ids, labels in stats:
+            n = sum(totals[k] for k in taxon_ids)
             assert len(labels) == 2
             for counts, label in zip((reserved, unmapped), labels):
-                pct = 100 * sum(counts[k] for k in clades) / n
+                pct = 100 * sum(counts[k] for k in taxon_ids) / n
                 if 0 < pct < 0.1:
                     assert label == "<0.1%"
                 else:
                     assert abs(float(label.rstrip("%")) - pct) <= 0.050001
         page.locator("#species-note a").click()
         expect(page.locator(".at-filter")).to_have_value(name)
-        page.select_option(".at-view","clades")
+        page.select_option(".at-view","taxa")
         rows=page.locator("[data-at-row]").evaluate_all("""rows=>Object.fromEntries(rows.map(
             r=>[r.dataset.atRow.slice(6),Array.from(r.querySelectorAll("[data-feature]"),e=>Number(e.innerText)||0)]))""")
         counts=Counter((k,f) for t,k in ids.items() for f,items in taxa[t]["features"].items()
@@ -114,7 +113,7 @@ with sync_playwright() as driver:
     page.goto("https://example.org/#view=taxonomy&subset=all&taxid=10090")
     expect(page.locator("dialog[open]")).to_contain_text("NCBI TaxID 10090")
     page.keyboard.press("Escape")
-    canvas=page.locator('[data-clade="glires"] canvas')
+    canvas=page.locator('[data-taxon="glires"] canvas')
     canvas.focus()
     canvas.press("Home")
     expect(page.locator(".tx-tip")).to_be_visible()

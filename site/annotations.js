@@ -101,7 +101,7 @@ function loadAnnotationDistances(){
 }
 
 function renderAnnotations(root,{db,esc,state}){
-  const a=annotationAtlas,index=db.coverage.projectIndex,clades=Object.fromEntries(index.clades.map(c=>[c.clade_id,c]));
+  const a=annotationAtlas,index=db.coverage.projectIndex,taxa=Object.fromEntries(index.taxa.map(c=>[c.taxon_id,c]));
   const layouts=matrixViews;
   const records=annotationRecords;
   const all=index.rows.flatMap(r=>r.ids),expanded=new Set(),params=new URLSearchParams(location.hash.slice(1));
@@ -122,7 +122,7 @@ function renderAnnotations(root,{db,esc,state}){
   const option=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
   const external=(u,l)=>`<a target="_blank" rel="noopener" href="${esc(u)}">${esc(l)}</a>`;
   const jump=t=>`<button class="at-link" data-pick="${t}">${esc(name(t))}</button>`;
-  const clade=t=>clades[meta(t).clade_id];
+  const taxon=t=>taxa[meta(t).taxon_id];
   const status=t=>speciesStatus(records[t]);
   const requested=(params.get('element')||'cds').toLowerCase();
   let t=Number(params.get('species'))||10090,f=fields.includes(requested)?requested:requested==='utr'?'5utr':requested==='ncrna'?'lncrna':'cds';
@@ -133,7 +133,7 @@ function renderAnnotations(root,{db,esc,state}){
     <div class="at-controls">
       <label>Row layout<select class="at-view counted" aria-describedby="at-row-note">${layouts.map(v=>option(v.id,v.label)).join('')}</select></label>
       <div class="scope-control"><label for="scope-native">Species included</label><select id="scope-native" class="at-filter counted" aria-describedby="species-note">${speciesScopes.map(v=>option(v.id,v.label)).join('')}</select></div>
-      <label>Branch<select class="at-branch">${option('','All branches')+Object.entries(index.branches).map(([id,path])=>option(id,path.join(' › '))).join('')}</select></label>
+      <label>Taxonomy<select class="at-branch"><option value="">All taxa</option>${taxonomyOptions(index,a.taxonomy,esc)}</select></label>
       <label>Find<input type="search" class="at-search" placeholder="Species, taxon or ID"></label><button class="secondary at-reset">Reset</button>
     </div>
     <div class="matrix-notes" aria-live="polite"></div>
@@ -157,7 +157,7 @@ function renderAnnotations(root,{db,esc,state}){
       <div class="at-caption" role="status"></div></div>
       <aside class="at-info" aria-label="Species and feature details"></aside>
     </div>
-    <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} clade pairs</summary>
+    <details class="at-policy"><summary>ID &amp; OD selections · ${cases.length/2} taxon pairs</summary>
     <p>Development (ID) and final evaluation (OD) species share counted T1 or T2 labels. We favor T1, similar distances to the nearest dated, annotated species that is not reserved, and useful published evaluations. A relative can join the same side if it adds evidence without reserving more species.</p>
     <p>We reserve whole species by holding them out of gLM pretraining and supervised head training. A 10 million year radius also reserves relatives whose split from the selected species was less than 10 million years ago. OD uses 10 or 5 million years. ID can also reserve the selected species alone. We cannot check a radius without a verified TimeTree date. Training membership is undecided.</p>
     <p>${a.comparison.matched} of ${cases.length/2} primary pairs have similar nearest distances (within 5 million years or a factor of 1.5). ${a.comparison.T1} pairs share at least one class with positive T1 windows on both sides. <span data-local-distance>Individual TimeTree ages are available locally.</span></p>
@@ -183,8 +183,8 @@ function renderAnnotations(root,{db,esc,state}){
     syncScope(filter);
     const scope=all.filter(q=>{
       const v=meta(q);
-      if(records[txt]?.ncbi_taxid)return String(q)===txt&&withinBranch(index,clade(q).branch,b);
-      return withinBranch(index,clade(q).branch,b)&&(!txt||[q,v.key,v.label,v.name,v.alias,clade(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
+      if(records[txt]?.ncbi_taxid)return String(q)===txt&&withinScope(index,taxon(q).branch,b);
+      return withinScope(index,taxon(q).branch,b)&&(!txt||[q,v.key,v.label,v.name,v.alias,taxon(q).trail.join(' ')].join(' ').toLowerCase().includes(txt));
     }).map(q=>records[q]);
     const sets=Object.fromEntries(speciesScopes.map(o=>[o.id,scope.filter(o.match)]));
     const speciesNote=updatePicker(sets);
@@ -247,8 +247,8 @@ function renderAnnotations(root,{db,esc,state}){
   }
   async function inspect(){
     const nonce=++request;
-    const s=records[t],d=a.decisions[s.clade_id],own=records[s.owner];
-    const n=meta(t),at=clade(t);
+    const s=records[t],d=a.decisions[s.taxon_id],own=records[s.owner];
+    const n=meta(t),at=taxon(t);
     const which=focal(t)?(s.radius?s.radius+' Myr radius · '+matrixQuantity(s.buffer?.length||0,'relatives'):'Species only'):
       own?'Within '+own.radius+' Myr of '+jump(s.owner):'';
     const breakdown=sourceBreakdown(choices,q=>evidence(q,f));
@@ -270,7 +270,7 @@ function renderAnnotations(root,{db,esc,state}){
       ${s.buffer?.length?`<details><summary>Reserved relatives inside this radius</summary>${s.buffer.map(jump).join(' · ')}</details>`:''}
       ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
-      <small>${d.reason?esc(d.reason):'Clade selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
+      <small>${d.reason?esc(d.reason):'Taxon selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
       <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
       <div class="at-evidence" aria-live="polite">Loading provider records…</div>
       <small>Window counts use one reference at a time. Releases can overlap. Transfers are shown when documented.</small>
@@ -312,7 +312,7 @@ function renderAnnotations(root,{db,esc,state}){
   $('.source-clear').onclick=()=>{clearFocus();render();};
   function resetFilters(){
     clearFocus();
-    $('.at-filter').value=annotationSpecies.id;$('.at-branch').value='';$('.at-search').value='';
+    $('.at-filter').value=annotationSpecies.id;$('.at-branch').value='';$('.at-search').value='';syncTaxonomyScope('');
   }
   function locate(){
     const el=table.querySelector('.at-selected');
@@ -348,13 +348,14 @@ function renderAnnotations(root,{db,esc,state}){
   panel.addEventListener('change',e=>{
     if(e.target.matches('.at-species,.at-feature')){t=+$('.at-species').value;f=$('.at-feature').value;inspect();}
     if(e.target===layout)syncRowLayout(layout.value,'mixed');
+    if(e.target.matches('.at-branch'))syncTaxonomyScope(e.target.value);
     if(e.target.matches('.at-controls select')){page=0;render();wrap.scrollTop=0;}
   });
   let delay;
   $('.at-search').oninput=()=>{clearTimeout(delay);delay=setTimeout(()=>{page=0;render();wrap.scrollTop=0;},120);};
   layout.value=state.taxonDetail;
   $('.at-filter').value=initialScope(params,params.has('species')?records[t]:null);
-  if(params.has('branch')&&index.branches[params.get('branch')])$('.at-branch').value=params.get('branch');
+  restoreTaxonomyScope($('.at-branch'),params.get('branch')||'',a.taxonomy);
   if(params.has('provider')&&a.providers[params.get('provider')])focus.provider=params.get('provider');
   render(params.has('species')?t:0);if(params.has('species'))locate();
   loadAnnotationDistances().then(d=>{if(d&&panel.isConnected){ages=d;

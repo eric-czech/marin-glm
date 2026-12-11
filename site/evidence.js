@@ -153,7 +153,7 @@ function renderProviders(root,esc){
     ${tierDefinitions(esc,totals)}
     <div id="tier-cases" class="tier-cases" aria-live="polite" data-outline="Tier examples"></div>
     <h3>Providers by coverage</h3>
-    <p>${entries.length} providers · ${num(total)} releases. Groups reflect the species and clades in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
+    <p>${entries.length} providers · ${num(total)} releases. Groups reflect the species and taxa in this project, including T4 exclusions. Within each group, providers with more T1–3 species come first. Each tier counts distinct species. A species may appear at multiple tiers.</p>
     <label>Find a provider <input type="search" placeholder="Name or scope shown below"></label>
     <div class="provider-list"></div></div>`;
   const box=root.querySelector('.provider-index'),find=box.querySelector('input'),list=box.querySelector('.provider-list');
@@ -177,22 +177,22 @@ function renderProviders(root,esc){
   }
   cards.forEach((b,i)=>b.onclick=()=>showTier(a.tiers[i]));
   showTier(a.tiers[0]);
-  const headings=['Broad coverage','Several clades','Single clade','Single species'];
-  const ranges=['50 or more clades','2–49 clades','Multiple species','One species'];
-  function scope(n,d){
+  const headings=['Broad coverage','Several taxa','Single taxon','Single species'];
+  const ranges=['50 or more taxa','2–49 taxa','Multiple species','One species'];
+  function scope(d){
     if(d.single)return [3,species[d.single].name];
-    const cs=d.clades.map(k=>a.taxonomy.clades[k]),total=cs.length;
+    const cs=d.taxa.map(k=>a.taxonomy.taxa[k]),total=cs.length;
     if(total===1)return [2,cs[0].label];
-    const paths=cs.map(c=>a.taxonomy.branches[c.branch].path);
+    const paths=cs.map(c=>a.index.paths[c.branch].labels);
     const common=paths[0].filter((name,i)=>paths.every(p=>p[i]===name)).at(-1);
-    const prefix=n==='Phytozome'?'Plants & algae':common;
-    return [total>=50?0:1,(prefix?prefix+' · ':'')+num(total)+' clades'];
+    const prefix=common;
+    return [total>=50?0:1,(prefix?prefix+' · ':'')+num(total)+' taxa'];
   }
   function show(){
     const q=find.value.trim().toLowerCase(),groups=headings.map(()=>[]);
     for(const [n,c] of count){
       if(!n)continue;
-      const d=a.providers[n],[i,label]=scope(n,d);
+      const d=a.providers[n],[i,label]=scope(d);
       if(q&&![n,d.name,label,annotationSourceText(n)].join(' ').toLowerCase().includes(q))continue;
       groups[i].push(`<details class="provider-row" data-provider="${esc(n)}"><summary>
         <b>${esc(annotationSourceText(n))}<span>${esc(label)}</span></b>

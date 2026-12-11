@@ -102,8 +102,6 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
       {id:'run',label:'With published + planned evaluations',note:'Species with at least one published evaluation we plan to run (✓). All their mapped published evaluations stay visible.'}
     ];
     const options=specs=>specs.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join('');
-    const branches=new Set(index.clades.filter(c=>c.ids.some(t=>record(t).selected))
-      .flatMap(c=>[c.branch,...index.ancestors[c.branch]]));
     root.innerHTML=`<section class="atlas plan" id="plan-${esc(step.id)}">
       <div class="plan-step-heading"><h2>ID &amp; OD evaluation coverage</h2><span><a href="#view=annotations">Annotations</a></span></div>
       <p>Counts use the annotation release with the most positive windows at the selected tier. Symbols show related public evaluations. Select a species cell for counts, sources, and task details.</p>
@@ -111,7 +109,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
         <label>Row layout<select class="pl-view counted" aria-describedby="pl-row-note">${options(matrixViews)}</select></label>
         <label>Selection<select class="pl-stage counted" aria-describedby="pl-stage-note">${options(stages)}</select></label>
         <label>Species included<select class="pl-published counted" aria-describedby="pl-species-note">${options(tests)}</select></label>
-        <label>Branch<select class="pl-branch"><option value="">All branches</option>${Object.entries(index.branches).filter(([k])=>branches.has(k)).map(([k,v])=>`<option value="${k}">${esc(v.join(' › '))}</option>`).join('')}</select></label>
+        <label>Taxonomy<select class="pl-branch"><option value="">All taxa</option>${taxonomyOptions(index,annotationAtlas.taxonomy,esc)}</select></label>
         <label>Find<input type="search" class="pl-search" placeholder="Species, group or ID"></label>
         <button class="secondary at-reset">Reset</button>
       </div>
@@ -137,7 +135,8 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
     const q=x=>root.querySelector(x),table=q('.plan-matrix'),wrap=q('.at-scroll'),dialog=q('dialog');
     const stage=q('.pl-stage'),only=q('.pl-published'),branch=q('.pl-branch'),search=q('.pl-search');
     const layout=q('.pl-view');layout.value=state.taxonDetail;
-    stage.value=filters.stage;branch.value=filters.branch;search.value=filters.query;only.value=filters.published;
+    stage.value=filters.stage;search.value=filters.query;only.value=filters.published;
+    restoreTaxonomyScope(branch,state.branch||'',annotationAtlas.taxonomy);
     table.style.setProperty('--rail-width',indexRailWidth+'px');
     const all=projectRows(index,'allSpecies',new Set(),new Set(selectedSpecies.map(s=>s.ncbi_taxid))).filter(r=>r.ids.length);
     const columns=annotationAtlas.features.map(id=>classById[id]);
@@ -190,7 +189,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
       const query=search.value.trim().toLowerCase();
       const inScope=all.filter(r=>{
         const t=r.ids[0];
-        return withinBranch(index,r.branch,branch.value)&&
+        return withinScope(index,r.branch,branch.value)&&
           (annotationRecords[query]?.ncbi_taxid?String(t)===query:!query||[t,r.label,r.common,r.displayLabel,index.species[t].key,index.species[t].alias].join(' ').toLowerCase().includes(query));
       });
       const onRunList=new Set(selected.map(s=>s.species_ncbi_taxid));
@@ -322,7 +321,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
         const e=labelOptions(items,k)[0];
         return '<small>'+tierName(k)+' · '+(e?esc((sourceCounts(e)||'Reported only')+' · '+annotationSourceText(e.provider)+' · '+annotationSourceText(e.assembly||e.m)):'No evidence')+'</small>';
       };
-      dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Clade <a href="#view=taxonomy&clade=${esc(s.clade_id)}">${esc(index.clades.find(r=>r.clade_id===s.clade_id).label)}</a></small>
+      dialog.querySelector('div').innerHTML=`<small>${tag(s)} ${esc(index.species[t].name)} · Taxon <a href="#view=taxonomy&taxon=${esc(s.taxon_id)}">${esc(index.taxa.find(r=>r.taxon_id===s.taxon_id).label)}</a></small>
         <h3 id="pl-detail-title">${esc(index.species[t].label)} · ${esc(c.display_name)}</h3><p>${esc(c.definition)}</p>
         ${t!==s.owner?`<p>Already reserved within the TimeTree radius of <a href="${annotationLink(s.owner,c.id)}">${esc(index.species[s.owner].label)}</a>.</p>`:''}
         <p><strong>Derived</strong> · ${sources.length?esc(sourceCounts(sources[0])||'Source only'):'No qualifying annotation at this tier'}</p>
@@ -342,10 +341,11 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
     dialog.onclick=e=>{if(e.target===dialog||e.target.closest('a[href^="#"]'))dialog.close();};
     q('.pl-tier').value=threshold;
     q('.pl-tier').onchange=e=>{threshold=e.target.value;update(false);};
-    [stage,only,branch].forEach(el=>el.onchange=()=>update());
+    [stage,only].forEach(el=>el.onchange=()=>update());
+    branch.onchange=()=>{syncTaxonomyScope(branch.value);update();};
     layout.onchange=()=>{syncRowLayout(layout.value,'allSpecies');update();};
     search.oninput=()=>update();
-    q('.at-reset').onclick=()=>{expanded.clear();layout.value='allSpecies';syncRowLayout(layout.value,'allSpecies');stage.value=only.value=branch.value=search.value='';q('.pl-tier').value=threshold='T12';update();};
+    q('.at-reset').onclick=()=>{expanded.clear();layout.value='allSpecies';syncRowLayout(layout.value,'allSpecies');stage.value=only.value=branch.value=search.value='';syncTaxonomyScope('');q('.pl-tier').value=threshold='T12';update();};
     q('.policy-selection-details').onchange=e=>{
       if(!e.target.matches('.plan-selection-input'))return;
       e.target.checked?active.add(e.target.value):active.delete(e.target.value);update(false);

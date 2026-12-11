@@ -58,7 +58,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 Original Evo attribution takes precedence over collection membership in the shape assignment. Hover or keyboard focus identifies the task, evaluated output, associated collections, papers and models. Protein-only references are hollow; source-limited definitions are faint.
 
-The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) defines branches, clades and species. Annotations and Evaluations default to **Species + Clade**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their clade. **Clade** shows one row per represented clade. Derived Evaluations defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
+The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) uses Domain → Division → Branch → Taxon → Species. Annotations and Evaluations default to **Species + Taxon**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their taxon. **Taxon** shows one row per represented taxon. Derived Evaluations defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 
@@ -111,10 +111,10 @@ Run these queries on the [core database](docs/data.md) after `python scripts/pro
 SELECT has_annotations, has_evaluations, COUNT(*) AS species
 FROM primary_species GROUP BY has_annotations, has_evaluations;
 
-SELECT c.clade_id, h.role, s.scientific_name, h.radius_myr
+SELECT c.taxon_id, h.role, s.scientific_name, h.radius_myr
 FROM holdouts h JOIN primary_species c USING (ncbi_taxid)
 JOIN species s USING (ncbi_taxid)
-WHERE h.selected ORDER BY c.clade_id, h.role;
+WHERE h.selected ORDER BY c.taxon_id, h.role;
 
 SELECT r.provider_id, e.tier_id, COUNT(DISTINCT e.ncbi_taxid) AS species
 FROM annotation_evidence e JOIN releases r ON r.id=e.release_id

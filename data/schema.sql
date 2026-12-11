@@ -1,26 +1,26 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=6;
+PRAGMA user_version=7;
 
 -- Taxonomy, annotation evidence, policies and evaluation targets
-CREATE TABLE branches (
-  id TEXT PRIMARY KEY NOT NULL, parent_id TEXT REFERENCES branches(id),
-  label TEXT NOT NULL, sort_order INTEGER NOT NULL, CHECK(id<>parent_id)
+CREATE TABLE domains (
+  id TEXT PRIMARY KEY NOT NULL, label TEXT NOT NULL, sort_order INTEGER NOT NULL
 );
-CREATE TABLE clades (
+CREATE TABLE divisions (
+  id TEXT PRIMARY KEY NOT NULL, domain_id TEXT NOT NULL REFERENCES domains(id),
+  label TEXT NOT NULL, sort_order INTEGER NOT NULL
+);
+CREATE TABLE branches (
+  id TEXT PRIMARY KEY NOT NULL, division_id TEXT NOT NULL REFERENCES divisions(id),
+  label TEXT NOT NULL, sort_order INTEGER NOT NULL
+);
+CREATE TABLE taxa (
   id TEXT PRIMARY KEY NOT NULL, branch_id TEXT NOT NULL REFERENCES branches(id),
   label TEXT NOT NULL, description TEXT NOT NULL, sort_order INTEGER NOT NULL
 );
-CREATE VIEW branch_clades AS
- WITH RECURSIVE descendants(branch_id,clade_id) AS (
-   SELECT branch_id,id FROM clades
-   UNION
-   SELECT b.parent_id,d.clade_id FROM descendants d JOIN branches b ON b.id=d.branch_id
-   WHERE b.parent_id IS NOT NULL
- ) SELECT branch_id,clade_id FROM descendants;
 CREATE TABLE species(ncbi_taxid INTEGER PRIMARY KEY, scientific_name TEXT NOT NULL,
-  clade_id TEXT NOT NULL REFERENCES clades(id), display_name TEXT, timetree_match INTEGER NOT NULL DEFAULT 0 CHECK(timetree_match IN (0,1)),
+  taxon_id TEXT NOT NULL REFERENCES taxa(id), display_name TEXT, timetree_match INTEGER NOT NULL DEFAULT 0 CHECK(timetree_match IN (0,1)),
   context TEXT CHECK(context IS NULL OR json_valid(context)));
-CREATE INDEX species_by_clade ON species(clade_id);
+CREATE INDEX species_by_taxon ON species(taxon_id);
 CREATE TABLE assemblies(ncbi_taxid INTEGER REFERENCES species, id TEXT NOT NULL, name TEXT, PRIMARY KEY(ncbi_taxid,id));
 CREATE TABLE functional_classes(id TEXT PRIMARY KEY, display_name TEXT NOT NULL, parent_id TEXT NOT NULL,
   "index" INTEGER NOT NULL UNIQUE, definition TEXT NOT NULL);
@@ -68,7 +68,7 @@ CREATE VIEW primary_species AS
  ), evaluated AS (
    SELECT DISTINCT species_ncbi_taxid AS ncbi_taxid FROM task_targets WHERE species_ncbi_taxid IS NOT NULL
  )
- SELECT s.ncbi_taxid,s.clade_id,l.ncbi_taxid IS NOT NULL AS has_annotations,
+ SELECT s.ncbi_taxid,s.taxon_id,l.ncbi_taxid IS NOT NULL AS has_annotations,
         p.ncbi_taxid IS NOT NULL AS has_evaluations
  FROM species s LEFT JOIN labeled l USING(ncbi_taxid) LEFT JOIN evaluated p USING(ncbi_taxid)
  WHERE l.ncbi_taxid IS NOT NULL OR p.ncbi_taxid IS NOT NULL;
@@ -129,11 +129,11 @@ CREATE TABLE evaluation_selections (
 -- Supporting sources, mappings, protocol records and presentation
 CREATE TABLE detail_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL CHECK(json_valid(value)));
 CREATE TABLE detail_ncbi_taxa (ncbi_taxid INTEGER PRIMARY KEY, scientific_name TEXT NOT NULL);
-CREATE TABLE detail_ncbi_clade_rules (
-  clade_id TEXT NOT NULL REFERENCES clades(id),
+CREATE TABLE detail_ncbi_taxon_rules (
+  taxon_id TEXT NOT NULL REFERENCES taxa(id),
   ncbi_taxid INTEGER NOT NULL REFERENCES detail_ncbi_taxa(ncbi_taxid),
   action TEXT NOT NULL CHECK(action IN ('include','exclude')),
-  PRIMARY KEY(clade_id,ncbi_taxid)
+  PRIMARY KEY(taxon_id,ncbi_taxid)
 );
 CREATE TABLE detail_transfers(release_id TEXT REFERENCES releases, feature_id TEXT REFERENCES functional_classes,
   donor_ncbi_taxid INTEGER REFERENCES species, scope TEXT NOT NULL, reference TEXT NOT NULL,

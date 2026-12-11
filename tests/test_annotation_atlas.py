@@ -16,7 +16,7 @@ class AtlasTests(unittest.TestCase):
         cls.index = cls.cov['projectIndex']
 
     def test_index_partitions_and_exact_task_contributors(self):
-        for key, mapping in [('rows', 'projectRow'), ('clades', 'cladeRow')]:
+        for key, mapping in [('rows', 'projectRow'), ('taxa', 'taxonRow')]:
             rows = {r['id']:set(r['ids']) for r in self.index[key]}
             self.assertCountEqual([i for ids in rows.values() for i in ids],self.rec.keys())
             for task in self.cov['tasks']:
@@ -37,17 +37,17 @@ class AtlasTests(unittest.TestCase):
         self.assertFalse(any(e['cat'] in ('T1','T2','T3') for e in features(60711)['enhancer'] if e['provider']=='Villar liver atlas'))
 
     def test_unresolved_records_form_two_contiguous_blocks(self):
-        for key in ('rows', 'clades'):
+        for key in ('rows', 'taxa'):
             rows = self.index[key]
-            scopes = [r for r in rows if r['lane'] == 'Species unspecified']
-            others = [r for r in rows if r['lane'] == 'Other records']
+            scopes = [r for r in rows if r.get('lane') == 'Species unspecified']
+            others = [r for r in rows if r.get('lane') == 'Other records']
             self.assertIn('viruses-unresolved', [r['id'] for r in scopes])
             self.assertNotIn('ribozyviria-sp-12475', [r['id'] for r in others])
             self.assertEqual(rows[-len(scopes)-len(others):], scopes + others)
 
     def test_whole_species_reservations(self):
         held = {}
-        self.assertEqual(set(self.atlas["decisions"]), {s["clade_id"] for s in self.rec.values()})
+        self.assertEqual(set(self.atlas["decisions"]), {s["taxon_id"] for s in self.rec.values()})
         for u,d in self.atlas['decisions'].items():
             if "reason" in d:
                 self.assertTrue(d["reason"])
@@ -55,7 +55,7 @@ class AtlasTests(unittest.TestCase):
             for role in ('ID','OD'):
                 t=d[role]
                 rec=self.rec[t]
-                self.assertEqual((rec['role'],rec['clade_id'],rec['owner']),(role,u,t))
+                self.assertEqual((rec['role'],rec['taxon_id'],rec['owner']),(role,u,t))
                 self.assertIn(rec['radius'],(5,10) if role=='OD' else (0,5,10))
                 self.assertTrue(rec["selected"])
                 for q in [t,*rec.get('buffer',[])]:

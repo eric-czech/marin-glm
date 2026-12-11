@@ -14,7 +14,7 @@ with sync_playwright() as p:
     assert page.locator('.coverage-detail').input_value()=='mixed'
     assert len(page.locator('.coverage-detail option').all_text_contents())==4
     default=page.locator('.coverage-dot').evaluate_all('(bs)=>bs.map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])')
-    for view,field in [('mixed','projectRow'),('clades','cladeRow'),('allSpecies','allSpeciesRow'),('branches','branchRow')]:
+    for view,field in [('mixed','projectRow'),('taxa','taxonRow'),('allSpecies','allSpeciesRow'),('branches','branchRow')]:
         page.locator('.coverage-detail').select_option(view)
         expected=set()
         for t in C['tasks']:
@@ -25,10 +25,10 @@ with sync_playwright() as p:
         rails=page.locator('.coverage-matrix tbody .matrix-domain')
         assert rails.evaluate_all('(es)=>es.map(e=>e.dataset.domain)')==['Eukaryotes','Bacteria','Archaea','Viruses','']
         assert rails.evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==len({r for r,_,_ in expected})
+        assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         if view=='branches':
-            assert not page.locator('.coverage-matrix tbody :is(.matrix-division,.matrix-group)').count()
+            assert not page.locator('.coverage-matrix tbody .matrix-group').count()
         else:
-            assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
             assert page.locator('.coverage-matrix tbody .matrix-group').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon] .matrix-organism:not(.wide)').count()
         assert not page.locator('.coverage-division,.coverage-section,a[href="undefined"],a[href="null"]').count()
     page.locator('.coverage-detail').select_option('mixed')
@@ -55,41 +55,41 @@ with sync_playwright() as p:
     rec=payload('annotation-evidence')['species']
     selected=sum(bool(s.get('selected')) for s in rec.values())
     reserved=sum(bool(s.get('owner')) for s in rec.values())
-    branch_clades=defaultdict(list)
-    for clade in C['projectIndex']['clades']:
-        if clade['ids']:
-            branch_clades['branch-'+clade['branch']].append(clade['id'])
+    branch_taxa=defaultdict(list)
+    for taxon in C['projectIndex']['taxa']:
+        if taxon['ids']:
+            branch_taxa['branch-'+taxon['branch']].append(taxon['id'])
     for name,n in [('mixed',sum(bool(r['ids']) for r in C['projectIndex']['rows'])),
-                   ('clades',sum(map(len,branch_clades.values()))),('allSpecies',len(rec)),
-                   ('branches',len(branch_clades))]:
+                   ('taxa',sum(map(len,branch_taxa.values()))),('allSpecies',len(rec)),
+                   ('branches',len(branch_taxa))]:
         assert page.locator('.at-view option[value="'+name+'"]').text_content().endswith(f'{n:,} rows')
     def annotation_counts():
         return dict(page.locator('[data-at-row]').evaluate_all("""rows=>rows.map(row=>[
             row.dataset.atRow,[...row.querySelectorAll('.at-value')].map(b=>Number(b.textContent)||0)])"""))
-    page.select_option('.at-view','clades')
-    clade_counts=annotation_counts()
+    page.select_option('.at-view','taxa')
+    taxon_counts=annotation_counts()
     page.select_option('.at-view','branches')
     assert annotation_counts()=={
-        branch:[sum(column) for column in zip(*(clade_counts[c] for c in clades))]
-        for branch,clades in branch_clades.items()
+        branch:[sum(column) for column in zip(*(taxon_counts[c] for c in taxa))]
+        for branch,taxa in branch_taxa.items()
     }
-    toggle=page.locator('[data-expand-organisms="branch-mammals"]')
+    toggle=page.locator('[data-expand-organisms="branch-glires"]')
     toggle.press('Enter')
     assert toggle.get_attribute('aria-expanded')=='true'
-    assert page.locator('.at-matrix tbody .child').count()==len(branch_clades['branch-mammals'])
+    assert page.locator('.at-matrix tbody .child').count()==len(branch_taxa['branch-glires'])
     assert not page.locator('.at-matrix tbody .child .project-toggle').count()
     toggle.press('Enter')
     assert not page.locator('.at-matrix tbody .child').count()
-    page.goto(url+'#view=annotations&taxonDetail=branches&branch=mammals&species=10090&element=cds')
+    page.goto(url+'#view=annotations&taxonDetail=branches&branch=branch%3Aglires&species=10090&element=cds')
     expect(page.locator('.at-view')).to_have_value('branches')
     expect(page.locator('tr[data-at-row]')).to_have_count(1)
-    expect(page.locator('tr[data-at-row="branch-mammals"]')).to_be_visible()
+    expect(page.locator('tr[data-at-row="branch-glires"]')).to_be_visible()
     expect(page.get_by_label('Link to this species and feature')).to_have_attribute(
         'href','#view=annotations&species=10090&element=cds&subset=all&taxonDetail=branches')
-    page.select_option('.at-view','clades')
-    assert 'taxonDetail=clades' in page.url and 'branch=mammals' in page.url
+    page.select_option('.at-view','taxa')
+    assert 'taxonDetail=taxa' in page.url and 'branch=branch%3Aglires' in page.url
     page.reload()
-    expect(page.locator('.at-view')).to_have_value('clades')
+    expect(page.locator('.at-view')).to_have_value('taxa')
     page.locator('.at-reset').click()
     assert 'taxonDetail=' not in page.url
     page.goto(url+'#view=annotations&taxonDetail=unknown')
@@ -103,8 +103,8 @@ with sync_playwright() as p:
     page.keyboard.press('Enter')
     assert page.locator('.at-filter').input_value()=='selected'
     assert 'development' in page.locator('#species-note').inner_text()
-    page.select_option('.at-view','clades')
-    assert page.locator('tr[data-at-row]').count()==len({s["clade_id"] for s in rec.values() if s.get("selected")})
+    page.select_option('.at-view','taxa')
+    assert page.locator('tr[data-at-row]').count()==len({s["taxon_id"] for s in rec.values() if s.get("selected")})
     page.select_option('.at-view','allSpecies')
     seen=set()
     while True:

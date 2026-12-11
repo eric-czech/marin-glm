@@ -12,16 +12,15 @@
 
 | Subject | Tables | Meaning |
 |---|---|---|
-| [Taxonomy](project-taxonomy.md) | `branches`, `clades`, `species` | Project hierarchy, scientific identity and TimeTree match. |
+| [Taxonomy](project-taxonomy.md) | `domains`, `divisions`, `branches`, `taxa`, `species` | Project hierarchy, scientific identity and TimeTree match. |
 | Annotation sources | `functional_classes`, `assemblies`, `providers`, `releases` | Class indices, coordinate references, distributors, producers and specific inputs. |
 | [Evidence](annotation-sources.md) | `evidence_tiers`, `annotation_decisions`, `annotation_evidence` | Tier definitions, rules with citations, and counts by release, feature and tier. |
 | [Holdouts](annotation-policy.md) | `holdout_policies`, `holdouts` | Each row reserves one species from gLM pretraining and supervised head training to protect evaluation. `selected` marks species used for evaluation. `focal_ncbi_taxid` identifies the species setting the radius. |
 | [Published evaluations](evaluation-policy.md) | `evaluations`, `tasks`, `evaluation_tasks`, `task_targets`, `evaluation_selections` | Collections, tasks, species associations and the planned published evaluations. |
 
-Three views cover recurring queries.
+Two views cover recurring queries.
 
 - **`primary_species` is the site population.** Use it to count species. It includes species with T1–T3 coordinates on an identified reference or named membership in a published evaluation. `species` also holds external and historical identities for provenance.
-- `branch_clades` lists the clades below each branch, including nested branches.
 - `annotation_coverage` gives the best evidence tier and best tier with positive complete windows per species and feature. Exclusions can coexist with stronger evidence.
 
 `holdouts.role` applies to the whole species. An additional selected relative inherits its focal species and radius. There is no training manifest. The reference for distance comparisons is the set of annotated primary species with TimeTree placements that are not reserved.
@@ -32,7 +31,7 @@ The `detail_` prefix separates supporting tables in the same database.
 
 | Area | Table names after `detail_` |
 |---|---|
-| External mapping and site configuration | `ncbi_taxa`, `ncbi_clade_rules`, `settings` |
+| External mapping and site configuration | `ncbi_taxa`, `ncbi_taxon_rules`, `settings` |
 | Evidence and stored files | `transfers`, `assets`, `documents`, `citations`, `field_citations`, `resources`, `data_licenses` |
 | Publications | `papers`, `models`, `model_runs`, `projects`, `project_reviews` |
 | Evaluation details | `protocols`, `variants`, `populations`, `evaluation_categories` |
@@ -67,7 +66,7 @@ For new data, validate the file locally, determine its redistribution terms, the
 
 ## Data page
 
-Each row expands into the Taxonomy groups. ID and OD include reserved relatives. The species column counts catalog evidence at the selected cutoff. Window and token totals cover derived evaluations and annotated windows for potential training.
+Each row expands into the Divisions. ID and OD include reserved relatives. The species column counts catalog evidence at the selected cutoff. Window and token totals cover derived evaluations and annotated windows for potential training.
 
 ### Counting windows
 

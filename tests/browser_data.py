@@ -9,7 +9,7 @@ from site_payload import payload
 ROOT = Path(__file__).resolve().parents[1]
 atlas = payload("annotation-evidence")
 totals = atlas["volumes"]
-groups = list(totals["ID"]["2"]["by_group"])
+groups = list(totals["ID"]["2"]["by_division"])
 
 with sync_playwright() as driver:
     browser = driver.chromium.launch()
@@ -40,7 +40,7 @@ with sync_playwright() as driver:
             def by_row(key, group):
                 spec = totals[key][str(level)]
                 if group is not None:
-                    spec = spec['by_group'][group]
+                    spec = spec['by_division'][group]
                 return [spec['species'], spec['total_species'], *spec['counts'][str(w)]]
 
             for group in [None, *groups]:
@@ -61,7 +61,7 @@ with sync_playwright() as driver:
         }''', expected)
         assert not rendered, (w, e, t, rendered)
     for group in groups:
-        expect(page.locator(f'#volume-unmapped-taxa [data-taxon="{group}"] th')).to_have_text(atlas['taxonomy']['branches'][group]['label'])
+        expect(page.locator(f'#volume-unmapped-taxa [data-taxon="{group}"] th')).to_have_text(atlas['taxonomy']['divisions'][group]['label'])
     for width in (390, 320):
         page.set_viewport_size({"width": width, "height": 844})
         assert page.evaluate("document.body.scrollWidth<=innerWidth")

@@ -41,11 +41,14 @@
   color:var(--rail-ink);border-radius:0 5px 0 0;padding:3px 5px 3px 10px}
 .tx-parent{position:sticky;top:var(--key-height);z-index:2}
 .tx-parent small{font-size:11px;color:inherit}
-.tx-clade{position:relative;display:grid;grid-template-columns:min(35%,180px) minmax(0,1fr) var(--rate-width);
+.tx-branch-group{display:grid;grid-template-columns:minmax(55px,20%) minmax(0,1fr);align-items:start;border-bottom:1px solid var(--line)}
+.tx .tx-branch-heading{font-size:11px;font-weight:650;color:var(--rail-ink);padding:4px 3px 3px 7px;overflow-wrap:anywhere}
+.tx-branch-taxa{border-left:1px solid var(--twig)}
+.tx-taxon{position:relative;display:grid;grid-template-columns:min(37%,180px) minmax(0,1fr) var(--rate-width);
   align-items:center;gap:5px;min-height:19px;padding:1px 5px 2px 14px;line-height:1.18}
-.tx-clade::before{content:"";position:absolute;top:0;left:0;width:10px;height:50%;border-bottom:1px solid var(--twig)}
-.tx-clade:nth-child(odd){background:#f7f9f8}
-.tx-clade:is(:hover,:focus-within){background:var(--rail-bg)}
+.tx-taxon::before{content:"";position:absolute;top:0;left:0;width:10px;height:50%;border-bottom:1px solid var(--twig)}
+.tx-taxon:nth-child(odd){background:#f7f9f8}
+.tx-taxon:is(:hover,:focus-within){background:var(--rail-bg)}
 .tx .tx-title{font-size:12px;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
 .tx-title::after{content:"";flex:1;height:1px;background:#dbe4de}
 .tx .tx-impact{font-size:10px;color:var(--muted);text-align:right;line-height:1.15}
@@ -79,30 +82,31 @@
 .tx-links a{display:flex;justify-content:space-between;padding:6px 10px;background:var(--chalk);border-radius:5px;text-decoration:none}
 .tx-links a:hover{text-decoration:underline}
 .tx-links b{color:var(--mark,var(--muted))}
-/* Each group stays intact. Balance the overview by clade count. */
+/* Each group stays intact. Balance the overview by taxon count. */
 @container (min-width:800px) and (max-width:1169px){
  .tx-wide{column-count:2}
- .tx-wide:has([data-branch=bacteria]) [data-branch=fungi]{break-before:column}
+ .tx-wide:has([data-division=bacteria]) [data-division=fungi]{break-before:column}
 }
 @container (min-width:1170px){
  .tx-wide{column-count:2}
- .tx-wide:has([data-branch=bacteria]){column-count:3}
- .tx-wide :is([data-branch=green-plants],[data-branch=bacteria]){break-before:column}
+ .tx-wide:has([data-division=bacteria]){column-count:3}
+ .tx-wide :is([data-division=plants],[data-division=bacteria]){break-before:column}
 }
 @container (max-width:799px){
  .tx-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .tx-controls :is(.scope-control,.tx-search){grid-column:1/-1}
  .tx-overview{gap:6px 14px}
  .tx-legend{gap:3px 8px;font-size:11px}
- .tx-clade{min-height:23px}
+ .tx-taxon{min-height:23px}
  .tx-dialog{padding:12px}
  .tx-dialog table{font-size:10.5px}
  .tx-chips button{min-height:32px}
 }
 @container (max-width:525px){
  .tx-legend button+span{display:none}
- .tx-clade{padding-left:10px;grid-template-columns:34% minmax(0,1fr) var(--rate-width)}
- .tx-clade::before{width:6px}
+ .tx-taxon{padding-left:10px;grid-template-columns:34% minmax(0,1fr) var(--rate-width)}
+ .tx{--rate-width:82px}
+ .tx-taxon::before{width:6px}
  .tx .tx-parent{font-size:12px}
  .tx-overview>div:first-child,.tx-overview .tx-rates{width:100%}
 }

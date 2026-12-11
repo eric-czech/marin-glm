@@ -3,7 +3,7 @@
   const db = catalogueData;
   const idx=db.coverage.projectIndex;
   for(const [t,[name,display,alias,id]] of Object.entries(idx.species)){
-    idx.species[t]={name,label:display||name,alias,id:id||'taxid-'+t,key:t,clade_id:annotationRecords[t].clade_id};
+    idx.species[t]={name,label:display||name,alias,id:id||'taxid-'+t,key:t,taxon_id:annotationRecords[t].taxon_id};
   }
   annotationAtlas.index=idx;
   const $ = id => document.getElementById(id);
@@ -70,17 +70,21 @@
   const option=(value,label)=>{const el=document.createElement("option");el.value=value;el.textContent=label;return el;};
   for(const dim of ["application","capability","output"]){for(const r of db.categories.filter(r=>r.dimension===dim).sort((a,b)=>a.name.localeCompare(b.name))){const total=taskList.filter(t=>t._cats.includes(r.id)).length;$(dim).append(option(r.id,r.name+` (${total})`));}}
   for(const g of db.coverage.featureGroups){const optgroup=document.createElement('optgroup');optgroup.label=g.label;for(const id of g.ids){const r=categories[id];if(r)optgroup.append(option(id,r.name+` (${taskList.filter(t=>t._cats.includes(id)).length})`));}$('region').append(optgroup);}
-  const popChildren=group(db.populations,"parent_id");
-  const popOptions=(parent,prefix="")=>{
-    const children=[...(popChildren[parent]??[])].sort((a,b)=>a.name.localeCompare(b.name));
-    children.forEach((p,i)=>{
-      const root=parent===null,last=i===children.length-1;
-      $("population").append(option(p.id,prefix+(root?"":last?"└─ ":"├─ ")+p.name));
-      // Nonbreaking spaces preserve indentation in native select menus.
-      popOptions(p.id,root?"":prefix+(last?"\u00a0\u00a0\u00a0":"│\u00a0\u00a0"));
-    });
-  };
-  popOptions(null);
+  const organism=$("population"),taxonomy=annotationAtlas.taxonomy;
+  const evaluatedSpecies=new Set(db.coverage.tasks.flatMap(t=>t.mappings.filter(m=>m.evaluated&&m.speciesId).map(m=>m.speciesId)));
+  const namedTaxa=idx.taxa.filter(t=>t.ids.some(id=>evaluatedSpecies.has(id)));
+  const namedBranches=[...new Set(namedTaxa.map(t=>t.branch))];
+  organism.insertAdjacentHTML('beforeend',taxonomyOptions(idx,taxonomy,esc,namedBranches));
+  for(const t of namedTaxa.toReversed()){
+    const branch=organism.querySelector(`option[value="branch:${CSS.escape(t.branch)}"]`);
+    branch.after(option("taxon:"+t.taxon_id,"　"+t.label+" (taxon)"));
+  }
+  const sourcePopulations=document.createElement('optgroup');
+  sourcePopulations.label='Published organism and cohort names';
+  for(const p of [...db.populations].sort((a,b)=>a.name.localeCompare(b.name))){
+    sourcePopulations.append(option(p.id,p.name));
+  }
+  organism.append(sourcePopulations);
   for(const s of [...db.evaluations].sort((a,b)=>a.name.localeCompare(b.name)))$("suite").append(option(s.id,s.name));
   for(const p of [...db.projects].sort((a,b)=>a.name.localeCompare(b.name)))$("project").append(option(p.id,p.name));
   $("updated").textContent=db.metadata.find(r=>r.key==="updated")?.value??"";
@@ -124,16 +128,28 @@
     if(state.view!=="reports"||!reports.some(r=>r.id===state.report))delete state.report;
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
-    if(state.taxonDetail==='units')state.taxonDetail='clades';
-    const migrateRow=r=>r.replace(/^unit-/,'clade-').replace(/^viral-(dna|rna)$/,(_,v)=>(state.taxonDetail==='clades'?'clade-':'group-')+'viral-'+v);
+    if(['units','clades'].includes(state.taxonDetail))state.taxonDetail='taxa';
+    function migrateRow(row){
+      row=row.replace(/^(unit|clade)-/,'taxon-').replace(/^viral-(dna|rna)$/,(_,v)=>(state.taxonDetail==='taxa'?'taxon-':'group-')+'viral-'+v);
+      const taxonRow=row.match(/^(taxon|group)-(.+)$/);
+      if(taxonRow){
+        const [,prefix,id]=taxonRow;
+        return prefix+'-'+(taxonomy.redirects.taxa[id]||id);
+      }
+      const redirect=row.startsWith('branch-')?taxonomy.redirects.scopes[row.slice(7)]:undefined;
+      return redirect?.startsWith('branch:')?'branch-'+redirect.slice(7):row;
+    }
     if(state.cellRow)state.cellRow=migrateRow(state.cellRow);
+    if(state.cellRow?.startsWith('branch-')&&!idx.paths[state.cellRow.slice(7)]){
+      delete state.cellRow;delete state.cellFeature;
+    }
     if(state.expandedRows)state.expandedRows=state.expandedRows.split(',').map(migrateRow).join(',');
     if(state.cellRow?.startsWith('pool-')){delete state.cellRow;delete state.cellFeature;}
     if(!matrixView(state.taxonDetail))state.taxonDetail=state.evalView==='derived'?'allSpecies':'mixed';
     if(state.view==='evaluations' && state.cellRow && !state.expandedRows && state.taxonDetail!==branchLayout.id){
       const idx=db.coverage.projectIndex;
-      if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='mixed'; }
-      else if(idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='clades';
+      if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.taxa.some(r=>r.id===state.cellRow))state.taxonDetail='mixed'; }
+      else if(idx.taxa.some(r=>r.id===state.cellRow))state.taxonDetail='taxa';
       else if(Object.values(idx.species).some(s=>s.id===state.cellRow))state.taxonDetail='allSpecies';
       else {
         const mapped=new Set(db.coverage.tasks.flatMap(t=>t.mappings.filter(m=>[m.row,m.sourceGroup].includes(state.cellRow)).map(m=>m.projectRow)));
@@ -203,9 +219,9 @@
     if(state.task&&t.id!==state.task)return false;
     if(state.q&&!state.q.toLowerCase().trim().split(/\s+/).every(word=>t._search.includes(word)))return false;
     for(const dim of ["application","capability","region","output"])if(state[dim]&&!t._cats.includes(state[dim]))return false;
-    if(state.population&&!t._pops.includes(state.population))return false;
+    if(state.population&&!state.population.includes(':')&&!t._pops.includes(state.population))return false;
     if((state.region||state.population||state.suite)&&
-       !evaluationMappings(coverageByTask[t.id],populations,db.coverage.populationGroups,state).length)return false;
+       !evaluationMappings(coverageByTask[t.id],populations,db.coverage,state).length)return false;
     if(state.suite&&!t._suites.includes(state.suite))return false;
     if(state.project&&!t._projects.includes(state.project))return false;
     return true;
@@ -286,7 +302,7 @@
     $("active-filters").innerHTML=active.map(k=>{
       const control=controls[k]&&$(controls[k]);
       let value=k==='cellRow'?cellLabel():k==="task"?tasks[state[k]]?.name??state[k]:control?.tagName==="SELECT"?control.selectedOptions[0]?.textContent??state[k]:state[k];
-      if(k==="population")value=value.replace(/^[\s│├└─]+/,"");
+      if(k==="population")value=value.trim();
       const name=filterNames[k];
       return `<button type="button" class="secondary" data-clear-filter="${esc(k)}" aria-label="Remove ${esc(name)} filter: ${esc(value)}">${esc(name)}: ${esc(value)} ×</button>`;
     }).join(" ");
@@ -346,7 +362,7 @@
     const review=(sourceReviews[id]??[]).find(r=>r.entity_table===table),limits=(sourceLimits[id]??[]).filter(r=>r.entity_table===table);
     return (limits.length?'<h4>Source limits</h4><ul class="source-limits">'+limits.map(l=>`<li><strong>${esc(l.field.replaceAll('_',' '))} — ${esc(l.reason.replaceAll('-',' '))}.</strong> ${esc(l.detail)}${cite(l.evidence_id)}</li>`).join('')+'</ul>':'')+(review?`<details class="source-review"><summary>Source review completed ${esc(review.reviewed)}</summary><p>${esc(review.scope)}${citations(JSON.parse(review.evidence_ids_json))}</p>${review.limitations?'<p>'+esc(review.limitations)+'</p>':''}</details>`:'');
   }
-  const originNames=t=>[...new Set(evaluationMappings(coverageByTask[t.id],populations,db.coverage.populationGroups,state).filter(m=>m.population).map(m=>populations[m.population].name))];
+  const originNames=t=>[...new Set(evaluationMappings(coverageByTask[t.id],populations,db.coverage,state).filter(m=>m.population).map(m=>populations[m.population].name))];
   function sorted(items,value){const key=state.sort||'name',direction=state.dir==='desc'?-1:1;return [...items].sort((a,b)=>direction*String(value(a,key)).localeCompare(String(value(b,key)),undefined,{numeric:true})||a.id.localeCompare(b.id));}
   function column(label,key){return `<th scope="col" aria-sort="${(state.sort||'name')===key?(state.dir==='desc'?'descending':'ascending'):'none'}"><button type="button" class="sort-button" data-sort="${key}">${esc(label)}${(state.sort||'name')===key?(state.dir==='desc'?' (desc)':' (asc)'):''}</button></th>`;}
   function renderTaskTable(){

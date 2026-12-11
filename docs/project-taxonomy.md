@@ -1,38 +1,31 @@
 # Taxonomy
 
-[Explore the taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy). **Clade** means the fixed level immediately above species. Every species belongs to exactly one clade. Branches can contain clades and other branches. Project clades can combine NCBI subtrees or exclude descendants assigned elsewhere. TimeTree supplies evolutionary distances.
+The project uses **Domain → Division → Branch → Taxon → Species**. Each species has one taxon, and every grouping has one parent at the preceding level. Domains are Eukaryotes, Bacteria, Archaea and Viruses. Eukaryotes contains the Animals, Plants, Fungi and Protists divisions. The other domains each have a single, same-named division.
+
+Project levels reflect useful groupings for comparing coverage. They can cut across NCBI ranks. Plants follows NCBI Viridiplantae and includes green algae. Protists covers the remaining eukaryotes, including red algae and glaucophytes. Viruses has a top-level domain in the project.
 
 ## Identities and joins
 
-[The database](data.md) uses stable string IDs for branches and clades. Parent IDs connect the branches. Each clade belongs to one branch. Species are identified by NCBI TaxID. Readable paths in the [taxonomy export](../data/support/site/project-taxonomy.json) are generated from those links. The [site population](../data/support/site/project-species.tsv.gz) gives each species’ scientific and display names, clade, TimeTree match and annotation and evaluation coverage.
+The [database](data.md) stores stable IDs and direct parent links in `domains`, `divisions`, `branches`, `taxa` and `species`. The [taxonomy export](../data/support/site/project-taxonomy.json) uses the same links. The [site population](../data/support/site/project-species.tsv.gz) lists each species’ NCBI TaxID, project taxon, name, TimeTree match and coverage.
 
-For the purposes of this site, “taxonomy” always refers to these project relationships. “NCBI taxonomy” denotes the source hierarchy. Branches can be queried without parsing labels.
-
-For example, count species with a measured T1 or T2 CDS window in every clade beneath Land plants.
+For example, count species with a measured T1 or T2 CDS window in each Monocot taxon.
 
 ```sql
-SELECT c.id, c.label, count(a.ncbi_taxid) AS species_with_windows
-FROM branch_clades b
-JOIN clades c ON c.id = b.clade_id
-JOIN primary_species s ON s.clade_id = c.id
+SELECT t.id, t.label, count(a.ncbi_taxid) AS species_with_windows
+FROM taxa t
+JOIN primary_species s ON s.taxon_id = t.id
 LEFT JOIN annotation_coverage a
   ON a.ncbi_taxid = s.ncbi_taxid AND a.feature_id = 'cds'
  AND a.best_counted_tier <= 2
-WHERE b.branch_id = 'land-plants'
-GROUP BY c.id, c.label
-ORDER BY c.sort_order;
+WHERE t.branch_id = 'monocots'
+GROUP BY t.id, t.label
+ORDER BY t.sort_order;
 ```
-
-`branch_clades` includes both direct and deeper descendants exactly once per branch. When comparing totals choose disjoint branches. Land plants already includes Monocots.
 
 ## NCBI mapping
 
-Resolve merged NCBI TaxIDs and subspecies to the accepted species. Use the NCBI ancestor IDs in `detail_ncbi_clade_rules` to match included subtrees and subtract exclusions. `detail_ncbi_taxa` names the boundaries. Each accepted identity has one `species.clade_id`. An “Other” clade is the remainder after removing the named groups. Sampling a species cannot change another species’ membership.
-
-Clades balance useful distinctions and available species. Familiar mammal and flowering plant groups remain recognizable. Fungi and bacteria have finer divisions where broad groupings obscured hundreds of species. Virus groups have their own NCBI boundaries. Tailed phages form a particularly large group because a large share lack a family assignment. Neither project rank nor NCBI rank measures divergence.
+The species registry uses resolved NCBI TaxIDs. `detail_ncbi_taxon_rules` maps NCBI lineages to project taxa using included subtrees and recorded exceptions. `detail_ncbi_taxa` names the NCBI boundaries. For example, the Ungulates taxon covers even- and odd-toed ungulates with Cetacea assigned to its own taxon. TimeTree supplies evolutionary distances independently of the project hierarchy.
 
 ## Presentation
 
-The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) shows **Root → Group → Clade → Species**. Within Eukaryotes the groups are Animals, Plants, Fungi and Protists. Plants follows NCBI Viridiplantae and includes land plants and green algae. Protists groups the remaining eukaryotes, including red algae and glaucophytes. Bacteria, Archaea and Viruses are separate groups. Thin colored rails identify the top branches. The nested branches remain available in the selector and clade details.
-
-Each mark counts one species from the same population and active subset as Annotations. Colored bands show evaluation selections and relatives reserved to protect those evaluations. Positions in the visual do not encode evolutionary distance. Open a clade to see representative names and individual species. The [matrix layouts](organism-views.md) determine how to combine or break out rows without changing the taxonomy.
+The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) and Annotations have the same species population and filters. Domain colors and Division headings frame Branch labels, Taxon rows and individual species marks. The marks show evaluation selections, reserved relatives and TimeTree mapping status. Open a taxon for its NCBI mapping, species list and annotation coverage. The [matrix layouts](organism-views.md) roll up these same memberships. Data totals use the seven divisions.

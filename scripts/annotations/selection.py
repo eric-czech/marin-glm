@@ -1,7 +1,7 @@
 """Choose whole-species evaluation pairs, independently of any previous selection.
 
 TimeTree data remain local. Each candidate and admissible radius is compared
-with every opposite-side option in the clade. Revisit clades against the
+with every opposite-side option in the taxon. Revisit taxa against the
 species already reserved. This is a heuristic, not a global optimum.
 """
 
@@ -139,7 +139,7 @@ class Panel:
         self.candidates = defaultdict(list)
         # Stable under input reordering. Equal scores need not favor older TaxIDs for ID.
         for t in sorted(self.s, key=lambda t: hashlib.sha256(str(t).encode()).digest()):
-            c = self.s[t]["clade_id"]
+            c = self.s[t]["taxon_id"]
             self.members[c].add(t)
             if t in self.support:
                 self.candidates[c].append(t)
@@ -185,7 +185,7 @@ class Panel:
         ia, oa = options
         if not ia or not oa:
             return
-        # Only allocate pairwise arrays for the current clade.
+        # Only allocate pairwise arrays for the current taxon.
         shape = len(ia), len(oa)
         who = [defaultdict(set), defaultdict(set)]
         for choices, index in zip(options, who):
@@ -328,7 +328,19 @@ def export(plan):
 
 
 def restore(panel, raw):
-    return {k: tuple(panel.option(*x) for x in v) for k, v in raw.items()}
+    """Rejoin saved evaluation pairs by their species' current taxon."""
+    plan = {}
+    for key, pair in raw.items():
+        if len(pair) != 2:
+            raise ValueError(f"Expected an ID and OD species for {key}")
+        taxa = {panel.s[t]["taxon_id"] for t, _ in pair}
+        if len(taxa) != 1:
+            raise ValueError(f"Saved pair for {key} spans more than one taxon")
+        taxon, = taxa
+        if taxon in plan:
+            raise ValueError(f"Multiple saved pairs for {taxon}")
+        plan[taxon] = tuple(panel.option(t, radius) for t, radius in pair)
+    return plan
 
 
 if __name__ == "__main__":
@@ -339,5 +351,8 @@ if __name__ == "__main__":
     parser.add_argument("--pins", type=project.Path)
     args = parser.parse_args()
     p = Panel(project.connect(args.db), clock.load())
-    plan = p.select(project.load(args.pins) if args.pins else {})
+    pins = project.load(args.pins) if args.pins else {}
+    if unknown := pins.keys() - p.members.keys():
+        raise ValueError(f"Unknown taxa in pinned selections: {sorted(unknown)}")
+    plan = p.select(pins)
     project.write(clock.LOCAL / "selected.json", export(plan))

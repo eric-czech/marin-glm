@@ -56,10 +56,10 @@ def validate(db):
         or db.execute("PRAGMA foreign_key_check").fetchone()
     ):
         raise ValueError("Invalid project database")
-    if db.execute("PRAGMA user_version").fetchone()[0] != 6:
+    if db.execute("PRAGMA user_version").fetchone()[0] != 7:
         raise ValueError("Unexpected project schema")
     tree = taxonomy(db)
-    members = dict(db.execute("select ncbi_taxid,clade_id from primary_species"))
+    members = dict(db.execute("select ncbi_taxid,taxon_id from primary_species"))
     for k, specs in tree["representatives"].items():
         for item in specs:
             if members.get(item["ncbi_taxid"]) != k:
@@ -67,9 +67,16 @@ def validate(db):
     for k, ids in tree["matrix"]["breakouts"].items():
         if len(ids) != len(set(ids)) or any(members.get(t) != k for t in ids):
             raise ValueError("Invalid breakout in " + k)
-    for key, group in tree["collections"].items():
-        if set(group["clades"]) - tree["clades"].keys():
-            raise ValueError("Unknown clade in collection " + key)
+    if set(members.values()) != tree["taxa"].keys():
+        raise ValueError("The taxonomy and primary species must cover the same taxa")
+    if tree["representatives"].keys() != tree["taxa"].keys():
+        raise ValueError("Each taxon needs representatives")
+    if config(db, "atlas")["decisions"].keys() != tree["taxa"].keys():
+        raise ValueError("Taxon coverage differs from the evaluation policy")
+    for by_tier in config(db, "window_counts").values():
+        for entry in by_tier.values():
+            if entry["by_division"].keys() != tree["divisions"].keys():
+                raise ValueError("Division coverage differs from the window estimates")
     checks = {
         "task species mismatch": """select 1 from task_targets t
            left join species s on s.ncbi_taxid=json_extract(t.metadata_json,'$.speciesId')
@@ -84,11 +91,11 @@ def validate(db):
         "selection without counted T1 or T2 labels": """select 1 from holdouts h where h.selected
           and not exists(select 1 from annotation_evidence e where e.ncbi_taxid=h.ncbi_taxid
                        and e.tier_id<=2 and e.through_windows>0)""",
-        "duplicate focal role in clade": """select 1 from holdouts join species using(ncbi_taxid)
-           where ncbi_taxid=focal_ncbi_taxid group by clade_id,role having count(*)>1""",
-        "focal clade mismatch": """select 1 from detail_settings d,json_each(d.value,'$.decisions') j
+        "duplicate focal role in taxon": """select 1 from holdouts join species using(ncbi_taxid)
+           where ncbi_taxid=focal_ncbi_taxid group by taxon_id,role having count(*)>1""",
+        "focal taxon mismatch": """select 1 from detail_settings d,json_each(d.value,'$.decisions') j
            join species s on s.ncbi_taxid in (json_extract(j.value,'$.ID'), json_extract(j.value,'$.OD'))
-           where d.key='atlas' and s.clade_id<>j.key""",
+           where d.key='atlas' and s.taxon_id<>j.key""",
         "versioned assembly assigned to multiple species": """select r.assembly_id from releases r
           where r.assembly_id glob 'GC[AF]_*.[0-9]*' and exists(
              select 1 from annotation_evidence e where e.release_id=r.id and e.tier_id<=3)
@@ -319,35 +326,25 @@ def catalog(db, tracks=False):
 
 
 def taxonomy(db):
-    """Export paths from authoritative parent links. Collections never determine ancestry."""
-    branches = {}
-    leads = config(db, "branch_leads")
-    for r in db.execute("SELECT * FROM branches ORDER BY sort_order,id"):
-        branches[r["id"]] = dict(parent_id=r["parent_id"], label=r["label"],
-                                 leads=leads.get(r["id"], []))
-    for k, b in branches.items():
-        chain = []
-        node = k
-        while node is not None:
-            if node in chain:
-                raise ValueError("Cycle in taxonomy: " + node)
-            chain.append(node)
-            node = branches[node]["parent_id"]
-        b["ancestors"] = chain[:0:-1]
-        b["path"] = [branches[i]["label"] for i in reversed(chain)]
-
-    clades = {
+    """Export the fixed project hierarchy and its separate NCBI mapping."""
+    domains = {r["id"]: dict(label=r["label"]) for r in
+               db.execute("SELECT * FROM domains ORDER BY sort_order,id")}
+    divisions = {r["id"]: dict(domain=r["domain_id"], label=r["label"]) for r in
+                 db.execute("SELECT * FROM divisions ORDER BY sort_order,id")}
+    branches = {r["id"]: dict(division=r["division_id"], label=r["label"]) for r in
+                db.execute("SELECT * FROM branches ORDER BY sort_order,id")}
+    taxa = {
         r["id"]: dict(branch=r["branch_id"], label=r["label"], description=r["description"],
                       ncbi_include=[], ncbi_exclude=[])
-        for r in db.execute("SELECT * FROM clades ORDER BY sort_order,id")
+        for r in db.execute("SELECT * FROM taxa ORDER BY sort_order,id")
     }
     for k, t, action in db.execute(
-        "SELECT clade_id,ncbi_taxid,action FROM detail_ncbi_clade_rules ORDER BY clade_id,ncbi_taxid"
+        "SELECT taxon_id,ncbi_taxid,action FROM detail_ncbi_taxon_rules ORDER BY taxon_id,ncbi_taxid"
     ):
-        clades[k]["ncbi_" + action].append(t)
+        taxa[k]["ncbi_" + action].append(t)
     return dict(
-        schemaVersion=2, version=config(db, "taxonomy_version"), ncbi_snapshot=config(db, "ncbi_snapshot"),
-        branches=branches, clades=clades, collections=config(db, "clade_collections"),
+        schemaVersion=3, version=config(db, "taxonomy_version"), ncbi_snapshot=config(db, "ncbi_snapshot"),
+        domains=domains, divisions=divisions, branches=branches, taxa=taxa,
         ncbi_taxa=dict(db.execute("SELECT * FROM detail_ncbi_taxa ORDER BY ncbi_taxid")),
         representatives=config(db, "representative_species"),
         redirects=config(db, "taxonomy_redirects"), matrix=config(db, "matrix_layout"),
@@ -482,7 +479,7 @@ def atlas(db):
     for r in db.execute("""SELECT s.*,p.has_annotations,p.has_evaluations FROM species s
                            JOIN primary_species p USING(ncbi_taxid) ORDER BY ncbi_taxid"""):
         s = json.loads(r["context"] or '{}')
-        s.update(ncbi_taxid=r["ncbi_taxid"], clade_id=r["clade_id"], features={},
+        s.update(ncbi_taxid=r["ncbi_taxid"], taxon_id=r["taxon_id"], features={},
                  placed=bool(r["timetree_match"]), annotated=bool(r["has_annotations"]),
                  ref=bool(r["has_evaluations"]))
         by[r["ncbi_taxid"]] = s
@@ -586,7 +583,7 @@ def compact_atlas(a):
     provenance = a.pop("provenance")
     providers = a["providers"]
     for p in providers.values():
-        p.update(releases=0, examples={}, ruleCounts={}, clades=set(), speciesCount=0)
+        p.update(releases=0, examples={}, ruleCounts={}, taxa=set(), speciesCount=0)
     for t, s in a["species"].items():
         detail = dict(features=s["features"], releases={})
         mini = {}
@@ -620,7 +617,7 @@ def compact_atlas(a):
             counts = providers[p]["ruleCounts"]
             counts[k] = counts.get(k, 0) + 1
         for p in {p for p, _ in seen_rules}:
-            providers[p]["clades"].add(s["clade_id"])
+            providers[p]["taxa"].add(s["taxon_id"])
             providers[p]["speciesCount"] += 1
             providers[p]["single"] = int(t) if providers[p]["speciesCount"] == 1 else None
         s["features"] = mini
@@ -630,7 +627,7 @@ def compact_atlas(a):
             shards[int(t) % len(shards)][t] = detail
     a["providers"] = {k: p for k, p in providers.items() if p["releases"]}
     for p in a["providers"].values():
-        p["clades"] = sorted(p["clades"])
+        p["taxa"] = sorted(p["taxa"])
     for tier in a["tiers"]:
         for case in tier["examples"]:
             p, rule = case["provider"], case["rule"]
@@ -668,11 +665,11 @@ def export_registries(db, a, plan):
     ]:
         write(SITE / (name + ".json"), value)
     output = io.StringIO()
-    fields = ["ncbi_taxid", "scientific_name", "display_name", "clade_id",
+    fields = ["ncbi_taxid", "scientific_name", "display_name", "taxon_id",
               "has_annotations", "has_evaluations", "timetree_match"]
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
     writer.writerow(fields)
-    writer.writerows(db.execute("""select s.ncbi_taxid,scientific_name,display_name,s.clade_id,
+    writer.writerows(db.execute("""select s.ncbi_taxid,scientific_name,display_name,s.taxon_id,
         p.has_annotations,p.has_evaluations,timetree_match from species s
         join primary_species p using(ncbi_taxid) order by s.ncbi_taxid"""))
     # Stable gzip header across supported Python versions and OSes.
@@ -686,8 +683,8 @@ def export_registries(db, a, plan):
             gz.write(content)
     with (SITE / "species-reservations.tsv").open("w") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-        writer.writerow("ncbi_taxid species clade_id role selected focal_ncbi_taxid radius_myr".split())
-        writer.writerows(db.execute("""select h.ncbi_taxid,s.scientific_name,s.clade_id,h.role,
+        writer.writerow("ncbi_taxid species taxon_id role selected focal_ncbi_taxid radius_myr".split())
+        writer.writerows(db.execute("""select h.ncbi_taxid,s.scientific_name,s.taxon_id,h.role,
           selected,focal_ncbi_taxid,cast(radius_myr as integer)
           from holdouts h join species s using(ncbi_taxid) order by h.ncbi_taxid"""))
 
