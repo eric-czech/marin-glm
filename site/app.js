@@ -250,6 +250,7 @@
     $("page-title").textContent=planningTitle??report?.title??titles[state.view];
     $("page-description").textContent=report?.description??descriptions[state.view]??"";
     $("page-description").hidden=!$("page-description").textContent;
+    $("page-description").classList.toggle("planning-status",inPlanning);
     $("updated-label").textContent=inPlanning?"Last updated":"Updated";
     $("catalogue-footer-note").hidden=inPlanning;
     $("report-back").hidden=!report;

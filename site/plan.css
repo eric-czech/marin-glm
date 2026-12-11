@@ -1,4 +1,11 @@
 .training-plan{max-width:88ch;overflow-wrap:anywhere}
+.training-plan:has(>.planning-visual){max-width:none}
+.training-plan:has(>.planning-visual)>:not(.planning-visual){max-width:88ch}
+.intro .planning-status{width:max-content;padding:3px 8px;border:1px solid #d4ded4;border-radius:5px;
+  background:var(--soft);color:var(--muted);font-size:12px;font-weight:600}
+.planning-visual{margin:0 0 24px}
+.planning-visual figcaption{display:flex;justify-content:flex-end;margin-bottom:6px;font-size:13px}
+.planning-visual iframe{display:block;width:100%;aspect-ratio:1900/1370;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
 .training-plan h2{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .training-plan h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .training-plan h3{margin-top:18px}

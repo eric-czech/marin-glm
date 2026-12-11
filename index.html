@@ -116,6 +116,13 @@ header,nav,main,footer{max-width:1920px}main{padding-top:16px}.intro{max-width:n
 .evaluation-sections a{padding:4px 0 5px;font-weight:600;border-width:2px}
 
 .training-plan{max-width:88ch;overflow-wrap:anywhere}
+.training-plan:has(>.planning-visual){max-width:none}
+.training-plan:has(>.planning-visual)>:not(.planning-visual){max-width:88ch}
+.intro .planning-status{width:max-content;padding:3px 8px;border:1px solid #d4ded4;border-radius:5px;
+  background:var(--soft);color:var(--muted);font-size:12px;font-weight:600}
+.planning-visual{margin:0 0 24px}
+.planning-visual figcaption{display:flex;justify-content:flex-end;margin-bottom:6px;font-size:13px}
+.planning-visual iframe{display:block;width:100%;aspect-ratio:1900/1370;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
 .training-plan h2{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .training-plan h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .training-plan h3{margin-top:18px}
@@ -940,6 +947,8 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
   <section id="other-view" hidden></section>
   </div>
   <template id="training-plan-page"><article class="training-plan"><h1>Planning</h1>
+<h2>Abstract</h2>
+<figure class="planning-visual"><figcaption><a href="site/planning-abstract.html" target="_blank" rel="noopener">Open full-size figure</a></figcaption><iframe src="site/planning-abstract.html?embed" title="Marin gLM training visual abstract" loading="lazy"></iframe></figure>
 <h2>Objectives</h2>
 <h3>Primary</h3>
 <ul>
@@ -4691,6 +4700,7 @@ function renderFunctionalElements(root) {
     $("page-title").textContent=planningTitle??report?.title??titles[state.view];
     $("page-description").textContent=report?.description??descriptions[state.view]??"";
     $("page-description").hidden=!$("page-description").textContent;
+    $("page-description").classList.toggle("planning-status",inPlanning);
     $("updated-label").textContent=inPlanning?"Last updated":"Updated";
     $("catalogue-footer-note").hidden=inPlanning;
     $("report-back").hidden=!report;
