@@ -111,6 +111,10 @@
   .tree .label { fill: var(--muted); font-size: 12.5px; }
   .tree .id-label { fill: var(--id); font-weight: 650; }
   .tree .od-label { fill: var(--od); font-weight: 650; }
+  .taxonomy-context { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .taxonomy-context .small { display: block; }
+  .typical-radius { border-left: 2px solid #d5b194; padding-left: 9px; }
+  .typical-radius strong { color: var(--od); font-size: 20px; line-height: 1.1; }
   .tree-notes { display: grid; gap: 6px; margin-top: 2px; font-size: 13px; }
   .tree-notes b { font-weight: 670; }
   .tree-notes span { color: var(--muted); }
@@ -313,7 +317,10 @@
 
   <section class="card taxonomy" aria-labelledby="taxonomy-heading">
     <div class="heading"><h2 id="taxonomy-heading">Taxonomy</h2><a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxon=grasses">Grasses in Taxonomy ↗</a></div>
-    <p><strong>Grasses</strong> <span class="small">· a taxon within Monocotyledons</span></p>
+    <div class="taxonomy-context">
+      <p><strong>Grasses example</strong><span class="small">A taxon within Monocotyledons</span></p>
+      <p class="typical-radius"><strong>10 Myr</strong><span class="small">Typical OD radius</span></p>
+    </div>
     <svg class="tree" viewBox="0 0 402 197" role="img" aria-label="Schematic tree of six grasses, showing actual project assignments. Maize alone is held out for development. Sorghum, Sudan grass and Sorghum virgatum are held out for final evaluation. Rice and bread wheat fall outside the holdout radii.">
       <rect class="range" x="187" y="71" width="24" height="22" rx="5"/>
       <rect class="range final" x="136" y="99" width="75" height="82" rx="5"/>
@@ -327,14 +334,14 @@
       <text x="222" y="32">Rice</text>
       <text x="222" y="58">Bread wheat</text>
       <text class="id-label" x="222" y="86">Maize (corn) · ID</text>
-      <text class="od-label" x="222" y="116">Sorghum · OD</text>
+      <text class="od-label" x="222" y="116">Sorghum · OD · 5 Myr</text>
       <text class="label" x="222" y="143">Sudan grass · reserved relative</text>
       <text class="label" x="222" y="170"><tspan font-style="italic">S. virgatum</tspan> · reserved relative</text>
     </svg>
     <div class="tree-notes">
       <p><b>ID · development</b> <span>· Maize only.</span></p>
       <p><b>OD · final evaluation</b> <span>· Sorghum and two relatives within 5 Myr.</span></p>
-      <p class="small">Most OD radii are 10 Myr. Rice and bread wheat fall outside the holdouts shown. Tree spacing is schematic.</p>
+      <p class="small">Rice and bread wheat fall outside the holdouts shown. Tree spacing is schematic.</p>
     </div>
   </section>
 
