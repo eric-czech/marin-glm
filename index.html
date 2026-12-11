@@ -377,7 +377,6 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .dna-paths section {min-width:0;padding:7px 10px;border-style:solid;border-width:1px;border-radius:4px;font-size:13.5px}
 .query-net h4 {display:flex;align-items:baseline;gap:1px 8px;flex-wrap:wrap;font-size:16px;margin:0 0 4px}
 .query-net .dna-paths p {font-size:13px;margin:4px 0 0;line-height:1.4}
-.dna-paths .dna-result {border-top:1px solid #0002;margin-top:5px;padding-top:5px}
 .dna-handoff {position:relative;padding:5px 8px;border:1px solid #d7b772;border-radius:4px;background:#fff7e4}
 @supports (grid-template-rows:subgrid){
  @container(min-width:551px){
@@ -933,27 +932,24 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
   <template id="architecture-page"><article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
   <h3>Model design</h3>
-  <p>The <b>primary goal</b> is to detect which of the <a href="data/support/site/genomic-classes.json">12 functional feature classes</a> are present in a DNA window. The <b>secondary goal</b> is to estimate where those features lie within the window.</p>
-  <p>Screen DNA across species, including those with few annotations, using nucleotide representations from a frozen genomic language model. Use the predictions to balance the pretraining mixture across features and species.</p>
+  <p>The classifier’s main job is to detect which of the <a href="data/support/site/genomic-classes.json">12 functional feature classes</a> occur in a DNA window. Its secondary job is to estimate where they occur, using optional nucleotide scores.</p>
+  <p>Train on per-base representations from a frozen genomic language model. Screen across species, including those with few annotations, and use the scores to balance the next pretraining mixture across features and species.</p>
   <ul>
-    <li><b>Window labels.</b> One overlapping base establishes presence for a feature. Features can overlap, and the classifier models which occur together. A <code class="feature-label">neutral</code> window contains none of the 12 target features.</li>
-    <li><b>Fast screening.</b> Score variable-length windows within the backbone’s context. Flanking DNA can inform the score, which applies to the window itself. Screening computes presence probabilities alone.</li>
-    <li><b>Coverage supervision.</b> For each feature present, predict a range for the fraction of the window it covers. Count overlapping bases toward every applicable feature.</li>
-    <li><b>Nucleotide supervision.</b> Use per-base labels to improve window detection and support optional localization. Balance the per-base loss across classes within each window.</li>
-    <li><b>Phylogenetic influence.</b> Condition on external species embeddings. Allow their influence to be reduced or disabled, especially for poorly represented lineages.</li>
-    <li><b>Prevalence and sampling.</b> Adjust predictions after training for expected prevalence by species and window length. Set sampling targets separately to increase representation of rare features.</li>
-    <li><b>Evidence and evaluation.</b> Prioritize <a href="#view=sources&amp;sourceView=providers">T1 evidence</a> and consider T2 where T1 is sparse. Exclude <a href="#view=annotations">held-out species and their designated relatives</a> from backbone pretraining and classifier training. Evaluate binary presence for each feature. Use in-distribution holdouts for development and out-of-distribution clades for final evaluation.</li>
+    <li><b>Window labels.</b> One base carrying a feature makes the window positive for that feature. The classifier models which features occur together. <code class="feature-label">neutral</code> means none of the 12 target features are present.</li>
+    <li><b>Fast screening.</b> Score variable-length windows using any available flanking context. Screening runs only the presence readout.</li>
+    <li><b>Coverage and nucleotide supervision.</b> Predict how much of the window each present feature covers, in bins of the covered fraction. A base can count toward multiple features. Use per-base labels to improve window detection, with equal loss weight for each class represented in the window.</li>
+    <li><b>Phylogenetic influence.</b> Use external species embeddings, with a control to reduce their effect or turn it off.</li>
+    <li><b>Prevalence and sampling.</b> Adjust predictions after training for expected prevalence by species and window length. Set separate sampling targets to give rare features more training examples.</li>
+    <li><b>Evidence and evaluation.</b> Start with <a href="#view=sources&amp;sourceView=providers">T1 evidence</a> and consider T2 where T1 is sparse. Exclude <a href="#view=annotations">held-out species and their designated relatives</a> from backbone pretraining and head training. Test each feature separately, using in-distribution holdouts for development and out-of-distribution clades for final evaluation.</li>
   </ul>
 
   <h3>Model implementation</h3>
-  <p>The window head uses attention summaries to score feature combinations from class scores and learned pairwise interactions. The same summaries support optional coverage estimates. The nucleotide head uses per-base features to estimate locations.</p>
-
-<figure class="query-net" aria-label="Shared DNA and phylogenetic features feed the window and nucleotide heads. Coverage combines its bin probabilities with the class presence probabilities. The training objective, gradient paths and parameter counts follow.">
+<figure class="query-net" aria-label="Window and nucleotide heads share DNA and species features. The coverage readout combines bin probabilities with class presence probabilities.">
   <figcaption><strong>Shared features</strong><span><var>M</var> query count (8)</span><span><var>d</var> projection width (128)</span><span><var>α</var> phylogenetic strength (0.25)</span><span><var>K</var> positive coverage bins (12)</span></figcaption>
   <div class="dna-encoder">
     <div><b>Sequence</b> &nbsp; Frozen gLM states <var>H</var> <code>[L,D]</code> → LayerNorm(<var>D</var>) → <var>X</var> <code>[L,D]</code> → Linear(<var>D,d</var>) → <var class="dna-shared">V</var> <code>[L,d]</code></div>
     <div><b>Phylogeny</b> &nbsp; Species embedding <var>e</var> <code>[E]</code> → Linear(<var>E,d</var>) → <var>u</var> <code>[d]</code> → <var class="dna-shared">g</var> = 1 + <var>α</var> tanh(<var>u</var>) <code>[d]</code></div>
-    <div class="dna-phylo">All three readouts can weight the same DNA pattern differently across lineages. Lower <var>α</var> to reduce this effect. At <var>α</var> = 0, only DNA informs the features.</div>
+    <div class="dna-phylo">The same DNA pattern can receive different weights across species. Set <var>α</var> = 0 for a DNA-only run.</div>
     <small><var>L</var> scored bases · <var>D</var> backbone width · <var>E</var> phylogenetic embedding width · ⊙ applies <var>g</var> to each row · shapes omit the batch dimension.</small>
   </div>
   <svg class="dna-fork" viewBox="0 0 900 18" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0v6H300v10 M450 6h300v10 M296 12l4 5 4-5 M746 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -962,7 +958,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
       <h4>Window head <small>Cross-attention over bases</small></h4>
       <div><var>X</var> → Linear(<var>D,d</var>) → keys <code>[L,d]</code> · learned queries <var>Q</var> <code>[M,d]</code></div>
       <div><var>A</var> = softmax<sub>bases</sub>(<var>Q</var> · keysᵀ / √<var>d</var>) <code>[M,L]</code> → <var>S</var> = <var>A</var> · <var class="dna-shared">V</var> <code>[M,d]</code></div>
-      <div><var class="dna-shared">h</var> = flatten(<var>S</var> ⊙ <var class="dna-shared">g</var>) <code>[Md]</code> · Presence and coverage errors both teach the queries which bases to emphasize.</div>
+      <div><var class="dna-shared">h</var> = flatten(<var>S</var> ⊙ <var class="dna-shared">g</var>) <code>[Md]</code> · Presence and coverage losses both train the queries.</div>
     </section>
     <svg class="dna-fork dna-split" viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v6H150v10 M300 6h150v10 M146 12l4 5 4-5 M446 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-win">
@@ -998,15 +994,14 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
     <section class="dna-local">
       <h4>Nucleotide head <small>Per-base features</small></h4>
       <div><var class="dna-shared">V</var> ⊙ <var class="dna-shared">g</var> <code>[L,d]</code></div>
-      <p>Each position keeps its own feature vector. Base errors train the shared layers upstream of attention.</p>
+      <p>The nucleotide loss trains the shared LayerNorm, value projection and species projection.</p>
     </section>
     <svg class="dna-fork dna-down" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0v16 M146 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-base">
       <h4>Location <small>Optional</small></h4>
       <div><var class="dna-shared">V</var> ⊙ <var class="dna-shared">g</var> → Linear(<var>d</var>, 12) → <var>U</var> <code>[L,12]</code></div>
       <div><var>p</var> = sigmoid(<var>U</var>) <code>[L,12]</code></div>
-      <p>Several features can score highly at the same base. All-zero calls indicate no predicted target at that base.</p>
-      <p class="dna-result">Window scores leave these probabilities unchanged. No base score determines a window call.</p>
+      <p>Independent sigmoids allow several labels per base. The separate Presence readout makes the window call.</p>
     </section>
   </div>
   <div class="dna-key"><b>Marginal columns</b> · Rows of q and columns of p omit neutral. Subtract one from the index for each feature’s column and joint-state bit.<div class="class-key"><div><b>Window status</b> <span title="Confidently nonfunctional window. Missing annotations alone cannot establish this status.">0 <code class="feature-label">neutral</code></span></div><div><b>Transcript structure</b> <span title="Protein-coding segments of a transcript.">1 <code class="feature-label">cds</code></span> · <span title="Exonic sequence before the coding region in transcript orientation.">2 <code class="feature-label">5utr</code></span> · <span title="Exonic sequence after the coding region in transcript orientation.">3 <code class="feature-label">3utr</code></span> · <span title="Sequence spliced out between exons of a coding or non-coding transcript.">4 <code class="feature-label">intron</code></span></div><div><b>Regulatory elements</b> <span title="Region where transcription starts. Some sources map only the start site.">5 <code class="feature-label">promoter</code></span> · <span title="Region that increases transcription in a particular context.">6 <code class="feature-label">enhancer</code></span> · <span title="Region that represses transcription in a particular context.">7 <code class="feature-label">silencer</code></span></div><div><b>Non-coding RNA</b> <span title="Transfer RNA">8 <code class="feature-label">trna</code></span> · <span title="Ribosomal RNA">9 <code class="feature-label">rrna</code></span> · <span title="Long non-coding RNA">10 <code class="feature-label">lncrna</code></span> · <span title="Small nuclear RNA">11 <code class="feature-label">snrna</code></span> · <span title="Small nucleolar RNA">12 <code class="feature-label">snorna</code></span></div></div></div>
@@ -1018,13 +1013,13 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
     </div>
     <dl class="dna-loss">
       <dt>Window CE</dt>
-      <dd>ℒ<sub>win</sub> = −log P<sub>j</sub>. Count N<sub>k</sub> distinct bases labeled k. Set bit k − 1 in j whenever N<sub>k</sub> &gt; 0. Average over <b>all windows</b>.</dd>
+      <dd>Count N<sub>k</sub> distinct bases labeled k and set bit k − 1 in j when N<sub>k</sub> &gt; 0. Average ℒ<sub>win</sub> = −log P<sub>j</sub> over <b>all windows</b>.</dd>
       <dt>Coverage-bin CE</dt>
-      <dd>ℒ<sub>coverage</sub> averages −log q<sub>k,bₖ</sub> over the <b>features present</b>. The target bin b<sub>k</sub> contains N<sub>k</sub>/L. Then average over <b>positive windows only</b>. Skip this term if the entire batch is <code class="feature-label">neutral</code>.
-      <div class="dna-example">A window with <code class="feature-label">cds</code> and <code class="feature-label">5utr</code> gives ½ to each bin loss. Adding <code class="feature-label">neutral</code> windows leaves that coverage average unchanged.</div></dd>
+      <dd>Within each window, average −log q<sub>k,bₖ</sub> over the <b>features present</b>, with N<sub>k</sub>/L determining the target bin b<sub>k</sub>. Then average over <b>positive windows only</b>. Skip this term if the batch has none.
+      <div class="dna-example">With both <code class="feature-label">cds</code> and <code class="feature-label">5utr</code> present, each gets half the window’s coverage loss.</div></dd>
       <dt>Nucleotide BCE</dt>
-      <dd>At base i, average the 12 binary cross-entropies to get ℓ<sub>i</sub>. Group positions by annotated label, including <code class="feature-label">neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group. ℒ<sub>base</sub> is the <b>equal average over nonempty groups</b>. Then average over all windows.
-      <div class="dna-example">A base labeled both <code class="feature-label">cds</code> and <code class="feature-label">enhancer</code> contributes to both groups. A rare label gets as much total group weight as an abundant one.</div></dd>
+      <dd>Average the 12 binary cross-entropies at each base to get ℓ<sub>i</sub>. Group bases by label, with <code class="feature-label">neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group and give <b>each nonempty group equal weight</b>. Then average over windows.
+      <div class="dna-example">A base labeled both <code class="feature-label">cds</code> and <code class="feature-label">enhancer</code> contributes to both groups.</div></dd>
     </dl>
   </div>
   <section class="dna-params">
@@ -1039,21 +1034,19 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
         <tr><td>Nucleotide readout</td><td>Base only</td><td>12(d + 1) = 1,548</td></tr>
       </tbody>
     </table>
-    <p>A fixed matrix of state indicators maps the 12 class and 66 pairwise scores to all 4,096 joint logits. This shares learned scores across states that contain the same features and pairs.</p>
+    <p>A fixed indicator matrix builds all 4,096 logits from the 78 learned scores.</p>
     <div><strong>Total = 258D + 128E + 230,266.</strong> For D = 1,024 and E = 64, screening uses 353,358 of 502,650 parameters.</div>
     <small>Counts exclude the frozen gLM, external embeddings and post-training offsets.</small>
   </section>
 </figure>
 
-  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening scales only M summaries, even for long windows.</p>
-  <p><b>Default coverage bins.</b> For each feature, divide its annotated base count by the scored window length L. Each bin excludes its lower bound and includes its upper bound. Exactly zero means the feature is absent and has its own probability, 1 − m<sub>k</sub>.</p>
+  <p><b>Species conditioning.</b> Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g), so screening can apply g after pooling. At α = 0.25, each scale lies between 0.75 and 1.25.</p>
+  <p><b>Default coverage bins.</b> Bin the annotated fraction N<sub>k</sub>/L using intervals open on the left and closed on the right. The readout takes log L and masks bins that contain no whole-number base count. For a one-base window, the only positive fraction is 100%.</p>
   <div class="coverage-bins"><table aria-label="Positive coverage bins 1 to 6"><thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th><th scope="col">Approx. coverage</th></tr></thead><tbody><tr><th scope="row">1</th><td>(0, 1/2048]</td><td>0–0.0488%</td></tr><tr><th scope="row">2</th><td>(1/2048, 1/1024]</td><td>0.0488–0.0977%</td></tr><tr><th scope="row">3</th><td>(1/1024, 1/512]</td><td>0.0977–0.1953%</td></tr><tr><th scope="row">4</th><td>(1/512, 1/256]</td><td>0.1953–0.3906%</td></tr><tr><th scope="row">5</th><td>(1/256, 1/128]</td><td>0.3906–0.7812%</td></tr><tr><th scope="row">6</th><td>(1/128, 1/64]</td><td>0.7812–1.5625%</td></tr></tbody></table><table aria-label="Positive coverage bins 7 to 12"><thead><tr><th scope="col">Bin</th><th scope="col">Exact fraction</th><th scope="col">Approx. coverage</th></tr></thead><tbody><tr><th scope="row">7</th><td>(1/64, 1/32]</td><td>1.5625–3.125%</td></tr><tr><th scope="row">8</th><td>(1/32, 1/16]</td><td>3.125–6.25%</td></tr><tr><th scope="row">9</th><td>(1/16, 1/8]</td><td>6.25–12.5%</td></tr><tr><th scope="row">10</th><td>(1/8, 1/4]</td><td>12.5–25%</td></tr><tr><th scope="row">11</th><td>(1/4, 1/2]</td><td>25–50%</td></tr><tr><th scope="row">12</th><td>(1/2, 1]</td><td>50–100%</td></tr></tbody></table></div>
-  <p>The fraction boundaries stay fixed across window lengths. The readout sees log L and skips bins that no whole number of bases can reach. For a one-base window, the only possible positive coverage is 100%.</p>
-  <p><b>Reading the probabilities.</b> Joint state 0 means all 12 features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code class="feature-label">cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code class="feature-label">cds</code> coverage and a 30% chance of falling in that bin.</p>
-  <p><b>Prevalence adjustment.</b> Fit offsets δ <code>[4096]</code> to make the mean predicted state probabilities match target frequencies on a representative set of windows. This changes P, its class marginals m and the probability assigned to zero versus positive coverage. The conditional bin probabilities q and nucleotide scores p stay fixed. Check coverage and nucleotide calibration on the intended mixture because the auxiliary losses reweight labels.</p>
+  <p><b>Coverage example.</b> Suppose <code class="feature-label">cds</code> has a 60% chance of being present, and one bin gets half the probability given presence. The window has a 30% chance of landing in that bin and a 40% chance of zero <code class="feature-label">cds</code> coverage.</p>
+  <p><b>Prevalence adjustment.</b> Fit one offset per joint state on representative windows so the average predicted probabilities match the target frequencies. The offsets change the class marginals and, through them, the split between zero and positive coverage.</p>
 
   <h3>Model code</h3>
-  <p>These excerpts come from the full implementation. <code>forward</code> shows which operations screening skips. <code>objective</code> combines the three losses. The two averaging functions use annotations to decide which features and windows count.</p>
   <div class="head-code"><div class="code-bar"><span>PyTorch pseudocode</span><button type="button" class="copy-code" aria-label="Copy PyTorch pseudocode" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch pseudocode"><code><span class="py-keyword">def</span> <span class="py-call">forward</span>(self, <span class="py-literal">H</span>, e, dense=<span class="py-literal">False</span>, offsets=<span class="py-literal">None</span>, alpha=<span class="py-literal">None</span>, *, coverage=<span class="py-literal">False</span>):
     self.<span class="py-call">check_inputs</span>(<span class="py-literal">H</span>, e)
     <span class="py-literal">X</span> = self.<span class="py-call">norm</span>(<span class="py-literal">H</span>)
@@ -1102,7 +1095,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </code></pre></div>
   <details class="head-full">
     <summary>Full PyTorch implementation</summary>
-    <p>Batch unpadded windows of equal length. Supply 12 Boolean labels per base, or just 12 counts per window with <code>dense_weight=0</code>. Set <code>coverage_weight</code> (μ) explicitly. Setting either weight to zero skips its readout. At inference, <code>coverage=True</code> and <code>dense=True</code> can be requested separately.</p>
+    <p>Batch unpadded windows of equal length. Pass Boolean labels <code>[B,L,12]</code> or per-window counts <code>[B,12]</code> with <code>dense_weight=0</code>. Set <code>coverage_weight</code> explicitly. A zero auxiliary weight skips that readout in training. At inference, request optional outputs with <code>coverage=True</code> or <code>dense=True</code> independently.</p>
     <div class="head-code"><div class="code-bar"><span>PyTorch implementation</span><button type="button" class="copy-code" aria-label="Copy PyTorch implementation" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch implementation"><code><span class="py-keyword">from</span> dataclasses <span class="py-keyword">import</span> dataclass
 <span class="py-keyword">import</span> math
 <span class="py-keyword">import</span> torch
