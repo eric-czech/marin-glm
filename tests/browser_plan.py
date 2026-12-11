@@ -100,6 +100,8 @@ with sync_playwright() as driver:
     expect(abstract.locator(".tree .id-label")).to_have_text("Pig · ID · 5 Myr")
     expect(abstract.locator(".tree .od-label")).to_have_text("Cattle · OD · 10 Myr")
     expect(abstract.get_by_text("Sheep · outside both radii", exact=True)).to_be_visible()
+    expect(abstract.locator("#holdout-use")).to_have_text(
+        "Evaluation uses the selected species. Training excludes them and relatives inside their radii.")
     expect(page.locator("#section-sidebar")).to_be_visible()
     if headings:
         if page.locator("#outline-toggle").get_attribute("aria-expanded") == "false":
