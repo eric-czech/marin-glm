@@ -113,7 +113,6 @@ def report_payload(payload, atlas):
         else:
             domain, group, index_path = "", "unplaced", []
             lane = dict(id=r["lane"],label=r["lane"])
-        facts.pop("kingdom", None)
         facts.update(label=r["label"], kind=r["kind"], domain=domain, group=group,
                      displayLabel=" › ".join(dict.fromkeys(r["trail"])),
                      indexDivision=[lane], indexPath=index_path)
