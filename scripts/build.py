@@ -291,10 +291,12 @@ def build(test_data=False, source=None):
     planning_html = MarkdownIt("commonmark", {"html": False}).enable("table").render(
         (ROOT / "docs/training-plan.md").read_text(encoding="utf-8")
     )
+    abstract_version = project.sha(ROOT / "site/planning-abstract.html")[:12]
+    abstract_url = f"site/planning-abstract.html?v={abstract_version}"
     planning_html = re.sub(
         r'<p><a href="\.\./site/planning-abstract\.html">(.+?)</a></p>',
-        r'<figure class="planning-visual"><figcaption><a href="site/planning-abstract.html" target="_blank" rel="noopener">\1</a></figcaption>'
-        '<iframe src="site/planning-abstract.html?embed" title="Marin gLM training visual abstract" loading="lazy"></iframe></figure>',
+        rf'<figure class="planning-visual"><figcaption><a href="{abstract_url}" target="_blank" rel="noopener">\1</a></figcaption>'
+        f'<iframe src="{abstract_url}&amp;embed" title="Marin gLM training visual abstract" loading="lazy"></iframe></figure>',
         planning_html, count=1,
     )
     html=html.replace('__TRAINING_PLAN_HTML__',planning_html,1)
