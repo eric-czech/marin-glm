@@ -978,32 +978,15 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </ul>
 <h3>Secondary</h3>
 <ul>
-<li>Run in silico validation of novel, sparsely annotated, non-coding genomic elements
-<ul>
-<li>Cherry-pick novel predictions to complement empirical validation via evals on OD species</li>
-<li>This may not be possible – it depends on where any predictions like this fall</li>
-</ul>
-</li>
-<li>Demonstrate at least one productive semi-supervised SAM-like “engine” iteration involving prediction curation and mixture/model re-optimization
-<ul>
-<li>A process like this for expanding the known world of non-coding functional sequence would be very valuable IMO, even if it only works for a single functional type</li>
-</ul>
-</li>
 <li>Produce a pre-training dataset optimized over taxa x function
 <ul>
+<li>Aiming for something analogous to DCLM but a bit more opinionated on balance</li>
 <li>Stratify by ~30x12 cell matrix as in <a href="https://eric-czech.github.io/marin-glm/#view=annotations&amp;taxonDetail=branches">Annotations</a> (by “Branch”)</li>
 <li>Estimated max size is 5.8T tokens (~4.5T animals, ~1T plants)
 <ul>
 <li>See <a href="https://eric-czech.github.io/marin-glm/#view=data">Potential training data</a> pool</li>
 </ul>
 </li>
-</ul>
-</li>
-<li>Produce a normalized annotations dataset that enables projection to a single reference assembly for any species
-<ul>
-<li>This is effectively a “map” of pre-training data worth generating across the tree of life, but in an unmaterialized form</li>
-<li>This anchor costs ~1% of what it costs to generate an opinionated dataset from it</li>
-<li>This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations</li>
 </ul>
 </li>
 <li>Produce evaluations over the same taxa x function grid
@@ -1021,6 +1004,13 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </li>
 </ul>
 </li>
+<li>Produce a normalized annotations dataset that enables projection to a single reference assembly for any species
+<ul>
+<li>This is effectively a “map” of pre-training data worth generating across the tree of life, but in an unmaterialized form</li>
+<li>This anchor costs ~1% of what it costs to generate an opinionated dataset from it</li>
+<li>This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations</li>
+</ul>
+</li>
 <li>Demonstrate degradation beyond training data up to 10M years in divergence
 <ul>
 <li>10M year is roughly the time between humans and gorillas (short)</li>
@@ -1035,6 +1025,17 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Mmseqs2-derived batch ordering in training (a la PoET)</li>
 <li>Curriculum-based batch ordering vs random shuffle</li>
 <li><a href="https://arxiv.org/abs/2502.11089">NSA</a> vs Mamba</li>
+</ul>
+</li>
+<li>Run in silico validation of novel, sparsely annotated, non-coding genomic elements
+<ul>
+<li>Cherry-pick novel predictions to complement empirical validation via evals on OD species</li>
+<li>This may not be possible – it depends on where any predictions like this fall</li>
+</ul>
+</li>
+<li>Demonstrate at least one productive semi-supervised SAM-like “engine” iteration involving prediction curation and mixture/model re-optimization
+<ul>
+<li>A process like this for expanding the known world of non-coding functional sequence would be very valuable IMO, even if it only works for a single functional type</li>
 </ul>
 </li>
 </ul>
