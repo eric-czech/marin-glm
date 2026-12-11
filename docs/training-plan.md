@@ -161,7 +161,7 @@
     * SAM 3 \[[1](https://arxiv.org/abs/2511.16719v2)\] breaks development into 4 phases where each expands the “visual domain” (i.e. adds more classes to find) and uses increasingly AI-led curation to build the next training dataset
     * The model is updated at least 13 times through those 4 phases based on updates to training data from the last, best model
   * DINOv3 \[[1](https://arxiv.org/abs/2508.10104)\] follows an analogous approach where DINOv2 training recipes are used heavily for curation of new training datasets
-    * DINOv2 is used to embed and cluster \~1.7M images in a way that “guarantees a balanced coverage of all visual concepts appearing on the web”
+    * DINOv2 is used to embed and cluster \~1.689B images in a way that “guarantees a balanced coverage of all visual concepts appearing on the web”
   * Florence-2 \[[1](https://arxiv.org/abs/2311.06242v1)\] is another relevant example where an early model is fine-tuned on rare annotation classes and then fed back into training for the next model over multiple iterations
 * For LLMs/VLMs, there are many examples of preceding models used at scale to curate the next generation of training data:
   * Open weight models
