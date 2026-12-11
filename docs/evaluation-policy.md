@@ -18,6 +18,8 @@ Use species of origin where documented. A broad population or an assay host alon
 
 - The [Nucleotide Transformer files](https://huggingface.co/datasets/InstaDeepAI/nucleotide_transformer_downstream_tasks/tree/96d86d567d4cd33536e49b429dc7983121619a08) include species tags. Test and fitting counts are separate. Protein accessions disambiguate shared tags. Species with verified training rows and zero test examples remain in the task evidence and are excluded from evaluation coverage.
 - The [DGEB panels](https://github.com/TattaBio/DGEB) contain identifiable sequences in pooled comparisons. For their ribosomal panels the reference accessions establish membership. A eukaryotic reference in a microbial panel can represent an organelle or an entry of uncertain origin. Species-specific notes record that distinction. Membership alone contributes no coordinate evidence.
+- [tRNAscan-SE 2.0 Supplementary File S7](https://pmc.ncbi.nlm.nih.gov/articles/PMC8450103/#supplementary-material) identifies the mitochondrial reference accessions used in the pooled vertebrate comparison. Exact scientific-name matches, including explicit strains under a uniquely matched species, appear on species rows. The study reports pooled locus agreement and the comparison is mitochondrial.
+- [Fruit-fly Silencer-seq](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE254775) provides assay-based annotations. The screen is available through Annotations and supplies labels for a possible derived evaluation.
 
 ## Planned published evaluations
 

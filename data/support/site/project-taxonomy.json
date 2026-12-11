@@ -2528,15 +2528,15 @@
     ],
     "shorebirds": [
       {
+        "ncbi_taxid": 1192867,
+        "tier": 3
+      },
+      {
         "ncbi_taxid": 198806,
         "tier": 3
       },
       {
         "ncbi_taxid": 28689,
-        "tier": 3
-      },
-      {
-        "ncbi_taxid": 1192867,
         "tier": 3
       },
       {

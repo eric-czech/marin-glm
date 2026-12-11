@@ -46,9 +46,9 @@ def export_coverage(db):
         'gene-elements':{'gene','cds','exon','intron'},
         'splice-elements':{'splice','splice-junction'},
         'utrs':{'utr','utr5','utr3'},'translation-boundaries':{'translation-start','translation-stop'},
-        'regulatory-elements':{'promoter','enhancer','tfbs','regulatory','polya','terminator'},
+        'regulatory-elements':{'promoter','enhancer','silencer','tfbs','regulatory','polya','terminator'},
         'chromatin-organization':{'chromatin-boundary'},
-        'rna-features':{'rna','mrna','ncrna','lncrna','rrna','trna','ribozyme','aptamer'},
+        'rna-features':{'rna','mrna','ncrna','lncrna','rrna','trna','snrna','snorna','ribozyme','aptamer'},
         'clusters-operons':{'bgc','operon'},'crispr-arrays':{'crispr-array'},'repetitive':{'repeat'},
         'intergenic-context':{'intergenic'},'context-retrieval':{'context-retrieval'},
         'broad-context':{'genome','prophage','unspecified'}}

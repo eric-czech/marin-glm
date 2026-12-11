@@ -9838,5 +9838,1021 @@
         "strategy_id": "split-strategy-taxon"
       }
     ]
+  },
+  {
+    "id": "design-parm",
+    "name": "PARM promoter evaluations",
+    "layer": "mixed",
+    "sort_order": 1203,
+    "partition_rule": "Native promoter fragments are grouped for cross-validation, external reporter data provide a second activity comparison, and experimental synthetic design is prospective.",
+    "selection_rule": "Select model-guided constructs for assay and compare them with native and mutated controls.",
+    "interpretation": "Reporter agreement and successful design measure activity in the reported cellular and assay conditions.",
+    "design_evidence": [
+      {
+        "ordinal": 526,
+        "field": "partition_rule",
+        "evidence_id": "feature-parm-activity"
+      },
+      {
+        "ordinal": 527,
+        "field": "partition_rule",
+        "evidence_id": "feature-parm-design"
+      },
+      {
+        "ordinal": 528,
+        "field": "selection_rule",
+        "evidence_id": "feature-parm-activity"
+      },
+      {
+        "ordinal": 529,
+        "field": "selection_rule",
+        "evidence_id": "feature-parm-design"
+      },
+      {
+        "ordinal": 530,
+        "field": "interpretation",
+        "evidence_id": "feature-parm-activity"
+      },
+      {
+        "ordinal": 531,
+        "field": "interpretation",
+        "evidence_id": "feature-parm-design"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 127,
+        "evaluation_id": "parm"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1086,
+        "protocol_id": "parm-activity-held-out"
+      },
+      {
+        "ordinal": 1087,
+        "protocol_id": "parm-activity-external-reporter"
+      },
+      {
+        "ordinal": 1088,
+        "protocol_id": "parm-design-reporter"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 148,
+        "strategy_id": "split-strategy-gene"
+      },
+      {
+        "ordinal": 149,
+        "strategy_id": "split-strategy-released"
+      },
+      {
+        "ordinal": 150,
+        "strategy_id": "split-strategy-assay"
+      },
+      {
+        "ordinal": 151,
+        "strategy_id": "split-strategy-synthetic"
+      }
+    ]
+  },
+  {
+    "id": "design-jung-promoters",
+    "name": "Drosophila core-promoter activity",
+    "layer": "mixed",
+    "sort_order": 1204,
+    "partition_rule": "The authors compare grouping by an exact input sequence, grouping by native promoter backbone and splitting replicate measurements. A separate embryo experiment measures assay transfer.",
+    "selection_rule": "Use the source cross-validation for each grouping or apply the fitted model to the independent embryo assay.",
+    "interpretation": "The measurement split can repeat a promoter sequence across fitting and scoring. The backbone and embryo comparisons address stronger forms of transfer.",
+    "design_evidence": [
+      {
+        "ordinal": 532,
+        "field": "partition_rule",
+        "evidence_id": "feature-jung-promoters-s2"
+      },
+      {
+        "ordinal": 533,
+        "field": "partition_rule",
+        "evidence_id": "feature-jung-promoters-embryo"
+      },
+      {
+        "ordinal": 534,
+        "field": "selection_rule",
+        "evidence_id": "feature-jung-promoters-s2"
+      },
+      {
+        "ordinal": 535,
+        "field": "selection_rule",
+        "evidence_id": "feature-jung-promoters-embryo"
+      },
+      {
+        "ordinal": 536,
+        "field": "interpretation",
+        "evidence_id": "feature-jung-promoters-s2"
+      },
+      {
+        "ordinal": 537,
+        "field": "interpretation",
+        "evidence_id": "feature-jung-promoters-embryo"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 128,
+        "evaluation_id": "jung-promoters"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1089,
+        "protocol_id": "jung-promoters-s2-by-sequence"
+      },
+      {
+        "ordinal": 1090,
+        "protocol_id": "jung-promoters-s2-by-backbone"
+      },
+      {
+        "ordinal": 1091,
+        "protocol_id": "jung-promoters-s2-by-replicate"
+      },
+      {
+        "ordinal": 1092,
+        "protocol_id": "jung-promoters-embryo-transfer"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 152,
+        "strategy_id": "split-strategy-similarity"
+      },
+      {
+        "ordinal": 153,
+        "strategy_id": "split-strategy-gene"
+      },
+      {
+        "ordinal": 154,
+        "strategy_id": "split-strategy-random"
+      },
+      {
+        "ordinal": 155,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-sorghum-mpra",
+    "name": "Sorghum promoter activity and variants",
+    "layer": "mixed",
+    "sort_order": 1205,
+    "partition_rule": "Expression prediction separates chromosomes. Variant scoring uses a separate set of measured reporter constructs grouped by gene and mutation type for analysis.",
+    "selection_rule": "Compare the published model and assay contrasts on the source-designated examples.",
+    "interpretation": "Expression across genes and reporter effects of single-base substitutions have different denominators.",
+    "design_evidence": [
+      {
+        "ordinal": 538,
+        "field": "partition_rule",
+        "evidence_id": "feature-sorghum-mpra-variants"
+      },
+      {
+        "ordinal": 539,
+        "field": "selection_rule",
+        "evidence_id": "feature-sorghum-mpra-variants"
+      },
+      {
+        "ordinal": 540,
+        "field": "interpretation",
+        "evidence_id": "feature-sorghum-mpra-variants"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 129,
+        "evaluation_id": "sorghum-mpra"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1093,
+        "protocol_id": "sorghum-mpra-expression-expression"
+      },
+      {
+        "ordinal": 1094,
+        "protocol_id": "sorghum-mpra-variants-mpra"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 156,
+        "strategy_id": "split-strategy-chromosome"
+      },
+      {
+        "ordinal": 157,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-dnabert-enhancer",
+    "name": "DNABERT-Enhancer",
+    "layer": "supervised",
+    "sort_order": 1206,
+    "partition_rule": "Each input length has a source split with about one fifth of labeled sequences reserved and the positive and negative evaluation labels balanced.",
+    "selection_rule": "The source compares trained classifiers at each input length.",
+    "interpretation": "The balanced candidate-sequence comparison does not estimate genome-wide precision or demonstrate locus or sequence-family disjointness.",
+    "design_evidence": [
+      {
+        "ordinal": 541,
+        "field": "partition_rule",
+        "evidence_id": "feature-dnabert-enhancer-recognition"
+      },
+      {
+        "ordinal": 542,
+        "field": "selection_rule",
+        "evidence_id": "feature-dnabert-enhancer-recognition"
+      },
+      {
+        "ordinal": 543,
+        "field": "interpretation",
+        "evidence_id": "feature-dnabert-enhancer-recognition"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 130,
+        "evaluation_id": "dnabert-enhancer"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1095,
+        "protocol_id": "dnabert-enhancer-recognition-201"
+      },
+      {
+        "ordinal": 1096,
+        "protocol_id": "dnabert-enhancer-recognition-350"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 158,
+        "strategy_id": "split-strategy-random"
+      }
+    ]
+  },
+  {
+    "id": "design-chen-embryo-enhancers",
+    "name": "Mouse embryo enhancer prediction and design",
+    "layer": "mixed",
+    "sort_order": 1207,
+    "partition_rule": "VISTA candidates use positional cross-validation and a separate chromosome 18 holdout. The synthetic-design results come from independently assayed transgenic embryos.",
+    "selection_rule": "Fit predictors using the source folds and assay selected designs by tissue.",
+    "interpretation": "The positional holdout separates source genomic neighborhoods. The synthetic assay measures activity of selected designs and their tissue specificity.",
+    "design_evidence": [
+      {
+        "ordinal": 544,
+        "field": "partition_rule",
+        "evidence_id": "feature-chen-embryo-enhancers-vista"
+      },
+      {
+        "ordinal": 545,
+        "field": "partition_rule",
+        "evidence_id": "feature-chen-embryo-enhancers-design"
+      },
+      {
+        "ordinal": 546,
+        "field": "selection_rule",
+        "evidence_id": "feature-chen-embryo-enhancers-vista"
+      },
+      {
+        "ordinal": 547,
+        "field": "selection_rule",
+        "evidence_id": "feature-chen-embryo-enhancers-design"
+      },
+      {
+        "ordinal": 548,
+        "field": "interpretation",
+        "evidence_id": "feature-chen-embryo-enhancers-vista"
+      },
+      {
+        "ordinal": 549,
+        "field": "interpretation",
+        "evidence_id": "feature-chen-embryo-enhancers-design"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 131,
+        "evaluation_id": "chen-embryo-enhancers"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1097,
+        "protocol_id": "chen-embryo-enhancers-vista-folds"
+      },
+      {
+        "ordinal": 1098,
+        "protocol_id": "chen-embryo-enhancers-design-reporter"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 159,
+        "strategy_id": "split-strategy-blocks"
+      },
+      {
+        "ordinal": 160,
+        "strategy_id": "split-strategy-chromosome"
+      },
+      {
+        "ordinal": 161,
+        "strategy_id": "split-strategy-assay"
+      },
+      {
+        "ordinal": 162,
+        "strategy_id": "split-strategy-synthetic"
+      }
+    ]
+  },
+  {
+    "id": "design-trednet-silencer",
+    "name": "TREDNet silencer recognition",
+    "layer": "supervised",
+    "sort_order": 1208,
+    "partition_rule": "Remove the independent reporter silencers that overlap the training intervals, then compare the retained silencers with matched control examples.",
+    "selection_rule": "Use the reported trained silencer model and the source controls.",
+    "interpretation": "The removal addresses coordinate overlap. Reporter performance is conditional on the assayed human cell context and the selected controls.",
+    "design_evidence": [
+      {
+        "ordinal": 550,
+        "field": "partition_rule",
+        "evidence_id": "feature-trednet-silencer-mpra"
+      },
+      {
+        "ordinal": 551,
+        "field": "selection_rule",
+        "evidence_id": "feature-trednet-silencer-mpra"
+      },
+      {
+        "ordinal": 552,
+        "field": "interpretation",
+        "evidence_id": "feature-trednet-silencer-mpra"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 132,
+        "evaluation_id": "trednet-silencer"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1099,
+        "protocol_id": "trednet-silencer-mpra-independent"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 163,
+        "strategy_id": "split-strategy-blocks"
+      },
+      {
+        "ordinal": 164,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-trnascan-se2",
+    "name": "tRNAscan-SE 2.0 mitochondrial annotation",
+    "layer": "mixed",
+    "sort_order": 1209,
+    "partition_rule": "Compare predictions on vertebrate mitochondrial accessions with existing RefSeq calls and score simulated controls separately across GC backgrounds.",
+    "selection_rule": "Apply the source covariance models and reported settings to the two panels.",
+    "interpretation": "Accession membership identifies evaluated genomes. It does not establish a species-specific accuracy or an independently annotated gold standard.",
+    "design_evidence": [
+      {
+        "ordinal": 553,
+        "field": "partition_rule",
+        "evidence_id": "feature-trnascan-se2-mitochondria"
+      },
+      {
+        "ordinal": 554,
+        "field": "selection_rule",
+        "evidence_id": "feature-trnascan-se2-mitochondria"
+      },
+      {
+        "ordinal": 555,
+        "field": "interpretation",
+        "evidence_id": "feature-trnascan-se2-mitochondria"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 133,
+        "evaluation_id": "trnascan-se2"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1100,
+        "protocol_id": "trnascan-se2-mitochondrial-loci-refseq"
+      },
+      {
+        "ordinal": 1101,
+        "protocol_id": "trnascan-se2-mitochondrial-loci-simulation"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 165,
+        "strategy_id": "split-strategy-released"
+      },
+      {
+        "ordinal": 166,
+        "strategy_id": "split-strategy-synthetic"
+      }
+    ]
+  },
+  {
+    "id": "design-trap-trna",
+    "name": "tRAP mammalian tRNA activity",
+    "layer": "mixed",
+    "sort_order": 1210,
+    "partition_rule": "Use human cross-validation and mouse held-out evaluations for tRNA activity. Compare with independent Pol III occupancy, abundance and accessibility assays.",
+    "selection_rule": "Apply the fitted human predictor and the source-defined activity and assay comparisons.",
+    "interpretation": "Activity scoring begins with known tRNA loci. The independent assays differ in their biological readouts and cannot establish de novo recovery.",
+    "design_evidence": [
+      {
+        "ordinal": 556,
+        "field": "partition_rule",
+        "evidence_id": "feature-trap-trna-activity"
+      },
+      {
+        "ordinal": 557,
+        "field": "partition_rule",
+        "evidence_id": "feature-trap-trna-additional-assays"
+      },
+      {
+        "ordinal": 558,
+        "field": "selection_rule",
+        "evidence_id": "feature-trap-trna-activity"
+      },
+      {
+        "ordinal": 559,
+        "field": "selection_rule",
+        "evidence_id": "feature-trap-trna-additional-assays"
+      },
+      {
+        "ordinal": 560,
+        "field": "interpretation",
+        "evidence_id": "feature-trap-trna-activity"
+      },
+      {
+        "ordinal": 561,
+        "field": "interpretation",
+        "evidence_id": "feature-trap-trna-additional-assays"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 134,
+        "evaluation_id": "trap-trna"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1102,
+        "protocol_id": "trap-trna-activity-classification"
+      },
+      {
+        "ordinal": 1103,
+        "protocol_id": "trap-trna-activity-occupancy"
+      },
+      {
+        "ordinal": 1104,
+        "protocol_id": "trap-trna-activity-transcript-abundance"
+      },
+      {
+        "ordinal": 1105,
+        "protocol_id": "trap-trna-activity-accessibility"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 167,
+        "strategy_id": "split-strategy-taxon"
+      },
+      {
+        "ordinal": 168,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-rnammer",
+    "name": "RNAmmer rRNA annotation",
+    "layer": "supervised",
+    "sort_order": 1211,
+    "partition_rule": "Apply domain-specific profiles to genomes and compare the output with available contemporary rRNA annotations by domain and rRNA subtype.",
+    "selection_rule": "Use the source reference profiles, locus-matching criteria and boundary comparisons.",
+    "interpretation": "Historical comparator annotations can miss true loci or use alternate boundaries. The comparison reports reference agreement.",
+    "design_evidence": [
+      {
+        "ordinal": 562,
+        "field": "partition_rule",
+        "evidence_id": "feature-rnammer-loci"
+      },
+      {
+        "ordinal": 563,
+        "field": "selection_rule",
+        "evidence_id": "feature-rnammer-loci"
+      },
+      {
+        "ordinal": 564,
+        "field": "interpretation",
+        "evidence_id": "feature-rnammer-loci"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 135,
+        "evaluation_id": "rnammer"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1106,
+        "protocol_id": "rnammer-loci-comparison"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 169,
+        "strategy_id": "split-strategy-released"
+      }
+    ]
+  },
+  {
+    "id": "design-ribodetector",
+    "name": "RiboDetector read classification",
+    "layer": "supervised",
+    "sort_order": 1212,
+    "partition_rule": "Independent read panels are split by source reference templates, with templates used in training or validation removed from the reference-based test panels.",
+    "selection_rule": "Score the source-trained read classifier on positive and negative read panels and vary read length as reported.",
+    "interpretation": "Template exclusion does not imply absence of homologous reads. The measured unit is a read, with no genomic locus-recovery denominator.",
+    "design_evidence": [
+      {
+        "ordinal": 565,
+        "field": "partition_rule",
+        "evidence_id": "feature-ribodetector-reads"
+      },
+      {
+        "ordinal": 566,
+        "field": "selection_rule",
+        "evidence_id": "feature-ribodetector-reads"
+      },
+      {
+        "ordinal": 567,
+        "field": "interpretation",
+        "evidence_id": "feature-ribodetector-reads"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 136,
+        "evaluation_id": "ribodetector"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1107,
+        "protocol_id": "ribodetector-reads-read-panels"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 170,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-enbed",
+    "name": "ENBED biological function annotation",
+    "layer": "supervised",
+    "sort_order": 1213,
+    "partition_rule": "Use the paper's human fragment training and validation sets, with annotation categories defined at the input-fragment level.",
+    "selection_rule": "Compare the source biological-function classifiers on the labels and context specified in the paper.",
+    "interpretation": "The paper does not establish genomic disjointness. A fragment class prediction is separate from recovery of basewise annotation boundaries.",
+    "design_evidence": [
+      {
+        "ordinal": 568,
+        "field": "partition_rule",
+        "evidence_id": "feature-enbed-function"
+      },
+      {
+        "ordinal": 569,
+        "field": "selection_rule",
+        "evidence_id": "feature-enbed-function"
+      },
+      {
+        "ordinal": 570,
+        "field": "interpretation",
+        "evidence_id": "feature-enbed-function"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 137,
+        "evaluation_id": "enbed"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1108,
+        "protocol_id": "enbed-function-validation"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 171,
+        "strategy_id": "split-strategy-released"
+      }
+    ]
+  },
+  {
+    "id": "design-feelnc",
+    "name": "FEELnc coding potential",
+    "layer": "mixed",
+    "sort_order": 1214,
+    "partition_rule": "Score human and mouse gold-standard panels, species-specific assembled transcript cohorts and human transfer from separately fitted nonhuman models.",
+    "selection_rule": "Fit random forests with the reported reference labels or shuffled coding transcripts, then score the designated transcript panels.",
+    "interpretation": "The task starts from assembled transcripts. The human transfer panel identifies the scored species; its nonhuman fitting species are not transfer evaluation species.",
+    "design_evidence": [
+      {
+        "ordinal": 571,
+        "field": "partition_rule",
+        "evidence_id": "feature-feelnc-coding-potential"
+      },
+      {
+        "ordinal": 572,
+        "field": "partition_rule",
+        "evidence_id": "feature-feelnc-shuffle"
+      },
+      {
+        "ordinal": 573,
+        "field": "selection_rule",
+        "evidence_id": "feature-feelnc-coding-potential"
+      },
+      {
+        "ordinal": 574,
+        "field": "selection_rule",
+        "evidence_id": "feature-feelnc-shuffle"
+      },
+      {
+        "ordinal": 575,
+        "field": "interpretation",
+        "evidence_id": "feature-feelnc-coding-potential"
+      },
+      {
+        "ordinal": 576,
+        "field": "interpretation",
+        "evidence_id": "feature-feelnc-shuffle"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 138,
+        "evaluation_id": "feelnc"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1109,
+        "protocol_id": "feelnc-coding-potential-benchmark"
+      },
+      {
+        "ordinal": 1110,
+        "protocol_id": "feelnc-shuffle-shuffle"
+      },
+      {
+        "ordinal": 1111,
+        "protocol_id": "feelnc-coding-potential-transfer"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 172,
+        "strategy_id": "split-strategy-released"
+      },
+      {
+        "ordinal": 173,
+        "strategy_id": "split-strategy-taxon"
+      },
+      {
+        "ordinal": 174,
+        "strategy_id": "split-strategy-synthetic"
+      }
+    ]
+  },
+  {
+    "id": "design-mncr",
+    "name": "MncR noncoding RNA classification",
+    "layer": "supervised",
+    "sort_order": 1215,
+    "partition_rule": "Apply the source classifier to held-out RNAcentral, plant and Rfam sequence comparisons with the filters reported for each cohort.",
+    "selection_rule": "Use the study's model and selected representations with separate evaluation cohorts.",
+    "interpretation": "The paper scores supplied sequences by RNA class. Pooled results do not provide independent estimates for individual species.",
+    "design_evidence": [
+      {
+        "ordinal": 577,
+        "field": "partition_rule",
+        "evidence_id": "feature-mncr-reference"
+      },
+      {
+        "ordinal": 578,
+        "field": "partition_rule",
+        "evidence_id": "feature-mncr-rfam"
+      },
+      {
+        "ordinal": 579,
+        "field": "selection_rule",
+        "evidence_id": "feature-mncr-reference"
+      },
+      {
+        "ordinal": 580,
+        "field": "selection_rule",
+        "evidence_id": "feature-mncr-rfam"
+      },
+      {
+        "ordinal": 581,
+        "field": "interpretation",
+        "evidence_id": "feature-mncr-reference"
+      },
+      {
+        "ordinal": 582,
+        "field": "interpretation",
+        "evidence_id": "feature-mncr-rfam"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 139,
+        "evaluation_id": "mncr"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1112,
+        "protocol_id": "mncr-rnacentral-classifier"
+      },
+      {
+        "ordinal": 1113,
+        "protocol_id": "mncr-plants-classifier"
+      },
+      {
+        "ordinal": 1114,
+        "protocol_id": "mncr-rfam-classifier"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 175,
+        "strategy_id": "split-strategy-released"
+      },
+      {
+        "ordinal": 176,
+        "strategy_id": "split-strategy-similarity"
+      }
+    ]
+  },
+  {
+    "id": "design-rnu4-2-sge",
+    "name": "RNU4-2 saturation genome editing",
+    "layer": "variant-selection",
+    "sort_order": 1216,
+    "partition_rule": "Compare precomputed variant scores with saturation-editing measurements and the paper's disease and population variant panels at RNU4-2.",
+    "selection_rule": "Use the published CADD scores without fitting to the saturation-editing labels.",
+    "interpretation": "The measurable scope is variant effect at one human spliceosomal locus.",
+    "design_evidence": [
+      {
+        "ordinal": 583,
+        "field": "partition_rule",
+        "evidence_id": "feature-rnu4-2-sge-variants"
+      },
+      {
+        "ordinal": 584,
+        "field": "selection_rule",
+        "evidence_id": "feature-rnu4-2-sge-variants"
+      },
+      {
+        "ordinal": 585,
+        "field": "interpretation",
+        "evidence_id": "feature-rnu4-2-sge-variants"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 140,
+        "evaluation_id": "rnu4-2-sge"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1115,
+        "protocol_id": "rnu4-2-sge-variants-scoring"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 177,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-snobird",
+    "name": "SnoBIRD box C/D snoRNA evaluations",
+    "layer": "mixed",
+    "sort_order": 1217,
+    "partition_rule": "Use the published separate tuning, training and held-out sequence partitions. Compare whole-genome calls with reference and expression evidence in separate analyses.",
+    "selection_rule": "Train or apply the two source DNABERT classifiers for recognition and expression as reported.",
+    "interpretation": "The positive scope is C/D box snoRNA. Reference recovery and held-out candidate F1 have different denominators.",
+    "design_evidence": [
+      {
+        "ordinal": 586,
+        "field": "partition_rule",
+        "evidence_id": "feature-snobird-recognition"
+      },
+      {
+        "ordinal": 587,
+        "field": "partition_rule",
+        "evidence_id": "feature-snobird-genomes"
+      },
+      {
+        "ordinal": 588,
+        "field": "selection_rule",
+        "evidence_id": "feature-snobird-recognition"
+      },
+      {
+        "ordinal": 589,
+        "field": "selection_rule",
+        "evidence_id": "feature-snobird-genomes"
+      },
+      {
+        "ordinal": 590,
+        "field": "interpretation",
+        "evidence_id": "feature-snobird-recognition"
+      },
+      {
+        "ordinal": 591,
+        "field": "interpretation",
+        "evidence_id": "feature-snobird-genomes"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 141,
+        "evaluation_id": "snobird"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1116,
+        "protocol_id": "snobird-recognition-held-out"
+      },
+      {
+        "ordinal": 1117,
+        "protocol_id": "snobird-expression-held-out"
+      },
+      {
+        "ordinal": 1118,
+        "protocol_id": "snobird-genomes-reference"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 178,
+        "strategy_id": "split-strategy-released"
+      },
+      {
+        "ordinal": 179,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-snoreport2",
+    "name": "SnoReport 2.0 snoRNA recognition",
+    "layer": "supervised",
+    "sort_order": 1218,
+    "partition_rule": "Swap reference panels for fitting and evaluation by snoRNA subtype and compare predictions with separate reported candidate panels.",
+    "selection_rule": "Fit the reported subtype-specific support-vector machines and apply them to reciprocal or external panels.",
+    "interpretation": "Shuffled candidates test discrimination under the contrast defined by the source. Reference panels measure recovery of reported loci.",
+    "design_evidence": [
+      {
+        "ordinal": 592,
+        "field": "partition_rule",
+        "evidence_id": "feature-snoreport2-classification"
+      },
+      {
+        "ordinal": 593,
+        "field": "partition_rule",
+        "evidence_id": "feature-snoreport2-recovery"
+      },
+      {
+        "ordinal": 594,
+        "field": "selection_rule",
+        "evidence_id": "feature-snoreport2-classification"
+      },
+      {
+        "ordinal": 595,
+        "field": "selection_rule",
+        "evidence_id": "feature-snoreport2-recovery"
+      },
+      {
+        "ordinal": 596,
+        "field": "interpretation",
+        "evidence_id": "feature-snoreport2-classification"
+      },
+      {
+        "ordinal": 597,
+        "field": "interpretation",
+        "evidence_id": "feature-snoreport2-recovery"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 142,
+        "evaluation_id": "snoreport2"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1119,
+        "protocol_id": "snoreport2-classification-reciprocal"
+      },
+      {
+        "ordinal": 1120,
+        "protocol_id": "snoreport2-recovery-reference"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 180,
+        "strategy_id": "split-strategy-released"
+      },
+      {
+        "ordinal": 181,
+        "strategy_id": "split-strategy-assay"
+      }
+    ]
+  },
+  {
+    "id": "design-you-liu-rna",
+    "name": "You and Liu RNA foundation model benchmark",
+    "layer": "supervised",
+    "sort_order": 1219,
+    "partition_rule": "Score the held-out pooled multiclass RNA sequence set using class-wise precision–recall curves.",
+    "selection_rule": "Fit the source readouts using the specified training sequences and compare performance by RNA class.",
+    "interpretation": "Per-class results capture class discrimination. The paper does not supply species-resolved scores for the pooled cohort.",
+    "design_evidence": [
+      {
+        "ordinal": 598,
+        "field": "partition_rule",
+        "evidence_id": "feature-you-liu-rna-classes"
+      },
+      {
+        "ordinal": 599,
+        "field": "selection_rule",
+        "evidence_id": "feature-you-liu-rna-classes"
+      },
+      {
+        "ordinal": 600,
+        "field": "interpretation",
+        "evidence_id": "feature-you-liu-rna-classes"
+      }
+    ],
+    "design_evaluations": [
+      {
+        "ordinal": 143,
+        "evaluation_id": "you-liu-rna"
+      }
+    ],
+    "design_protocols": [
+      {
+        "ordinal": 1121,
+        "protocol_id": "you-liu-rna-sequence-classification-classification"
+      }
+    ],
+    "design_strategies": [
+      {
+        "ordinal": 182,
+        "strategy_id": "split-strategy-released"
+      }
+    ]
   }
 ]

@@ -62,6 +62,27 @@ class CoverageParityTests(unittest.TestCase):
                   for species, classes in t["species"].items() for f, source in classes.items()}
         self.assertEqual(dict(expected), actual)
 
+    def test_regulatory_and_ncrna_evaluations_respect_reported_scope(self):
+        tasks = {t["id"]: t for t in self.coverage["tasks"]}
+        planning = {t["id"]: t["species"] for t in self.atlas["planning"]["tasks"]}
+        self.assertEqual(planning["trednet-silencer-mpra"], {"9606": {"silencer": ["silencer"]}})
+        self.assertEqual(
+            set(planning["enbed-function"]["9606"]), {"cds", "lncrna", "snrna", "snorna"}
+        )
+        self.assertEqual(planning["snobird-genomes"]["4896"], {"snorna": ["snorna"]})
+        self.assertEqual(planning["rnu4-2-sge-variants"], {"9606": {"snrna": ["snrna"]}})
+        self.assertEqual(planning["feelnc-shuffle"]["3702"], {"lncrna": ["lncrna"]})
+        self.assertEqual(tasks["aido2-human-elements"]["mode"], 3)
+        self.assertTrue({"snrna", "snorna"} <= set(planning["aido2-human-elements"]["9606"]))
+        for task in ("parm-design", "chen-embryo-enhancers-design"):
+            self.assertNotIn(task, planning)
+            self.assertEqual([m["allSpeciesRow"] for m in tasks[task]["mappings"]], ["synthetic"])
+        for task in ("mncr-rnacentral", "mncr-plants", "mncr-rfam", "you-liu-rna-sequence-classification"):
+            self.assertNotIn(task, planning)
+            self.assertTrue(all(m.get("speciesId") is None for m in tasks[task]["mappings"]))
+        self.assertEqual(set(tasks["mncr-rfam"]["features"]), {"trna", "rrna", "snorna"})
+        self.assertIn("10090", planning["trnascan-se2-mitochondrial-loci"])
+
     def test_splice_boundary_and_training_only_scope(self):
         tasks = {t["id"]: t for t in self.coverage["tasks"]}
         for end in ("donors", "acceptors"):
