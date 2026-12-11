@@ -246,7 +246,7 @@
     <text x="667" y="576">Mixture weights by cell</text>
     <text x="1627" y="569">Species embeddings</text>
     <text x="1667" y="992">Reserved species</text>
-    <text x="903" y="1009">Composite cells</text>
+    <text x="903" y="1009">Composite metrics</text>
     <text x="1096" y="1009">Base PPL</text>
     <text x="1506" y="1009">Window ROC</text>
     <text x="582" y="954" class="return">High-scoring windows</text>
@@ -321,7 +321,7 @@
       <p><strong>Ungulates example</strong><span class="small">A taxon within Mammals</span></p>
       <div class="holdout-radius"><strong>10 Myr</strong><p class="small">Maximum radius for ID and OD</p></div>
     </div>
-    <svg class="tree" viewBox="0 0 402 197" role="img" aria-label="Schematic ungulate tree. The 5 Myr ID holdout reserves pig and Visayan warty pig. The 10 Myr OD holdout reserves cattle and seven relatives, including American bison and yak. Sheep falls outside both holdouts.">
+    <svg class="tree" viewBox="0 0 402 197" role="img" aria-describedby="holdout-use" aria-label="Schematic ungulate tree. The 5 Myr ID holdout reserves pig and Visayan warty pig. The 10 Myr OD holdout reserves cattle and seven relatives, including American bison and yak. Sheep falls outside both holdouts.">
       <rect class="range" x="91" y="16" width="69" height="55" rx="5"/>
       <rect class="range final" x="91" y="83" width="69" height="72" rx="5"/>
       <path class="branches" d="M17 101 H42 M42 43 V148 M42 43 H98 M98 29 V57 M98 29 H148 M98 57 H148 M42 148 H68 M68 119 V177 M68 119 H98 M98 96 V142 M98 96 H148 M98 119 H148 M98 142 H148 M68 177 H148"/>
@@ -341,7 +341,7 @@
     <div class="tree-notes">
       <p><b>ID · development</b> <span>· Pig and one relative within 5 Myr.</span></p>
       <p><b>OD · final evaluation</b> <span>· Cattle and seven relatives within 10 Myr.</span></p>
-      <p class="small">Tree spacing is schematic.</p>
+      <p id="holdout-use"><b>Evaluation uses the selected species.</b> <span>Training excludes them and relatives inside their radii.</span></p>
     </div>
   </section>
 
