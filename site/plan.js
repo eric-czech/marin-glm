@@ -171,7 +171,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
         <span class="pl-value${src?'':' pl-empty'}" title="${esc(description)}">${value}</span>
         <span class="pl-marks" aria-hidden="true">${marks}</span></button>`;
     }
-    function branchRow(entry,tagRail){
+    function branchRow(entry){
       const {row}=entry;
       const cells=columns.map(c=>{
         const n=row.ids.filter(t=>labelOptions(record(t).features[c.id],threshold)[0]?.t>0).length;
@@ -181,7 +181,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
           ${n?`<span>${matrixNumber(n)}/${matrixNumber(row.ids.length)}</span>`:'<span class="pl-empty">–</span>'}
           ${taskCount?`<small>${matrixQuantity(taskCount,'tasks')}</small>`:''}</td>`;
       }).join('');
-      return `<tr data-plan-row="${esc(row.id)}">${matrixIndex(entry,{esc,tagRail})}${cells}</tr>`;
+      return `<tr data-plan-row="${esc(row.id)}">${matrixIndex(entry,{esc})}${cells}</tr>`;
     }
     function update(resetScroll=true){
       Object.assign(filters,{stage:stage.value,branch:branch.value,published:only.value,query:search.value});
@@ -217,11 +217,10 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
         ['Columns',`${columns.length} functional classes. Tasks spanning several columns count once per species.`]
       ]);
       table.style.setProperty('--columns',columns.length);
-      const {entries,tagRail}=coverageIndexLayout(displayed,annotationAtlas.taxonomy.metadata);
-      setIndexRail(table,tagRail);
-      table.innerHTML=`<colgroup>${indexRailColumns(tagRail)}<col class="matrix-division-col"><col class="matrix-group-col"><col class="matrix-organism-col"></colgroup><colgroup span="${columns.length}"></colgroup>${featureHeaders(columns,esc,layout.value,tagRail)}
+      const entries=coverageIndexLayout(displayed,annotationAtlas.taxonomy.metadata);
+      table.innerHTML=`<colgroup>${indexRailColumn}<col class="matrix-division-col"><col class="matrix-group-col"><col class="matrix-organism-col"></colgroup><colgroup span="${columns.length}"></colgroup>${featureHeaders(columns,esc,layout.value)}
         <tbody>${entries.map(entry=>{
-          if(entry.row.kind==='branch')return branchRow(entry,tagRail);
+          if(entry.row.kind==='branch')return branchRow(entry);
           const ids=[...entry.row.ids].sort((a,b)=>role(record(a)).localeCompare(role(record(b))));
           const paired=ids.length>1;
           if(paired)entry.row={...entry.row,common:''};
@@ -236,7 +235,7 @@ function createDerivedEvaluations(root,{db,esc,tasks}){
             const value=paired?ids.map((t,i)=>`<div class="pl-pair ${record(t).role}" style="height:${heights[i]}px;--mark-space:${heights[i]-22}px">${button(t,c,true)}</div>`).join(''):button(ids[0],c,false);
             return `<td data-group="${c.parent_id}">${value}</td>`;
           }).join('');
-          return `<tr style="height:${heights.reduce((a,b)=>a+b,0)+1}px;--mark-space:${paired?0:heights[0]-38}px" data-plan-row="${esc(entry.row.id)}" ${paired?'':'data-taxid="'+ids[0]+'"'}>${matrixIndex(entry,{esc,tagRail,count:badge})}${cells}</tr>`;
+          return `<tr style="height:${heights.reduce((a,b)=>a+b,0)+1}px;--mark-space:${paired?0:heights[0]-38}px" data-plan-row="${esc(entry.row.id)}" ${paired?'':'data-taxid="'+ids[0]+'"'}>${matrixIndex(entry,{esc,count:badge})}${cells}</tr>`;
         }).join('')}</tbody>`;
       const speciesRows=displayed.filter(r=>r.kind!=='branch');
       const paired=speciesRows.some(r=>r.ids.length>1);
