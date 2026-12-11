@@ -113,7 +113,7 @@ with sync_playwright() as driver:
     published=len({t for t,f,k in initial})
     expect(page.locator(".pl-summary")).to_contain_text(f"{len(plan['tasks']):,} published tasks across {published:,} species")
     expect(page.locator(".pl-summary")).to_contain_text(f"{len({(t,k) for t,f,k in initial}):,} species × task combinations")
-    assert page.locator(".pl-map tbody tr").count()==36
+    assert page.locator(".pl-map tbody tr").count()==len(plan["featureMap"])
     for t,feature,detail in [
         (10090,"intron","MOUSE"),
         (10090,"enhancer","242 test sequences"),

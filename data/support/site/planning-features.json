@@ -107,6 +107,13 @@
       ],
       "note": "Every task in this Evaluations column."
     },
+    "silencer": {
+      "kind": "direct",
+      "classes": [
+        "silencer"
+      ],
+      "note": "The published target explicitly measures this class or a named subtype."
+    },
     "tfbs": {
       "kind": "none",
       "classes": [],
@@ -179,6 +186,20 @@
         "trna"
       ],
       "note": "Every task in this Evaluations column."
+    },
+    "snrna": {
+      "kind": "direct",
+      "classes": [
+        "snrna"
+      ],
+      "note": "The published target explicitly measures this class or a named subtype."
+    },
+    "snorna": {
+      "kind": "direct",
+      "classes": [
+        "snorna"
+      ],
+      "note": "The published target explicitly measures this class or a named subtype."
     },
     "ribozyme": {
       "kind": "none",
@@ -6677,6 +6698,14 @@
           "rrna": [
             "ncrna",
             "rrna"
+          ],
+          "snrna": [
+            "ncrna",
+            "snrna"
+          ],
+          "snorna": [
+            "ncrna",
+            "snorna"
           ]
         }
       },
@@ -6695,6 +6724,12 @@
             "aido2-evals"
           ],
           "rrna": [
+            "aido2-evals"
+          ],
+          "snrna": [
+            "aido2-evals"
+          ],
+          "snorna": [
             "aido2-evals"
           ]
         }
@@ -11733,6 +11768,739 @@
         "4577": {
           "cds": [
             "genecad"
+          ]
+        }
+      }
+    },
+    {
+      "id": "parm-activity",
+      "species": {
+        "9606": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "promoter": [
+            "parm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sorghum-mpra-expression",
+      "species": {
+        "4558": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4558": {
+          "promoter": [
+            "sorghum-mpra"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sorghum-mpra-variants",
+      "species": {
+        "4558": {
+          "promoter": [
+            "promoter"
+          ]
+        }
+      },
+      "collections": {
+        "4558": {
+          "promoter": [
+            "sorghum-mpra"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dnabert-enhancer-recognition",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "dnabert-enhancer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chen-embryo-enhancers-vista",
+      "species": {
+        "9606": {
+          "enhancer": [
+            "enhancer"
+          ]
+        },
+        "10090": {
+          "enhancer": [
+            "enhancer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "enhancer": [
+            "chen-embryo-enhancers"
+          ]
+        },
+        "10090": {
+          "enhancer": [
+            "chen-embryo-enhancers"
+          ]
+        }
+      }
+    },
+    {
+      "id": "trednet-silencer-mpra",
+      "species": {
+        "9606": {
+          "silencer": [
+            "silencer"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "silencer": [
+            "trednet-silencer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "trnascan-se2-mitochondrial-loci",
+      "species": {
+        "7748": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "7757": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "7955": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "8022": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "8030": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "8081": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "8128": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "8323": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "8962": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9054": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9157": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9258": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9305": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9544": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9606": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9685": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9778": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9823": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9913": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "10090": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "10116": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "13616": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "30397": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "33528": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "64176": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "75352": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "93934": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "100859": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "118141": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "182223": {
+          "trna": [
+            "trna"
+          ]
+        }
+      },
+      "collections": {
+        "7748": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "7757": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "7955": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "8022": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "8030": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "8081": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "8128": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "8323": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "8962": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9054": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9157": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9258": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9305": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9544": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9606": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9685": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9778": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9823": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "9913": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "10090": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "10116": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "13616": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "30397": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "33528": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "64176": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "75352": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "93934": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "100859": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "118141": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        },
+        "182223": {
+          "trna": [
+            "trnascan-se2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "trap-trna-activity",
+      "species": {
+        "9606": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "10090": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9544": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "10116": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9913": {
+          "trna": [
+            "trna"
+          ]
+        },
+        "9823": {
+          "trna": [
+            "trna"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "trna": [
+            "trap-trna"
+          ]
+        },
+        "10090": {
+          "trna": [
+            "trap-trna"
+          ]
+        },
+        "9544": {
+          "trna": [
+            "trap-trna"
+          ]
+        },
+        "10116": {
+          "trna": [
+            "trap-trna"
+          ]
+        },
+        "9913": {
+          "trna": [
+            "trap-trna"
+          ]
+        },
+        "9823": {
+          "trna": [
+            "trap-trna"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnammer-loci",
+      "species": {
+        "3702": {
+          "rrna": [
+            "rrna"
+          ]
+        }
+      },
+      "collections": {
+        "3702": {
+          "rrna": [
+            "rnammer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enbed-function",
+      "species": {
+        "9606": {
+          "cds": [
+            "cds"
+          ],
+          "lncrna": [
+            "lncrna"
+          ],
+          "snrna": [
+            "snrna"
+          ],
+          "snorna": [
+            "snorna"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "cds": [
+            "enbed"
+          ],
+          "lncrna": [
+            "enbed"
+          ],
+          "snrna": [
+            "enbed"
+          ],
+          "snorna": [
+            "enbed"
+          ]
+        }
+      }
+    },
+    {
+      "id": "feelnc-coding-potential",
+      "species": {
+        "9606": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "10090": {
+          "lncrna": [
+            "lncrna"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "10090": {
+          "lncrna": [
+            "feelnc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "feelnc-shuffle",
+      "species": {
+        "6239": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "9913": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "10116": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "9544": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "3702": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "7955": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "13616": {
+          "lncrna": [
+            "lncrna"
+          ]
+        },
+        "9258": {
+          "lncrna": [
+            "lncrna"
+          ]
+        }
+      },
+      "collections": {
+        "6239": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "9913": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "10116": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "9544": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "3702": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "7955": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "13616": {
+          "lncrna": [
+            "feelnc"
+          ]
+        },
+        "9258": {
+          "lncrna": [
+            "feelnc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rnu4-2-sge-variants",
+      "species": {
+        "9606": {
+          "snrna": [
+            "snrna"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "snrna": [
+            "rnu4-2-sge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snobird-genomes",
+      "species": {
+        "9606": {
+          "snorna": [
+            "snorna"
+          ]
+        },
+        "4896": {
+          "snorna": [
+            "snorna"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "snorna": [
+            "snobird"
+          ]
+        },
+        "4896": {
+          "snorna": [
+            "snobird"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snoreport2-recovery",
+      "species": {
+        "9606": {
+          "snorna": [
+            "snorna"
+          ]
+        },
+        "6239": {
+          "snorna": [
+            "snorna"
+          ]
+        },
+        "9258": {
+          "snorna": [
+            "snorna"
+          ]
+        }
+      },
+      "collections": {
+        "9606": {
+          "snorna": [
+            "snoreport2"
+          ]
+        },
+        "6239": {
+          "snorna": [
+            "snoreport2"
+          ]
+        },
+        "9258": {
+          "snorna": [
+            "snoreport2"
           ]
         }
       }

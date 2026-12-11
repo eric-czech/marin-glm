@@ -59,7 +59,8 @@ class EvaluationPolicy(unittest.TestCase):
                 expected.update((task["id"],str(t),c) for e in entries for c in e["classes"]
                                 if c in explicit or e["kind"] in ("direct","related"))
         self.assertEqual(expected,{(k,t,c) for k,v in tasks.items() for t,classes in v["species"].items() for c in classes})
-        self.assertEqual(len(plan["featureMap"]),36)
+        for feature in ("silencer", "snrna", "snorna"):
+            self.assertEqual(plan["featureMap"][feature]["classes"], [feature])
         for key, note in project.config(db,"planning_task_notes").items():
             if key in tasks and note.get("confirmed"):
                 self.assertEqual(tasks[key]["confirmed"],note["confirmed"])

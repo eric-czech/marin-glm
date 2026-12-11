@@ -14,7 +14,7 @@ single-sequence pretraining.
 | Stage | Data group | Columns |
 | --- | --- | --- |
 | Pretraining | Gene and RNA sequence | Coding sequences (CDS); Gene bodies / splice boundaries; UTR sequences; Mature mRNA; Noncoding RNA |
-| Pretraining | Regulatory and chromatin-associated sequence | Promoters / terminators; Enhancers / TF-binding regions; Chromatin-associated DNA |
+| Pretraining | Regulatory and chromatin-associated sequence | Promoters / terminators; Enhancers / silencers / TF binding; Chromatin-associated DNA |
 | Pretraining | Genomic loci and background | Operons / gene clusters / CRISPR loci; Repeats / mobile elements; Genome-wide sequence |
 | Midtraining | Natural sequence context | Long genes / transcripts; Long contiguous genomic sequence |
 | Midtraining | Synthetic sequence context | Synthetic long-range dependencies |

@@ -86,7 +86,7 @@ class ProjectStore(unittest.TestCase):
         self.assertLessEqual(
             self.db.execute("select count(*) from evaluation_selections").fetchone()[0], 10
         )
-        self.assertEqual(self.db.execute("select count(*) from tasks").fetchone()[0], 770)
+        self.assertEqual(self.db.execute("select count(*) from tasks").fetchone()[0], 797)
         self.assertEqual(self.db.execute("select sum(track_count) from tasks").fetchone()[0], 37130)
         for path, checksum in self.db.execute(
             "select path,sha256 from detail_assets where access='repository'"
@@ -215,4 +215,4 @@ class ProjectStore(unittest.TestCase):
         self.assertEqual(dict(self.db.execute("""
             SELECT p.taxon_id, count(*) FROM primary_species p
             WHERE p.taxon_id IN ('ungulates','cetaceans') GROUP BY p.taxon_id
-        """)), {"ungulates":127,"cetaceans":51})
+        """)), {"ungulates":129,"cetaceans":51})
