@@ -130,10 +130,10 @@ function indexCorner(view,extra=""){
     `<th class="matrix-organism${grouped?' wide':''}"${grouped?' colspan="2"':''} rowspan="__ROWSPAN__" scope="col">`+
     matrixView(view).label+(extra?'<small>'+extra+'</small>':'')+'</th>';
 }
+const matrixLineageTags=new Set(['vertebrates','invertebrates','angiosperm']);
 window.coverageIndexLayout=function(rows,metadata){
   const out=rows.map(row=>{
-    const lineage=row.indexDivision[0].id==='animals'?
-      metadata.nodes['branch:'+row.branch]?.tags.find(id=>id==='vertebrates'||id==='invertebrates'):null;
+    const lineage=metadata.nodes['branch:'+row.branch]?.tags.find(id=>matrixLineageTags.has(id));
     return {row,domainSpan:0,divisionSpan:0,groupSpan:0,lineage,lineageLabel:'',metadata};
   });
   let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';

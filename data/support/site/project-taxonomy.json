@@ -89,15 +89,23 @@
     },
     "monocots": {
       "division": "plants",
-      "label": "Monocots"
+      "label": "Monocotyledons"
     },
     "rosids": {
       "division": "plants",
-      "label": "Eudicots (Rosids)"
+      "label": "Rosids"
     },
     "asterids": {
       "division": "plants",
-      "label": "Eudicots (Asterids)"
+      "label": "Asterids"
+    },
+    "other-eudicots": {
+      "division": "plants",
+      "label": "Other eudicots"
+    },
+    "other-angiosperms": {
+      "division": "plants",
+      "label": "Other angiosperms"
     },
     "other-plants": {
       "division": "plants",
@@ -881,6 +889,48 @@
         41945
       ]
     },
+    "caryophyllales": {
+      "branch": "other-eudicots",
+      "label": "Caryophyllales",
+      "description": "Includes beets, cacti, quinoa and carnations.",
+      "ncbi_include": [
+        3524
+      ],
+      "ncbi_exclude": []
+    },
+    "other-eudicots": {
+      "branch": "other-eudicots",
+      "label": "Other eudicots",
+      "description": "Ranunculales, eudicotyledons, Proteales, Buxales, Trochodendrales outside lineages assigned to other project taxa.",
+      "ncbi_include": [
+        41768,
+        71240,
+        232378,
+        280577,
+        400839
+      ],
+      "ncbi_exclude": [
+        3524,
+        71274,
+        71275
+      ]
+    },
+    "other-angiosperms": {
+      "branch": "other-angiosperms",
+      "label": "Other flowering plants",
+      "description": "Magnoliids, water lilies and other early flowering lineages.",
+      "ncbi_include": [
+        3398
+      ],
+      "ncbi_exclude": [
+        4447,
+        41768,
+        71240,
+        232378,
+        280577,
+        400839
+      ]
+    },
     "green-algae": {
       "branch": "other-plants",
       "label": "Green algae",
@@ -923,48 +973,6 @@
       ],
       "ncbi_exclude": [
         3398
-      ]
-    },
-    "caryophyllales": {
-      "branch": "other-plants",
-      "label": "Caryophyllales",
-      "description": "Includes beets, cacti, quinoa and carnations.",
-      "ncbi_include": [
-        3524
-      ],
-      "ncbi_exclude": []
-    },
-    "other-eudicots": {
-      "branch": "other-plants",
-      "label": "Other eudicots",
-      "description": "Ranunculales, eudicotyledons, Proteales, Buxales, Trochodendrales outside lineages assigned to other project taxa.",
-      "ncbi_include": [
-        41768,
-        71240,
-        232378,
-        280577,
-        400839
-      ],
-      "ncbi_exclude": [
-        3524,
-        71274,
-        71275
-      ]
-    },
-    "other-angiosperms": {
-      "branch": "other-plants",
-      "label": "Other flowering plants",
-      "description": "Magnoliids, water lilies and other early flowering lineages.",
-      "ncbi_include": [
-        3398
-      ],
-      "ncbi_exclude": [
-        4447,
-        41768,
-        71240,
-        232378,
-        280577,
-        400839
       ]
     },
     "saccharomycetes": {
@@ -9779,6 +9787,16 @@
   },
   "metadata": {
     "tags": {
+      "angiosperm": {
+        "type": "ncbi_lineage",
+        "label": "Angiosperm",
+        "scope": {
+          "include": [
+            3398
+          ],
+          "exclude": []
+        }
+      },
       "invertebrates": {
         "type": "ncbi_lineage",
         "label": "Invertebrates",
@@ -9806,6 +9824,12 @@
       "branch:amphibians": {
         "tags": [
           "vertebrates"
+        ],
+        "notes": []
+      },
+      "branch:asterids": {
+        "tags": [
+          "angiosperm"
         ],
         "notes": []
       },
@@ -9863,6 +9887,12 @@
         ],
         "notes": []
       },
+      "branch:monocots": {
+        "tags": [
+          "angiosperm"
+        ],
+        "notes": []
+      },
       "branch:non-avian-reptiles": {
         "tags": [
           "vertebrates"
@@ -9886,6 +9916,12 @@
             ]
           }
         ]
+      },
+      "branch:other-angiosperms": {
+        "tags": [
+          "angiosperm"
+        ],
+        "notes": []
       },
       "branch:other-arthropods": {
         "tags": [
@@ -9946,6 +9982,12 @@
             ]
           }
         ]
+      },
+      "branch:other-eudicots": {
+        "tags": [
+          "angiosperm"
+        ],
+        "notes": []
       },
       "branch:other-invertebrates": {
         "tags": [],
@@ -10040,12 +10082,18 @@
           }
         ]
       },
+      "branch:rosids": {
+        "tags": [
+          "angiosperm"
+        ],
+        "notes": []
+      },
       "division:plants": {
         "tags": [],
         "notes": [
           {
             "type": "scope_clarification",
-            "description": "The Plants division covers green plants (Viridiplantae, NCBI 33090), including green algae. Rosids and asterids are eudicots, and each has its own branch. All other eudicots, including Caryophyllales, are listed under Other plants.",
+            "description": "The Plants division covers green plants (Viridiplantae, NCBI 33090). Other plants contains all green plants outside the angiosperms (NCBI 3398), including green algae. Eudicots are split across Rosids, Asterids, and Other eudicots, which includes Caryophyllales.",
             "statements": [
               {
                 "relation": "equals",
@@ -10057,7 +10105,7 @@
                 }
               },
               {
-                "relation": "subset",
+                "relation": "equals",
                 "scope": {
                   "include": [
                     71240,
@@ -10069,6 +10117,18 @@
                   "exclude": [
                     "branch:rosids",
                     "branch:asterids"
+                  ]
+                },
+                "target": "branch:other-eudicots"
+              },
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    33090
+                  ],
+                  "exclude": [
+                    3398
                   ]
                 },
                 "target": "branch:other-plants"

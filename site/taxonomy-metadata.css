@@ -1,6 +1,7 @@
 col.matrix-domain-col{width:18px}
 [data-lineage-tag="vertebrates"]{--lineage-stripe:#8da994;--lineage-ink:#476350}
 [data-lineage-tag="invertebrates"]{--lineage-stripe:#a0aab6;--lineage-ink:#506070}
+[data-lineage-tag="angiosperm"]{--lineage-stripe:#a1ad80;--lineage-ink:#4b6038}
 tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
   background-image:linear-gradient(var(--lineage-stripe),var(--lineage-stripe));
   background-repeat:no-repeat;background-size:3px 100%;

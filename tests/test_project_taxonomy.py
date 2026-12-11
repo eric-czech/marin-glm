@@ -67,6 +67,28 @@ class TestProjectTaxonomy(unittest.TestCase):
             },
         }])
 
+    def test_plant_branches_and_angiosperm_scope(self):
+        branches = {k: v['label'] for k, v in self.model['branches'].items() if v['division'] == 'plants'}
+        self.assertEqual(list(branches.items()), [
+            ('monocots', 'Monocotyledons'), ('rosids', 'Rosids'), ('asterids', 'Asterids'),
+            ('other-eudicots', 'Other eudicots'), ('other-angiosperms', 'Other angiosperms'),
+            ('other-plants', 'Other plants'),
+        ])
+        metadata = self.model['metadata']
+        self.assertEqual(metadata['tags']['angiosperm']['scope'], {'include': [3398], 'exclude': []})
+        tags = metadata['nodes']
+        self.assertEqual([tags.get(f'branch:{b}', {}).get('tags', []) for b in branches],
+                         [['angiosperm']] * 5 + [[]])
+        taxa = self.model['taxa']
+        self.assertEqual(taxa['caryophyllales']['branch'], 'other-eudicots')
+        self.assertEqual(taxa['other-eudicots']['branch'], 'other-eudicots')
+        self.assertEqual(taxa['other-angiosperms']['branch'], 'other-angiosperms')
+        self.assertIn({
+            'relation': 'equals',
+            'scope': {'include': [33090], 'exclude': [3398]},
+            'target': 'branch:other-plants',
+        }, tags['division:plants']['notes'][0]['statements'])
+
     @unittest.skipUnless((DATA/"support/cache/ncbi/taxa.sqlite").exists(), "Local NCBI taxonomy")
     def test_all_rule_boundaries_and_species(self):
         from annotations.ncbi_taxa import Taxonomy
