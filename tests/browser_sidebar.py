@@ -92,7 +92,7 @@ with sync_playwright() as p:
     expect(nav).to_be_hidden()
     assert nav.locator('button').all_text_contents() == ['Model design', 'Model implementation']
     assert page.locator('.base-architecture details, .base-architecture pre').count() == 0
-    expect(page.get_by_role('heading', name='Experimental directions')).to_be_visible()
+    expect(page.locator('.base-architecture .lm-figure')).to_have_count(2)
     for width in (320,375,961,1001,1200):
         page.set_viewport_size({'width':width,'height':760})
         assert page.locator('.lm-block').evaluate_all('els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)')
