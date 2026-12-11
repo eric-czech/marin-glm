@@ -25,8 +25,13 @@ with sync_playwright() as p:
         rails=page.locator('.coverage-matrix tbody .matrix-domain')
         assert rails.evaluate_all('(es)=>es.map(e=>e.dataset.domain)')==['Eukaryotes','Bacteria','Archaea','Viruses','']
         assert rails.evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==len({r for r,_,_ in expected})
-        assert set(page.locator('.coverage-matrix [data-lineage-tag]').evaluate_all(
-            '(es)=>es.map(e=>e.dataset.lineageTag)'))=={'vertebrates','invertebrates'}
+        stripes=page.locator('.coverage-matrix [data-lineage-tag]')
+        assert set(stripes.evaluate_all('(es)=>es.map(e=>e.dataset.lineageTag)'))=={'vertebrates','invertebrates'}
+        assert stripes.evaluate_all('''(es)=>es.every(e=>
+            e.matches('th.matrix-group, th.matrix-organism.wide') &&
+            e.closest('tr').dataset.lineage==='animals' &&
+            getComputedStyle(e).backgroundImage.startsWith('linear-gradient('))''')
+        assert set(stripes.locator('.matrix-lineage-label').all_text_contents())=={'Vertebrates','Invertebrates'}
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         if view=='branches':
             assert not page.locator('.coverage-matrix tbody .matrix-group').count()
@@ -89,6 +94,7 @@ with sync_playwright() as p:
     mammal_note=page.locator('tr[data-at-row="branch-other-mammals"] .taxonomy-scope-cue')
     mammal_note.hover()
     expect(page.locator('.taxonomy-scope-tip')).to_contain_text('excluding Primates')
+    expect(page.locator('tr[data-at-row="branch-other-mammals"] .matrix-lineage-label')).to_have_text('Vertebrates')
     expect(page.get_by_label('Link to this species and feature')).to_have_attribute(
         'href','#view=annotations&species=10090&element=cds&subset=all&taxonDetail=branches')
     page.select_option('.at-view','taxa')
@@ -151,6 +157,13 @@ with sync_playwright() as p:
     }''')
     page.keyboard.press('Escape')
     assert page.locator('.scope-trigger').evaluate("e=>e===document.activeElement")
+    page.goto((ROOT/'reports/evo-evaluation-coverage.html').as_uri())
+    short_group=page.locator('#matrix .matrix-group[data-lineage-tag="invertebrates"]')
+    expect(short_group).to_have_count(2)
+    group_label=short_group.locator('.matrix-lineage-label')
+    expect(group_label).to_have_text('Invertebrates')
+    expect(group_label).to_have_css('display','block')
+    expect(page.locator('#matrix [data-division="plants"] [data-lineage-tag]')).to_have_count(0)
     assert not errors,errors
     browser.close()
 print('Verified evaluation layouts, annotation branch totals, drill-down, species scopes and annotation filters.')

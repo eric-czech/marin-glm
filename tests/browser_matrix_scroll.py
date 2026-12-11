@@ -28,11 +28,6 @@ def check(browser):
                     w.scrollLeft=x; w.scrollTop=320;
                     const rail=rect(q('thead .matrix-rail-head')), header=rect(q('thead .matrix-organism'));
                     const domain=rect(q('tbody .matrix-domain'));
-                    const tagHead=rect(q('thead .matrix-tag-head'));
-                    const tag=rect(q('tbody .matrix-tag'));
-                    if(!close(tagHead.left,domain.right)||!close(tagHead.left,tag.left)||
-                        !close(tagHead.right,tag.right)||!close(tagHead.top,top))
-                        return ['tag rail',x,tagHead.left,domain.right,tag.left,tagHead.right,tag.right];
                     if(!close(rail.left,origin)||!close(rail.right,domain.right)||!close(rail.top,top))
                         return ['rail',x,rail.left,origin,rail.right,domain.right,rail.top,top];
                     if(!close(header.top,top)||!rows.length)return ['header',x,header.top,top];

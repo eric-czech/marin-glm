@@ -31,16 +31,15 @@ window.coverageCellAssignments=function(meta,row,component,field='projectRow'){
 window.coverageProtocolSources=function(task,assignments){
   return {collections:[...new Set(assignments.flatMap(a=>a.collections||[]).map(id=>task._collectionLabels[id]).filter(Boolean))],models:[...new Set(assignments.flatMap(a=>task._protocolSources[a.protocol]?.models||[]))],papers:[...new Set(assignments.flatMap(a=>task._protocolSources[a.protocol]?.papers||[]))]};
 };
-window.coverageSizeColumns=function(table,available,fixedWidths,minimum,tagRail=false){
+window.coverageSizeColumns=function(table,available,fixedWidths,minimum){
   const buttons=[...table.querySelectorAll('thead tr:last-child button')],ctx=document.createElement('canvas').getContext('2d');
   const widths=buttons.map(b=>{const s=getComputedStyle(b);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;return Math.max(minimum,...b.textContent.split(/[\s/()+-]+/).map(w=>ctx.measureText(w).width+12));});
   const fixed=fixedWidths.reduce((a,b)=>a+b,0),base=widths.reduce((a,b)=>a+b,0),width=Math.max(fixed+base,available),extra=widths.length?(width-fixed-base)/widths.length:0;
   table.style.width=width+'px';table.style.minWidth=(fixed+base)+'px';
   table.querySelectorAll('col').forEach((col,i)=>col.style.width=(i<fixedWidths.length?fixedWidths[i]:widths[i-fixedWidths.length]+extra)+'px');
-  const division=tagRail?2:1;
-  setIndexRail(table,tagRail);
-  table.style.setProperty('--division-width',fixedWidths.slice(0,division+1).reduce((a,b)=>a+b,0)+'px');
-  table.style.setProperty('--group-width',fixedWidths[division+1]+'px');
+  table.style.setProperty('--rail-width',fixedWidths[0]+'px');
+  table.style.setProperty('--division-width',(fixedWidths[0]+fixedWidths[1])+'px');
+  table.style.setProperty('--group-width',fixedWidths[2]+'px');
 };
 function assignedRows(maps,field,expanded){
   const assigned=new Set();
@@ -128,8 +127,7 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
   const $=selector=>element.querySelector(selector),wrap=$('.coverage-scroll'),table=$('.coverage-matrix');
   function resizeColumns(){
     if(!features.length)return;
-    const tagRail=!!table.querySelector('.matrix-tag-col');
-    coverageSizeColumns(table,wrap.clientWidth,indexWidths(wrap.clientWidth,state.taxonDetail,tagRail),state.featureDetail==='individual'?58:66,tagRail);
+    coverageSizeColumns(table,wrap.clientWidth,indexWidths(wrap.clientWidth,state.taxonDetail),state.featureDetail==='individual'?58:66);
     const headerRows=table.tHead?.rows;
     if(headerRows?.length===3){table.style.setProperty('--stage-header-height',headerRows[0].getBoundingClientRect().height+'px');table.style.setProperty('--leaf-header-offset',(headerRows[0].getBoundingClientRect().height+headerRows[1].getBoundingClientRect().height)+'px');}
     if(table.tHead)table.style.setProperty('--matrix-header-height',table.tHead.getBoundingClientRect().height+'px');
@@ -214,15 +212,15 @@ window.createCoverageMatrix=function(element,db,taskLookup,populations,onSelect)
     countOptions($('.coverage-detail'),matrixViews,counts.rowCounts,'rows');
     const cols=countOptions($('.coverage-feature-detail'),matrixColumns,counts.columnCounts,'columns');
     matrixNotes($('.matrix-notes'),[['Rows',rowNote(view,rows),'ev-row-note'],['Columns',cols,'ev-col-note']]);
-    const {entries,tagRail}=coverageIndexLayout(rows,annotationAtlas.taxonomy.metadata);
+    const entries=coverageIndexLayout(rows,annotationAtlas.taxonomy.metadata);
     function marks(indices,row,f){return indices.map(i=>{const m=db.tasks[i],t=taskLookup[m.id];return `<button type="button" class="coverage-dot mode-${m.mode}${m.protein?' protein':''}${t.status==='source-limited'?' panel':''}${state.open===t.id?' selected':''}" data-coverage-task="${esc(t.id)}" data-row="${esc(row)}" data-feature="${esc(f)}" data-output="${esc(m.output)}" aria-label="${esc(t.name+'; '+db.modes[m.mode]+'; '+t._outputLabel+'; '+db.sources[m.source].label+'; '+rows.find(r=>r.id===row).label+'; '+features.find(x=>x.id===f).label)}">${shape(db.sources[m.source].shape)}</button>`;}).join('');}
     table.classList.toggle('training-columns',grouped);
     table.setAttribute('aria-label',grouped?'Tasks by project Division, training stage and training data':'Tasks by project Division and genomic feature');
-    const corner=indexCorner(view,'Unique tasks per row',tagRail);
-    table.innerHTML='<colgroup>'+indexRailColumns(tagRail)+'<col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map(entry=>{
+    const corner=indexCorner(view,'Unique tasks per row');
+    table.innerHTML='<colgroup>'+indexRailColumn+'<col><col><col>'+features.map(()=>'<col>').join('')+'</colgroup>'+coverageHeaderHTML(features,corner,'coverage')+'<tbody>'+entries.map(entry=>{
       const r=entry.row,groups=r.displayPath.join(' ');
       const count=`<button type="button" class="coverage-row-count" data-select-row="${esc(r.id)}" title="Show matching tasks" aria-label="${esc('Show '+rowTasks[r.id].length+' matching tasks: '+r.displayLineage+'; '+r.label)}">${rowTasks[r.id].length}</button>`;
-      return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.taxon_id||r.id)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count,tagRail})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;
+      return `<tr data-taxon="${esc(r.id)}" data-organism-group="${esc(r.taxon_id||r.id)}" data-groups="${esc(groups)}" data-parent-node="${esc(r.displayParent)}" data-lineage="${esc(r.indexDivision.map(n=>n.id).join(','))}" class="${entry.divisionSpan?'matrix-division-start':''}">${matrixIndex(entry,{esc,count})}${features.map((f,j)=>{const ii=cells[r.id+'|'+f.id]||[],shade=ii.length?Math.min(.17,.025+Math.log2(ii.length+1)*.022):0;return `<td class="coverage-cell ${!j||f.group!==features[j-1].group?'group-start':''} ${!j||f.stage!==features[j-1].stage?'stage-start':''}" data-cell-row="${esc(r.id)}" data-cell-feature="${esc(f.id)}" style="background:rgba(45,72,58,${shade.toFixed(3)})" aria-label="${esc(r.label+' × '+f.label+': '+ii.length+' task records')}"><div class="coverage-marks">${marks(ii,r.id,f.id)}</div></td>`;}).join('')}</tr>`;
     }).join('')+'</tbody>';
     resizeColumns();bindMatrixPaths(table,$('.project-trail'),view===branchLayout.id?'Point to a row for its lineage.':undefined);
     wrap.hidden=!rows.length;

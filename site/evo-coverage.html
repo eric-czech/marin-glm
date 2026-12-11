@@ -65,7 +65,7 @@ thead th{height:30px}
 .coverage-matrix .matrix-organism a{text-decoration:none;color:inherit}.coverage-matrix .matrix-organism a:hover{text-decoration:underline}
 .coverage-matrix .matrix-organism:focus-visible{outline:2px solid #326c99;outline-offset:-2px}
 .coverage-matrix tbody .matrix-domain>span{writing-mode:vertical-rl;width:auto;overflow:visible;text-overflow:clip;white-space:nowrap}
-.coverage-matrix tbody .matrix-index-sticky span{display:inline;white-space:normal}
+.coverage-matrix tbody .matrix-index-sticky span:not(.matrix-lineage-label){display:inline;white-space:normal}
 .coverage-matrix .inCell{min-height:15px;line-height:15px}.coverage-matrix .vbutton,.coverage-matrix .dotbtn{height:15px;line-height:15px}
 :root{--release:#1a6a55;--partial:#426d9a;--method:#aa731c;--limited:#865676}
 .reprolegend{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;min-height:21px;border-top:1px solid #e2e7df;padding:2px 0}
@@ -445,15 +445,14 @@ function mappingDetail(c,p,ks){
 
 function drawMatrix(){
  const rr=D.rows.map(r=>({...r,...details.index[r.id]}));
- const {entries,tagRail}=window.coverageIndexLayout(rr,details.taxonomyMetadata);
- setIndexRail(document.querySelector('.frame'),tagRail);
+ const entries=window.coverageIndexLayout(rr,details.taxonomyMetadata);
  const body=entries.map(entry=>{
   const r=entry.row;
-  const taxIndex=matrixIndex(entry,{esc,tagRail}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
+  const taxIndex=matrixIndex(entry,{esc}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
   return '<tr data-row="'+esc(r.id)+'" data-division="'+esc(r.group)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
  }).join('');
- const colGroup=indexRailColumns(tagRail)+'<col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
- el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr>'+indexRailHead(tagRail).replaceAll('__ROWSPAN__','1')+'<th class="matrix-division" scope="col">Division</th><th class="matrix-group" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Taxon</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
+ const colGroup=indexRailColumn+'<col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
+ el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr>'+indexRailHead.replaceAll('__ROWSPAN__','1')+'<th class="matrix-division" scope="col">Division</th><th class="matrix-group" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Taxon</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
 }
 function scopeList(c,ts,keys=null){
  if(!isOther(c))return '';

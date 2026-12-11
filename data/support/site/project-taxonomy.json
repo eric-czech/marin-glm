@@ -10041,7 +10041,7 @@
         "notes": [
           {
             "type": "scope_clarification",
-            "description": "Covers green plants (Viridiplantae, 33090), including green algae. The eudicot grouping combines eudicotyledons (71240), Ranunculales (41768), Proteales (232378), Buxales (280577), and Trochodendrales (400839). After excluding Rosids (branch:rosids) and Asterids (branch:asterids), the remaining eudicots, including Caryophyllales (3524), are listed under Other plants (branch:other-plants).",
+            "description": "The Plants division covers green plants (Viridiplantae, NCBI 33090), including green algae. Rosids and asterids are eudicots, and each has its own branch. All other eudicots, including Caryophyllales, are listed under Other plants.",
             "statements": [
               {
                 "relation": "equals",

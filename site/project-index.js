@@ -116,17 +116,15 @@ function projectRows(index,view,expanded,visible){
   }
   return rows;
 }
-const indexRailWidth=18,indexTagWidth=14;
-const indexWidths=(n,view,tagRail)=>[indexRailWidth,...(tagRail?[indexTagWidth]:[]),...(view===branchLayout.id?[n>740?104:78,1,n>740?195:148]:
+const indexRailWidth=18;
+const indexWidths=(n,view)=>[indexRailWidth,...(view===branchLayout.id?[n>740?104:78,1,n>740?195:148]:
   n>1060?[88,117,251]:n>740?[81,103,208]:[79,98,181])];
-const indexRailColumns=tagRail=>'<col class="matrix-domain-col">'+(tagRail?'<col class="matrix-tag-col">':'');
-const indexRailHead=tagRail=>'<th class="matrix-rail-head" rowspan="__ROWSPAN__" scope="col" aria-label="Domain"></th>'+
-  (tagRail?'<th class="matrix-tag-head" rowspan="__ROWSPAN__" scope="col" aria-label="Animal lineage"></th>':'');
-const setIndexRail=(table,tagRail)=>table.style.setProperty('--rail-width',(indexRailWidth+(tagRail?indexTagWidth:0))+'px');
+const indexRailColumn='<col class="matrix-domain-col">';
+const indexRailHead='<th class="matrix-rail-head" rowspan="__ROWSPAN__" scope="col" aria-label="Domain"></th>';
 // The rail and organism stay frozen on narrow screens. Division and Branch scroll away.
-function indexCorner(view,extra="",tagRail=false){
+function indexCorner(view,extra=""){
   const grouped=view===branchLayout.id;
-  return indexRailHead(tagRail)+
+  return indexRailHead+
     '<th class="matrix-division" rowspan="__ROWSPAN__" scope="col">Division</th>'+
     (grouped?'':'<th class="matrix-group" rowspan="__ROWSPAN__" scope="col">Branch</th>')+
     `<th class="matrix-organism${grouped?' wide':''}"${grouped?' colspan="2"':''} rowspan="__ROWSPAN__" scope="col">`+
@@ -134,28 +132,27 @@ function indexCorner(view,extra="",tagRail=false){
 }
 window.coverageIndexLayout=function(rows,metadata){
   const out=rows.map(row=>{
-    const id=metadata.nodes['branch:'+row.branch]?.tags.find(id=>id==='vertebrates'||id==='invertebrates');
-    return {row,division:row.indexDivision,path:row.indexPath,domainSpan:0,divisionSpan:0,groupSpan:0,
-      lineage:id?{id,label:metadata.tags[id].label}:null,lineageSpan:0,metadata};
+    const lineage=row.indexDivision[0].id==='animals'?
+      metadata.nodes['branch:'+row.branch]?.tags.find(id=>id==='vertebrates'||id==='invertebrates'):null;
+    return {row,domainSpan:0,divisionSpan:0,groupSpan:0,lineage,lineageLabel:'',metadata};
   });
-  let domainStart=0,divisionStart=0,groupStart=0,lineageStart=0,previousDivision='',previousGroup='';
+  let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
   out.forEach((e,i)=>{
     if(i===0||e.row.domain!==rows[i-1].domain)domainStart=i;
     out[domainStart].domainSpan++;
-    const division=e.row.domain+'|'+e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
+    const division=e.row.domain+'|'+e.row.indexDivision.map(n=>n.id).join('|'),group=division+'|'+e.row.indexPath.map(n=>n.id).join('|');
     if(i===0||division!==previousDivision)divisionStart=i;
     if(i===0||group!==previousGroup)groupStart=i;
-    if(i===0||division!==previousDivision||e.lineage?.id!==out[i-1].lineage?.id)lineageStart=i;
+    if(e.lineage&&e.lineage!==out[i-1]?.lineage)e.lineageLabel=metadata.tags[e.lineage].label;
     out[divisionStart].divisionSpan++;out[groupStart].groupSpan++;
-    out[lineageStart].lineageSpan++;
     previousDivision=division;previousGroup=group;
   });
-  return {entries:out,tagRail:out.some(e=>e.lineage)};
+  return out;
 };
-function matrixIndex(entry,{esc,count="",tagRail=false}){
+function matrixIndex(entry,{esc,count=""}){
   const r=entry.row, division=esc(r.indexDivision[0].label), branch=r.indexPath[0];
   const cue=ref=>taxonomyScopeCue(entry.metadata,ref,esc);
-  const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
+  const lane=(cls,n,label,attrs='')=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"'+attrs+'><div class="matrix-index-sticky">'+label+'</div></th>':'';
   const common=r.common?'<small>'+esc(r.common)+'</small>':'';
   const title=esc(r.label);
   let content=r.source&&r.kind==='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
@@ -168,18 +165,17 @@ function matrixIndex(entry,{esc,count="",tagRail=false}){
   const rail=entry.domainSpan?'<th class="matrix-domain"'+attr+' scope="rowgroup" rowspan="'+entry.domainSpan+
     '" title="'+(domain||'No shared lineage')+'" aria-label="'+(domain||'No shared lineage')+'">'+
     (vertical?'<span>'+domain+cue(r.domainNode)+'</span>':'')+'</th>':'';
-  const tag=entry.lineage;
-  const lineage=tagRail&&entry.lineageSpan?
-    '<th class="matrix-tag" rowspan="'+entry.lineageSpan+'"'+(tag?' scope="rowgroup" data-lineage-tag="'+esc(tag.id)+
-      '" aria-label="'+esc(tag.label)+'" title="'+esc(tag.label)+'"':' aria-hidden="true"')+'>'+
-      (tag&&entry.lineageSpan>=4?'<span>'+esc(tag.label)+'</span>':'')+'</th>':'';
+  const lineageAttr=entry.lineage?' data-lineage-tag="'+esc(entry.lineage)+'"':'';
+  const lineageLabel=entry.lineageLabel?'<span class="matrix-lineage-label">'+esc(entry.lineageLabel)+'</span>':'';
   const divisionCue=cue('division:'+r.indexDivision[0].id);
   const label=domain===division?'<b class="domain-name"'+attr+'>'+domain+cue(r.domainNode)+divisionCue+'</b>':
     (domain && entry.domainSpan && !vertical?'<small class="domain-name"'+attr+'>'+domain+cue(r.domainNode)+'</small>':'')+division+divisionCue;
-  const lanes=lane("division",entry.divisionSpan,label)+(branch?lane("group",entry.groupSpan,esc(branch.label)+cue('branch:'+branch.id)):'');
-  return rail+lineage+lanes+
+  const lanes=lane("division",entry.divisionSpan,label)+
+    (branch?lane("group",entry.groupSpan,lineageLabel+esc(branch.label)+cue('branch:'+branch.id),lineageAttr):'');
+  return rail+lanes+
     '<th class="matrix-organism '+(!branch?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
-    '" scope="row" colspan="'+(branch?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+cue(r.taxonomyNode)+examples+'</span>'+count+'</div></th>';
+    '" scope="row" colspan="'+(branch?1:2)+'" title="'+esc(r.displayLabel)+'"'+(branch?'':lineageAttr)+
+    '><div class="matrix-row-label"><span class="project-name">'+(branch?'':lineageLabel)+content+cue(r.taxonomyNode)+examples+'</span>'+count+'</div></th>';
 }
 function toggleRow(expanded,id){
   if(expanded.has(id))expanded.delete(id);

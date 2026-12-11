@@ -38,4 +38,4 @@ The build checks these statements and tag assignments against the catalog using 
 
 The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) and Annotations have the same species population and filters. Domain colors and Division headings frame Branch labels, Taxon rows and individual species marks. The marks show evaluation selections, reserved relatives and TimeTree mapping status. Open a taxon for its NCBI mapping, species list and annotation coverage. The [matrix layouts](organism-views.md) roll up these same memberships. Data totals use the seven divisions.
 
-The organism matrices show the two Animal lineage tags in a narrow side rail and expose scope notes from the row index on hover or keyboard focus.
+The organism matrices mark vertebrate and invertebrate groups inside the Branch column for Animals. Scope notes open from the row index on hover or keyboard focus.
