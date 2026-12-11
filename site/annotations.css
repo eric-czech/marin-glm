@@ -53,6 +53,7 @@ button.at-link{background:none;padding:0;color:#12675a;border:none;font:inherit;
 .at-matrix.feature-grid{--lane:79px;--group-width:74px;--leaf:166px;--division-width:calc(var(--lane) + var(--rail-width));min-width:calc(var(--division-width) + var(--group-width) + var(--leaf) + var(--columns,12) * 59px)}
 .feature-grid .matrix-division-col{width:var(--lane)!important}
 .feature-grid .matrix-group-col{width:var(--group-width)!important}
+@media(min-width:641px){.at-matrix.feature-grid:not(.plan-matrix){--group-width:96px}}
 .feature-grid .matrix-organism-col{width:var(--leaf)!important}
 .feature-grid thead th[data-col="gene-completion"]{font-size:10px;line-height:1.12;padding-inline:1px}
 .feature-grid thead th:is([data-col="promoter"],[data-col="promoter-strength"]){line-height:1.12;padding-inline:1px}

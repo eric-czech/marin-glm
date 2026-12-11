@@ -38,6 +38,15 @@ def check(browser):
                 }
             }""")
             assert result is None, (browser.browser_type.name, view, width, result)
+    page.goto(URL + "#view=annotations")
+    label = page.locator('.matrix-group[data-lineage-tag="invertebrates"] .matrix-lineage-label')
+    for width in (720, 1180):
+        page.set_viewport_size({"width": width, "height": 880})
+        assert label.evaluate("""el=>{
+            const text=document.createRange();
+            text.selectNodeContents(el);
+            return text.getClientRects().length===1 && text.getBoundingClientRect().width<=el.clientWidth;
+        }"""), (browser.browser_type.name, width, "Invertebrates wraps in the Branch column")
     page.close()
 
 
