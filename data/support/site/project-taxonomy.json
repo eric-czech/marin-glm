@@ -442,8 +442,8 @@
     },
     "reptiles": {
       "branch": "non-avian-reptiles",
-      "label": "Non-avian reptiles",
-      "description": "Lizards, snakes, turtles, crocodilians and tuatara.",
+      "label": "Reptiles",
+      "description": "Includes lizards, snakes, turtles, crocodilians and tuatara. Birds are grouped separately.",
       "ncbi_include": [
         8457
       ],
@@ -917,7 +917,7 @@
     },
     "other-angiosperms": {
       "branch": "other-angiosperms",
-      "label": "Other flowering plants",
+      "label": "Other angiosperms",
       "description": "Magnoliids, water lilies and other early flowering lineages.",
       "ncbi_include": [
         3398

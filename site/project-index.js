@@ -15,7 +15,7 @@ function withinScope(index,branch,scope){
   if(!path)return false;
   return scope===`domain:${path.domain}`||scope===`division:${path.division}`||scope===`branch:${branch}`;
 }
-function taxonomyOptions(index,definition,esc,visibleBranches=Object.keys(index.paths)){
+function taxonomyOptions(index,definition,esc,visibleBranches=Object.keys(index.paths),showBranch=()=>true){
   const visibleDivisions=new Set(visibleBranches.map(b=>index.paths[b].division));
   const option=(level,id,label)=>`<option value="${level}:${esc(id)}">${esc(label)}</option>`;
   const domains=Object.entries(definition.domains).filter(([domain])=>
@@ -23,8 +23,10 @@ function taxonomyOptions(index,definition,esc,visibleBranches=Object.keys(index.
   const divisions=[...visibleDivisions].map(division=>{
     const {label}=definition.divisions[division];
     const branches=visibleBranches.filter(b=>index.paths[b].division===division);
-    const options=branches.map(b=>option("branch",b,definition.branches[b].label)).join('');
-    return `<optgroup label="${esc(label)}">${option("division",division,"All "+label.toLowerCase())}${options}</optgroup>`;
+    const options=branches.filter(showBranch).map(b=>option("branch",b,definition.branches[b].label)).join('');
+    return options?
+      `<optgroup label="${esc(label)}">${option("division",division,"All "+label.toLowerCase())}${options}</optgroup>`:
+      option("division",division,label);
   });
   return domains.map(([id,{label}])=>option("domain",id,"All "+label.toLowerCase())).join('')+divisions.join('');
 }
