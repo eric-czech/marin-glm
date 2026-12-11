@@ -1817,13 +1817,6 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
     <div class="lm-legend">MLM runs each Mamba or NSA layer in both directions with shared weights and averages the aligned outputs before the MoE. CLM uses the same layers in the forward direction for next-base prediction. Set <var>r</var> to choose the fraction of CLM examples.</div>
   </figure>
 
-  <h4>Experimental directions</h4>
-  <ul>
-    <li><b>Model size and training length.</b> Compare model sizes and token counts at equal training FLOPs (IsoFLOP). Include small models trained past their compute-optimal token count when fitting scaling laws. Those runs estimate how much extra training helps at a fixed screening cost.</li>
-    <li><b>MLM and CLM mix.</b> Vary <var>r</var> at equal training FLOPs, since MLM runs each sequence layer twice.</li>
-    <li><b>Mamba and NSA mix.</b> Vary the share of NSA layers independently of <var>r</var>. Compare with the all-Mamba core to see whether sparse attention improves accuracy enough to justify its screening cost.</li>
-    <li><b>Model selection.</b> Compare annotation and completion by feature. Within each task, average the results across available features with equal weight and report <code class="feature-label">neutral</code> separately. Give annotation priority when choosing the mix on development species, and reserve out-of-distribution species for the final comparison.</li>
-  </ul>
 </article>
 </template>
   <template id="fge-report-page"><article class="fge-report">
