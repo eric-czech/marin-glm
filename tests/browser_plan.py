@@ -95,8 +95,9 @@ with sync_playwright() as driver:
     assert article.inner_html() == content
     expect(article.locator("h2").first).to_have_text("Abstract")
     abstract = article.frame_locator(".planning-visual iframe")
-    expect(abstract.get_by_text("Maize (corn) · ID", exact=True)).to_be_visible()
-    expect(abstract.locator(".typical-radius strong")).to_have_text("10 Myr")
+    expect(abstract.locator(".holdout-radius strong")).to_have_text("Up to 10 Myr")
+    expect(abstract.locator(".holdout-radius .small")).to_have_text("Holdout radius for both ID and OD")
+    expect(abstract.get_by_text("Maize (corn) · ID · 0 Myr", exact=True)).to_be_visible()
     expect(abstract.get_by_text("Sorghum · OD · 5 Myr", exact=True)).to_be_visible()
     expect(abstract.get_by_text("S. virgatum · reserved relative", exact=True)).to_be_visible()
     expect(page.locator("#section-sidebar")).to_be_visible()
