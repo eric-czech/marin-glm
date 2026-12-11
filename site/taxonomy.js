@@ -234,7 +234,9 @@ function renderTaxonomy(root,{db,esc,state}) {
     const c=lookup.get(k),data=def.taxa[k];
     const v=tally([c]);
     const mapping=ids=>ids.map(id=>ncbi(id,def.ncbi_taxa[id])).join(' · ');
-    detail(c.label,`<small>${esc(path(c))}</small><p>${esc(data.description)}</p>
+    const notes=def.metadata.nodes['taxon:'+k]?.notes||[];
+    const descriptions=notes.length?notes.map(note=>note.description):[data.description];
+    detail(c.label,`<small>${esc(path(c))}</small>${descriptions.map(text=>'<p>'+esc(text)+'</p>').join('')}
       <p><b>${esc(rateText(v))}</b><br>${esc(summary(v))}<small>${breakdown(v)}</small><small>${esc(mappingNote(v))}</small></p>
       <details class="tx-list"><summary>Species in the tree · ${num(c.ids.length)}</summary>
         ${clusters(c).map(set=>{
@@ -262,7 +264,9 @@ function renderTaxonomy(root,{db,esc,state}) {
   function showSpecies(t){
     const m=entry(t),s=records[t],c=lookup.get(m.taxon_id);
     const shown=relatives(t);
+    const notes=def.metadata.nodes['species:'+t]?.notes||[];
     detail(m.label,`<em>${esc(m.name)}</em> · ${ncbi(t)}
+      ${notes.map(note=>'<p>'+esc(note.description)+'</p>').join('')}
       <p><button data-inspect="${c.k}">${esc(path(c))} ↗</button></p>
       <b>${status(t)}</b>
       ${s?.owner?`<p>Reserved for evaluation. Held out of gLM pretraining and head training. ${focal(t)?

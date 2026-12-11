@@ -32,6 +32,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   :is(.coverage-matrix,.plan-matrix,.at-matrix) thead :is(.matrix-division,.matrix-group){left:auto}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) :is(thead,tbody) .matrix-organism{position:sticky;left:var(--rail-width)}
   /* A row without a subgroup spans two columns. Freeze only its trailing organism width. */
-  :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) .matrix-organism.wide{left:calc(var(--rail-width) - var(--group-width))}
+  :is(.coverage-matrix,.plan-matrix,.at-matrix) thead .matrix-organism.wide{text-indent:var(--group-width)}
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
 }

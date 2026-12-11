@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 3,
-  "version": 3,
+  "schemaVersion": 4,
+  "version": 4,
   "ncbi_snapshot": "2026-12-05",
   "domains": {
     "eukaryotes": {
@@ -51,45 +51,13 @@
       "division": "animals",
       "label": "Primates"
     },
-    "glires": {
-      "division": "animals",
-      "label": "Glires"
-    },
-    "ungulates": {
-      "division": "animals",
-      "label": "Ungulates"
-    },
-    "carnivorans": {
-      "division": "animals",
-      "label": "Carnivorans"
-    },
-    "bats": {
-      "division": "animals",
-      "label": "Bats"
-    },
-    "cetaceans": {
-      "division": "animals",
-      "label": "Cetaceans"
-    },
     "other-mammals": {
       "division": "animals",
-      "label": "Other mammals"
+      "label": "Mammals"
     },
-    "galloanserae": {
+    "birds": {
       "division": "animals",
-      "label": "Galloanserae"
-    },
-    "passerines": {
-      "division": "animals",
-      "label": "Passerines"
-    },
-    "parrots": {
-      "division": "animals",
-      "label": "Parrots"
-    },
-    "other-birds": {
-      "division": "animals",
-      "label": "Other birds"
+      "label": "Birds"
     },
     "fish": {
       "division": "animals",
@@ -101,39 +69,23 @@
     },
     "non-avian-reptiles": {
       "division": "animals",
-      "label": "Non-avian reptiles"
+      "label": "Reptiles"
     },
-    "lepidoptera": {
+    "hexapods": {
       "division": "animals",
-      "label": "Lepidoptera"
-    },
-    "flies": {
-      "division": "animals",
-      "label": "Flies"
-    },
-    "hymenoptera": {
-      "division": "animals",
-      "label": "Hymenoptera"
-    },
-    "beetles": {
-      "division": "animals",
-      "label": "Beetles"
+      "label": "Hexapods"
     },
     "other-arthropods": {
       "division": "animals",
-      "label": "Other arthropods"
+      "label": "Arthropods"
     },
     "mollusks": {
       "division": "animals",
       "label": "Mollusks"
     },
-    "roundworms": {
-      "division": "animals",
-      "label": "Roundworms"
-    },
     "other-invertebrates": {
       "division": "animals",
-      "label": "Other invertebrates"
+      "label": "Other animals"
     },
     "monocots": {
       "division": "plants",
@@ -197,19 +149,19 @@
     },
     "other-proteobacteria": {
       "division": "bacteria",
-      "label": "Other proteobacteria"
+      "label": "Other Pseudomonadota"
     },
     "actinobacteria": {
       "division": "bacteria",
-      "label": "Actinobacteria"
+      "label": "Actinomycetota"
     },
     "firmicutes": {
       "division": "bacteria",
-      "label": "Firmicutes"
+      "label": "Bacillota"
     },
     "bacteroidetes": {
       "division": "bacteria",
-      "label": "Bacteroidetes"
+      "label": "Bacteroidota"
     },
     "other-bacteria": {
       "division": "bacteria",
@@ -263,7 +215,7 @@
       "ncbi_exclude": []
     },
     "glires": {
-      "branch": "glires",
+      "branch": "other-mammals",
       "label": "Glires",
       "description": "Mice, rats, squirrels, beavers, rabbits, hares and pikas.",
       "ncbi_include": [
@@ -272,7 +224,7 @@
       "ncbi_exclude": []
     },
     "ungulates": {
-      "branch": "ungulates",
+      "branch": "other-mammals",
       "label": "Ungulates",
       "description": "Even-toed hoofed mammals and their relatives, including hippos, plus odd-toed ungulates. Cetaceans have their own taxon.",
       "ncbi_include": [
@@ -284,7 +236,7 @@
       ]
     },
     "carnivora": {
-      "branch": "carnivorans",
+      "branch": "other-mammals",
       "label": "Carnivorans",
       "description": "The dog and cat families, bears, weasels, seals and relatives.",
       "ncbi_include": [
@@ -293,7 +245,7 @@
       "ncbi_exclude": []
     },
     "bats": {
-      "branch": "bats",
+      "branch": "other-mammals",
       "label": "Bats",
       "description": "Fruit bats, insect-eating bats and their relatives.",
       "ncbi_include": [
@@ -302,7 +254,7 @@
       "ncbi_exclude": []
     },
     "cetaceans": {
-      "branch": "cetaceans",
+      "branch": "other-mammals",
       "label": "Cetaceans",
       "description": "Whales, dolphins and porpoises. In NCBI, Cetacea is part of Artiodactyla.",
       "ncbi_include": [
@@ -337,7 +289,7 @@
       ]
     },
     "fowl": {
-      "branch": "galloanserae",
+      "branch": "birds",
       "label": "Galloanserans",
       "description": "Includes chickens, turkeys, quail, ducks and geese.",
       "ncbi_include": [
@@ -346,7 +298,7 @@
       "ncbi_exclude": []
     },
     "perching-birds": {
-      "branch": "passerines",
+      "branch": "birds",
       "label": "Perching birds",
       "description": "Songbirds and other perching birds.",
       "ncbi_include": [
@@ -355,7 +307,7 @@
       "ncbi_exclude": []
     },
     "parrots": {
-      "branch": "parrots",
+      "branch": "birds",
       "label": "Parrots",
       "description": "Includes Psittaciformes.",
       "ncbi_include": [
@@ -364,7 +316,7 @@
       "ncbi_exclude": []
     },
     "hawks": {
-      "branch": "other-birds",
+      "branch": "birds",
       "label": "Accipitriformes",
       "description": "Includes hawks, eagles, ospreys and vultures. The project's NCBI mapping includes New World vultures such as condors.",
       "ncbi_include": [
@@ -373,7 +325,7 @@
       "ncbi_exclude": []
     },
     "shorebirds": {
-      "branch": "other-birds",
+      "branch": "birds",
       "label": "Charadriiformes",
       "description": "Includes sandpipers, plovers, gulls, terns and auks.",
       "ncbi_include": [
@@ -382,7 +334,7 @@
       "ncbi_exclude": []
     },
     "other-birds": {
-      "branch": "other-birds",
+      "branch": "birds",
       "label": "Other birds",
       "description": "Aves outside lineages assigned to other project taxa.",
       "ncbi_include": [
@@ -492,7 +444,7 @@
       ]
     },
     "butterflies": {
-      "branch": "lepidoptera",
+      "branch": "hexapods",
       "label": "Butterflies",
       "description": "Includes Papilionoidea.",
       "ncbi_include": [
@@ -501,7 +453,7 @@
       "ncbi_exclude": []
     },
     "lepidoptera": {
-      "branch": "lepidoptera",
+      "branch": "hexapods",
       "label": "Moths",
       "description": "Lepidoptera outside the butterfly superfamily Papilionoidea.",
       "ncbi_include": [
@@ -512,7 +464,7 @@
       ]
     },
     "fruit-flies": {
-      "branch": "flies",
+      "branch": "hexapods",
       "label": "Drosophilids",
       "description": "The family containing Drosophila and related genera.",
       "ncbi_include": [
@@ -521,7 +473,7 @@
       "ncbi_exclude": []
     },
     "mosquitoes": {
-      "branch": "flies",
+      "branch": "hexapods",
       "label": "Mosquitoes",
       "description": "Includes Culicidae.",
       "ncbi_include": [
@@ -530,7 +482,7 @@
       "ncbi_exclude": []
     },
     "diptera": {
-      "branch": "flies",
+      "branch": "hexapods",
       "label": "Other flies",
       "description": "Diptera outside lineages assigned to other project taxa.",
       "ncbi_include": [
@@ -542,7 +494,7 @@
       ]
     },
     "ants": {
-      "branch": "hymenoptera",
+      "branch": "hexapods",
       "label": "Ants",
       "description": "Includes Formicoidea.",
       "ncbi_include": [
@@ -551,7 +503,7 @@
       "ncbi_exclude": []
     },
     "bees": {
-      "branch": "hymenoptera",
+      "branch": "hexapods",
       "label": "Bees",
       "description": "Includes Anthophila.",
       "ncbi_include": [
@@ -560,7 +512,7 @@
       "ncbi_exclude": []
     },
     "hymenoptera": {
-      "branch": "hymenoptera",
+      "branch": "hexapods",
       "label": "Other hymenopterans",
       "description": "Wasps, sawflies and other Hymenoptera outside the project's Ants and Bees taxa.",
       "ncbi_include": [
@@ -572,7 +524,7 @@
       ]
     },
     "coleoptera": {
-      "branch": "beetles",
+      "branch": "hexapods",
       "label": "Beetles",
       "description": "Beetles and weevils.",
       "ncbi_include": [
@@ -581,7 +533,7 @@
       "ncbi_exclude": []
     },
     "hemiptera": {
-      "branch": "other-arthropods",
+      "branch": "hexapods",
       "label": "Hemipterans",
       "description": "Aphids, stink bugs, whiteflies, cicadas and relatives.",
       "ncbi_include": [
@@ -590,7 +542,7 @@
       "ncbi_exclude": []
     },
     "other-hexapods": {
-      "branch": "other-arthropods",
+      "branch": "hexapods",
       "label": "Other hexapods",
       "description": "Other insects and their six-legged relatives.",
       "ncbi_include": [
@@ -667,7 +619,7 @@
       ]
     },
     "nematodes": {
-      "branch": "roundworms",
+      "branch": "other-invertebrates",
       "label": "Roundworms",
       "description": "Roundworms, including soil models and plant-associated species.",
       "ncbi_include": [
@@ -1924,6 +1876,8 @@
     "9721": "Cetacea",
     "9787": "Perissodactyla",
     "10239": "Viruses",
+    "10442": "Baculoviridae",
+    "11632": "Retroviridae",
     "28211": "Alphaproteobacteria",
     "28738": "Cyprinodontiformes",
     "28889": "Thermoproteota",
@@ -1972,6 +1926,7 @@
     "147541": "Dothideomycetes",
     "147545": "Eurotiomycetes",
     "147550": "Sordariomycetes",
+    "147554": "Schizosaccharomycetes",
     "183963": "Halobacteria",
     "186634": "Otomorpha",
     "186801": "Clostridia",
@@ -9744,10 +9699,10 @@
       "green-plants": "division:plants",
       "other-eukaryotes": "division:protists",
       "vertebrates": "division:animals",
-      "mammals": "division:animals",
-      "birds": "division:animals",
+      "mammals": "branch:other-mammals",
+      "birds": "branch:birds",
       "invertebrates": "division:animals",
-      "arthropods": "division:animals",
+      "arthropods": "branch:other-arthropods",
       "amphibians-reptiles": "division:animals",
       "fishes": "branch:fish",
       "land-plants": "division:plants",
@@ -9765,7 +9720,21 @@
       "bacteroidota": "branch:bacteroidetes",
       "dna-viruses": "division:viruses",
       "rna-reverse-transcribing": "division:viruses",
-      "budding-yeast-lineages": "branch:budding-yeasts"
+      "budding-yeast-lineages": "branch:budding-yeasts",
+      "glires": "branch:other-mammals",
+      "ungulates": "branch:other-mammals",
+      "carnivorans": "branch:other-mammals",
+      "bats": "branch:other-mammals",
+      "cetaceans": "branch:other-mammals",
+      "galloanserae": "branch:birds",
+      "passerines": "branch:birds",
+      "parrots": "branch:birds",
+      "other-birds": "branch:birds",
+      "lepidoptera": "branch:hexapods",
+      "flies": "branch:hexapods",
+      "hymenoptera": "branch:hexapods",
+      "beetles": "branch:hexapods",
+      "roundworms": "branch:other-invertebrates"
     },
     "taxa": {
       "primates-rodents": "primates",
@@ -9806,6 +9775,350 @@
       "legumes": "Other legumes",
       "nightshades": "Other nightshades",
       "enterobacterales": "Other Enterobacterales"
+    }
+  },
+  "metadata": {
+    "tags": {
+      "invertebrates": {
+        "type": "ncbi_lineage",
+        "label": "Invertebrates",
+        "scope": {
+          "include": [
+            33208
+          ],
+          "exclude": [
+            7742
+          ]
+        }
+      },
+      "vertebrates": {
+        "type": "ncbi_lineage",
+        "label": "Vertebrates",
+        "scope": {
+          "include": [
+            7742
+          ],
+          "exclude": []
+        }
+      }
+    },
+    "nodes": {
+      "branch:amphibians": {
+        "tags": [
+          "vertebrates"
+        ],
+        "notes": []
+      },
+      "branch:birds": {
+        "tags": [
+          "vertebrates"
+        ],
+        "notes": []
+      },
+      "branch:budding-yeasts": {
+        "tags": [],
+        "notes": [
+          {
+            "type": "scope_clarification",
+            "description": "Covers the budding yeast lineage Saccharomycotina (147537). Fission yeasts (Schizosaccharomycetes, 147554) are listed under Other ascomycetes (branch:other-ascomycetes).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    147537
+                  ],
+                  "exclude": []
+                }
+              },
+              {
+                "relation": "subset",
+                "scope": {
+                  "include": [
+                    147554
+                  ],
+                  "exclude": []
+                },
+                "target": "branch:other-ascomycetes"
+              }
+            ]
+          }
+        ]
+      },
+      "branch:fish": {
+        "tags": [
+          "vertebrates"
+        ],
+        "notes": []
+      },
+      "branch:hexapods": {
+        "tags": [
+          "invertebrates"
+        ],
+        "notes": []
+      },
+      "branch:mollusks": {
+        "tags": [
+          "invertebrates"
+        ],
+        "notes": []
+      },
+      "branch:non-avian-reptiles": {
+        "tags": [
+          "vertebrates"
+        ],
+        "notes": [
+          {
+            "type": "label_exception",
+            "description": "Reptiles (Sauropsida, 8457), excluding Birds (branch:birds).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    8457
+                  ],
+                  "exclude": [
+                    "branch:birds"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "branch:other-arthropods": {
+        "tags": [
+          "invertebrates"
+        ],
+        "notes": [
+          {
+            "type": "label_exception",
+            "description": "Arthropods (Arthropoda, 6656), excluding Hexapods (branch:hexapods).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    6656
+                  ],
+                  "exclude": [
+                    "branch:hexapods"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "branch:other-dna-viruses": {
+        "tags": [],
+        "notes": [
+          {
+            "type": "label_exception",
+            "description": "Combines Duplodnaviria (2731341), Floreoviria (2731342), Varidnaviria (2732004), Adnaviria (2840022), and Cressdnaviricota (2732416), excluding Tailed phages (branch:tailed-phages). Baculoviruses (Baculoviridae, 10442) are listed under Other viruses (branch:other-viruses).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    2731341,
+                    2731342,
+                    2732004,
+                    2840022,
+                    2732416
+                  ],
+                  "exclude": [
+                    "branch:tailed-phages"
+                  ]
+                }
+              },
+              {
+                "relation": "subset",
+                "scope": {
+                  "include": [
+                    10442
+                  ],
+                  "exclude": []
+                },
+                "target": "branch:other-viruses"
+              }
+            ]
+          }
+        ]
+      },
+      "branch:other-invertebrates": {
+        "tags": [
+          "invertebrates"
+        ],
+        "notes": [
+          {
+            "type": "label_exception",
+            "description": "Covers invertebrates outside the arthropod and mollusk lineages, including roundworms, sponges, and sea stars. The NCBI definition starts with animals (Metazoa, 33208) and excludes vertebrates (7742), all arthropods (6656), and mollusks (6447).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    33208
+                  ],
+                  "exclude": [
+                    7742,
+                    6656,
+                    6447
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "branch:other-mammals": {
+        "tags": [
+          "vertebrates"
+        ],
+        "notes": [
+          {
+            "type": "label_exception",
+            "description": "Mammals (Mammalia, 40674), excluding Primates (branch:primates).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    40674
+                  ],
+                  "exclude": [
+                    "branch:primates"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "branch:primates": {
+        "tags": [
+          "vertebrates"
+        ],
+        "notes": []
+      },
+      "branch:rna-viruses": {
+        "tags": [],
+        "notes": [
+          {
+            "type": "label_exception",
+            "description": "Combines Riboviria (2559587) and Ribozyviria (2842242), excluding Reverse-transcribing viruses (branch:reverse-transcribing-viruses), which includes retroviruses (Retroviridae, 11632).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    2559587,
+                    2842242
+                  ],
+                  "exclude": [
+                    "branch:reverse-transcribing-viruses"
+                  ]
+                }
+              },
+              {
+                "relation": "subset",
+                "scope": {
+                  "include": [
+                    11632
+                  ],
+                  "exclude": []
+                },
+                "target": "branch:reverse-transcribing-viruses"
+              }
+            ]
+          }
+        ]
+      },
+      "division:plants": {
+        "tags": [],
+        "notes": [
+          {
+            "type": "scope_clarification",
+            "description": "Covers green plants (Viridiplantae, 33090), including green algae. The eudicot grouping combines eudicotyledons (71240), Ranunculales (41768), Proteales (232378), Buxales (280577), and Trochodendrales (400839). After excluding Rosids (branch:rosids) and Asterids (branch:asterids), the remaining eudicots, including Caryophyllales (3524), are listed under Other plants (branch:other-plants).",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    33090
+                  ],
+                  "exclude": []
+                }
+              },
+              {
+                "relation": "subset",
+                "scope": {
+                  "include": [
+                    71240,
+                    41768,
+                    232378,
+                    280577,
+                    400839
+                  ],
+                  "exclude": [
+                    "branch:rosids",
+                    "branch:asterids"
+                  ]
+                },
+                "target": "branch:other-plants"
+              }
+            ]
+          }
+        ]
+      },
+      "division:protists": {
+        "tags": [],
+        "notes": [
+          {
+            "type": "scope_clarification",
+            "description": "Eukaryotes (Eukaryota, 2759), excluding Animals (division:animals), Plants (division:plants), and Fungi (division:fungi). Includes red algae and glaucophytes.",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    2759
+                  ],
+                  "exclude": [
+                    "division:animals",
+                    "division:plants",
+                    "division:fungi"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "taxon:ferns-lycophytes": {
+        "tags": [],
+        "notes": [
+          {
+            "type": "scope_clarification",
+            "description": "Vascular plants (Tracheophyta, 58023), excluding seed plants (Spermatophyta, 58024). Includes ferns, horsetails, and lycophytes.",
+            "statements": [
+              {
+                "relation": "equals",
+                "scope": {
+                  "include": [
+                    58023
+                  ],
+                  "exclude": [
+                    58024
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   }
 }

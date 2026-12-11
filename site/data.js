@@ -1,10 +1,10 @@
 "use strict";
 
-function renderData(root){
+function renderData(root,esc){
   const num=matrixNumber;
   const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:3});
   const count=x=>`<td aria-label="Approximately ${compact.format(x)}">${compact.format(x)}</td>`;
-  const divisions=annotationAtlas.taxonomy.divisions;
+  const {divisions,metadata}=annotationAtlas.taxonomy;
   const volumes=annotationAtlas.volumes;
   const divisionIds=Object.keys(divisions);
   const choices=(name,title,values,labels,initial)=>`<fieldset><legend>${title}</legend><div>
@@ -37,7 +37,7 @@ function renderData(root){
       <button type="button" class="volume-toggle" data-toggle="${id}" aria-expanded="${expanded.has(id)}" aria-controls="volume-${id}-taxa">${label}</button></th>
       ${cells(values)}</tr></tbody>
       <tbody class="volume-breakdown" id="volume-${id}-taxa"${expanded.has(id)?'':' hidden'}>
-      ${divisionIds.map(division=>`<tr data-taxon="${division}"><th scope="row">${divisions[division].label}</th>${cells(combined(groups.map(g=>metrics(g.by_division[division],width))))}</tr>`).join('')}</tbody>`;
+      ${divisionIds.map(division=>`<tr data-taxon="${esc(division)}"><th scope="row">${esc(divisions[division].label)}${taxonomyScopeCue(metadata,'division:'+division,esc)}</th>${cells(combined(groups.map(g=>metrics(g.by_division[division],width))))}</tr>`).join('')}</tbody>`;
   }
   const show=()=>{
     const settings=new FormData(form),width=settings.get('width');

@@ -187,8 +187,9 @@ class ProjectStore(unittest.TestCase):
     def test_core_and_hierarchy_joins(self):
         tables = {r[0] for r in self.db.execute("select name from sqlite_master where type='table'")}
         core = {t for t in tables if not t.startswith("detail_")}
-        self.assertEqual(len(core), 19)
+        self.assertEqual(len(core), 23)
         self.assertTrue({"domains", "divisions", "branches", "taxa", "species"} <= core)
+        self.assertTrue({"taxonomy_node_refs", "taxonomy_tags", "taxonomy_node_tags", "taxonomy_notes"} <= core)
         self.assertFalse({"settings", "taxon_groups", "clades"} & tables)
         tree = project.taxonomy(self.db)
         rows = self.db.execute("""

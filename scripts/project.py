@@ -12,6 +12,11 @@ import sqlite3
 import tempfile
 from collections import defaultdict
 
+if __package__:
+    from . import taxonomy_metadata
+else:
+    import taxonomy_metadata
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 CACHE = DATA / "support/cache"
@@ -56,10 +61,11 @@ def validate(db):
         or db.execute("PRAGMA foreign_key_check").fetchone()
     ):
         raise ValueError("Invalid project database")
-    if db.execute("PRAGMA user_version").fetchone()[0] != 7:
+    if db.execute("PRAGMA user_version").fetchone()[0] != 8:
         raise ValueError("Unexpected project schema")
     tree = taxonomy(db)
     members = dict(db.execute("select ncbi_taxid,taxon_id from primary_species"))
+    taxonomy_metadata.validate(db, tree, members)
     for k, specs in tree["representatives"].items():
         for item in specs:
             if members.get(item["ncbi_taxid"]) != k:
@@ -343,11 +349,12 @@ def taxonomy(db):
     ):
         taxa[k]["ncbi_" + action].append(t)
     return dict(
-        schemaVersion=3, version=config(db, "taxonomy_version"), ncbi_snapshot=config(db, "ncbi_snapshot"),
+        schemaVersion=4, version=config(db, "taxonomy_version"), ncbi_snapshot=config(db, "ncbi_snapshot"),
         domains=domains, divisions=divisions, branches=branches, taxa=taxa,
         ncbi_taxa=dict(db.execute("SELECT * FROM detail_ncbi_taxa ORDER BY ncbi_taxid")),
         representatives=config(db, "representative_species"),
         redirects=config(db, "taxonomy_redirects"), matrix=config(db, "matrix_layout"),
+        metadata=taxonomy_metadata.export(db),
     )
 
 
@@ -712,12 +719,23 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["checkout", "commit", "check"])
-    action = parser.parse_args().action
+    parser.add_argument("action", choices=["checkout", "commit", "check", "refresh-taxonomy-scope"])
+    parser.add_argument("--ncbi", type=Path, default=CACHE/"ncbi/taxa.sqlite",
+                        help="Local NCBI taxonomy SQLite for refresh-taxonomy-scope")
+    args = parser.parse_args()
+    action = args.action
     if action == "checkout":
         checkout()
     elif action == "commit":
         commit()
+    elif action == "refresh-taxonomy-scope":
+        from annotations.ncbi_taxa import Taxonomy
+
+        if not WORKING.exists():
+            raise FileNotFoundError("Run checkout before refreshing taxonomy scope.")
+        ncbi = Taxonomy(args.ncbi)
+        with connect(WORKING) as working:
+            taxonomy_metadata.refresh_ncbi_members(working, ncbi.lineage, ncbi.name)
     else:
         from build import validate_project
 

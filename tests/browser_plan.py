@@ -198,16 +198,16 @@ with sync_playwright() as driver:
     page.reload()
     expect(page.locator(".pl-view")).to_have_value("branches")
     assert not markers()
-    glires_taxa = {c["taxon_id"] for c in coverage["projectIndex"]["taxa"] if c["branch"]=="glires"}
-    glires = {str(t) for t,s in held.items() if s["taxon_id"] in glires_taxa}
-    branch = page.locator('[data-plan-row="branch-glires"]')
+    mammal_taxa = {c["taxon_id"] for c in coverage["projectIndex"]["taxa"] if c["branch"]=="other-mammals"}
+    mammals = {str(t) for t,s in held.items() if s["taxon_id"] in mammal_taxa}
+    branch = page.locator('[data-plan-row="branch-other-mammals"]')
     cds = branch.locator(".pl-branch-value").first
-    n = sum(any(e["cat"] in ("T1","T2") and (e.get("t") or 0)>0 for e in features(int(t)).get("cds",[])) for t in glires)
-    tasks = {k for t,f,k in initial if t in glires and f=="cds"}
-    expect(cds).to_contain_text(f"{n}/{len(glires)}")
+    n = sum(any(e["cat"] in ("T1","T2") and (e.get("t") or 0)>0 for e in features(int(t)).get("cds",[])) for t in mammals)
+    tasks = {k for t,f,k in initial if t in mammals and f=="cds"}
+    expect(cds).to_contain_text(f"{n}/{len(mammals)}")
     expect(cds).to_contain_text(f"{len(tasks)} tasks")
     branch.locator(".project-toggle").press("Enter")
-    assert markers() == [mark for mark in initial if mark[0] in glires]
+    assert markers() == [mark for mark in initial if mark[0] in mammals]
     assert not page.locator(".plan-matrix .matrix-organism.child .project-toggle").count()
     page.select_option(".pl-view","taxa")
     for s in choices:
@@ -219,10 +219,10 @@ with sync_playwright() as driver:
     before=page.locator("tr[data-plan-row]").count()
     page.locator('[data-expand-organisms="taxon-grasses"]').click()
     assert page.locator("tr[data-plan-row]").count() == before + sum(s["taxon_id"]=="grasses" for s in held.values())
-    page.select_option(".pl-branch","branch:cetaceans")
+    page.select_option(".pl-branch","branch:other-mammals")
     page.reload()
-    expect(page.locator(".pl-branch")).to_have_value("branch:cetaceans")
-    expect(page.locator(".pl-summary")).to_have_text("No selected species match these filters.")
+    expect(page.locator(".pl-branch")).to_have_value("branch:other-mammals")
+    expect(page.locator(".plan-matrix [data-lineage-tag=vertebrates]")).to_have_count(1)
     page.locator(".at-reset").click()
     sticky(page, ".plan-matrix-wrap")
     for side in ["ID","OD"]:

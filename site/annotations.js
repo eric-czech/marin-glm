@@ -71,9 +71,9 @@ function featureGroupHeaders(columns,esc){
 function featureLeafHeaders(columns,esc){
   return columns.map(c=>`<th scope="col" data-col="${c.id}" data-group="${c.parent_id}" title="${esc(c.definition)}">${esc(c.display_name)}</th>`).join('');
 }
-function featureHeaders(columns,esc,view){
+function featureHeaders(columns,esc,view,tagRail=false){
   const groups=featureGroupHeaders(columns,esc),headers=featureLeafHeaders(columns,esc);
-  return `<thead><tr>${indexCorner(view).replaceAll('__ROWSPAN__','2')}${groups}</tr><tr>${headers}</tr></thead>`;
+  return `<thead><tr>${indexCorner(view,'',tagRail).replaceAll('__ROWSPAN__','2')}${groups}</tr><tr>${headers}</tr></thead>`;
 }
 function sourceCounts(e){
   const num=n=>n.toLocaleString('en-US');
@@ -215,13 +215,14 @@ function renderAnnotations(root,{db,esc,state}){
     pages.querySelector("span").textContent='Rows '+num(start+1)+'–'+num(start+shown.length)+' of '+num(rows.length);
     pages.firstElementChild.disabled=page===0;
     pages.lastElementChild.disabled=start+limit>=rows.length;
-    const entries=coverageIndexLayout(shown);
-    table.innerHTML=`<colgroup><col style="width:var(--rail-width)"><col style="width:96px"><col style="width:88px"><col style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
-      ${featureHeaders(fields.map(x=>classById[x]),esc,view)}
+    const {entries,tagRail}=coverageIndexLayout(shown,a.taxonomy.metadata);
+    setIndexRail(table,tagRail);
+    table.innerHTML=`<colgroup>${indexRailColumns(tagRail)}<col class="matrix-division-col" style="width:96px"><col class="matrix-group-col" style="width:88px"><col class="matrix-organism-col" style="width:204px">${fields.map(()=>'<col>').join('')}</colgroup>
+      ${featureHeaders(fields.map(x=>classById[x]),esc,view,tagRail)}
       <tbody>${entries.map(entry=>{
         const r=entry.row,ids=r.ids;
         const tags=badge(ids,'ID')+badge(ids,'OD');
-        return `<tr data-at-row="${esc(r.id)}">${matrixIndex(entry,{esc,count:tags?'<span class="at-tags">'+tags+'</span>':''})}${fields.map(x=>{
+        return `<tr data-at-row="${esc(r.id)}">${matrixIndex(entry,{esc,tagRail,count:tags?'<span class="at-tags">'+tags+'</span>':''})}${fields.map(x=>{
           const bins={T1:0,T2:0,T3:0,T4:0};
           let total=0,n=0;
           for(const q of ids){

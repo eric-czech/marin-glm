@@ -34,7 +34,7 @@ with sync_playwright() as p:
         checked += len(assignments)
 
     # Project filters use species membership, including for a record shared by several species.
-    page.locator("#population").select_option("branch:cetaceans")
+    page.locator("#population").select_option("taxon:cetaceans")
     cetaceans = {s for s,r in coverage["projectIndex"]["species"].items() if r["taxon_id"]=="cetaceans"}
     filtered = {(m["branchRow"], feature, task["id"])
                 for task in coverage["tasks"] for m in task["mappings"]
@@ -43,13 +43,13 @@ with sync_playwright() as p:
     assert {tuple(m) for m in markers.evaluate_all("""dots=>dots.map(
         b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])""")} == filtered
     page.locator("#population").select_option("")
-    toggle = page.locator('[data-expand-organisms="branch-glires"]')
+    toggle = page.locator('[data-expand-organisms="branch-other-mammals"]')
     toggle.press("Enter")
     assert toggle.get_attribute("aria-expanded") == "true"
     assert not page.locator("th.matrix-organism.child .project-toggle").count()
     expected_children = {(m["taxonRow"], feature, task["id"])
                          for task in coverage["tasks"] for m in task["mappings"]
-                         if branches.get(m["taxonRow"]) == "branch-glires"
+                         if branches.get(m["taxonRow"]) == "branch-other-mammals"
                          for feature in m["genomic"]}
     children = markers.evaluate_all("dots=>dots.filter(b=>b.dataset.row.startsWith('taxon-')).map(b=>[b.dataset.row,b.dataset.feature,b.dataset.coverageTask])")
     assert set(map(tuple,children)) == expected_children and len(children) == len(expected_children)
