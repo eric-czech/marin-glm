@@ -26,13 +26,14 @@ with sync_playwright() as p:
         assert rails.evaluate_all('(es)=>es.map(e=>e.dataset.domain)')==['Eukaryotes','Bacteria','Archaea','Viruses','']
         assert rails.evaluate_all('(es)=>es.reduce((n,e)=>n+e.rowSpan,0)')==len({r for r,_,_ in expected})
         stripes=page.locator('.coverage-matrix [data-lineage-tag]')
-        assert set(stripes.evaluate_all('(es)=>es.map(e=>e.dataset.lineageTag)'))=={'vertebrates','invertebrates'}
+        assert set(stripes.evaluate_all('(es)=>es.map(e=>e.dataset.lineageTag)'))=={'vertebrates','invertebrates','angiosperm'}
         assert stripes.evaluate_all('''(es)=>es.every(e=>
             e.matches('th.matrix-group, th.matrix-organism.wide') &&
-            e.closest('tr').dataset.lineage==='animals' &&
+            e.closest('tr').dataset.lineage===(e.dataset.lineageTag==='angiosperm'?'plants':'animals') &&
             getComputedStyle(e).backgroundImage.startsWith('linear-gradient('))''')
-        assert set(stripes.locator('.matrix-lineage-label').all_text_contents())=={'Vertebrates','Invertebrates'}
-        expect(page.locator('tr[data-parent-node="other-invertebrates"] [data-lineage-tag]')).to_have_count(0)
+        assert set(stripes.locator('.matrix-lineage-label').all_text_contents())=={'Vertebrates','Invertebrates','Angiosperm'}
+        for branch in ('other-invertebrates','other-plants'):
+            expect(page.locator(f'tr[data-parent-node="{branch}"] [data-lineage-tag]')).to_have_count(0)
         assert page.locator('.coverage-matrix tbody .matrix-division').evaluate_all('(ts)=>ts.reduce((n,t)=>n+t.rowSpan,0)')==page.locator('tr[data-taxon]').count()
         if view=='branches':
             assert not page.locator('.coverage-matrix tbody .matrix-group').count()
@@ -88,6 +89,10 @@ with sync_playwright() as p:
     assert not page.locator('.at-matrix tbody .child .project-toggle').count()
     toggle.press('Enter')
     assert not page.locator('.at-matrix tbody .child').count()
+    page.goto(url+'#view=annotations&taxonDetail=branches&branch=division%3Aplants')
+    expect(page.locator('.at-matrix [data-lineage-tag="angiosperm"]')).to_have_count(5)
+    expect(page.locator('.at-matrix .matrix-lineage-label')).to_have_text('Angiosperm')
+    expect(page.locator('tr[data-at-row="branch-other-plants"] [data-lineage-tag]')).to_have_count(0)
     page.goto(url+'#view=annotations&taxonDetail=branches&branch=branch%3Aglires&species=10090&element=cds')
     expect(page.locator('.at-view')).to_have_value('branches')
     expect(page.locator('tr[data-at-row]')).to_have_count(1)
@@ -168,7 +173,8 @@ with sync_playwright() as p:
     group_label=short_group.locator('.matrix-lineage-label')
     expect(group_label).to_have_text('Invertebrates')
     expect(group_label).to_have_css('display','block')
-    expect(page.locator('#matrix [data-division="plants"] [data-lineage-tag]')).to_have_count(0)
+    expect(page.locator('#matrix [data-division="plants"] [data-lineage-tag="angiosperm"] .matrix-lineage-label').first).to_have_text('Angiosperm')
+    expect(page.locator('#matrix .matrix-group').filter(has_text='Other plants')).to_have_css('background-image','none')
     assert not errors,errors
     browser.close()
 print('Verified evaluation layouts, annotation branch totals, drill-down, species scopes and annotation filters.')

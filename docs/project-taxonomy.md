@@ -28,7 +28,7 @@ The species registry uses resolved NCBI TaxIDs. `detail_ncbi_taxon_rules` maps N
 
 ## Tags and scope notes
 
-A tag or note attaches to a typed node reference such as `division:plants`, `branch:other-mammals`, or `taxon:ferns-lycophytes`. Nodes at any level, including domains and species, can carry metadata. The Vertebrates tag includes NCBI TaxID 7742. The Invertebrates tag includes TaxID 33208 and excludes 7742. A lineage tag applies only to nodes explicitly assigned to it. All species under a tagged node must fall within the tag’s scope. Tags are available in the database and the public taxonomy export.
+A tag or note attaches to a typed node reference such as `division:plants`, `branch:other-mammals`, or `taxon:ferns-lycophytes`. Nodes at any level, including domains and species, can carry metadata. The Vertebrates tag includes NCBI TaxID 7742. The Invertebrates tag includes TaxID 33208 and excludes 7742. The Angiosperm tag includes TaxID 3398. A lineage tag applies only to nodes explicitly assigned to it. All species under a tagged node must fall within the tag’s scope. Tags are available in the database and the public taxonomy export.
 
 Notes have a type, plain English text, and structured scope statements. A scope takes the union of its included NCBI subtrees or project nodes and subtracts the union of its exclusions. A statement checks that this set matches or is contained in a specified project node. `label_exception` adds a small mark to the displayed label. `scope_clarification` provides additional scope details.
 
@@ -38,4 +38,4 @@ The build checks these statements and tag assignments against the catalog using 
 
 The [tree](https://eric-czech.github.io/marin-glm/#view=taxonomy) and Annotations have the same species population and filters. Domain colors and Division headings frame Branch labels, Taxon rows and individual species marks. The marks show evaluation selections, reserved relatives and TimeTree mapping status. Open a taxon for its NCBI mapping, species list and annotation coverage. The [matrix layouts](organism-views.md) roll up these same memberships. Data totals use the seven divisions.
 
-The organism matrices mark vertebrate and invertebrate groups inside the Branch column for Animals. Scope notes open from the row index on hover or keyboard focus.
+The organism matrices mark lineage groups inside the Branch column for Animals and Plants. The five named flowering-plant branches carry the Angiosperm tag. Other plants contains the rest of Viridiplantae. Scope notes open from the row index on hover or keyboard focus.
