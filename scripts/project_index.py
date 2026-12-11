@@ -17,7 +17,15 @@ def build_index(coverage, atlas):
     with gzip.open(DATA / "project-species.tsv.gz", "rt") as stream:
         species = {int(s["ncbi_taxid"]): s for s in csv.DictReader(stream, delimiter="\t")}
     branches = definition["branches"]
-    clades = definition["clades"]
+    taxa = definition["taxa"]
+    divisions = definition["divisions"]
+    domains = definition["domains"]
+    branch_paths = {}
+    for b, branch in branches.items():
+        d = branch["division"]
+        domain = divisions[d]["domain"]
+        branch_paths[b] = dict(division=d, domain=domain,
+                               labels=[domains[domain]["label"], divisions[d]["label"], branch["label"]])
     rules = definition["matrix"]
     picks = {p["ncbi_taxid"]: (p, i) for choices in definition["representatives"].values()
              for i, p in enumerate(choices)}
@@ -31,10 +39,9 @@ def build_index(coverage, atlas):
                 lab = leaf_ids.setdefault(m["speciesId"], m["allSpeciesRow"])
                 assert lab == m["allSpeciesRow"]
 
-    def make(dest, rid, label, branch, path, lane, sub="", hint="", kind="group"):
-        trail = list(dict.fromkeys(x for x in [*path, sub, label] if x))
+    def make(dest, rid, label, branch, trail, kind="group"):
         return dest.setdefault(rid, dict(id=rid,label=label,branch=branch,trail=trail,
-                                         lane=lane,sub=sub,hint=hint,kind=kind,ids=[]))
+                                         kind=kind,ids=[]))
 
     def label(t):
         return species[t]["display_name"] or species[t]["scientific_name"]
@@ -48,31 +55,28 @@ def build_index(coverage, atlas):
         assert t == int(entry["ncbi_taxid"]) and entry.get("ref", False) == (t in leaf_ids), (t, key, entry.get("ref"), leaf_ids.get(t))
         row["ids"].append(t)
         parent["ids"].append(t)
-        details[t] = dict(name=name,label=common,key=key,clade_id=uid,
+        details[t] = dict(name=name,label=common,key=key,taxon_id=uid,
                           id=leaf_ids.get(t,"taxid-"+str(t)),order=order,alias=alias)
         entry["row"] = row["id"]
-        assert entry["clade_id"] == uid
+        assert entry["taxon_id"] == uid
 
     members = defaultdict(list)
     for t, s in species.items():
-        members[s["clade_id"]].append(t)
+        members[s["taxon_id"]].append(t)
 
-    for uid, u in clades.items():
+    for uid, u in taxa.items():
         b = u["branch"]
-        path = branches[b]["path"]
-        lane = path[-1]
-        hint = path[-2] if len(path) > 2 and b not in ("mammals","fishes","birds") else ""
-        if b == "amphibians-reptiles":
-            lane = "Amphibians & reptiles"
-        parent = make(broad,"clade-"+uid,u["label"],b,path,lane,hint=hint)
-        parent["clade_id"] = uid
+        path = branch_paths[b]["labels"]
+        trail = [*path,u["label"]]
+        parent = make(broad,"taxon-"+uid,u["label"],b,trail)
+        parent["taxon_id"] = uid
         special = rules["breakouts"].get(uid,[])
-        sub = u["label"] if special else ""
         for t in special:
-            focus = make(rows,"focus-"+str(t),label(t),b,path,lane,sub,hint,"species")
-            focus["clade_id"] = uid
-        rest = make(rows,"group-"+uid,rules["remainderLabels"].get(uid,u["label"]),b,path,lane,sub,hint)
-        rest["clade_id"] = uid
+            focus = make(rows,"focus-"+str(t),label(t),b,[*trail,label(t)],"species")
+            focus["taxon_id"] = uid
+        remainder = rules["remainderLabels"].get(uid,u["label"])
+        rest = make(rows,"group-"+uid,remainder,b,trail)
+        rest["taxon_id"] = uid
         rest["breakouts"] = special
         for t in members[uid]:
             row = rows["focus-"+str(t)] if t in special else rest
@@ -93,19 +97,20 @@ def build_index(coverage, atlas):
         label = legacy["label"]
         if kind == "scope":
             scope = legacy["indexPath"][-1]
-            branch_id = {"plants": "green-plants", "eukaryota": "eukaryotes"}.get(scope["id"], scope["id"])
-            label = branches.get(branch_id, scope)["label"]
-        make(misc,rid,label,"unplaced",[lane],lane,kind=kind)
+            scope_id = {"eukaryota": "eukaryotes", "green-plants":"plants",
+                        "other-eukaryotes":"protists"}.get(scope["id"], scope["id"])
+            label = divisions.get(scope_id, domains.get(scope_id, scope))["label"]
+        make(misc,rid,label,"unplaced",[lane,label],kind=kind)["lane"] = lane
     task_ids = defaultdict(set)
     for task in coverage["tasks"]:
         for m in task["mappings"]:
             t = m.get("speciesId")
             if m["allSpeciesRow"] in misc:
-                m["projectRow"] = m["cladeRow"] = m["branchRow"] = m["allSpeciesRow"]
+                m["projectRow"] = m["taxonRow"] = m["branchRow"] = m["allSpeciesRow"]
             else:
                 assert t in details, m
-                m["projectRow"],m["cladeRow"] = by_id[t]
-                m["branchRow"] = "branch-" + clades[details[t]["clade_id"]]["branch"]
+                m["projectRow"],m["taxonRow"] = by_id[t]
+                m["branchRow"] = "branch-" + taxa[details[t]["taxon_id"]]["branch"]
                 task_ids[t].add(task["id"])
     assert len(details)==len(atlas["species"])
     for t,facts in details.items():
@@ -116,8 +121,8 @@ def build_index(coverage, atlas):
         v.pop("order")
     # Row spans require contiguous groups. Preserve source order within each.
     tail = sorted(misc.values(), key=lambda r: r["kind"] != "scope")
-    return dict(rows=[*rows.values(),*tail],clades=[*broad.values(),*tail],
-                species=details,ancestors={b:v["ancestors"] for b,v in branches.items()},branches={b:v["path"] for b,v in branches.items()})
+    return dict(rows=[*rows.values(),*tail],taxa=[*broad.values(),*tail],
+                species=details,paths=branch_paths)
 
 
 def check_slices(payload, atlas):
@@ -140,14 +145,14 @@ def check_genomic_coverage(coverage, atlas):
     """Validate all species, class and collection assignments in Derived Evaluations."""
     index = coverage["projectIndex"]
     rows = {r["id"]: set(r["ids"]) for r in index["rows"]}
-    clades = {r["id"]: set(r["ids"]) for r in index["clades"]}
+    taxa = {r["id"]: set(r["ids"]) for r in index["taxa"]}
     selected = {int(t) for t, s in atlas["species"].items() if s.get("selected")}
     primary = set(atlas["features"])
     expected = defaultdict(lambda: (set(), set()))
     for task in coverage["tasks"]:
         for m in task["mappings"]:
             t = m.get("speciesId")
-            if t in index["species"] and (t not in rows[m["projectRow"]] or t not in clades[m["cladeRow"]]):
+            if t in index["species"] and (t not in rows[m["projectRow"]] or t not in taxa[m["taxonRow"]]):
                 raise ValueError(f"Evaluation taxonomy disagreement: {task['id']} / {t}")
             if not m["evaluated"] and m["genomic"]:
                 raise ValueError(f"Non-evaluated population has a coverage assignment: {task['id']} / {t}")

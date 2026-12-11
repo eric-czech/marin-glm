@@ -1,19 +1,19 @@
 # Organism views
 
-Public Evaluations, Derived Evaluations and Annotations share the row layouts below. Add `taxonDetail=branches` to a page URL to open it in Branch layout. Annotations has twelve fixed functional columns. Derived Evaluations defaults to Species. Grouped clade rows show positive windows and related published evaluations separately for ID above OD. Each selected species has a single ID or OD role for all its features, including species chosen from within an existing radius. Published symbols are independent of the annotation tier. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Point to a row to read its path.
+Public Evaluations, Derived Evaluations and Annotations share the row layouts below. Add `taxonDetail=branches` to a page URL to open it in Branch layout. Annotations has twelve fixed functional columns. Derived Evaluations defaults to Species. Grouped taxon rows show positive windows and related published evaluations separately for ID above OD. Each selected species has a single ID or OD role for all its features, including species chosen from within an existing radius. Published symbols are independent of the annotation tier. Each species retains its own release and exact counts. Each page shows only rows that contribute to its current scope. Point to a row to read its path.
 
 | Row layout | Resolution |
 |---|---|
-| Species + Clade | Up to eight species breakouts and exclusive remainders within each clade. Expand a group for its members. |
-| Clade | One row per represented clade. Expand for individual species. |
-| Species | One row per resolved organism. |
-| Branch | One row per branch, based on its directly assigned clades. Expand for clades. In Derived Evaluations the branch row shows how many selected species have positive windows and how many distinct published tasks map to each feature. |
+| Species + Taxon | Up to eight species breakouts and exclusive remainders within each taxon. Expand a group for its members. |
+| Taxon | One row per represented taxon. Expand for individual species. |
+| Species | One row per identified species. |
+| Branch | One row per branch, with all its taxa. Expand for taxa. In Derived Evaluations the branch row shows how many selected species have positive windows and how many distinct published tasks map to each feature. |
 
-The layout menu counts rows after filtering. Annotations and Taxonomy start with exactly the same species. Their **Species included** menu counts distinct species within the branch. In Annotations, Find filters the rows and counts. In Taxonomy, Find locates a species or clade inside the tree. **All species** is the union of species with T1–T3 coordinates and named participants in published evaluations. **ID & OD selections** is contained in **All reserved species**, which also includes relatives held out of training to protect evaluations. **No TimeTree match** and **Published evaluations only** flag missing dates and missing usable coordinates respectively. These subsets can overlap.
+The layout menu counts rows after filtering. Annotations and Taxonomy start with exactly the same species. Their **Species included** menu counts distinct species within the selected Division or Branch. In Annotations, Find filters the rows and counts. In Taxonomy, Find locates a species or taxon inside the tree. **All species** is the union of species with T1–T3 coordinates and named participants in published evaluations. **ID & OD selections** is contained in **All reserved species**, which also includes relatives held out of training to protect evaluations. **No TimeTree match** and **Published evaluations only** flag missing dates and missing usable coordinates respectively. These subsets can overlap.
 
-Each task appears once per cell, even when several species contribute. An expanded child also appears in its parent total. Published evidence limited to a broad population, subviral target, synthetic sequence or unknown organism stays separate. Experimental hosts do not determine origin.
+In Public Evaluations, the Organism menu can filter identified species by project taxonomy or use published organism and cohort names. Broad source records are available under their published names. Each task appears once per cell, even when several species contribute. An expanded child also appears in its parent total. Published evidence limited to a broad population, subviral target, synthetic sequence or unknown organism stays separate. Experimental hosts do not determine origin.
 
-The [project taxonomy](project-taxonomy.md) defines membership, branch labels and representative order. The offline builder assigns each source record to the corresponding mixed, clade and branch rows, validates the join to the annotation records, and checks each [published selection](evaluation-policy.md) against the species, protocol and collection.
+The [project taxonomy](project-taxonomy.md) defines membership, branch labels and representative order. The offline builder assigns each source record to the corresponding mixed, taxon and branch rows, validates the join to the annotation records, and checks each [published selection](evaluation-policy.md) against the species, protocol and collection.
 
 ## PlantCAD2 species resolution
 

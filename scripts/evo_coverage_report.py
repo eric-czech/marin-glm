@@ -96,20 +96,27 @@ def report_payload(payload, atlas):
     if {r for r, _ in cells} != {r["id"] for r in report["rows"]}:
         raise ValueError("The Evo report row set must come from the original Evo audit.")
     supported = {}
+    order = {key:i for i,key in enumerate(rows)}
+    report["rows"].sort(key=lambda row: order[row["id"]])
     for row in report["rows"]:
         rid = row["id"]
         r = rows[rid]
-        row.update(name=r["label"], trail=r["trail"], lane=r["lane"],
-                   kind=r["kind"], branch=r["branch"])
+        row.update(name=r["label"], trail=r["trail"], kind=r["kind"], branch=r["branch"])
         # Species used for annotation counts are exactly those in the public row.
         facts = details["index"][rid]
-        lineage = [*idx["ancestors"].get(r["branch"], ()), r["branch"]]
-        group = lineage[1] if lineage[0] == "eukaryotes" else lineage[0]
+        path = idx["paths"].get(r["branch"])
+        if path:
+            domain, division, branch = path["labels"]
+            group = path["division"]
+            lane = dict(id=group, label=division)
+            index_path = [dict(id=r["branch"],label=branch)]
+        else:
+            domain, group, index_path = "", "unplaced", []
+            lane = dict(id=r["lane"],label=r["lane"])
         facts.pop("kingdom", None)
-        facts.update(label=r["label"], sub=r["sub"], hint=r["hint"], kind=r["kind"], group=group,
-                     displayLabel=" › ".join(r["trail"]),
-                     indexDivision=[dict(id=r["lane"] if r["branch"]=="unplaced" else r["branch"], label=r["lane"])],
-                     indexPath=[dict(id=r["clade_id"], label=r["sub"])] if r["sub"] else [])
+        facts.update(label=r["label"], kind=r["kind"], domain=domain, group=group,
+                     displayLabel=" › ".join(dict.fromkeys(r["trail"])),
+                     indexDivision=[lane], indexPath=index_path)
         for f in report["cols"]:
             taxids = [t for t in r["ids"] if any(e.get("cat") in ("T1", "T2")
                       for e in atlas["species"][str(t)]["features"].get(f, ()))]
@@ -140,7 +147,7 @@ def report_payload(payload, atlas):
                 url=doc.get("url") or citation.get("url") or "https://eric-czech.github.io/marin-glm/#view=evaluations&mode=collections&suite="+eid,
             )
         # Count source cohorts at their recorded resolution, including an
-        # unresolved population. Do not expand a clade to invented species.
+        # unresolved population. Do not expand a taxon to invented species.
         pop = m["population"] or m["allSpeciesRow"]
         expected.add((rid, col, tid, eid, pop))
         hit = records[key, group, tid]
@@ -183,6 +190,7 @@ def report_payload(payload, atlas):
 def build_evo_report(payload, atlas):
     report, details = report_payload(payload, atlas)
     template = (ROOT / "site/evo-coverage.html").read_text()
+    template = template.replace("/*__PROJECT_INDEX__*/", (ROOT / "site/project-index.js").read_text())
     for marker, data in (("DATA", report), ("ROW_DETAILS", details)):
         value = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
         template = template.replace(f"__EVO_COVERAGE_{marker}__", value)

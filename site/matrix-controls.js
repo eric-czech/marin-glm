@@ -1,9 +1,9 @@
 "use strict";
 
-const branchLayout={id:"branches",label:"Branch",note:"Each row counts clades assigned directly to that branch. Expand a branch to see its clades."};
+const branchLayout={id:"branches",label:"Branch",note:"Each row summarizes one branch. Expand a branch to see its taxa."};
 const matrixViews=[
-  {id:"mixed",label:"Species + Clade",note:"Human, mouse, maize, rice, Arabidopsis, soybean, tomato and E. coli get separate rows when present. Other species stay within their clade, the taxonomy level directly above species."},
-  {id:"clades",label:"Clade",note:"One row per clade, the taxonomy level directly above species."},
+  {id:"mixed",label:"Species + Taxon",note:"Human, mouse, maize, rice, Arabidopsis, soybean, tomato and E. coli get separate rows when present. Other species stay within their taxon, the taxonomy level directly above species."},
+  {id:"taxa",label:"Taxon",note:"One row per taxon, the level immediately above species."},
   {id:"allSpecies",label:"Species",note:"One row per identified species."},
   branchLayout
 ];
@@ -23,7 +23,7 @@ const matrixColumns=[
 
 const matrixNumber=n=>n.toLocaleString("en-US");
 function matrixQuantity(n,unit){
-  return matrixNumber(n)+" "+(n===1&&unit!=="species"?unit.slice(0,-1):unit);
+  return matrixNumber(n)+" "+(n===1&&unit!=="species"?unit==="taxa"?"taxon":unit.slice(0,-1):unit);
 }
 // Keep the option values stable for saved URLs, browser history and native pickers.
 function countOptions(select,options,counts,unit){

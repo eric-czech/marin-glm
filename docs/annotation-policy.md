@@ -1,33 +1,33 @@
 # Species selection and annotation coverage
 
-[Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) shows species selected for development (ID) and final evaluation (OD) in all **143 cellular clades**. The ten viral clades have no verified TimeTree distances. These are proposals for what to evaluate. No model performance has been measured.
+[Derived Evaluations](https://eric-czech.github.io/marin-glm/#view=evaluations&evalView=derived) shows species selected for development (ID) and final evaluation (OD) across **143 of 144 cellular taxa**. The ten viral taxa have no verified TimeTree distances. These are proposals for what to evaluate. No model performance has been measured. The original hoofed-mammal pair sits in Ungulates. Its former group also included Cetaceans, which now has its own taxon without a designated evaluation pair.
 
 ## One species population
 
 [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations) and [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) use the same **60,401 species**. Of these, 59,974 have usable T1–3 genomic intervals and 1,660 belong to a published evaluation. **427 have only the latter**. A species counts once across references and providers. Of the 427 with no usable intervals, 425 participate in [DGEB panels](evaluation-policy.md#species-attribution). A pooled benchmark can identify a species without reporting its score.
 
-| Group | Clades | Species | With T1 | T1–2 | T1–3 | TimeTree match | Selected | Other reserved relatives |
+| Division | Taxa | Species | With T1 | T1–2 | T1–3 | TimeTree match | Selected | Other reserved relatives |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Animals | 46 | 10,553 | 1,047 | 9,723 | 10,369 | 6,720 | 93 | 95 |
+| Animals | 47 | 10,553 | 1,047 | 9,723 | 10,369 | 6,720 | 93 | 95 |
 | Plants | 26 | 3,182 | 165 | 2,653 | 3,147 | 2,554 | 52 | 92 |
 | Fungi | 13 | 4,021 | 15 | 3,780 | 3,979 | 1,600 | 26 | 28 |
 | Protists | 7 | 961 | 2 | 764 | 816 | 275 | 14 | 4 |
 | Bacteria | 46 | 24,461 | 1,847 | 24,446 | 24,446 | 9,727 | 92 | 106 |
 | Archaea | 5 | 998 | 135 | 993 | 993 | 412 | 10 | 5 |
 | Viruses | 10 | 16,225 | 32 | 3,918 | 16,224 | 0 | 0 | 0 |
-| Total | 153 | 60,401 | 3,243 | 46,277 | 59,974 | 21,288 | 287 | 330 |
+| Total | 154 | 60,401 | 3,243 | 46,277 | 59,974 | 21,288 | 287 | 330 |
 
 The tier columns are cumulative and count any positive interval. T4 alone cannot qualify. The [provider rules](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers) and [examples](annotation-sources.md) explain the decisions.
 
 ## How ID and OD were chosen
 
-Rebuild the [clades](project-taxonomy.md) first. Within each clade, compare species with a verified date and positive T1 or T2 windows. Choose an ID and OD pair with at least one class in common. Prefer stronger evidence on **both** sides, examples spread across each genome, similar distances, and useful published evaluations. The preference for rare classes is capped at 25%. Silencers get no rarity bonus.
+Rebuild the [taxa](project-taxonomy.md) first. Within each taxon, compare species with a verified date and positive T1 or T2 windows. Choose an ID and OD pair with at least one class in common. Prefer stronger evidence on **both** sides, examples spread across each genome, similar distances, and useful published evaluations. The preference for rare classes is capped at 25%. Silencers get no rarity bonus.
 
-The [search](../scripts/annotations/selection.py) also weighs the cost of reserving annotated relatives. It revisits each clade in light of species reserved in other clades until the choices stabilize. This is a tradeoff, with no guarantee of a global optimum. The [planned published evaluations](evaluation-policy.md) follow the species choices.
+The [search](../scripts/annotations/selection.py) also weighs the cost of reserving annotated relatives. It revisits each taxon in light of species reserved in other taxa until the choices stabilize. This is a tradeoff, with no guarantee of a global optimum. The [planned published evaluations](evaluation-policy.md) follow the species choices.
 
 - **143 ID and 144 OD species** are selected. Each has one role across all classes. An already reserved relative can join the same side only if it adds a well-represented class or tier shared with the opposite side, has a similar distance and requires no further reservations.
-- **617 species** are reserved in total, including 330 relatives that were not selected. Of the 143 OD radii, 137 use 10 million years and 6 use 5. ID reserves the species alone in 135 clades, uses 5 million years in 6 and 10 in 2.
-- **135 of 143 primary pairs** have similar nearest distances. The difference is at most 5 million years or the larger distance is at most 1.5 times the smaller. In 115 clades the OD radius increases this distance. In the remainder the separation already exists.
+- **617 species** are reserved in total, including 330 relatives that were not selected. Of the 143 OD radii, 137 use 10 million years and 6 use 5. ID reserves the species alone in 135 taxa, uses 5 million years in 6 and 10 in 2.
+- **135 of 143 primary pairs** have similar nearest distances. The difference is at most 5 million years or the larger distance is at most 1.5 times the smaller. In 115 taxa the OD radius increases this distance. In the remainder the separation already exists.
 
 The one additional selection from among reserved relatives is [Helicoverpa armigera](https://eric-czech.github.io/marin-glm/#view=annotations&species=29058) (OD).
 
@@ -35,7 +35,7 @@ The one additional selection from among reserved relatives is [Helicoverpa armig
 
 **Reserved** means held out of gLM pretraining and supervised head training to protect evaluation. This applies to every assembly of the species. The policy reserves both the selected species and nearby relatives. It leaves annotation tiers unchanged. **T4 · Excluded** applies only to annotation evidence that cannot serve as a positive label.
 
-A radius includes the focal species and all primary species with a verified split **strictly younger** than that radius, even across clade boundaries. The [reserved species table](../data/support/site/species-reservations.tsv) names the species setting each radius. Check any newly added species against the same radii. Conserved sequence or an annotation donor relationship alone does not reserve a species.
+A radius includes the focal species and all primary species with a verified split **strictly younger** than that radius, even across taxon boundaries. The [reserved species table](../data/support/site/species-reservations.tsv) names the species setting each radius. Check any newly added species against the same radii. Conserved sequence or an annotation donor relationship alone does not reserve a species.
 
 Distance is the age of the most recent common ancestor from [TimeTree](https://timetree.org/). Resolve names and unambiguous synonyms through NCBI, reject substitute species and use the youngest split if a species has multiple verified tips. For each selected species find the closest dated species with T1–3 intervals that is **not reserved**. This approximates distance to possible training data. Training membership is undefined.
 

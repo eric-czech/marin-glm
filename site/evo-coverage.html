@@ -47,7 +47,7 @@ button.project-toggle:focus-visible{outline:2px solid #418875;outline-offset:2px
   :is(.coverage-matrix,.plan-matrix,.at-matrix) tbody .matrix-organism.wide .matrix-row-label{padding-left:var(--group-width)}
 }
 
-/* Preserve the Species + Clade index, with compact branch lanes for this matrix. */
+/* Preserve the Species + Taxon index, with compact branch lanes for this matrix. */
 .frame{--rail-width:18px;--branch:100px;--group-width:85px;--name:175px;--matrix-header-height:30px;--division-width:calc(var(--rail-width) + var(--branch))}
 table{min-width:1140px}col.taxrail{width:var(--rail-width)}col.taxbranch{width:var(--branch)}col.taxsub{width:var(--group-width)}col.taxname{width:var(--name)}col.busy{width:6.7%}
 thead th{height:30px}
@@ -58,8 +58,8 @@ thead th{height:30px}
 .coverage-matrix tbody .matrix-group{background:#f5f7f2;color:#516658;font-weight:520}
 .coverage-matrix tbody .matrix-index-sticky{position:sticky;top:calc(var(--matrix-header-height) + 3px);padding:1px 0}
 .coverage-matrix tbody .matrix-index-sticky small{font-size:9px;line-height:1.07;color:#586a61;margin-bottom:2px;white-space:normal}
-.coverage-matrix [data-branch-group="green-plants"] .matrix-division{border-left:3px solid #7b9d68;background:#edf3e9}
-.coverage-matrix [data-branch-group="green-plants"] .matrix-index-sticky small{color:#436b39}
+.coverage-matrix [data-division="plants"] .matrix-division{border-left:3px solid #7b9d68;background:#edf3e9}
+.coverage-matrix [data-division="plants"] .matrix-index-sticky small{color:#436b39}
 .coverage-matrix .matrix-organism{padding:2px 5px 2px 6px;max-width:none;vertical-align:middle}
 .coverage-matrix .matrix-row-label,.coverage-matrix .project-name{display:block;min-width:0}.coverage-matrix .matrix-organism span.project-name{overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.15}
 .coverage-matrix .matrix-organism a{text-decoration:none;color:inherit}.coverage-matrix .matrix-organism a:hover{text-decoration:underline}
@@ -133,8 +133,8 @@ main{gap:5px}.scope-note{font-size:11px}.encoding{margin:0;gap:4px 13px}.legendb
 .reprolegend #ratingkeys{gap:1px 12px}.rating-key{padding:0;background:none;border:0;font-size:10.5px;cursor:default}
 .rating-key:hover{background:transparent}.rating-key .sw{width:13px;margin-right:3px}
 #matrix [data-domain]{--rail:#a3b1a7;--rail-bg:#eaf0eb;--rail-ink:#405448}
-#matrix [data-branch-group="green-plants"] .matrix-division{border-left-color:#9bac9f;background:#eff3ee}
-#matrix [data-branch-group="green-plants"] .matrix-index-sticky small{color:#526458}
+#matrix [data-division="plants"] .matrix-division{border-left-color:#9bac9f;background:#eff3ee}
+#matrix [data-division="plants"] .matrix-index-sticky small{color:#526458}
 .provider-line{margin:2px 0;font-size:11px;line-height:1.35}.provider-line b{font-weight:650}
 .examples a{color:#315d45}.dirgroup h3{gap:0}
 @media(max-width:780px){.reprolegend #ratingkeys{gap:1px 6px}.rating-key{font-size:10px}.legendblock{gap:6px}.scope-note{font-size:10px}}
@@ -242,7 +242,7 @@ html[data-embedded] main{padding:0;min-height:0}
 <p>Shows which species and genomic features Evo evaluated, which evaluations it shared, and where public benchmarks or evaluations built from existing annotations could provide comparable coverage.</p>
 </section>
 <header class="mast"><span id="meta" class="meta"></span><div class="report-controls" role="group" aria-label="Coverage guide"><button id="directory">Public projects</button><button id="guide">How to read</button></div></header>
-<p class="scope-note">Rows include species and clades evaluated by Evo. Public bars use the same genomic feature assignments as Public Evaluations and appear where Evo or project annotations cover the cell.</p>
+<p class="scope-note">Rows include species and taxa evaluated by Evo. Public bars use the same genomic feature assignments as Public Evaluations and appear where Evo or project annotations cover the cell.</p>
 <section class="legend" aria-label="Matrix legend">
 <div class="encoding coverage-key" aria-label="Evo and project-derived evaluations"><div class="legendblock">
 <b class="keylabel">Evo</b>
@@ -254,7 +254,7 @@ html[data-embedded] main{padding:0;min-height:0}
 </div></div>
 <div class="source-legend" id="sourcelegend" aria-label="Public evaluation bar colors"></div>
 </section>
-<div class="frame" tabindex="0" role="region" aria-label="Evaluation matrix"><table class="coverage-matrix" id="matrix" aria-label="Species and clades by genomic feature"></table></div></main>
+<div class="frame" tabindex="0" role="region" aria-label="Evaluation matrix"><table class="coverage-matrix" id="matrix" aria-label="Species and taxa by genomic feature"></table></div></main>
 <div id="tip" role="tooltip" hidden></div>
 <dialog id="dialog" aria-labelledby="title"><header><h2 id="title"></h2><button id="close">Close</button></header><div id="content"></div></dialog>
 <script id="data" type="application/json">__EVO_COVERAGE_DATA__</script><script id="row-details" type="application/json">__EVO_COVERAGE_ROW_DETAILS__</script><script>'use strict';
@@ -294,43 +294,7 @@ function groupRecords(c,keys){
  }
  return [...out.entries()].sort(([a],[b])=>D.public[a].name.localeCompare(D.public[b].name));
 }
-function matrixIndex(entry,{esc,count=""}){
-  const r=entry.row, hint=r.hint&&r.hint!==r.domain?'<small>'+esc(r.hint)+'</small>':'';
-  const lane=(cls,n,label)=>n?'<th class="matrix-'+cls+'" scope="rowgroup" rowspan="'+n+'"><div class="matrix-index-sticky">'+label+'</div></th>':'';
-  const common=r.common?'<small>'+esc(r.common)+'</small>':'';
-  const title=esc(r.label);
-  let content=r.source&&r.kind==='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+title+'</a>':title;
-  if(r.canExpand)content='<button type="button" class="project-toggle" data-expand-organisms="'+esc(r.id)+'" aria-expanded="'+!!r.expanded+'" aria-label="'+esc(r.label)+' · '+r.ids.length+' species">'+title+'</button>';
-  const examples=r.source&&r.kind!=='species'?'<a title="View in NCBI Taxonomy" target="_blank" rel="noopener" href="'+esc(r.source)+'">'+common+'</a>':common;
-  // One continuous rail spans the visible rows. Short sections use horizontal
-  // labels so filtering down to one species never stretches the row.
-  const domain=esc(r.domain), attr=' data-domain="'+domain+'"';
-  const vertical=domain && r.lane!==r.domain && entry.domainSpan>=4;
-  const rail=entry.domainSpan?'<th class="matrix-domain"'+attr+' scope="rowgroup" rowspan="'+entry.domainSpan+
-    '" title="'+(domain||'No shared lineage')+'" aria-label="'+(domain||'No shared lineage')+'">'+
-    (vertical?'<span>'+domain+'</span>':'')+'</th>':'';
-  const label=domain===esc(r.lane)?'<b class="domain-name"'+attr+'>'+domain+'</b>':
-    (domain && entry.domainSpan && !vertical?'<small class="domain-name"'+attr+'>'+domain+'</small>':'')+hint+esc(r.lane);
-  return rail+lane("division",entry.divisionSpan,label)+(r.sub?lane("group",entry.groupSpan,esc(r.sub)):'')+
-    '<th class="matrix-organism '+(!r.sub?'wide ':'')+(r.child?'child ':'')+(r.kind==='species'?'species':'')+
-    '" scope="row" colspan="'+(r.sub?1:2)+'" title="'+esc(r.displayLabel)+'"><div class="matrix-row-label"><span class="project-name">'+content+examples+'</span>'+count+'</div></th>';
-}
-
-window.coverageIndexLayout=function(rows){
-  const out=rows.map(row=>({row,division:row.indexDivision,path:row.indexPath,domainSpan:0,divisionSpan:0,groupSpan:0}));
-  let domainStart=0,divisionStart=0,groupStart=0,previousDivision='',previousGroup='';
-  out.forEach((e,i)=>{
-    if(i===0||e.row.domain!==rows[i-1].domain)domainStart=i;
-    out[domainStart].domainSpan++;
-    const division=e.row.domain+'|'+e.division.map(n=>n.id).join('|'),group=division+'|'+e.path.map(n=>n.id).join('|');
-    if(i===0||division!==previousDivision)divisionStart=i;
-    if(i===0||group!==previousGroup)groupStart=i;
-    out[divisionStart].divisionSpan++;out[groupStart].groupSpan++;
-    previousDivision=division;previousGroup=group;
-  });
-  return out;
-};
-
+/*__PROJECT_INDEX__*/
 const details=JSON.parse(el('row-details').textContent);
 
 const isOther=c=>c.col==='element'||c.col==='whole';
@@ -429,7 +393,7 @@ function projectDirectory(focus){
  const extraCounts=new Map(remaining.map(k=>[k,publicEvo.filter(c=>c.p[k]&&!namedProjects.some(p=>c.p[p])).length]));
  const evoCounts=new Map(remaining.map(k=>[k,publicEvo.filter(c=>c.p[k]).length]));
  remaining.sort((a,b)=>extraCounts.get(b)-extraCounts.get(a)||evoCounts.get(b)-evoCounts.get(a)||D.providers[a].name.localeCompare(D.providers[b].name));
- let html='<p><b>'+esc(namedSummary)+'</b> These five projects are highlighted above. Each cell is one species or clade × feature pair.</p>';
+ let html='<p><b>'+esc(namedSummary)+'</b> These five projects are highlighted above. Each cell is one species or taxon × feature pair.</p>';
  html+='<p class="muted">Reading down the list, “added” counts cells the preceding projects have yet to cover.</p>';
  for(const k of namedProjects){
   const s=stats.get(k);
@@ -483,10 +447,10 @@ function drawMatrix(){
  const body=window.coverageIndexLayout(rr).map(entry=>{
   const r=entry.row;
   const taxIndex=matrixIndex(entry,{esc}).replace('scope="row" colspan=', 'scope="row" tabindex="0" colspan=');
-  return '<tr data-row="'+esc(r.id)+'" data-branch-group="'+esc(r.group)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
+  return '<tr data-row="'+esc(r.id)+'" data-division="'+esc(r.group)+'" class="'+(entry.domainSpan?'major':entry.divisionSpan?'minor':'')+'">'+taxIndex+cols.map(c=>cell(r,c)).join('')+'</tr>';
  }).join('');
  const colGroup='<col class="taxrail"><col class="taxbranch"><col class="taxsub"><col class="taxname">'+cols.map(c=>'<col'+(['cds','intron','element'].includes(c)?' class="busy"':'')+'>').join('');
- el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr><th class="matrix-rail-head" scope="col" aria-label="Domain"></th><th class="matrix-division" colspan="2" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Clade</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
+ el('matrix').innerHTML='<colgroup>'+colGroup+'</colgroup><thead><tr><th class="matrix-rail-head" scope="col" aria-label="Domain"></th><th class="matrix-division" scope="col">Division</th><th class="matrix-group" scope="col">Branch</th><th class="matrix-organism" scope="col">Species + Taxon</th>'+cols.map(c=>'<th scope="col"'+(c==='element'?' class="other"':'')+'>'+esc(D.cols[c])+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
 }
 function scopeList(c,ts,keys=null){
  if(!isOther(c))return '';
@@ -618,11 +582,11 @@ el('directory').onclick=()=>projectDirectory(null);
 el('guide').onclick=()=>{
  const n=Object.values(D.evo).filter(t=>t.origin==='catalogue').length;
  const dBases=D.cells.filter(c=>c.d).length, beyond=D.cells.filter(c=>c.d&&!Object.keys(c.e).length).length;
- let h='<p><b>Which rows and columns appear?</b> '+D.rows.length+' rows from Evaluations’ Species + Clade index have an original Evo assessment. This report shows nine primary Annotations classes, Other element and Whole sequence. Silencer, snRNA and snoRNA are omitted here. Coverage totals use the visible cells. Scope details for the latter two are available on hover.</p>'
+ let h='<p><b>Which rows and columns appear?</b> '+D.rows.length+' rows from Evaluations’ Species + Taxon index have an original Evo assessment. This report shows nine primary Annotations classes, Other element and Whole sequence. Silencer, snRNA and snoRNA are omitted here. Coverage totals use the visible cells. Scope details for the latter two are available on hover.</p>'
  +'<p><b>How much does another source cover?</b> '+esc(el('meta').textContent)+'. Derived evidence covers '+dBases+' cells, including '+beyond+' outside Evo’s coverage. Of those additional cells, '+D.cells.filter(c=>!Object.keys(c.e).length&&Object.keys(c.p).length).length+' also have a public evaluation. Public evaluations cover at least one Evo-occupied feature in '+new Set(evoCells.filter(c=>Object.keys(c.p).length).map(c=>c.row)).size+' of the '+D.rows.length+' rows. With derived evidence, that rises to '+new Set(evoCells.filter(c=>Object.keys(c.p).length||c.d).map(c=>c.row)).size+' rows.</p>'
- +'<p><b>What is a derived evaluation?</b> The green tint marks where this project could build a feature-recognition evaluation. At least one species in the row has T1 or T2 annotated intervals for that feature. Reproducing a particular Evo assay, variant effect or score requires separate evidence. Clade cells use all species assigned to that exact Evaluations row, including species outside Evo’s panel. Unresolved and synthetic rows have no assigned annotation species.</p>'
+ +'<p><b>What is a derived evaluation?</b> The green tint marks where this project could build a feature-recognition evaluation. At least one species in the row has T1 or T2 annotated intervals for that feature. Reproducing a particular Evo assay, variant effect or score requires separate evidence. Taxon cells use all species assigned to that exact Evaluations row, including species outside Evo’s panel. Unresolved and synthetic rows have no assigned annotation species.</p>'
 
- +'<p><b>What qualifies as a public match?</b> Public bars use the Public Evaluations genomic feature assignments on the same species or clade row. A shared cell can contain different tasks or species. Open a record for its source feature, contributing species, and collections. A task can belong to several collections and counts once in the Public tab.</p>'
+ +'<p><b>What qualifies as a public match?</b> Public bars use the Public Evaluations genomic feature assignments on the same species or taxon row. A shared cell can contain different tasks or species. Open a record for its source feature, contributing species, and collections. A task can belong to several collections and counts once in the Public tab.</p>'
  +'<p><b>How do I read a public bar?</b> '+esc(namedSummary)+' Each colored segment means at least one evaluation from that project. Equal segment widths indicate presence. Gray stands for other public projects. The Public projects directory shows coverage and overlap.</p>'
  +'<p><b>How do I read an Evo symbol?</b> Reported and shared uses a filled green circle when Evo released inputs and scoring code for at least one evaluation in the cell. Reported but not shared uses a hollow circle where the reported evaluations require reconstruction. The available detail varies by evaluation. Select either symbol for release details, reproducibility ratings, and Evo 1 or 2 provenance. Each distinct evaluation counts once per cell, including those shared by both versions.</p>'
  +Object.entries(defs).map(([l,desc])=>'<p><b>'+esc(levels[l])+'</b> · '+esc(desc)+'</p>').join('')

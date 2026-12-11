@@ -64,7 +64,7 @@ with sync_playwright() as p:
     assert len(rows())==100 and page.locator('#next-page').is_enabled()
     assert page.locator('.coverage-scroll').evaluate('(e)=>e.clientHeight')>=900
     shape_text=page.locator('.coverage-legends').inner_text()
-    labels=['Evo 1 / Evo 2','RNAGym / ProteinGym / TraitGym','PlantCAD2 / GeneCAD / Botanic-1']
+    labels=[source['label'] for source in DATA['coverage']['sources']]
     assert all(label in shape_text for label in labels)
     assert [shape_text.index(label) for label in labels]==sorted(shape_text.index(label) for label in labels)
     assert 'Reported; task not yet mapped' not in page.locator('body').inner_text()
@@ -193,19 +193,19 @@ with sync_playwright() as p:
     assert page.locator('#active-filters').is_hidden()
     # Native taxonomy remains separate from the compact display hierarchy.
     visit()
-    for detail in ['allSpecies','mixed','clades']:
+    for detail in ['allSpecies','mixed','taxa']:
         page.locator('.coverage-detail').select_option(detail)
         assert page.evaluate('new Set([...document.querySelectorAll(".coverage-dot")].map(e=>e.dataset.coverageTask)).size')==TOTAL
     assert page.locator('.coverage-division,.coverage-section').count()==0
-    assert page.locator('.coverage-matrix thead .matrix-division').inner_text().startswith('Branch')
+    assert page.locator('.coverage-matrix thead .matrix-division').inner_text().startswith('Division')
     assert page.locator('.coverage-matrix tbody .matrix-division').count()>5
     assert 'Cellular life' not in page.locator('.coverage-matrix tbody').inner_text()
-    page.locator('[data-jump="green-plants"]').click()
-    cell=page.locator('tr[data-groups~="green-plants"] th.matrix-organism').first
+    page.locator('[data-jump="plants"]').click()
+    cell=page.locator('tr[data-groups~="plants"] th.matrix-organism').first
     cell.hover()
     assert 'Eukaryotes › Plants' in page.locator('.coverage-pane .project-trail').inner_text()
-    page.locator('[data-jump="other-eukaryotes"]').click()
-    cell=page.locator('tr[data-groups~="other-eukaryotes"] th.matrix-organism').first
+    page.locator('[data-jump="protists"]').click()
+    cell=page.locator('tr[data-groups~="protists"] th.matrix-organism').first
     cell.hover()
     assert 'Eukaryotes › Protists' in page.locator('.coverage-pane .project-trail').inner_text()
     page.locator('[data-jump="bacteria"]').click()

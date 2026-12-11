@@ -184,7 +184,7 @@ with sync_playwright() as driver:
     assert page.locator(".pl-legend").is_hidden()
     assert page.locator("[data-col]").count()==12
     page.locator(".pl-search").fill("")
-    for view,title,key in [("mixed","Species + Clade","rows"),("clades","Clade","clades")]:
+    for view,title,key in [("mixed","Species + Taxon","rows"),("taxa","Taxon","taxa")]:
         n=sum(bool(set(r["ids"]) & held.keys()) for r in coverage["projectIndex"][key])
         page.select_option(".pl-view",view)
         assert page.locator("tr[data-plan-row]").count() == n
@@ -198,27 +198,31 @@ with sync_playwright() as driver:
     page.reload()
     expect(page.locator(".pl-view")).to_have_value("branches")
     assert not markers()
-    mammal_clades = {c["clade_id"] for c in coverage["projectIndex"]["clades"] if c["branch"]=="mammals"}
-    mammals = {str(t) for t,s in held.items() if s["clade_id"] in mammal_clades}
-    branch = page.locator('[data-plan-row="branch-mammals"]')
+    glires_taxa = {c["taxon_id"] for c in coverage["projectIndex"]["taxa"] if c["branch"]=="glires"}
+    glires = {str(t) for t,s in held.items() if s["taxon_id"] in glires_taxa}
+    branch = page.locator('[data-plan-row="branch-glires"]')
     cds = branch.locator(".pl-branch-value").first
-    n = sum(any(e["cat"] in ("T1","T2") and (e.get("t") or 0)>0 for e in features(int(t)).get("cds",[])) for t in mammals)
-    tasks = {k for t,f,k in initial if t in mammals and f=="cds"}
-    expect(cds).to_contain_text(f"{n}/{len(mammals)}")
+    n = sum(any(e["cat"] in ("T1","T2") and (e.get("t") or 0)>0 for e in features(int(t)).get("cds",[])) for t in glires)
+    tasks = {k for t,f,k in initial if t in glires and f=="cds"}
+    expect(cds).to_contain_text(f"{n}/{len(glires)}")
     expect(cds).to_contain_text(f"{len(tasks)} tasks")
     branch.locator(".project-toggle").press("Enter")
-    assert markers() == [mark for mark in initial if mark[0] in mammals]
+    assert markers() == [mark for mark in initial if mark[0] in glires]
     assert not page.locator(".plan-matrix .matrix-organism.child .project-toggle").count()
-    page.select_option(".pl-view","clades")
+    page.select_option(".pl-view","taxa")
     for s in choices:
         cell = page.locator(f'.pl-pair.{s["distribution"]} [data-ncbi-taxid="{s["species_ncbi_taxid"]}"][data-plan-feature="{mapping[s["id"]]}"]')
         cell.click()
         expect(page.locator("dialog")).to_contain_text(s["scope"])
         page.keyboard.press("Escape")
-    page.select_option(".pl-branch","land-plants")
+    page.select_option(".pl-branch","branch:monocots")
     before=page.locator("tr[data-plan-row]").count()
-    page.locator('[data-expand-organisms="clade-grasses"]').click()
-    assert page.locator("tr[data-plan-row]").count() == before + sum(s["clade_id"]=="grasses" for s in held.values())
+    page.locator('[data-expand-organisms="taxon-grasses"]').click()
+    assert page.locator("tr[data-plan-row]").count() == before + sum(s["taxon_id"]=="grasses" for s in held.values())
+    page.select_option(".pl-branch","branch:cetaceans")
+    page.reload()
+    expect(page.locator(".pl-branch")).to_have_value("branch:cetaceans")
+    expect(page.locator(".pl-summary")).to_have_text("No selected species match these filters.")
     page.locator(".at-reset").click()
     sticky(page, ".plan-matrix-wrap")
     for side in ["ID","OD"]:

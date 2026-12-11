@@ -9,7 +9,7 @@ import project
 from annotations.data_windows import WIDTHS
 
 PARTS = ("ID", "OD", "outside", "unmapped")
-GROUPS = ("animals", "green-plants", "fungi", "other-eukaryotes", "bacteria", "archaea", "viruses")
+DIVISIONS = ("animals", "plants", "fungi", "protists", "bacteria", "archaea", "viruses")
 KINDS = {"cds": 0, "intron": 1, "5utr": 2, "3utr": 2, "promoter": 3, "enhancer": 3, "silencer": 3}
 # Primary chromosome aliases only. The counts never sum alternative builds.
 ALIASES = {
@@ -65,13 +65,12 @@ def canonical(db):
 class Inventory:
     def __init__(self, db):
         self.species = {
-            t: (clade, group, role or ("outside" if placed else "unmapped"))
-            for t, clade, group, role, placed in db.execute("""
-           SELECT s.ncbi_taxid,s.clade_id,b.id,h.role,s.timetree_match
+            t: (taxon, division, role or ("outside" if placed else "unmapped"))
+            for t, taxon, division, role, placed in db.execute("""
+           SELECT s.ncbi_taxid,s.taxon_id,b.division_id,h.role,s.timetree_match
            FROM primary_species p JOIN species s USING(ncbi_taxid)
-           JOIN branch_clades c ON s.clade_id=c.clade_id JOIN branches b ON c.branch_id=b.id
-           LEFT JOIN holdouts h ON h.ncbi_taxid=s.ncbi_taxid
-           WHERE b.parent_id='eukaryotes' OR (b.parent_id IS NULL AND b.id!='eukaryotes')""")
+           JOIN taxa t ON s.taxon_id=t.id JOIN branches b ON t.branch_id=b.id
+           LEFT JOIN holdouts h ON h.ncbi_taxid=s.ncbi_taxid""")
         }
         self.refs = defaultdict(lambda: defaultdict(list))
         self.taxa = {}
@@ -133,7 +132,7 @@ def profile(inv, refs, k, t):
         1.2 * np.log((64 * c + 1) / (w + 1)),
         0.65 * log(repeats / scale),
         *(1.7 * log(z / scale) for z in by_type),
-        *(1.15 * (g == group) for g in GROUPS),
+        *(1.15 * (g == group) for g in DIVISIONS),
     ]
     return x, floor
 

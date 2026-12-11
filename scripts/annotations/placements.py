@@ -63,13 +63,11 @@ def upload_labels(raw):
 
 
 def verify(db, names):
-    tax = project.taxonomy(db)
-    block = {}
-    for t, c in db.execute("select ncbi_taxid,clade_id from species"):
-        b = tax["clades"][c]["branch"]
-        path = [*tax["branches"][b]["ancestors"], b]
-        keys = ("archaea", "bacteria", "fungi", "animals", "green-plants")
-        block[t] = next((n for p, n in zip(keys, BLOCKS) if p in path), "backbone")
+    division_blocks = dict(zip(("archaea", "bacteria", "fungi", "animals", "plants"), BLOCKS))
+    block = {t: division_blocks.get(division, "backbone") for t, division in db.execute("""
+        SELECT s.ncbi_taxid, b.division_id FROM species s
+        JOIN taxa t ON t.id=s.taxon_id JOIN branches b ON b.id=t.branch_id
+    """)}
     verified, _ = upload_labels(asset("backbone.html.gz"))
     cross = {}
     for b in BLOCKS:
@@ -96,7 +94,9 @@ if __name__ == "__main__":
     species = {
         r["ncbi_taxid"]: r
         for r in db.execute(
-            "select ncbi_taxid,scientific_name from species where clade_id not like 'viral-%'"
+            """select s.ncbi_taxid,s.scientific_name from species s
+            join taxa t on t.id=s.taxon_id join branches b on b.id=t.branch_id
+            where b.division_id<>'viruses'"""
         )
     }
     dump = project.CACHE / "ncbi/taxdump.gz"

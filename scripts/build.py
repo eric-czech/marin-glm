@@ -268,7 +268,7 @@ def build(test_data=False, source=None):
     # matrices have one hierarchy. Keep only old row keys needed for links.
     coverage=payload['coverage']
     idx=coverage['projectIndex']
-    # Avoid repeating scientific names, keys and clade IDs in the HTML.
+    # Avoid repeating scientific names, keys and Taxon IDs in the HTML.
     idx["species"]={t:[s['name'],s['label'] if s['name']!=s['label'] else '',s['alias'],
                        s['id'] if not s['id'].startswith("taxid-") else '']
                     for t,s in idx['species'].items()}

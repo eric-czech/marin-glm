@@ -45,11 +45,11 @@ class ProjectStore(unittest.TestCase):
             for ex in cases:
                 self.assertEqual(ex["count"], counts[ex["provider"], ex["rule"]])
         for p, ns, nc in self.db.execute("""
-            SELECT r.provider_id,count(DISTINCT e.ncbi_taxid),count(DISTINCT s.clade_id)
+            SELECT r.provider_id,count(DISTINCT e.ncbi_taxid),count(DISTINCT s.taxon_id)
             FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
             JOIN primary_species s ON s.ncbi_taxid=e.ncbi_taxid GROUP BY r.provider_id"""):
             d = atlas["providers"][p]
-            self.assertEqual((d["speciesCount"], len(d["clades"])), (ns, nc))
+            self.assertEqual((d["speciesCount"], len(d["taxa"])), (ns, nc))
             self.assertEqual(d["single"] is not None, ns == 1)
 
     def test_carbon_benchmark_scope(self):
@@ -184,38 +184,35 @@ class ProjectStore(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate ordinal in counts"):
             project.unnest(data, "counts", "tasks", "task_id")
 
-    def test_core_and_ancestor_joins(self):
+    def test_core_and_hierarchy_joins(self):
         tables = {r[0] for r in self.db.execute("select name from sqlite_master where type='table'")}
         core = {t for t in tables if not t.startswith("detail_")}
-        self.assertEqual(len(core), 17)
-        self.assertTrue({"branches", "clades", "species"} <= core)
-        self.assertFalse({"settings", "taxon_groups"} & tables)
+        self.assertEqual(len(core), 19)
+        self.assertTrue({"domains", "divisions", "branches", "taxa", "species"} <= core)
+        self.assertFalse({"settings", "taxon_groups", "clades"} & tables)
         tree = project.taxonomy(self.db)
-        expected = [
-            (ancestor, k)
-            for k, c in tree["clades"].items()
-            for ancestor in [c["branch"], *tree["branches"][c["branch"]]["ancestors"]]
-        ]
-        pairs = [tuple(row) for row in self.db.execute("SELECT * FROM branch_clades")]
-        self.assertCountEqual(expected, pairs)
-        self.assertEqual(len(pairs), len(set(pairs)))
-        for k in ("gymnosperms", "grasses"):
-            self.assertIn(("land-plants", k), pairs)
-        self.assertNotIn(("land-plants", "green-algae"), pairs)
-        roots = dict(
-            self.db.execute("""
-          select b.id,count(*) from branches b join branch_clades c on c.branch_id=b.id
-          where b.parent_id is null group by b.id""")
-        )
-        self.assertEqual(set(roots), {"eukaryotes", "bacteria", "archaea", "viruses"})
-        self.assertEqual(sum(roots.values()), len(tree["clades"]))
+        rows = self.db.execute("""
+            SELECT s.ncbi_taxid, t.id, b.id, d.id, x.id FROM species s
+            JOIN taxa t ON t.id=s.taxon_id JOIN branches b ON b.id=t.branch_id
+            JOIN divisions d ON d.id=b.division_id JOIN domains x ON x.id=d.domain_id
+        """).fetchall()
+        self.assertEqual(len(rows), self.db.execute("SELECT count(*) FROM species").fetchone()[0])
+        self.assertEqual(len(rows), len({r[0] for r in rows}))
+        self.assertEqual({r[2] for r in rows}, set(tree["branches"]))
+        self.assertEqual({r[3] for r in rows}, set(tree["divisions"]))
+        self.assertEqual({r[4] for r in rows}, set(tree["domains"]))
+        for _, t, b, d, x in rows:
+            self.assertEqual(tree["taxa"][t]["branch"], b)
+            self.assertEqual(tree["branches"][b]["division"], d)
+            self.assertEqual(tree["divisions"][d]["domain"], x)
+        self.assertEqual(tree["taxa"]["grasses"]["branch"], "monocots")
+        self.assertEqual(tree["taxa"]["green-algae"]["branch"], "other-plants")
 
-    def test_parent_cycles_rejected(self):
-        self.db.execute("SAVEPOINT cycle")
-        try:
-            self.db.execute("UPDATE branches SET parent_id='monocots' WHERE id='land-plants'")
-            with self.assertRaisesRegex(ValueError, "Cycle"):
-                project.validate(self.db)
-        finally:
-            self.db.execute("ROLLBACK TO cycle")
-            self.db.execute("RELEASE cycle")
+    def test_split_ungulate_taxon(self):
+        decisions = project.config(self.db, "atlas")["decisions"]
+        self.assertEqual(decisions["ungulates"], {"ID": 9823, "OD": 9913})
+        self.assertNotIn("ID", decisions["cetaceans"])
+        self.assertEqual(dict(self.db.execute("""
+            SELECT p.taxon_id, count(*) FROM primary_species p
+            WHERE p.taxon_id IN ('ungulates','cetaceans') GROUP BY p.taxon_id
+        """)), {"ungulates":127,"cetaceans":51})
