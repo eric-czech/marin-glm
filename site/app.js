@@ -60,6 +60,7 @@
   const tasks=index(taskList);
   const sidebar=createSectionSidebar();
   const siteTitle=document.title;
+  const trainingPlan=$("training-plan-page").content;
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
@@ -115,7 +116,7 @@
         history.replaceState(null,"","#"+params);
       }
     }
-    state=Object.fromEntries(params);
+    state=params.size?Object.fromEntries(params):{view:"plan"};
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
     if(state.cellFeature){
@@ -239,14 +240,18 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const inEvaluations=state.view==="evaluations";
+    const inPlanning=state.view==="plan";
     const publicEvaluations=inEvaluations&&state.evalView!=="derived";
     const inDerived=inEvaluations&&!publicEvaluations;
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
     const descriptions={data:"Estimated unique windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:"Coverage of twelve functional classes. Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
     const report=reports.find(r=>r.id===state.report);
-    $("page-title").textContent=report?.title??titles[state.view];
+    const planningTitle=inPlanning?trainingPlan.firstElementChild.querySelector(":scope > h1:first-child")?.textContent:undefined;
+    $("page-title").textContent=planningTitle??report?.title??titles[state.view];
     $("page-description").textContent=report?.description??descriptions[state.view]??"";
     $("page-description").hidden=!$("page-description").textContent;
+    $("updated-label").textContent=inPlanning?"Last updated":"Updated";
+    $("catalogue-footer-note").hidden=inPlanning;
     $("report-back").hidden=!report;
     $("evaluation-sections").hidden=!inEvaluations;
     for(const [id,active] of [["public-evaluations",publicEvaluations],["derived-evaluations",inDerived]]){
@@ -277,6 +282,9 @@
         params.set('view','evaluations');params.set('mode',id);params.delete('page');
         return {id,name,href:'#'+params};
       });
+    }else if(state.view==='plan'){
+      current='plan';label='Planning contents';
+      subpages=[{id:current,name:$("page-title").textContent,href:'#view=plan'}];
     }else if(state.view==='architecture'){
       current=state.archView==='base'?'base':'classifier';label='Architecture pages';
       subpages=[['classifier','Genomic annotation classifier'],['base','Base language model']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
@@ -538,7 +546,10 @@
     }
     if(state.view==='evaluations'){derivedEvaluations.render(state);return;}
     if(state.view==='plan'){
-      $("other-view").innerHTML='<ol><li>Set evaluation policy</li><li>Determine training scope</li><li>Determine architecture</li></ol>';
+      const article=trainingPlan.firstElementChild.cloneNode(true);
+      // The page header displays the document's leading title.
+      article.querySelector(":scope > h1:first-child")?.remove();
+      $("other-view").replaceChildren(article);
       return;
     }
     if(state.view==="reports"){

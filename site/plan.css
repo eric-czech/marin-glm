@@ -1,3 +1,13 @@
+.training-plan{max-width:88ch;overflow-wrap:anywhere}
+.training-plan h2{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
+.training-plan h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.training-plan h3{margin-top:18px}
+.training-plan :is(ul,ol){padding-inline-start:1.4em}
+.training-plan li :is(ul,ol){margin-block:3px}
+.training-plan > :is(ul,ol) > li+li{margin-top:8px}
+.training-plan img{max-width:100%;height:auto}
+.training-plan pre{overflow:auto}
+
 .plan-step-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 8px}.plan-step-heading h2{margin:0}.plan-step-heading>a{font-size:13px}
 .plan-summary{display:flex;flex-wrap:wrap;gap:6px 24px;padding:9px 0;border-block:1px solid var(--line);font-size:14px;margin-bottom:9px}.plan-summary strong{font-weight:650}
 .plan-options{display:flex;flex-wrap:wrap;gap:5px 24px;margin:8px 0;font-size:13px}.plan-options>details{width:100%;min-width:0}.plan-options>details:not([open]){width:auto}.plan-options summary{color:var(--accent);cursor:pointer}.plan-options p{max-width:100ch;margin:8px 0}.plan-reset{padding:4px 9px}

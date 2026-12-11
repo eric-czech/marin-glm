@@ -13,11 +13,12 @@ Sources groups Models, Papers and Projects as subpages with compact tables with 
 ## Build and verification
 
 ```bash
+python -m pip install -r requirements-build.txt
 python scripts/build.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8000`, or open [index.html](index.html) directly. Keep `index.html` and `data/support/site/evidence/` together. A modern browser with `DecompressionStream` loads the overview on entry and provider details on demand. Ordinary builds require Python 3.11+ and its standard library.
+Open `http://localhost:8000`, or open [index.html](index.html) directly. Keep `index.html` and `data/support/site/evidence/` together. A modern browser with `DecompressionStream` loads the overview on entry and provider details on demand. Ordinary builds use Python 3.11 or newer and the packages in [requirements-build.txt](requirements-build.txt).
 
 For full validation install PyArrow and NumPy, run `python scripts/build.py --test-data`, then `python -m unittest discover -s tests -p 'test_*.py'`. Test fixtures are disposable and live under `data/support/cache/`. The annotation parser tests use C++17 and zlib. Browser checks require Playwright and Chromium. CI verifies the snapshot, site and public registries.
 
@@ -129,6 +130,6 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 Both sections share the [species taxonomy](docs/project-taxonomy.md) with [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations). Derived Evaluations and Annotations use the same twelve [functional classes](data/support/site/genomic-classes.json). Public Evaluations offers the same genomic class mapping and a separate view by training-data component. The source-feature filter retains the detailed benchmark categories. The build regenerates the Evo report from the same public assignments and checks that the three views agree on public coverage.
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) lists the next project steps. It is a work in progress.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) describes the project objectives, implementation, motivation, and execution plan. Edit [the training plan](docs/training-plan.md) and rebuild the site to update it.
 
 Sources contains Models, Papers and Projects. Reports lists the Evo coverage and split strategies reports. The catalogue views use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.
