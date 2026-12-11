@@ -935,9 +935,9 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
   <p>The classifier’s main job is to detect which of the <a href="data/support/site/genomic-classes.json">12 functional feature classes</a> occur in a DNA window. Its secondary job is to estimate where they occur, using optional nucleotide scores.</p>
   <p>Train on per-base representations from a frozen genomic language model. Screen across species, including those with few annotations, and use the scores to balance the next pretraining mixture across features and species.</p>
   <ul>
-    <li><b>Window labels.</b> One base carrying a feature makes the window positive for that feature. The classifier models which features occur together. <code class="feature-label">neutral</code> means none of the 12 target features are present.</li>
+    <li><b>Window labels.</b> A window is positive for any feature it overlaps by at least one base. The classifier models which features occur together. <code class="feature-label">neutral</code> means none of the 12 target features are present.</li>
     <li><b>Fast screening.</b> Score variable-length windows using any available flanking context. Screening runs only the presence readout.</li>
-    <li><b>Coverage and nucleotide supervision.</b> Predict how much of the window each present feature covers, in bins of the covered fraction. A base can count toward multiple features. Use per-base labels to improve window detection, with equal loss weight for each class represented in the window.</li>
+    <li><b>Coverage and nucleotide supervision.</b> For each feature present, predict a distribution over coverage bins. A base can count toward multiple features. Use per-base labels to improve window detection, with equal loss weight for each class represented in the window.</li>
     <li><b>Phylogenetic influence.</b> Use external species embeddings, with a control to reduce their effect or turn it off.</li>
     <li><b>Prevalence and sampling.</b> Adjust predictions after training for expected prevalence by species and window length. Set separate sampling targets to give rare features more training examples.</li>
     <li><b>Evidence and evaluation.</b> Start with <a href="#view=sources&amp;sourceView=providers">T1 evidence</a> and consider T2 where T1 is sparse. Exclude <a href="#view=annotations">held-out species and their designated relatives</a> from backbone pretraining and head training. Test each feature separately, using in-distribution holdouts for development and out-of-distribution clades for final evaluation.</li>
@@ -1095,7 +1095,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </code></pre></div>
   <details class="head-full">
     <summary>Full PyTorch implementation</summary>
-    <p>Batch unpadded windows of equal length. Pass Boolean labels <code>[B,L,12]</code> or per-window counts <code>[B,12]</code> with <code>dense_weight=0</code>. Set <code>coverage_weight</code> explicitly. A zero auxiliary weight skips that readout in training. At inference, request optional outputs with <code>coverage=True</code> or <code>dense=True</code> independently.</p>
+    <p>Batch unpadded windows of equal length. Pass Boolean labels <code>[B,L,12]</code> or per-window counts <code>[B,12]</code> with <code>dense_weight=0</code>. Set <code>coverage_weight</code> explicitly. A zero auxiliary weight skips that readout during training. At inference, use <code>coverage=True</code> for coverage and <code>dense=True</code> for nucleotide scores. Each flag works on its own.</p>
     <div class="head-code"><div class="code-bar"><span>PyTorch implementation</span><button type="button" class="copy-code" aria-label="Copy PyTorch implementation" aria-live="polite">Copy code</button></div><pre tabindex="0" role="region" aria-label="PyTorch implementation"><code><span class="py-keyword">from</span> dataclasses <span class="py-keyword">import</span> dataclass
 <span class="py-keyword">import</span> math
 <span class="py-keyword">import</span> torch
@@ -1324,25 +1324,24 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
   <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
   <h3>Model design</h3>
-  <p>The <b>primary goal</b> is to give the annotation classifier enough context to recognize functional sequence at single-nucleotide resolution and enough throughput to screen whole genomes across species. The <b>secondary goal</b> is sequence completion. A hybrid model lets us ask how well the same backbone can both recognize a feature and predict its sequence.</p>
+  <p>Train the backbone for fast, bidirectional annotation across whole genomes. Sequence completion is a secondary goal for the hybrid.</p>
   <ul>
-    <li><b>Fixed inference budget.</b> Set a ceiling on screening time per million bases on the target hardware. Within that limit, tune the architecture and training data mixture to maximize average performance across the 12 functional types.</li>
-    <li><b>Fast inference.</b> Choose sequence layers and expert routing that keep bidirectional passes fast and memory use low at long context lengths.</li>
-    <li><b>Bidirectional context.</b> Pretrain on diverse DNA by predicting masked bases from both flanks. Use one token per nucleotide and roughly 131 kb of context. For screening, return one representation per base so the classifier can score windows of different lengths within that context.</li>
-    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use predicted presence to sample underrepresented features more often. Use coverage estimates to check how many bases of each type the mixture supplies. Accept a modest drop in accuracy on abundant, well-annotated <code class="feature-label">cds</code> if larger gains on rarer features, such as distal <code class="feature-label">enhancer</code> regions, improve performance across the 12 types on average.</li>
-    <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, ask whether a window contains a given feature. For completion, give the hybrid a prefix and score how well it predicts the observed continuation at bases labeled with that feature.</li>
+    <li><b>Inference budget.</b> Cap the screening time per million bases on the target hardware. Tune the layers, expert routing, and training mixture within that budget, keeping memory use low on long sequences.</li>
+    <li><b>Context.</b> Pretrain on diverse DNA with one token per nucleotide and about 131 kb of context, predicting masked bases from both flanks. At inference, return one representation per base for the classifier.</li>
+    <li><b>Feature balance.</b> With fixed training compute, sample more windows with rare features and use coverage predictions to estimate how many bases of each type enter the mixture. A small drop on <code class="feature-label">cds</code> is acceptable if gains on rarer features such as distal <code class="feature-label">enhancer</code> regions raise the average across all 12 classes.</li>
+    <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, predict whether the window overlaps the feature. For completion, give the hybrid a prefix and score its predictions at bases labeled with that feature in the continuation.</li>
   </ul>
 
   <h3>Model implementation</h3>
-  <p>The core model uses bidirectional Mamba and a mixture of experts (MoE) for masked language modeling (MLM). The hybrid adds native sparse attention (NSA) layers and a causal language modeling (CLM) path for completion. Both models use the bidirectional path on unmasked DNA for annotation.</p>
+  <p>The Mamba core uses a mixture of experts (MoE) and trains with masked language modeling (MLM). The hybrid adds native sparse attention (NSA) and trains with both MLM and causal language modeling (CLM). For annotation, run either backbone bidirectionally on unmasked DNA.</p>
   <figure class="lm-figure">
     <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>MLM only</span></figcaption>
     <div class="lm-lane">
       <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
       <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
+      <div class="lm-end">Repeat blocks<small>Predict masked bases</small></div>
     </div>
-    <div class="lm-legend"><b>Two passes, one MoE call.</b> The forward and reverse passes share weights. Align their outputs by nucleotide and take <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. The MoE processes the mean before the next block.</div>
+    <div class="lm-legend">Both passes use the same Mamba weights. Align the outputs by nucleotide and pass their mean <b>(forwardᵢ + reverseᵢ) / 2</b> to the MoE.</div>
   </figure>
 
   <figure class="lm-figure">
@@ -1353,19 +1352,19 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
       <div class="lm-end">Repeat the pair<small>Predict masked bases</small></div>
     </div>
     <div class="lm-lane">
-      <div class="lm-label"><b>CLM · r</b><small>Causal input</small></div>
+      <div class="lm-label"><b>CLM · r</b><small>Unmasked input</small></div>
       <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
       <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
     </div>
-    <div class="lm-legend"><b>One stack, two training paths.</b> For MLM, each Mamba or NSA layer uses the same weights in both directions and averages the aligned outputs before the MoE. For CLM, the same layers run forward only. Each next-base prediction sees only the preceding sequence.</div>
+    <div class="lm-legend">MLM runs each Mamba or NSA layer in both directions with shared weights and averages the aligned outputs before the MoE. CLM uses the same layers in the forward direction for next-base prediction. Set <var>r</var> to choose the fraction of CLM examples.</div>
   </figure>
 
   <h4>Experimental directions</h4>
   <ul>
-    <li><b>Scaling under the inference budget.</b> At each training budget, compare model sizes and token counts at equal training FLOPs (IsoFLOP). Expect to overtrain smaller, faster models by using more tokens than would be compute-optimal for their size. Include these runs when fitting scaling laws to estimate the gains from longer training at fixed screening cost.</li>
-    <li><b>Objective mix.</b> Vary the fraction r of training examples used for CLM and use the rest for MLM. Compare at equal training compute, since bidirectional examples require two passes through each sequence layer.</li>
-    <li><b>Layer mix.</b> Vary the proportion of NSA layers independently of r. Use the all-Mamba core as the screening baseline. Test whether gains from sparse attention justify its inference cost.</li>
-    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for each of the 12 functional classes with usable labels. Within each task, give each feature equal weight in the summary and report <code class="feature-label">neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve OD species for the final comparison.</li>
+    <li><b>Model size and training length.</b> Compare model sizes and token counts at equal training FLOPs (IsoFLOP). Include small models trained past their compute-optimal token count when fitting scaling laws. Those runs estimate how much extra training helps at a fixed screening cost.</li>
+    <li><b>MLM and CLM mix.</b> Vary <var>r</var> at equal training FLOPs, since MLM runs each sequence layer twice.</li>
+    <li><b>Mamba and NSA mix.</b> Vary the share of NSA layers independently of <var>r</var>. Compare with the all-Mamba core to see whether sparse attention improves accuracy enough to justify its screening cost.</li>
+    <li><b>Model selection.</b> Compare annotation and completion by feature. Within each task, average the results across available features with equal weight and report <code class="feature-label">neutral</code> separately. Give annotation priority when choosing the mix on development species, and reserve out-of-distribution species for the final comparison.</li>
   </ul>
 </article>
 </template>
