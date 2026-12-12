@@ -8,7 +8,7 @@ function createSectionSidebar() {
   const toggle = document.getElementById('outline-toggle');
   const caption = document.getElementById('outline-location');
   const mobile = matchMedia('(max-width: 960px)');
-  let desktopOpen = true, entries = [], active, page, root, pending = false, jumpY;
+  let desktopOpen = true, entries = [], active, page, root, pending = false, jumpY, sectionLinks = [];
   try { desktopOpen = localStorage.getItem('marin-outline') !== 'closed'; } catch {}
 
   function expand(open) {
@@ -62,7 +62,7 @@ function createSectionSidebar() {
     jumpY = undefined;
     const line = (mobile.matches ? toggle.offsetHeight : 0) + 32;
     const bottom = window.scrollY > 0 && window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2;
-    let current;
+    let current = sectionLinks[0];
     for (const entry of entries) {
       if (!entry.target.getClientRects().length) continue;
       const y = entry.target.getBoundingClientRect().top;
@@ -85,6 +85,10 @@ function createSectionSidebar() {
     el.scrollIntoView({block:'start',inline:'nearest'});
     jumpY = window.scrollY; // A short final section may not reach the top.
     select(entry);
+  }
+  function jumpTo(id) {
+    const entry = sectionLinks.find(({target}) => target.id === id);
+    if (entry) jump(entry);
   }
 
   // Include meaningful destinations on data-heavy pages without listing every row.
@@ -156,6 +160,7 @@ function createSectionSidebar() {
   const observer = new MutationObserver(outline);
   function render(pages,current,label,content) {
     observer.disconnect();
+    sectionLinks = [];
     rail.hidden = !pages.length;
     if(rail.hidden){
       entries = [];
@@ -171,8 +176,13 @@ function createSectionSidebar() {
       const link = document.createElement('a');
       link.href = item.href;
       link.textContent = item.name;
+      const target = item.target && content.querySelector('#'+item.target);
+      if (target) {
+        link.dataset.sectionTarget = item.target;
+        sectionLinks.push({button:link,target});
+      }
       if (item.id === current) {
-        link.setAttribute('aria-current','page');
+        if (!target) link.setAttribute('aria-current','page');
         page = link;
       }
       li.append(link);
@@ -180,10 +190,18 @@ function createSectionSidebar() {
     }
     nav.replaceChildren(list);
     dismiss();
+    if (sectionLinks.length) {
+      entries = sectionLinks;
+      active = undefined;
+      jumpY = undefined;
+      select(sectionLinks.find(({button}) => button === page) || sectionLinks[0]);
+      schedule();
+      return;
+    }
     outline();
     // These controls can redraw contents without a route change.
     if (root.querySelector('.plan')) observer.observe(root,{childList:true});
     for (const node of root.querySelectorAll('.at-info,#results')) observer.observe(node,{childList:true});
   }
-  return {render,dismiss};
+  return {render,dismiss,jumpTo};
 }
