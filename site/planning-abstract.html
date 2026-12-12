@@ -430,7 +430,7 @@
   <section class="card evaluation" aria-labelledby="evaluation-heading">
     <div class="heading"><h2 id="evaluation-heading">Evaluation</h2><span class="small">Illustrative scaling curves</span><a href="https://eric-czech.github.io/marin-glm/#view=evaluations&amp;evalView=derived">Derived Evaluations ↗</a></div>
     <div class="eval-content">
-      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Two illustrative trajectories on a logarithmic FLOPs axis from 10 to the 17th through 10 to the 22nd. Each has five simulated observations before 10 to the 20th FLOPs, followed by a dashed extrapolation. Iteration 2 resumes from the Iteration 1 checkpoint and rises more slowly. Higher positions indicate higher composite ROC AUC and lower composite perplexity.">
+      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Two illustrative trajectories on a logarithmic FLOPs axis from 10 to the 17th through 10 to the 22nd. Each has five simulated observations before 10 to the 20th FLOPs, followed by a dashed extrapolation. Iteration 2 starts at the quality projected for Iteration 1 at 10 to the 22nd FLOPs. Its own FLOPs are counted separately and its gains are much smaller. Higher positions indicate higher composite ROC AUC and lower composite perplexity.">
         <rect class="extrapolation-region" x="468" y="47" width="242" height="148"/>
         <path class="grid" d="M105 47 H710 M105 84 H710 M105 121 H710 M105 158 H710 M105 195 H710"/>
         <path class="cutoff" d="M468 47 V195"/>
@@ -442,9 +442,11 @@
         <text class="dim" x="94" y="194" text-anchor="end">Lower</text>
         <text class="dim" x="721" y="52">Lower</text>
         <text class="dim" x="721" y="194">Higher</text>
+        <path class="grid" stroke-dasharray="2 3" d="M105 93 H710"/>
         <g class="run1">
           <path class="curve" d="M105 183 L468 129"/>
           <path class="curve extrapolated" d="M468 129 L710 93"/>
+          <path class="checkpoint" d="M710 88 L715 93 L710 98 L705 93 Z"/>
           <g class="points">
             <circle cx="124" cy="181.6" r="3.6"/>
             <circle cx="207" cy="166.2" r="3.6"/>
@@ -455,19 +457,19 @@
           <text class="run-label" x="270" y="177">Iteration 1</text>
         </g>
         <g class="run2">
-          <path class="curve" d="M105 129 L468 90"/>
-          <path class="curve extrapolated" d="M468 90 L710 64"/>
+          <path class="curve" d="M105 93 L468 81"/>
+          <path class="curve extrapolated" d="M468 81 L710 73"/>
           <g class="points">
-            <circle cx="124" cy="125.4" r="3.6"/>
-            <circle cx="207" cy="119.6" r="3.6"/>
-            <circle cx="288" cy="108.1" r="3.6"/>
-            <circle cx="370" cy="102.2" r="3.6"/>
-            <circle cx="455" cy="89.9" r="3.6"/>
+            <circle cx="124" cy="90.9" r="3.6"/>
+            <circle cx="207" cy="91" r="3.6"/>
+            <circle cx="288" cy="85.5" r="3.6"/>
+            <circle cx="370" cy="85.7" r="3.6"/>
+            <circle cx="455" cy="80" r="3.6"/>
           </g>
-          <path class="leader" d="M105 129 L120 96 H125"/>
-          <path class="checkpoint" d="M105 124 L110 129 L105 134 L100 129 Z"/>
-          <text class="run-label" x="130" y="79">Iteration 2</text>
-          <text class="dim" x="130" y="100">Resume checkpoint</text>
+          <path class="leader" d="M105 93 L120 119 H125"/>
+          <path class="checkpoint" d="M105 88 L110 93 L105 98 L100 93 Z"/>
+          <text class="run-label" x="130" y="107">Iteration 2</text>
+          <text class="dim" x="130" y="123">Resume checkpoint</text>
         </g>
         <g text-anchor="middle">
           <text x="105" y="213">10¹⁷</text><text x="226" y="213">10¹⁸</text><text x="347" y="213">10¹⁹</text>
