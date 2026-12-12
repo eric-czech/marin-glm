@@ -1024,6 +1024,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Explicit mRNA inclusion vs. token weighting over transcripts</li>
 <li>Mmseqs2-derived batch ordering in training (a la PoET)</li>
 <li>Curriculum-based batch ordering vs random shuffle</li>
+<li>Loop scaling (possibly w/ Mamba?)</li>
 <li><a href="https://arxiv.org/abs/2502.11089">NSA</a> vs Mamba</li>
 </ul>
 </li>
@@ -1095,6 +1096,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Assume bi-directional, bi-mamba, MoE backbone as base case
 <ul>
 <li>Ablation: Transformer/NSA hybrid backbone; see <a href="https://eric-czech.github.io/marin-glm/#view=architecture&amp;archView=base">Base Model Architecture</a></li>
+<li>Ablation: Looping</li>
 </ul>
 </li>
 <li>Train reference model and use for Rho-1 loss

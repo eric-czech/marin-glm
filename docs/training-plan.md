@@ -46,6 +46,7 @@
   * Explicit mRNA inclusion vs. token weighting over transcripts
   * Mmseqs2-derived batch ordering in training (a la PoET)
   * Curriculum-based batch ordering vs random shuffle
+  * Loop scaling (possibly w/ Mamba?)
   * [NSA](https://arxiv.org/abs/2502.11089) vs Mamba
 * Run in silico validation of novel, sparsely annotated, non-coding genomic elements
   * Cherry-pick novel predictions to complement empirical validation via evals on OD species
@@ -85,6 +86,7 @@
 
 * Assume bi-directional, bi-mamba, MoE backbone as base case
   * Ablation: Transformer/NSA hybrid backbone; see [Base Model Architecture](https://eric-czech.github.io/marin-glm/#view=architecture&archView=base)
+  * Ablation: Looping
 * Train reference model and use for Rho-1 loss
   * Ablation: Ordinal (exon, intron, intergenic, repeat) weighting
     * Proxy for inclusion of mRNA sequences as DNA a la Evo 2
