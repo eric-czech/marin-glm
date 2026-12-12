@@ -232,6 +232,7 @@
 * Discuss Evo 2 coverage compared to others and emulation of it
   * Do we actually believe what I’m seeing in [Evo 1 and Evo 2 Evaluation Coverage](https://eric-czech.github.io/marin-glm/#view=reports&report=evo-coverage)?
 * Is 10M yrs too short for taxa hold-outs?
+* What are good ways to evaluate a heavily recall-optimized project like this?
 * What are better phylogenetic embeddings than TimeTree?
   * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy)
 * What are better ways to prioritize individual functional elements to find?

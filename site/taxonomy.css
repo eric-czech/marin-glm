@@ -56,14 +56,22 @@
 .tx-cursor{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:1px solid var(--ink);box-shadow:0 0 0 1px white;border-radius:50%;pointer-events:none}
 #section-body .tx :is(.tx-title,.tx-parent,.tx-marks){scroll-margin-top:calc(var(--key-height,94px) + 32px)}
 .tx .scope-trigger{font-size:13px}
-.tx-tip{position:absolute;z-index:12;pointer-events:none;padding:11px 14px;width:min(338px,94vw);
-  background:white;border:1px solid var(--line);box-shadow:0 4px 22px #193a2c26;border-radius:8px}
-.tx-tip strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.tx-tip em{color:var(--muted)}
-.tx-tip>span{display:block;color:var(--dot,var(--ink));font-weight:550}
-.tx-tip>div{display:grid;grid-template-columns:repeat(3,1fr);column-gap:12px;margin-top:5px}
-.tx-tip>div span{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px}
-.tx-tip b{color:var(--mark,#bcc8c0)}
+.tx-tip{position:absolute;z-index:12;pointer-events:none;padding:11px 13px;width:min(352px,calc(100vw - 12px));
+  background:white;border:1px solid #b8cdc0;box-shadow:0 6px 20px #18282324;border-radius:8px}
+.tx-tip-name{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.tx-tip em{display:block;color:var(--muted);font-size:12px}
+.tx-path,.tx-dialog article button.tx-path{padding:5px 8px;border-left:2px solid #91ada0;
+  border-radius:0 4px 4px 0;background:var(--chalk);color:var(--muted);font-size:12px;line-height:1.4}
+.tx-path b{color:var(--ink)}
+.tx-tip-name~.tx-path{margin-top:6px}
+.tx-tip-status{display:block;margin-top:7px;color:var(--dot,var(--ink));font-size:12px;font-weight:550}
+.tx-tip-stats,.tx-tip-evidence{margin-top:7px}
+.tx-tip-stats .tx-rates{width:180px;text-align:left;color:var(--muted)}
+.tx-tip-stats .tx-rates b{font-size:14px;color:var(--ink)}
+.tx-tip-stats p{margin:5px 0 1px;font-size:12px}
+.tx-tip-evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:9px;padding-top:6px;border-top:1px solid var(--line)}
+.tx-tip-evidence span{display:flex;justify-content:space-between;align-items:baseline;gap:4px;color:var(--muted);font-size:11.5px}
+.tx-tip-evidence b{color:var(--mark,var(--muted))}
 .tx-list{margin:10px 0}
 .tx-dialog{width:min(620px,95vw);border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);padding:20px;max-height:85dvh}
 .tx-dialog::backdrop{background:#183d3873}

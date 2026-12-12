@@ -115,7 +115,7 @@ def report_payload(payload, atlas):
             domain, group, index_path = "", "unplaced", []
             lane = dict(id=r["lane"],label=r["lane"])
         facts.update(label=r["label"], kind=r["kind"], domain=domain, group=group,
-                     displayLabel=" › ".join(dict.fromkeys(r["trail"])),
+                     displayLabel=" › ".join(r["trail"]),
                      indexDivision=[lane], indexPath=index_path,
                      domainNode=f"domain:{path['domain']}" if path else None,
                      taxonomyNode=(f"species:{r['ids'][0]}" if r["kind"] == "species" else

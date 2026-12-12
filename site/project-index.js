@@ -46,7 +46,7 @@ function restoreTaxonomyScope(select,value,definition){
   }
   if(select.selectedIndex<0)select.value='';
 }
-const readablePath=labels=>labels.filter((label,i)=>i===0||label!==labels[i-1]).join(" › ");
+const taxonomyPath=labels=>labels.join(" › ");
 function speciesExamples(index,ids){
   return ids.slice(0,2).map(t=>index.species[t].label).join(" · ")+(ids.length>2?" +"+(ids.length-2):"");
 }
@@ -105,7 +105,7 @@ function projectRows(index,view,expanded,visible){
   for(const row of rows){
     const path=index.paths[row.branch];
     const [domain,division,branch]=path?.labels||["",row.lane,""];
-    row.displayLabel=readablePath(row.trail);
+    row.displayLabel=taxonomyPath(row.trail);
     row.displayLineage=row.displayLabel;
     row.indexDivision=[{id:path?.division||row.lane,label:division}];
     row.indexPath=!grouped&&path?[{id:row.branch,label:branch}]:[];

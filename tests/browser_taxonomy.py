@@ -33,8 +33,17 @@ with sync_playwright() as driver:
     expect(page.locator(".tx-scope")).to_have_value("branch:monocots")
     expect(page.locator(".tx-group > .tx-taxon")).to_have_count(monocots)
     grasses = page.locator(".tx-title[data-inspect=grasses]")
-    assert grasses.get_attribute("title").startswith("Eukaryotes › Plants › Grasses ·")
+    tip = page.locator("#tx-tip")
+    grasses.hover()
+    assert tip.is_visible()
+    assert grasses.get_attribute("title") is None
+    expect(tip.locator(".tx-path")).to_have_text("Eukaryotes › Plants › Monocotyledons › Grasses")
+    expect(grasses).to_have_text("Grasses")
+    page.locator(".tx-parent").hover()
+    assert tip.is_visible()
+    expect(tip.locator(".tx-path")).to_have_text("Eukaryotes › Plants")
     grasses.click()
+    expect(page.locator("dialog[open] .tx-path")).to_have_text("Eukaryotes › Plants › Monocotyledons › Grasses")
     expect(page.locator("dialog[open]")).to_contain_text("Rice")
     page.locator("dialog[open] .tx-mapping summary").click()
     expect(page.locator("dialog[open]")).to_contain_text("Poaceae")
@@ -45,10 +54,13 @@ with sync_playwright() as driver:
     assert page.locator(".tx-group").evaluate_all("gs=>new Set(gs.map(g=>g.dataset.domain)).size")==4
     expect(page.locator(".tx-group > .tx-taxon")).to_have_count(len(defs["taxa"]))
     expect(page.locator('.tx-scope option[value^="branch:"]')).to_have_count(0)
-    expect(page.locator(".tx-legend")).to_contain_text("Domain › Division › Taxon › Species")
+    expect(page.locator(".tx-legend")).to_contain_text("Domain › Division › Branch › Taxon › Species")
     expect(page.locator(".tx-title[data-inspect=other-angiosperms]")).to_have_text("Other angiosperms")
     reptiles = page.locator(".tx-title[data-inspect=reptiles]")
     expect(reptiles).to_have_text("Reptiles")
+    reptiles.hover()
+    assert tip.is_visible()
+    expect(tip.locator(".tx-path")).to_have_text("Eukaryotes › Animals › Reptiles › Reptiles")
     reptiles.click()
     expect(page.locator("dialog[open]")).to_contain_text("Birds are grouped separately.")
     page.keyboard.press("Escape")
@@ -94,7 +106,7 @@ with sync_playwright() as driver:
             e.points.map(p=>[p.t,e.closest('.tx-taxon').dataset.taxon]))""")
         assert len(entries)==len(ids) and dict(entries)==ids
         # Compare every pair to independently counted species from the same subset.
-        stats = page.locator(".tx-rates").evaluate_all("""els=>els.map(el=>{
+        stats = page.locator(".tx-overview .tx-rates, .tx-tree .tx-rates").evaluate_all("""els=>els.map(el=>{
           const parent=el.closest('.tx-taxon, .tx-group')||document.querySelector('.tx-tree');
           const taxa=parent.dataset.taxon?[parent.dataset.taxon]:
             [...parent.querySelectorAll('.tx-taxon')].map(c=>c.dataset.taxon);
@@ -132,9 +144,16 @@ with sync_playwright() as driver:
     expect(page.locator("dialog[open]")).to_contain_text("NCBI TaxID 10090")
     page.keyboard.press("Escape")
     canvas=page.locator('[data-taxon="glires"] canvas')
+    point = canvas.evaluate("c => c.points.find(p => p.t === 10090)")
+    canvas.hover(position={"x": point["x"], "y": point["y"]})
+    assert tip.is_visible()
+    expect(tip.locator(".tx-tip-name")).to_have_text("House mouse")
+    expect(tip.locator(".tx-path")).to_have_text("Eukaryotes › Animals › Mammals › Glires")
+    page.mouse.move(0, 0)
+    expect(tip).to_be_hidden()
     canvas.focus()
     canvas.press("Home")
-    expect(page.locator(".tx-tip")).to_be_visible()
+    expect(tip).to_be_visible()
     canvas.press("ArrowRight")
     canvas.press("Enter")
     expect(page.locator("dialog[open]")).to_contain_text("Strongest annotation evidence")
