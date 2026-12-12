@@ -229,6 +229,11 @@
 
 ## Discussion
 
+* Where do we draw the line on what is "functional"?
+  * E.g. can we binarize SO terms to better define hard negatives?
+    * See [Functional Genomic Elements](https://eric-czech.github.io/marin-glm/#view=reports&report=functional-genomic-elements)
+  * Exclusions include tandem repeats, pseudogenes, TEs -- what else?
+    * Again the problem is finding "not functional" DNA that is still annotated as structural in some way
 * Discuss Evo 2 coverage compared to others and emulation of it
   * Do we actually believe what I’m seeing in [Evo 1 and Evo 2 Evaluation Coverage](https://eric-czech.github.io/marin-glm/#view=reports&report=evo-coverage)?
 * Is 10M yrs too short for taxa hold-outs?
