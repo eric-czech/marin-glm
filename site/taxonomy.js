@@ -10,7 +10,7 @@ function renderTaxonomy(root,{db,esc,state}) {
   const focal=t=>records[t].owner===t;
   let members=new Set();
   const relatives=t=>(records[t]?.buffer||[]).filter(id=>members.has(id));
-  const lookup=new Map();
+  const lookup=new Map(),cardStats=new Map();
   const taxa=idx.taxa.filter(c=>c.taxon_id).map(c=>{
     const k=c.taxon_id, {division,domain}=idx.paths[c.branch];
     const node={...c,all:c.ids,ids:[],k,division,domain,decision:atlas.decisions[k]};
@@ -47,7 +47,7 @@ function renderTaxonomy(root,{db,esc,state}) {
   const mappingNote=({counts:a,supported})=>a[5]?
     `Of ${num(a[4]+a[5])} species not reserved, ${percent(a[4],a[4]+a[5])} are outside all radii according to TimeTree. Of those without a match, ${num(supported)} have T1 or T2 evidence for at least one feature.`:'';
   const breakdown=({counts:a})=>'ID '+num(a[0])+' selected + '+num(a[1])+' relatives · OD '+num(a[2])+' selected + '+num(a[3])+' relatives';
-  const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}" title="${esc(summary(v)+' · '+breakdown(v))}">${v.counts.map((n,i)=>n?
+  const gap=v=>`<span class="tx-gap" role="img" aria-label="${esc(summary(v))}">${v.counts.map((n,i)=>n?
     `<i class="tx-part-${i}" style="width:${100*n/v.total}%"></i>`:'').join('')}</span>`;
   const status=t=>!records[t].placed?'No TimeTree match · distance unknown':
     records[t].owner?speciesStatus(records[t])+' · TimeTree match':'TimeTree match · outside all radii';
@@ -67,12 +67,12 @@ function renderTaxonomy(root,{db,esc,state}) {
       <p>One mark per species in the chosen Annotations subset. Each bar shows the shares of the species shown in that row. Both percentages use the same total. Reserved includes ID and OD selections and their reserved relatives. Unmapped means the species has no TimeTree match. Solid color marks species selected for evaluation. Stripes mark relatives held out to protect those evaluations.</p>
       <p>Blue circles mark species that TimeTree places outside every reservation radius. Gray squares mark species without a TimeTree match. Recovering a match would let us check whether the species falls inside a radius. Gray says nothing about annotation quality. Neither group is reserved, and training membership is undecided.</p>
       <p>Within each taxon, blue circles and gray squares are grouped by TimeTree status. Shading connects a selection to its reserved relatives. A 10 million year radius, for example, reserves species whose split from the selection was less than 10 million years ago. Some selections have no relatives inside their radius. An additional selected species can share an existing radius. Marks stay in their own taxon and only species in the chosen subset are shown. Spacing has no time scale.</p>
-      <p>Hover over a species for its strongest tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a taxon. Choose a taxon name for a species list and coverage totals. Click a Division to narrow the tree.</p>
+      <p>Hover over a taxon or species to see its full taxonomy path, including the Branch. Species previews show the strongest annotation tier per class across providers and assemblies, as in <a href="#view=annotations">Annotations</a>. Tap for details. Use the arrow keys within a taxon. Choose a taxon name for a species list and coverage totals. Click a Division to narrow the tree.</p>
     </details>
     <div class="tx-frame" role="region" aria-label="Taxonomy tree">
       <div class="tx-legend">
         <button data-home title="Show the whole taxonomy">All</button>
-        <span>Domain › Division › Taxon › Species</span>
+        <span>Domain › Division › Branch › Taxon › Species</span>
         <span class="tx-band" data-role="ID">◆ ● ID · development</span>
         <span class="tx-band" data-role="OD">◆ ● OD · final</span>
         <span>◆ Selected</span><span>● Reserved relative</span><span><i></i> Outside all radii</span>
@@ -109,11 +109,12 @@ function renderTaxonomy(root,{db,esc,state}) {
     return sets;
   }
   function taxonRow(c,v){
-    const title=path(c)+' · '+rateText(v)+' · '+summary(v);
+    cardStats.set('taxon:'+c.k,{trail:c.trail,totals:v});
+    const title=taxonomyPath(c.trail)+' · '+rateText(v)+' · '+summary(v);
     return `<div class="tx-taxon" data-taxon="${c.k}">
-      <button class="tx-title" data-inspect="${c.k}" title="${esc(title)}">${esc(c.label)}</button>
+      <button class="tx-title" data-inspect="${c.k}">${esc(c.label)}</button>
       <canvas class="tx-marks" tabindex="0" role="button" aria-label="${esc(title)}. Arrow keys browse species. Enter opens details."></canvas>
-      <button class="tx-impact" tabindex="-1" data-inspect="${c.k}" title="${esc(title)}" aria-label="${esc(title)}">
+      <button class="tx-impact" tabindex="-1" data-inspect="${c.k}" aria-label="${esc(title)}">
         ${gap(v)}${rateCells(v)}</button>
     </div>`;
   }
@@ -178,7 +179,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     if(previousWidth!==tree.clientWidth){previousWidth=tree.clientWidth;resize();}
   }).observe(tree);
   function draw(){
-    hideTip();results.hidden=true;
+    hideTip();cardStats.clear();results.hidden=true;
     const linkedOption=scopeSelect.querySelector('option[value^="branch:"]');
     if(linkedOption&&!linkedOption.selected)linkedOption.remove();
     const scope=taxa.filter(c=>withinScope(idx,c.branch,scopeSelect.value)).flatMap(c=>c.all.map(t=>records[t]));
@@ -202,10 +203,11 @@ function renderTaxonomy(root,{db,esc,state}) {
     const fraction=v=>v.held/v.total;
     tree.innerHTML=[...byDivision].map(([division,list])=>{
       const totals=tally(list),domain=domains[list[0].domain].label,name=divisions[division].label;
+      cardStats.set('division:'+division,{trail:[domain,name],totals});
       const rows=list.map(c=>[c,tally([c])]);
       if(sort.selectedIndex)rows.sort((a,b)=>fraction(b[1])-fraction(a[1]));
       return `<section class="tx-group domain-name" data-domain="${esc(domain)}" data-division="${division}">
-        <button class="tx-parent" data-scope="division:${division}" title="${esc(rateText(totals)+' · '+summary(totals))}">
+        <button class="tx-parent" data-scope="division:${division}">
           <span>${domain!==name?esc(domain)+' › ':''}<b>${esc(name)}</b>
             <small>${matrixQuantity(list.length,'taxa')}</small></span>
           ${rateCells(totals,true)}
@@ -215,7 +217,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     }).join('');
     resize();
   }
-  const path=c=>readablePath([domains[c.domain].label,divisions[c.division].label,c.label]);
+  const pathParts=trail=>`${esc(taxonomyPath(trail.slice(0,-1)))} <span aria-hidden="true">›</span> <b>${esc(trail.at(-1))}</b>`;
   const entry=species;
   const chip=t=>`<button data-spec="${t}">${esc(entry(t).label)}</button>`;
   function detail(title,body) {
@@ -230,7 +232,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     const mapping=ids=>ids.map(id=>ncbi(id,def.ncbi_taxa[id])).join(' · ');
     const notes=def.metadata.nodes['taxon:'+k]?.notes||[];
     const descriptions=notes.length?notes.map(note=>note.description):[data.description];
-    detail(c.label,`<small>${esc(path(c))}</small>${descriptions.map(text=>'<p>'+esc(text)+'</p>').join('')}
+    detail(c.label,`<p class="tx-path">${pathParts(c.trail)}</p>${descriptions.map(text=>'<p>'+esc(text)+'</p>').join('')}
       <p><b>${esc(rateText(v))}</b><br>${esc(summary(v))}<small>${breakdown(v)}</small><small>${esc(mappingNote(v))}</small></p>
       <details class="tx-list"><summary>Species in the tree · ${num(c.ids.length)}</summary>
         ${clusters(c).map(set=>{
@@ -261,7 +263,7 @@ function renderTaxonomy(root,{db,esc,state}) {
     const notes=def.metadata.nodes['species:'+t]?.notes||[];
     detail(m.label,`<em>${esc(m.name)}</em> · ${ncbi(t)}
       ${notes.map(note=>'<p>'+esc(note.description)+'</p>').join('')}
-      <p><button data-inspect="${c.k}">${esc(path(c))} ↗</button></p>
+      <p><button class="tx-path" data-inspect="${c.k}">${pathParts(c.trail)} <span aria-hidden="true">↗</span></button></p>
       <b>${status(t)}</b>
       ${s?.owner?`<p>Reserved for evaluation. Held out of gLM pretraining and head training. ${focal(t)?
         (s.radius?s.radius+' Myr radius · '+matrixQuantity(shown.length,'relatives')+' shown':'Only this species is reserved by this selection.') :
@@ -296,28 +298,48 @@ function renderTaxonomy(root,{db,esc,state}) {
     preview?.removeAttribute('aria-describedby');
     preview=null;
   }
+  function showTip(anchor,html,point,clientX){
+    if(preview!==anchor){
+      preview?.removeAttribute('aria-describedby');
+      preview=anchor;
+      anchor.setAttribute('aria-describedby','tx-tip');
+    }
+    const a=anchor.getBoundingClientRect(),area=tx.getBoundingClientRect();
+    const x=point?a.left+point.x:clientX??(a.left+a.width/2);
+    const y=point?a.top+point.y:a.top, bottom=point?y:a.bottom;
+    cursor.hidden=!point;
+    if(point)cursor.style.cssText='left:'+(x-area.left)+'px;top:'+(y-area.top)+'px;width:'+(point.size+4)+'px';
+    tip.innerHTML=html;
+    tip.hidden=false;
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(6,Math.min(x-w/2,document.documentElement.clientWidth-w-6))-area.left+'px';
+    tip.style.top=(y>=h+18?y-h-10:Math.max(6,Math.min(bottom+10,innerHeight-h-6)))-area.top+'px';
+  }
+  function peekCard(anchor,clientX){
+    if(preview===anchor||dialog.open)return;
+    const {trail,totals}=cardStats.get(anchor.dataset.scope||'taxon:'+anchor.dataset.inspect);
+    showTip(anchor,`<div class="tx-path">${pathParts(trail)}</div>
+      <div class="tx-tip-stats">${rateCells(totals,true)}<p>${esc(summary(totals))}</p>
+      <small>${esc(breakdown(totals))}</small></div>`,null,clientX);
+  }
   function peek(b,i){
     const point=b?.points?.[i];
     if(!point||dialog.open){hideTip();return;}
     if(preview===b&&b.current===i)return;
-    hideTip();b.current=i;
+    b.current=i;
     const t=point.t,s=records[t],origin=records[s.owner];
+    const c=lookup.get(species(t).taxon_id);
     const radius=origin?.radius?origin.radius+' Myr':'Species only';
     const note=origin?(focal(t)?radius+' · '+matrixQuantity(relatives(t).length,'relatives')+' shown':
       radius+' · '+label(s.owner)):'';
-    tip.innerHTML=`<strong>${esc(label(t))}</strong>
+    showTip(b,`<strong class="tx-tip-name">${esc(label(t))}</strong>
       ${label(t)!==species(t).name?'<em>'+esc(species(t).name)+'</em>':''}
-      <span data-role="${s.role||''}">${status(t)}${note?' · '+esc(note):''}</span>
-      <div>${fields.map(f=>`<span>${className(f)} <b data-swatch="${best(t,f)||''}">${best(t,f)||'—'}</b></span>`).join('')}</div>`;
-    preview=b;
-    b.setAttribute('aria-describedby','tx-tip');
-    tip.hidden=false;
-    const a=b.getBoundingClientRect(),area=tx.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-    const x=a.left+point.x,y=a.top+point.y;
-    cursor.style.cssText='left:'+(x-area.left)+'px;top:'+(y-area.top)+'px;width:'+(point.size+4)+'px';
-    cursor.hidden=false;
-    tip.style.left=Math.max(6,Math.min(x-w/2,document.documentElement.clientWidth-w-6))-area.left+'px';
-    tip.style.top=(y>=h+20?y-h-16:Math.max(4,Math.min(y+16,innerHeight-h-6)))-area.top+'px';
+      <div class="tx-path">${pathParts(c.trail)}</div>
+      <span class="tx-tip-status" data-role="${s.role||''}">${esc(status(t)+(note?' · '+note:''))}</span>
+      <div class="tx-tip-evidence">${fields.map(f=>{
+        const tier=best(t,f)||'';
+        return `<span>${className(f)} <b data-swatch="${tier}">${tier||'—'}</b></span>`;
+      }).join('')}</div>`,point);
   }
   function hit(e){
     const b=e.target;
@@ -329,8 +351,16 @@ function renderTaxonomy(root,{db,esc,state}) {
     }
     return closest;
   }
-  tree.onpointermove=e=>{if(e.pointerType!=='touch')peek(e.target,hit(e));};
-  tree.onpointerout=hideTip;
+  const cardTarget='.tx-title,.tx-impact,.tx-parent';
+  function previewPointer(e){
+    if(e.pointerType==='touch')return;
+    if(e.target.points){peek(e.target,hit(e));return;}
+    const anchor=e.target.closest(cardTarget);
+    if(anchor)peekCard(anchor,e.clientX);
+    else hideTip();
+  }
+  tree.onpointerover=tree.onpointermove=previewPointer;
+  tree.onpointerout=e=>{if(!preview?.contains(e.relatedTarget))hideTip();};
   tree.onclick=e=>{
     if(e.target.points){
       const i=hit(e);
@@ -339,7 +369,9 @@ function renderTaxonomy(root,{db,esc,state}) {
     }
   };
   tree.addEventListener('focusin',e=>{
-    if(e.target.matches('canvas:focus-visible'))peek(e.target,e.target.current||0);
+    if(!e.target.matches(':focus-visible'))return;
+    if(e.target.points)peek(e.target,e.target.current||0);
+    else if(e.target.matches(cardTarget))peekCard(e.target);
   });
   tree.addEventListener('focusout',hideTip);
   tree.onkeydown=e=>{
