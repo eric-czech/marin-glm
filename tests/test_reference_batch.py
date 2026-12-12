@@ -129,7 +129,7 @@ class ReconciledInputs(unittest.TestCase):
         self.addCleanup(self.db.close)
         self.db.executescript("""
             CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256,provenance);
-            CREATE TABLE detail_assets(release_id,sha256,path);
+            CREATE TABLE detail_assets(release_id,sha256,path,hub_url);
             CREATE TABLE annotation_evidence(id,release_id,feature_id,tier_id,regions);
             INSERT INTO annotation_evidence VALUES (41,'original','cds',2,8);
         """)
@@ -269,7 +269,7 @@ class ReconciledInputs(unittest.TestCase):
             source_sha256=None, ledger_sha256=digest, provider_input_files=files
         )
         self.db.executemany(
-            "insert into detail_assets values(?,?,?)",
+            "insert into detail_assets(release_id,sha256,path) values(?,?,?)",
             [
                 ("elsewhere", digest, "data/support/local/evidence/another.parquet"),
                 (
@@ -282,12 +282,24 @@ class ReconciledInputs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unregistered record ledger"):
             self.load()
         self.db.execute(
-            "insert into detail_assets values(?,?,?)",
+            "insert into detail_assets(release_id,sha256,path) values(?,?,?)",
             (
                 "original",
                 digest,
                 "data/support/local/evidence/provider/original.parquet",
             ),
+        )
+        self.assertEqual(self.load().placements[0].source_sha256, digest)
+        source_path = f"data/support/local/references/source/{digest}.parquet"
+        self.db.execute(
+            "update detail_assets set path=? where path=?",
+            (source_path, "data/support/local/evidence/provider/original.parquet"),
+        )
+        with self.assertRaisesRegex(ValueError, "unregistered record ledger"):
+            self.load()
+        self.db.execute(
+            "update detail_assets set hub_url=? where path=?",
+            ("https://storage.example/immutable-source", source_path),
         )
         self.assertEqual(self.load().placements[0].source_sha256, digest)
         self.release["provider_input_files"] = {}

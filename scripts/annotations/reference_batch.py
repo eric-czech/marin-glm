@@ -365,7 +365,9 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             # Multi-file sources can have a pinned record ledger instead of a single upstream digest.
             known = db.execute(
                 """SELECT 1 FROM detail_assets WHERE release_id=? AND sha256=?
-                   AND (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%')
+                   AND (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%'
+                        OR (path='data/support/local/references/source/' || sha256 || '.parquet'
+                            AND hub_url IS NOT NULL))
                    LIMIT 1""",
                 (rid, digest),
             ).fetchone()
