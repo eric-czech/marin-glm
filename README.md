@@ -13,11 +13,12 @@ Sources groups Models, Papers and Projects as subpages with compact tables with 
 ## Build and verification
 
 ```bash
+python -m pip install -r requirements-build.txt
 python scripts/build.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8000`, or open [index.html](index.html) directly. Keep `index.html` and `data/support/site/evidence/` together. A modern browser with `DecompressionStream` loads the overview on entry and provider details on demand. Ordinary builds require Python 3.11+ and its standard library.
+Open `http://localhost:8000`, or open [index.html](index.html) directly. Keep `index.html` and `data/support/site/evidence/` together. A modern browser with `DecompressionStream` loads the overview on entry and provider details on demand. Ordinary builds use Python 3.11 or newer and the packages in [requirements-build.txt](requirements-build.txt).
 
 For full validation install PyArrow and NumPy, run `python scripts/build.py --test-data`, then `python -m unittest discover -s tests -p 'test_*.py'`. Test fixtures are disposable and live under `data/support/cache/`. The annotation parser tests use C++17 and zlib. Browser checks require Playwright and Chromium. CI verifies the snapshot, site and public registries.
 
@@ -58,7 +59,7 @@ Coverage uses four colors for prediction, generation, retrieval/comparison and a
 
 Original Evo attribution takes precedence over collection membership in the shape assignment. Hover or keyboard focus identifies the task, evaluated output, associated collections, papers and models. Protein-only references are hollow; source-limited definitions are faint.
 
-The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) defines branches, clades and species. Annotations and Evaluations default to **Species + Clade**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their clade. **Clade** shows one row per represented clade. Derived Evaluations defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
+The [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) uses Domain → Division → Branch → Taxon → Species. Annotations and Evaluations default to **Species + Taxon**. Human, mouse, maize, rice, Arabidopsis, tomato, soybean and E. coli have individual rows when present. Remaining species stay within their taxon. **Taxon** shows one row per represented taxon. Derived Evaluations defaults to **Species** and keeps ID and OD counts separate in grouped rows. All three layouts support the same [row rules](docs/organism-views.md).
 
 A marker is a task association, not an independent cohort. Species-specific feature restrictions are used where released identities resolve them; otherwise task-level co-annotation does not establish a released species × feature subset. Priority coverage questions are catalogue-relative and do not assert exhaustive absence from every broad panel.
 
@@ -111,10 +112,10 @@ Run these queries on the [core database](docs/data.md) after `python scripts/pro
 SELECT has_annotations, has_evaluations, COUNT(*) AS species
 FROM primary_species GROUP BY has_annotations, has_evaluations;
 
-SELECT c.clade_id, h.role, s.scientific_name, h.radius_myr
+SELECT c.taxon_id, h.role, s.scientific_name, h.radius_myr
 FROM holdouts h JOIN primary_species c USING (ncbi_taxid)
 JOIN species s USING (ncbi_taxid)
-WHERE h.selected ORDER BY c.clade_id, h.role;
+WHERE h.selected ORDER BY c.taxon_id, h.role;
 
 SELECT r.provider_id, e.tier_id, COUNT(DISTINCT e.ncbi_taxid) AS species
 FROM annotation_evidence e JOIN releases r ON r.id=e.release_id
@@ -129,6 +130,6 @@ Original repository code and catalogue prose are MIT-licensed. Referenced papers
 
 Both sections share the [species taxonomy](docs/project-taxonomy.md) with [Annotations](https://eric-czech.github.io/marin-glm/#view=annotations). Derived Evaluations and Annotations use the same twelve [functional classes](data/support/site/genomic-classes.json). Public Evaluations offers the same genomic class mapping and a separate view by training-data component. The source-feature filter retains the detailed benchmark categories. The build regenerates the Evo report from the same public assignments and checks that the three views agree on public coverage.
 
-[Planning](https://eric-czech.github.io/marin-glm/#view=plan) lists the next project steps. It is a work in progress.
+[Planning](https://eric-czech.github.io/marin-glm/#view=plan) describes the project objectives, implementation, motivation, and execution plan. Edit [the training plan](docs/training-plan.md) and rebuild the site to update it.
 
 Sources contains Models, Papers and Projects. Reports lists the Evo coverage and split strategies reports. The catalogue views use a collapsible Contents sidebar. It lists pages, shows the active page’s outline and highlights the current heading as you scroll. On narrow screens, Contents opens above the page. Older model, paper, project and split-detail URLs remain supported.

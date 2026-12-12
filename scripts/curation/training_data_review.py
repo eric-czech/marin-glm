@@ -22,7 +22,7 @@ HIERARCHY = [
   ]),
   ('pre-regulatory', 'Regulatory and chromatin-associated sequence', [
    ('pre-promoters', 'Promoters / terminators', 'Transcription initiation and termination sequence, including promoter, terminator and polyadenylation-region tasks.', 'Vary natural or synthetic transcription-boundary sequence; translation start/stop belongs with gene bodies.'),
-   ('pre-enhancers', 'Enhancers / TF-binding regions', 'Enhancers and transcription-factor-binding regions evaluated through sequence scores, ordinary probes, downstream fine-tuning or sequence generation.', 'Vary enhancer and binding-site-containing sequence with source-appropriate genomic backgrounds.'),
+   ('pre-enhancers', 'Enhancers / silencers / TF binding', 'Enhancers, silencers and transcription-factor-binding regions evaluated through sequence scores, ordinary probes, downstream fine-tuning or sequence generation.', 'Vary enhancer, silencer and binding-site-containing sequence with source-appropriate genomic backgrounds.'),
    ('pre-chromatin', 'Chromatin-associated DNA', 'Sequence associated with accessibility, histone marks, methylation or chromatin boundaries. Conventional classification/regression probes and unfitted attention diagnostics remain here.', 'Vary sequence sampled from chromatin-associated regions; this is distinct from training a native functional-profile predictor.'),
   ]),
   ('pre-genomic', 'Genomic loci and background', [
@@ -163,9 +163,9 @@ def populate(d):
         elif cs&{'gene','cds','exon','intron','splice','transcript','splice-junction','translation-start','translation-stop'}:out.append('pre-genes')
         if cs&{'utr','utr5','utr3'}:out.append('pre-utr')
         if 'mrna' in cs:out.append('pre-mrna')
-        if cs&{'ncrna','lncrna','rrna','trna','ribozyme','aptamer'}:out.append('pre-ncrna')
+        if cs&{'ncrna','lncrna','rrna','trna','snrna','snorna','ribozyme','aptamer'}:out.append('pre-ncrna')
         if cs&{'promoter','terminator','polya'}:out.append('pre-promoters')
-        if cs&{'enhancer','tfbs'}:out.append('pre-enhancers')
+        if cs&{'enhancer','silencer','tfbs'}:out.append('pre-enhancers')
         if cs&{'bgc','operon','crispr-array'}:out.append('pre-loci')
         if cs&{'repeat'} or t['id'].startswith(('evo1-transposon-',)):out.append('pre-repeats')
         # These source targets concern chromatin-associated sequence, not a

@@ -63,7 +63,7 @@ with sync_playwright() as driver:
     expected = projected_markers(page)
     url = (ROOT / "index.html").as_uri()
     page.goto("about:blank")  # Release the all-species public matrix.
-    page.goto(url)
+    page.goto(url + "#view=evaluations")
     tabs = page.locator("#evaluation-sections")
     expect(tabs.locator("[aria-current=page]")).to_have_text("Public Evaluations")
     expect(page.locator("#eval-view")).to_be_visible()
@@ -76,17 +76,48 @@ with sync_playwright() as driver:
     expect(page.locator(".plan-matrix")).to_have_count(0)
     page.go_back()
     expect(page.locator(".plan-matrix")).to_be_visible()
-    page.goto(url + "#view=plan")
-    expect(page.locator("#page-title")).to_have_text("Planning")
+    page.goto(url)
+    expect(page.locator("#navigation [aria-current=page]")).to_have_text("Planning")
+    expect(page.locator("#navigation a")).to_have_text([
+        "Planning", "Taxonomy", "Annotations", "Evaluations", "Architecture", "Data", "Reports", "Sources"])
+    title, headings, content = page.locator("#training-plan-page").evaluate("""template=>{
+        const article=template.content.firstElementChild.cloneNode(true);
+        const heading=article.querySelector(":scope > h1:first-child");
+        const title=heading?.textContent??"Planning";
+        heading?.remove();
+        return [title,[...article.querySelectorAll(":scope > h2")].map(h=>h.textContent),article.innerHTML];
+    }""")
+    expect(page.locator("#page-title")).to_have_text(title)
     expect(page.locator("#page-description")).to_have_text("Work in progress")
-    assert page.locator("#other-view ol li").all_text_contents() == [
-        "Set evaluation policy", "Determine training scope", "Determine architecture"]
-    expect(page.locator("#section-sidebar")).to_be_hidden()
+    expect(page.locator(".planning-status")).to_have_text("Work in progress")
+    expect(page.locator("header .title > span")).to_have_text(
+        "Research, analysis and planning for 2026 Marin gLM training")
+    article = page.locator(".training-plan")
+    assert article.inner_html() == content
+    expect(article.locator("h2").first).to_have_text("Abstract")
+    abstract = article.frame_locator(".planning-visual iframe")
+    expect(abstract.locator(".holdout-radius strong")).to_have_text("10 Myr")
+    expect(abstract.locator(".holdout-radius .small")).to_have_text("Maximum radius for ID and OD")
+    expect(abstract.locator(".tree .id-label")).to_have_text("Pig · ID · 5 Myr")
+    expect(abstract.locator(".tree .od-label")).to_have_text("Cattle · OD · 10 Myr")
+    expect(abstract.get_by_text("Sheep · outside both radii", exact=True)).to_be_visible()
+    expect(abstract.locator("#holdout-use")).to_have_text(
+        "Training excludes the species above while Evaluation uses them exclusively")
+    expect(page.locator("#section-sidebar")).to_be_visible()
+    if headings:
+        if page.locator("#outline-toggle").get_attribute("aria-expanded") == "false":
+            page.locator("#outline-toggle").click()
+        expect(page.locator(".outline-items button")).to_have_text(headings)
+        page.locator(".outline-items button").last.click()
+        expect(article.locator(":scope > h2").last).to_be_focused()
+    expect(page.locator("footer")).to_have_text(
+        "Last updated " + page.locator("#updated").inner_text(), use_inner_text=True)
     expect(tabs).to_be_hidden()
     expect(page.locator(".plan-matrix")).to_have_count(0)
     page.goto(url + "#view=plan&step=define-evaluation-policy")
     page.wait_for_selector(".plan-matrix")
     assert "#view=evaluations&evalView=derived" in page.url
+    expect(page.locator("footer")).to_contain_text("Counts refer to the cited releases.", use_inner_text=True)
     expect(page.locator("#section-sidebar")).to_be_visible()
     rows = page.locator("tr[data-taxid]")
     assert sorted(rows.evaluate_all("rr=>rr.map(r=>+r.dataset.taxid)")) == sorted(held)
@@ -114,7 +145,7 @@ with sync_playwright() as driver:
     published=len({t for t,f,k in initial})
     expect(page.locator(".pl-summary")).to_contain_text(f"{len(plan['tasks']):,} published tasks across {published:,} species")
     expect(page.locator(".pl-summary")).to_contain_text(f"{len({(t,k) for t,f,k in initial}):,} species × task combinations")
-    assert page.locator(".pl-map tbody tr").count()==36
+    assert page.locator(".pl-map tbody tr").count()==len(plan["featureMap"])
     for t,feature,detail in [
         (10090,"intron","MOUSE"),
         (10090,"enhancer","242 test sequences"),
@@ -197,7 +228,7 @@ with sync_playwright() as driver:
     assert page.locator(".pl-legend").is_hidden()
     assert page.locator("[data-col]").count()==12
     page.locator(".pl-search").fill("")
-    for view,title,key in [("mixed","Species + Clade","rows"),("clades","Clade","clades")]:
+    for view,title,key in [("mixed","Species + Taxon","rows"),("taxa","Taxon","taxa")]:
         n=sum(bool(set(r["ids"]) & held.keys()) for r in coverage["projectIndex"][key])
         page.select_option(".pl-view",view)
         assert page.locator("tr[data-plan-row]").count() == n
@@ -206,15 +237,36 @@ with sync_playwright() as driver:
         assert page.locator(".pl-on-run").count() == len(choices)
         assert page.locator(".pl-pair button").evaluate_all(
             "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)")
+    page.select_option(".pl-view","branches")
+    assert "taxonDetail=branches" in page.url
+    page.reload()
+    expect(page.locator(".pl-view")).to_have_value("branches")
+    assert not markers()
+    mammal_taxa = {c["taxon_id"] for c in coverage["projectIndex"]["taxa"] if c["branch"]=="other-mammals"}
+    mammals = {str(t) for t,s in held.items() if s["taxon_id"] in mammal_taxa}
+    branch = page.locator('[data-plan-row="branch-other-mammals"]')
+    cds = branch.locator(".pl-branch-value").first
+    n = sum(any(e["cat"] in ("T1","T2") and (e.get("t") or 0)>0 for e in features(int(t)).get("cds",[])) for t in mammals)
+    tasks = {k for t,f,k in initial if t in mammals and f=="cds"}
+    expect(cds).to_contain_text(f"{n}/{len(mammals)}")
+    expect(cds).to_contain_text(f"{len(tasks)} tasks")
+    branch.locator(".project-toggle").press("Enter")
+    assert markers() == [mark for mark in initial if mark[0] in mammals]
+    assert not page.locator(".plan-matrix .matrix-organism.child .project-toggle").count()
+    page.select_option(".pl-view","taxa")
     for s in choices:
         cell = page.locator(f'.pl-pair.{s["distribution"]} [data-ncbi-taxid="{s["species_ncbi_taxid"]}"][data-plan-feature="{mapping[s["id"]]}"]')
         cell.click()
         expect(page.locator("dialog")).to_contain_text(s["scope"])
         page.keyboard.press("Escape")
-    page.select_option(".pl-branch","land-plants")
+    page.select_option(".pl-branch","branch:monocots")
     before=page.locator("tr[data-plan-row]").count()
-    page.locator('[data-expand-organisms="clade-grasses"]').click()
-    assert page.locator("tr[data-plan-row]").count() == before + sum(s["clade_id"]=="grasses" for s in held.values())
+    page.locator('[data-expand-organisms="taxon-grasses"]').click()
+    assert page.locator("tr[data-plan-row]").count() == before + sum(s["taxon_id"]=="grasses" for s in held.values())
+    page.select_option(".pl-branch","branch:other-mammals")
+    page.reload()
+    expect(page.locator(".pl-branch")).to_have_value("branch:other-mammals")
+    expect(page.locator(".plan-matrix [data-lineage-tag=vertebrates]")).to_have_count(1)
     page.locator(".at-reset").click()
     sticky(page, ".plan-matrix-wrap")
     for side in ["ID","OD"]:

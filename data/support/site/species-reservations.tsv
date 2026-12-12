@@ -1,4 +1,4 @@
-ncbi_taxid	species	clade_id	role	selected	focal_ncbi_taxid	radius_myr
+ncbi_taxid	species	taxon_id	role	selected	focal_ncbi_taxid	radius_myr
 23	Shewanella colwelliana	alteromonadales	ID	1	23	0
 48	Archangium gephyra	myxococcota	OD	0	83451	10
 120	Planctopirus limnophila	planctomycetota	OD	1	120	10
@@ -166,12 +166,12 @@ ncbi_taxid	species	clade_id	role	selected	focal_ncbi_taxid	radius_myr
 9685	Felis catus	carnivora	ID	1	9685	0
 9777	Trichechus inunguis	other-mammals	OD	0	9778	10
 9778	Trichechus manatus	other-mammals	OD	1	9778	10
-9823	Sus scrofa	ungulates-cetaceans	ID	1	9823	5
-9901	Bison bison	ungulates-cetaceans	OD	0	9913	10
-9904	Bos gaurus	ungulates-cetaceans	OD	0	9913	10
-9906	Bos javanicus	ungulates-cetaceans	OD	0	9913	10
-9913	Bos taurus	ungulates-cetaceans	OD	1	9913	10
-9915	Bos indicus	ungulates-cetaceans	OD	0	9913	10
+9823	Sus scrofa	ungulates	ID	1	9823	5
+9901	Bison bison	ungulates	OD	0	9913	10
+9904	Bos gaurus	ungulates	OD	0	9913	10
+9906	Bos javanicus	ungulates	OD	0	9913	10
+9913	Bos taurus	ungulates	OD	1	9913	10
+9915	Bos indicus	ungulates	OD	0	9913	10
 10089	Mus caroli	glires	OD	0	10090	10
 10090	Mus musculus	glires	OD	1	10090	10
 10093	Mus pahari	glires	OD	0	10090	10
@@ -208,8 +208,8 @@ ncbi_taxid	species	clade_id	role	selected	focal_ncbi_taxid	radius_myr
 30066	Anopheles merus	mosquitoes	OD	0	7173	10
 30069	Anopheles stephensi	mosquitoes	ID	1	30069	0
 30397	Buteo buteo	hawks	OD	1	30397	10
-30520	Bos frontalis	ungulates-cetaceans	OD	0	9913	10
-30521	Bos grunniens	ungulates-cetaceans	OD	0	9913	10
+30520	Bos frontalis	ungulates	OD	0	9913	10
+30521	Bos grunniens	ungulates	OD	0	9913	10
 30962	Oncorhynchus clarkii	salmon-relatives	OD	0	8022	10
 31870	Colletotrichum graminicola	sordariomycetes	OD	0	1173701	10
 32201	Carya illinoinensis	fagales	ID	1	32201	0
@@ -322,7 +322,7 @@ ncbi_taxid	species	clade_id	role	selected	focal_ncbi_taxid	radius_myr
 70786	Haplotaxodon microlepis	cichlids	ID	0	32509	5
 71139	Eucalyptus grandis	myrtales	OD	1	71139	10
 71617	Tolypocladium ophioglossoides	hypocreales	ID	1	71617	0
-72004	Bos mutus	ungulates-cetaceans	OD	0	9913	10
+72004	Bos mutus	ungulates	OD	0	9913	10
 72490	Rhodnius robustus	hemiptera	OD	0	13249	10
 73031	Perna viridis	bivalves	ID	1	73031	0
 74109	Photobacterium profundum	vibrionales	OD	1	74109	10
@@ -493,7 +493,7 @@ ncbi_taxid	species	clade_id	role	selected	focal_ncbi_taxid	radius_myr
 312539	Acidianus sulfidivorans	thermoproteota	ID	1	312539	0
 313630	Agelas clathrodes	sponges	ID	1	313630	0
 315336	Solanum candolleanum	nightshades	OD	0	4113	5
-315377	Sus cebifrons	ungulates-cetaceans	ID	0	9823	5
+315377	Sus cebifrons	ungulates	ID	0	9823	5
 317577	Deinococcus ficus	deinococcota	OD	1	317577	10
 319928	Camellia pitardii	ericales	OD	0	4442	10
 320787	Cyclobacterium amurskyense	cytophagia	ID	1	320787	0

@@ -29,9 +29,9 @@ def export_training(data, tasks):
         # and mRNABench TraitGym). Its biological target stays UTR-specific;
         # the explicit assignment establishes the supplied transcript input.
         'pre-mrna':{'mrna','utr','utr5','utr3'},
-        'pre-ncrna':{'ncrna','lncrna','rrna','trna','ribozyme','aptamer'},
+        'pre-ncrna':{'ncrna','lncrna','rrna','trna','snrna','snorna','ribozyme','aptamer'},
         'pre-promoters':{'promoter','terminator','polya'},
-        'pre-enhancers':{'enhancer','tfbs'},
+        'pre-enhancers':{'enhancer','silencer','tfbs'},
         'pre-loci':{'bgc','operon','crispr-array'},
         'pre-repeats':{'repeat'},
         'pre-genome':{'genome','intergenic','prophage','unspecified'},

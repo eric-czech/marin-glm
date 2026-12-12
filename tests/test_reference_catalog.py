@@ -31,9 +31,11 @@ def empty_catalog():
     con = sqlite3.connect(":memory:")
     con.executescript((ROOT / "data/schema.sql").read_text())
     con.executescript("""
-        INSERT INTO branches VALUES ('b',NULL,'Branch',0);
-        INSERT INTO clades VALUES ('c','b','Clade','',0);
-        INSERT INTO species(ncbi_taxid,scientific_name,clade_id)
+        INSERT INTO domains VALUES ('e','Eukaryotes',0);
+        INSERT INTO divisions VALUES ('d','e','Division',0);
+        INSERT INTO branches VALUES ('b','d','Branch',0);
+        INSERT INTO taxa VALUES ('c','b','Taxon','',0);
+        INSERT INTO species(ncbi_taxid,scientific_name,taxon_id)
         VALUES (1,'One','c'),(2,'Two','c'),(3,'Three','c'),(4,'Published only','c'),(5,'Registry only','c');
         INSERT INTO assemblies VALUES (1,'v1','Build'),(2,'v1','Build'),(3,'v1','Build'),(2,'v2','Other build');
         INSERT INTO providers VALUES ('p','Provider','',NULL);
@@ -244,7 +246,7 @@ class ReferenceCatalogTests(unittest.TestCase):
                     ValueError, "verified molecule dictionary|half-open interval"
                 ):
                     stage_release(db, **self.spec(files=files))
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 8)
         files = self.make_files([[r | {"start": 11, "end": 12} for r in self.rows]])
         with self.database() as db:
             stage_release(db, **self.spec(files=files))
@@ -260,7 +262,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.subTest(change=change), self.database() as db:
                 with self.assertRaisesRegex(ValueError, error):
                     stage_release(db, **self.spec(files=files))
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 8)
         rows = [
             self.rows[0] | {"strand": "-", "parent_id": None},
             self.rows[1] | {"strand": "unknown"},
@@ -319,7 +321,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             wrong_url = r["assembly_products"]["ensembl_genomic_fasta"]["url"]
             # Create an independent species with the measured wheat pins.
             db.execute(
-                "INSERT INTO species(ncbi_taxid,scientific_name,clade_id) VALUES(?,?,'c')",
+                "INSERT INTO species(ncbi_taxid,scientific_name,taxon_id) VALUES(?,?,'c')",
                 (t, "Triticum turgidum"),
             )
             db.execute(
@@ -394,7 +396,7 @@ class ReferenceCatalogTests(unittest.TestCase):
         with self.database() as db, patch("project.RESEARCH", self.root):
             with self.assertRaises(FileNotFoundError):
                 stage_release(db, **self.spec())
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 8)
 
     def test_only_known_nonprimary_target_sequences_prevent_staging(self):
         # KI270803.1 is the alternate GRCh38 sequence hit by real hg19 regulatory assertions.
@@ -428,7 +430,7 @@ class ReferenceCatalogTests(unittest.TestCase):
                         ):
                             stage_release(db, **kw)
                         self.assertEqual(
-                            db.execute("PRAGMA user_version").fetchone()[0], 6
+                            db.execute("PRAGMA user_version").fetchone()[0], 8
                         )
                     else:
                         stage_release(db, **kw)
@@ -541,6 +543,8 @@ class ReferenceCatalogTests(unittest.TestCase):
             db.set_authorizer(None)
             first = store_window_totals(db, self.root)
             self.assertEqual(first["ID"]["2"]["counts"]["8192"], [1, 12])
+            self.assertEqual(first["ID"]["2"]["by_division"]["d"]["counts"]["8192"], [1, 12])
+            self.assertEqual(first["unmapped"]["3"]["by_division"]["d"]["total_species"], 3)
             self.assertEqual(first["unmapped"]["3"]["total_species"], 3)
             self.assertEqual(first["unmapped"]["3"]["species"], 0)
             db.execute("UPDATE holdouts SET role='OD'")
@@ -611,7 +615,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             db.execute("DELETE FROM detail_settings WHERE key='reference_omissions'")
             with self.assertRaisesRegex(ValueError, "missing reference decision"):
                 stage_release(db, **self.spec(references=[], files=[], placements=[]))
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (8,))
 
         checked = {
             "releases": {"r2": "v1"},
@@ -785,7 +789,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.subTest(choices=choices), self.database() as db:
                 with self.assertRaisesRegex(ValueError, message):
                     stage_release(db, **self.spec(assembly_choices=choices))
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 6)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 8)
 
     def test_manifest_and_evidence_completeness(self):
         f = self.files[0]
@@ -823,7 +827,7 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.subTest(i=i), self.database() as db:
                 with self.assertRaises((ValueError, sqlite3.IntegrityError)):
                     stage_release(db, **kwargs)
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (8,))
                 self.assertIsNone(
                     db.execute(
                         "SELECT 1 FROM sqlite_master WHERE name='annotation_files'"
@@ -847,7 +851,7 @@ class ReferenceCatalogTests(unittest.TestCase):
                 files = self.make_files([rows], claims=[(1, "v1", 3)])
                 with self.assertRaises(ValueError):
                     stage_release(db, **self.spec(files=files))
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (6,))
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (8,))
         # Swapped counts per feature keep the implied species total unchanged.
         with (
             self.database() as db,

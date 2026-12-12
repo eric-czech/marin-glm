@@ -15,14 +15,25 @@
 .volume th,.volume td{padding:12px;text-align:right;white-space:nowrap;font-size:14px;border-top:1px solid var(--line)}
 .volume th:first-child{text-align:left}
 .volume thead th{font-size:13px;color:var(--muted);border:0}
-.volume tbody tr:first-child{background:var(--soft);font-weight:650}
-.volume tbody tr+tr th{font-weight:500;padding-left:23px}
-.volume tbody tr+tr th::before{display:inline-block;content:'';width:8px;height:8px;background:var(--mark);margin-right:8px;border-radius:50%}
+.volume .volume-subtotal{background:var(--soft);font-weight:650}
+.volume .volume-parent th{padding:0 10px}
+.volume-toggle{display:inline-flex;align-items:center;gap:8px;padding:10px 2px;min-height:40px;
+  color:inherit;text-align:left;font:inherit;background:none;border:0;cursor:pointer}
+.volume-toggle::before{content:'';flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:rotate(-45deg);margin-right:3px}
+.volume-toggle[aria-expanded=true]::before{transform:translateY(-2px) rotate(45deg)}
+.volume-toggle:hover{text-decoration:underline;text-underline-offset:2px}
+.volume-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+.volume-parent:not(.volume-subtotal) .volume-toggle{margin-left:10px;font-weight:500}
+.volume-parent:not(.volume-subtotal) .volume-toggle::after{order:-1;content:'';flex:none;width:7px;height:7px;
+  border-radius:50%;background:var(--mark)}
+.volume-breakdown :is(th,td){background:#f8faf7;padding-top:7px;padding-bottom:7px;font-size:13px}
+.volume-breakdown th{font-weight:500;padding-left:41px}
 .volume [data-group="ID"]{--mark:#087981}
 .volume [data-group="OD"]{--mark:#b55024}
 .volume [data-group="outside"]{--mark:#1d3171}
 .volume [data-group="unmapped"]{--mark:#8e8e8e}
-.volume [data-group="unmapped"] th::before{border-radius:0}
+.volume [data-group="unmapped"] .volume-toggle::after{border-radius:0}
 .volume small{font-size:12px;color:var(--muted);font-weight:400}
 .volume p{max-width:94ch;color:var(--muted);font-size:14px}
 @media(max-width:680px){
@@ -31,6 +42,8 @@
   .volume form{gap:10px;margin:16px 0}
   .volume th,.volume td{font-size:12px;padding:8px 5px}
   .volume th:first-child{white-space:normal;min-width:85px}
-  .volume tbody tr+tr th{padding-left:7px}
+  .volume .volume-parent th{padding:0 5px}
+  .volume-parent:not(.volume-subtotal) .volume-toggle{margin-left:2px}
+  .volume .volume-breakdown th{padding-left:19px}
   .volume small{display:block;font-size:11px}
 }

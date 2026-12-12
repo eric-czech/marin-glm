@@ -1,7 +1,9 @@
 """Build the self-contained site offline from the reviewed project snapshot."""
 from pathlib import Path
 import json
+import re
 import sqlite3
+from markdown_it import MarkdownIt
 from coverage_data import export_coverage
 from project_index import build_index, check_genomic_coverage, check_slices
 from architecture_code import render_architecture
@@ -269,7 +271,7 @@ def build(test_data=False, source=None):
     # matrices have one hierarchy. Keep only old row keys needed for links.
     coverage=payload['coverage']
     idx=coverage['projectIndex']
-    # Avoid repeating scientific names, keys and clade IDs in the HTML.
+    # Avoid repeating scientific names, keys and Taxon IDs in the HTML.
     idx["species"]={t:[s['name'],s['label'] if s['name']!=s['label'] else '',s['alias'],
                        s['id'] if not s['id'].startswith("taxid-") else '']
                     for t,s in idx['species'].items()}
@@ -282,11 +284,23 @@ def build(test_data=False, source=None):
     template=(ROOT/'site/template.html').read_text()
     template=template.replace('__ARCHITECTURE_HTML__',render_architecture((ROOT/'site/architecture.html').read_text()))
     template=template.replace('__FGE_REPORT_HTML__',fge_report)
-    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/data.js','site/sidebar.js','site/reports.js','site/app.js'])
-    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/matrix-controls.css','site/taxonomy.css','site/data.css','site/fge-report.css'])
+    script='\n'.join((ROOT/path).read_text() for path in ['site/matrix-controls.js','site/taxonomy-metadata.js','site/project-index.js','site/coverage.js','site/splits.js','site/plan.js','site/evidence.js','site/annotations.js','site/taxonomy.js','site/data.js','site/sidebar.js','site/reports.js','site/app.js'])
+    style='\n'.join((ROOT/path).read_text() for path in ['site/style.css','site/plan.css','site/annotations.css','site/architecture.css','site/sidebar.css','site/project-index.css','site/taxonomy-metadata.css','site/matrix-controls.css','site/taxonomy.css','site/data.css','site/fge-report.css'])
     annotation_data=encode_payload("annotation-evidence",project.compact_atlas(atlas),previous)
     template=template.replace('__ANNOTATION_JSON__',annotation_data)
     html=template.replace('/*__STYLE__*/',style).replace('/*__SCRIPT__*/',script).replace('__CATALOGUE_JSON__',compact)
+    planning_html = MarkdownIt("commonmark", {"html": False}).enable("table").render(
+        (ROOT / "docs/training-plan.md").read_text(encoding="utf-8")
+    )
+    abstract_version = project.sha(ROOT / "site/planning-abstract.html")[:12]
+    abstract_url = f"site/planning-abstract.html?v={abstract_version}"
+    planning_html = re.sub(
+        r'<p><a href="\.\./site/planning-abstract\.html">(.+?)</a></p>',
+        rf'<figure class="planning-visual"><figcaption><a href="{abstract_url}" target="_blank" rel="noopener">\1</a></figcaption>'
+        f'<iframe src="{abstract_url}&amp;embed" title="Marin gLM training visual abstract" loading="lazy"></iframe></figure>',
+        planning_html, count=1,
+    )
+    html=html.replace('__TRAINING_PLAN_HTML__',planning_html,1)
     (ROOT/'index.html').write_text(html)
     print(f'Built {len(payload["tasks"])} tasks and {len(atlas["species"])} indexed species.')
 

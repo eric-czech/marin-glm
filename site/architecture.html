@@ -1,69 +1,76 @@
 <article data-arch="classifier" class="arch-model head-architecture" aria-labelledby="arch-head-title">
   <h2 id="arch-head-title" class="subview-heading">Genomic annotation classifier</h2>
   <h3>Model design</h3>
-  <p>The <b>primary goal</b> is to screen a stretch of DNA, or <b>window</b>, for any of 12 functional features. The <b>secondary goal</b> is to identify which types are present. A window can be very likely to contain functional sequence even when its type is uncertain.</p>
-  <p>Train the classifier on nucleotide representations from a frozen genomic language model. Apply it across species, including those with few annotations. Use the results to balance subsequent language-model training across features and species. Equal numbers of positive windows can contain very different numbers of annotated bases.</p>
+  <p>The classifier’s main job is to detect which of the <a href="data/support/site/genomic-classes.json">12 functional feature classes</a> occur in a DNA window. Its secondary job is to estimate where they occur, using optional nucleotide scores.</p>
+  <p>Train on per-base representations from a frozen genomic language model. Screen across species, including those with few annotations, and use the scores to balance the next pretraining mixture across features and species.</p>
   <ul>
-    <li><b>Training and evaluation data.</b> Prioritize T1 and consider T2 where T1 is sparse. Provider and tier can inform sampling. Reserve the ID and OD species and relatives within their TimeTree radii. Hold all reserved species out of both gLM pretraining and supervised head training. Keep OD sealed until the model and protocol are fixed. Mask unknown labels. A measured start supports promoter presence at an anchor. It does not delineate a full promoter. Use dense targets only where the reported coordinates support them.
-    <details><summary>Evidence tiers for individual features</summary><div class="arch-tiers"></div><a href="#view=sources&amp;sourceView=providers">Provider-specific decisions</a></details></li>
-    <li><b>Feature labels.</b> Three groups organize the 12 types in the <a href="data/support/site/genomic-classes.json">class registry</a>. RNA labels cover exons. Introns belong to transcript structure, including those in non-coding transcripts.</li>
-    <li><b>Overlapping annotations.</b> A base can carry several labels. One annotated base makes the window positive for that feature. A base or window is <code class="feature-label">neutral</code> only if all 12 features are absent. The joint loss requires all 12 labels to be known. Use a verified negative window for state zero. A missing annotation or negative prediction cannot establish biological neutrality. The <a href="#view=evaluations&amp;evalView=derived">Derived Evaluations matrix</a> reports positive evidence per class.</li>
-    <li><b>Fast screening.</b> Score all combinations of features directly for a window of any length within the model’s context. Flanking DNA informs the prediction but contributes no labels. Screening requires neither a coverage estimate nor a prediction at every base.</li>
-    <li><b>Coverage supervision.</b> Teach the window classifier to distinguish a tiny overlap from extensive coverage. For each feature present, predict a range for the fraction of the window it covers. Overlaps count toward each applicable feature, so fractions can sum to more than 100%.</li>
-    <li><b>Nucleotide supervision.</b> When locations are available, use errors at labeled bases to improve the shared sequence features. Give rare and abundant labels equal weight within each window. At inference, local scores can disagree with the window call and cannot override it.</li>
-    <li><b>Phylogenetic influence.</b> Use an external embedding of each species’ evolutionary relationships to interpret DNA patterns. Allow that influence to be reduced or disabled for poorly represented lineages.</li>
-    <li><b>Prevalence and sampling.</b> Allow post-training adjustment of how often feature combinations occur across species and window lengths. Keep estimates of natural prevalence separate from sampling targets that favor rare features.</li>
-    <li><b>Cross-species evaluation.</b> Use reserved ID species to compare binary predictions for each feature. Reserve OD species for the final comparison. For planning, measure divergence to the nearest species that has T1–3 annotations and a verified TimeTree date and is not reserved. No training dataset is defined. Use negatives only where coverage is reliable. See <a href="#view=annotations">Annotations</a> for the reserved species.</li>
+    <li><b>Window labels.</b> A window is positive for any feature it overlaps by at least one base. The classifier models which features occur together. <code class="feature-label">neutral</code> means none of the 12 target features are present.</li>
+    <li><b>Fast screening.</b> Score variable-length windows using any available flanking context. Screening runs only the presence readout.</li>
+    <li><b>Coverage and nucleotide supervision.</b> For each feature present, predict a distribution over coverage bins. A base can count toward multiple features. Use per-base labels to improve window detection, with equal loss weight for each class represented in the window.</li>
+    <li><b>Phylogenetic influence.</b> Use external species embeddings, with a control to reduce their effect or turn it off.</li>
+    <li><b>Prevalence and sampling.</b> Adjust predictions after training for expected prevalence by species and window length. Set separate sampling targets to give rare features more training examples.</li>
+    <li><b>Evidence and evaluation.</b> Start with <a href="#view=sources&amp;sourceView=providers">T1 evidence</a> and consider T2 where T1 is sparse. Exclude <a href="#view=annotations">held-out species and their designated relatives</a> from backbone pretraining and head training. Test each feature separately, using in-distribution holdouts for development and out-of-distribution clades for final evaluation.</li>
   </ul>
 
   <h3>Model implementation</h3>
-  <p>The window head answers <b>which features?</b> and optionally <b>how much of each?</b> from the same attention summaries. The nucleotide head answers <b>where?</b> directly from the per-base features. Only the first readout is required for screening.</p>
-
-<figure class="query-net" aria-label="Shared DNA and phylogenetic features feed two window readouts through attention and a separate nucleotide readout. The training objective, gradient paths and parameter counts follow.">
-  <figcaption><strong>Shared features</strong><span>M query count (8)</span><span>d projection width (128)</span><span>α phylogenetic strength (0.25)</span><span>K positive coverage bins (12)</span></figcaption>
+<figure class="query-net" aria-label="Window and nucleotide heads share DNA and species features. The coverage readout combines bin probabilities with class presence probabilities.">
+  <figcaption><strong>Shared features</strong><span><var>M</var> query count (8)</span><span><var>d</var> projection width (128)</span><span><var>α</var> phylogenetic strength (0.25)</span><span><var>K</var> positive coverage bins (12)</span></figcaption>
   <div class="dna-encoder">
-    <div><b>Sequence</b> &nbsp; Frozen gLM states H <code>[L,D]</code> → LayerNorm(D) → X <code>[L,D]</code> → Linear(D,d) → V <code>[L,d]</code></div>
-    <div><b>Phylogeny</b> &nbsp; Species embedding e <code>[E]</code> → Linear(E,d) → u <code>[d]</code> → <b>g = 1 + α tanh(u)</b> <code>[d]</code></div>
-    <div class="dna-phylo">All three readouts can weight the same DNA pattern differently across lineages. Lower α to reduce this effect. At α = 0, only DNA informs the features.</div>
-    <small>L scored bases · D backbone width · E phylogenetic embedding width · ⊙ applies g to each row · shapes omit the batch dimension.</small>
+    <div><b>Sequence</b> &nbsp; Frozen gLM states <var>H</var> <code>[L,D]</code> → LayerNorm(<var>D</var>) → <var>X</var> <code>[L,D]</code> → Linear(<var>D,d</var>) → <var class="dna-shared">V</var> <code>[L,d]</code></div>
+    <div><b>Phylogeny</b> &nbsp; Species embedding <var>e</var> <code>[E]</code> → Linear(<var>E,d</var>) → <var>u</var> <code>[d]</code> → <var class="dna-shared">g</var> = 1 + <var>α</var> tanh(<var>u</var>) <code>[d]</code></div>
+    <div class="dna-phylo">The same DNA pattern can receive different weights across species. Set <var>α</var> = 0 for a DNA-only run.</div>
+    <small><var>L</var> scored bases · <var>D</var> backbone width · <var>E</var> phylogenetic embedding width · ⊙ applies <var>g</var> to each row · shapes omit the batch dimension.</small>
   </div>
   <svg class="dna-fork" viewBox="0 0 900 18" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0v6H300v10 M450 6h300v10 M296 12l4 5 4-5 M746 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
   <div class="dna-paths">
     <section class="dna-window">
       <h4>Window head <small>Cross-attention over bases</small></h4>
-      <div>X → Linear(D,d) → keys <code>[L,d]</code> · learned queries Q <code>[M,d]</code></div>
-      <div>A = softmax<sub>bases</sub>(Q · keysᵀ / √d) <code>[M,L]</code> → S = AV <code>[M,d]</code></div>
-      <div><b>h = flatten(S ⊙ g)</b> <code>[Md]</code> · Presence and coverage errors both teach the queries which bases to emphasize.</div>
+      <div><var>X</var> → Linear(<var>D,d</var>) → keys <code>[L,d]</code> · learned queries <var>Q</var> <code>[M,d]</code></div>
+      <div><var>A</var> = softmax<sub>bases</sub>(<var>Q</var> · keysᵀ / √<var>d</var>) <code>[M,L]</code> → <var>S</var> = <var>A</var> · <var class="dna-shared">V</var> <code>[M,d]</code></div>
+      <div><var class="dna-shared">h</var> = flatten(<var>S</var> ⊙ <var class="dna-shared">g</var>) <code>[Md]</code> · Presence and coverage losses both train the queries.</div>
     </section>
     <svg class="dna-fork dna-split" viewBox="0 0 600 18" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v6H150v10 M300 6h150v10 M146 12l4 5 4-5 M446 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-win">
-      <h4>Presence <small>Primary</small></h4>
-      <div>h → Linear(Md,4096) → z <code>[4096]</code></div>
-      <div><b>P = softmax(z + δ)</b> <code>[4096]</code></div>
-      <div>State offsets δ are zero during training.</div>
-      <p>One probability per feature combination. State 0 is <code class="feature-label">neutral</code>. Screen for <b>any feature with 1 − P₀</b>.</p>
-      <p class="dna-marginal">The marginal m<sub>k</sub> sums P over states containing k. Use it for per-class thresholds, binary evaluations and coverage.</p>
+      <div>
+        <h4>Presence <small>Primary</small></h4>
+        <div><var class="dna-shared">h</var> → Linear(<var>Md</var>, 78)</div>
+        <div><var>a</var> <code>[12]</code> class scores · <var>J</var> <code>[66]</code> pair scores</div>
+        <div>Each state <var>x</var> <code>[12]</code> has one bit per feature.</div>
+        <div><var>z</var>(<var>x</var>) = ∑<sub><var>k</var></sub> <var>a<sub>k</sub>x<sub>k</sub></var> + ∑<sub><var>k</var>&lt;<var>j</var></sub> <var>J<sub>kj</sub>x<sub>k</sub>x<sub>j</sub></var></div>
+        <div><var>P</var> = softmax(<var>z</var> + <var>δ</var>) <code>[4096]</code></div>
+        <p>Offsets <var>δ</var> are zero during training. For <code class="feature-label">neutral</code>, <var>z</var>(0) = 0. Screen for any feature with <b>1 − <var>P<sub>0</sub></var></b>.</p>
+      </div>
+      <div class="dna-handoff">
+        <div><var class="dna-shared dna-marginal">m<sub>k</sub></var> = ∑<sub><var>x</var>: <var>x<sub>k</sub></var> = 1</sub> <var>P</var>(<var>x</var>)</div>
+        <div>Probability that feature <var>k</var> is present.</div>
+        <div>Use for per-class calls and evaluations.</div>
+      </div>
     </section>
     <section class="dna-cover">
-      <h4>Coverage <small>Optional</small></h4>
-      <div>Concat(h, log L) → Linear(Md+1,12K)</div>
-      <div>Reshape → mask unreachable bins</div>
-      <div><b>q = softmax<sub>bins</sub>(masked logits)</b> <code>[12,K]</code></div>
-      <p>Given that k is present, q<sub>kb</sub> is the probability its coverage falls in bin b.</p>
-      <div class="dna-result">Pr(zero coverage) = 1 − m<sub>k</sub><br>Pr(positive bin b) = m<sub>k</sub> q<sub>kb</sub></div>
+      <div>
+        <h4>Coverage <small>Optional</small></h4>
+        <div>Concat(<var class="dna-shared">h</var>, log <var>L</var>) → Linear(<var>Md</var> + 1, 12<var>K</var>)</div>
+        <div>Reshape → mask unreachable bins</div>
+        <div><var>q</var> = softmax<sub>bins</sub>(masked logits) <code>[12,K]</code></div>
+        <p><var>q<sub>kb</sub></var> is the probability of bin <var>b</var> given that feature <var>k</var> is present.</p>
+      </div>
+      <div class="dna-handoff">
+        <div><var class="dna-shared dna-marginal">m<sub>k</sub></var> from Presence</div>
+        <div>Pr(zero coverage) = 1 − <var class="dna-shared dna-marginal">m<sub>k</sub></var></div>
+        <div>Pr(positive bin <var>b</var>) = <var class="dna-shared dna-marginal">m<sub>k</sub></var> · <var>q<sub>kb</sub></var></div>
+      </div>
     </section>
     <section class="dna-local">
       <h4>Nucleotide head <small>Per-base features</small></h4>
-      <div><b>V ⊙ g</b> <code>[L,d]</code></div>
-      <p>Each position keeps its own feature vector. Base errors train the shared layers upstream of attention.</p>
+      <div><var class="dna-shared">V</var> ⊙ <var class="dna-shared">g</var> <code>[L,d]</code></div>
+      <p>The nucleotide loss trains the shared LayerNorm, value projection and species projection.</p>
     </section>
     <svg class="dna-fork dna-down" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0v16 M146 12l4 5 4-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     <section class="dna-base">
       <h4>Location <small>Optional</small></h4>
-      <div>V ⊙ g → Linear(d,12) → U <code>[L,12]</code></div>
-      <div><b>p = sigmoid(U)</b> <code>[L,12]</code></div>
-      <p>Several features can score highly at the same base. All-zero calls indicate no predicted target at that base.</p>
-      <p class="dna-result">Window scores leave these probabilities unchanged. No base score determines a window call.</p>
+      <div><var class="dna-shared">V</var> ⊙ <var class="dna-shared">g</var> → Linear(<var>d</var>, 12) → <var>U</var> <code>[L,12]</code></div>
+      <div><var>p</var> = sigmoid(<var>U</var>) <code>[L,12]</code></div>
+      <p>Independent sigmoids allow several labels per base. The separate Presence readout makes the window call.</p>
     </section>
   </div>
   <div class="dna-key">__CLASS_KEY__</div>
@@ -75,13 +82,13 @@
     </div>
     <dl class="dna-loss">
       <dt>Window CE</dt>
-      <dd>ℒ<sub>win</sub> = −log P<sub>j</sub>. Count N<sub>k</sub> distinct bases labeled k. Set bit k − 1 in j whenever N<sub>k</sub> &gt; 0. Average over <b>all windows</b>.</dd>
+      <dd>Count N<sub>k</sub> distinct bases labeled k and set bit k − 1 in j when N<sub>k</sub> &gt; 0. Average ℒ<sub>win</sub> = −log P<sub>j</sub> over <b>all windows</b>.</dd>
       <dt>Coverage-bin CE</dt>
-      <dd>ℒ<sub>coverage</sub> averages −log q<sub>k,bₖ</sub> over the <b>features present</b>. The target bin b<sub>k</sub> contains N<sub>k</sub>/L. Then average over <b>positive windows only</b>. Skip this term if the entire batch is <code class="feature-label">neutral</code>.
-      <div class="dna-example">A window with <code class="feature-label">cds</code> and <code class="feature-label">5utr</code> gives ½ to each bin loss. Adding <code class="feature-label">neutral</code> windows leaves that coverage average unchanged.</div></dd>
+      <dd>Within each window, average −log q<sub>k,bₖ</sub> over the <b>features present</b>, with N<sub>k</sub>/L determining the target bin b<sub>k</sub>. Then average over <b>positive windows only</b>. Skip this term if the batch has none.
+      <div class="dna-example">With both <code class="feature-label">cds</code> and <code class="feature-label">5utr</code> present, each gets half the window’s coverage loss.</div></dd>
       <dt>Nucleotide BCE</dt>
-      <dd>At base i, average the 12 binary cross-entropies to get ℓ<sub>i</sub>. Group positions by annotated label, including <code class="feature-label">neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group. ℒ<sub>base</sub> is the <b>equal average over nonempty groups</b>. Then average over all windows.
-      <div class="dna-example">A base labeled both <code class="feature-label">cds</code> and <code class="feature-label">enhancer</code> contributes to both groups. A rare label gets as much total group weight as an abundant one.</div></dd>
+      <dd>Average the 12 binary cross-entropies at each base to get ℓ<sub>i</sub>. Group bases by label, with <code class="feature-label">neutral</code> for all-zero targets. Average ℓ<sub>i</sub> within each group and give <b>each nonempty group equal weight</b>. Then average over windows.
+      <div class="dna-example">A base labeled both <code class="feature-label">cds</code> and <code class="feature-label">enhancer</code> contributes to both groups.</div></dd>
     </dl>
   </div>
   <section class="dna-params">
@@ -91,30 +98,28 @@
       <tbody>
         <tr><td>LayerNorm, value and species projections</td><td>All three</td><td>2D + Dd + Ed</td></tr>
         <tr><td>Key projection and queries</td><td>Window + coverage</td><td>Dd + Md</td></tr>
-        <tr><td>Joint readout</td><td>Window only</td><td>4,096(Md + 1) = 4,198,400</td></tr>
+        <tr><td>Class and pairwise readout</td><td>Window only</td><td>78(Md + 1) = 79,950</td></tr>
         <tr><td>Coverage readout</td><td>Coverage only</td><td>12K(Md + 2) = 147,744</td></tr>
         <tr><td>Nucleotide readout</td><td>Base only</td><td>12(d + 1) = 1,548</td></tr>
       </tbody>
     </table>
-    <p>The joint readout expands from 32 to 4,096 states. This linear layer requires 128× as many multiply-adds per window and produces 16 KiB of float32 logits. The encoder and attention costs are unchanged. The old five-feature readout weights and state offsets are incompatible with the new layout. Many combinations may be too rare for reliable prevalence estimates.</p>
-    <div><strong>Total = 258D + 128E + 4,348,716.</strong> For D = 1,024 and E = 64, screening uses 4,471,808 of 4,621,100 parameters.</div>
+    <p>A fixed indicator matrix builds all 4,096 logits from the 78 learned scores.</p>
+    <div><strong>Total = 258D + 128E + 230,266.</strong> For D = 1,024 and E = 64, screening uses 353,358 of 502,650 parameters.</div>
     <small>Counts exclude the frozen gLM, external embeddings and post-training offsets.</small>
   </section>
 </figure>
 
-  <p><b>Species conditioning.</b> At α = 0.25, each feature scale lies between 0.75 and 1.25. Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g). Screening scales only M summaries, even for long windows.</p>
-  <p><b>Default coverage bins.</b> For each feature, divide its annotated base count by the scored window length L. Each bin excludes its lower bound and includes its upper bound. Exactly zero means the feature is absent and has its own probability, 1 − m<sub>k</sub>.</p>
+  <p><b>Species conditioning.</b> Attention weights depend on DNA alone. Since g is constant across positions, (AV) ⊙ g = A(V ⊙ g), so screening can apply g after pooling. At α = 0.25, each scale lies between 0.75 and 1.25.</p>
+  <p><b>Default coverage bins.</b> Bin the annotated fraction N<sub>k</sub>/L using intervals open on the left and closed on the right. The readout takes log L and masks bins that contain no whole-number base count. For a one-base window, the only positive fraction is 100%.</p>
   __COVERAGE_BINS__
-  <p>The fraction boundaries stay fixed across window lengths. The readout sees log L and skips bins that no whole number of bases can reach. For a one-base window, the only possible positive coverage is 100%.</p>
-  <p><b>Reading the probabilities.</b> Joint state 0 means all 12 features are absent. Zero coverage for one feature allows any of the others to be present. For example, if <code class="feature-label">cds</code> has a 60% chance of being present and q puts half its mass in one bin, the window has a 40% chance of zero <code class="feature-label">cds</code> coverage and a 30% chance of falling in that bin.</p>
-  <p><b>Prevalence adjustment.</b> Fit offsets δ <code>[4096]</code> to make the mean predicted state probabilities match target frequencies on a representative set of windows. This changes P, its class marginals m and the probability assigned to zero versus positive coverage. The conditional bin probabilities q and nucleotide scores p stay fixed. Check coverage and nucleotide calibration on the intended mixture because the auxiliary losses reweight labels.</p>
+  <p><b>Coverage example.</b> Suppose <code class="feature-label">cds</code> has a 60% chance of being present, and one bin gets half the probability given presence. The window has a 30% chance of landing in that bin and a 40% chance of zero <code class="feature-label">cds</code> coverage.</p>
+  <p><b>Prevalence adjustment.</b> Fit one offset per joint state on representative windows so the average predicted probabilities match the target frequencies. The offsets change the class marginals and, through them, the split between zero and positive coverage.</p>
 
   <h3>Model code</h3>
-  <p>These excerpts come from the full implementation. <code>forward</code> shows which operations screening skips. <code>objective</code> combines the three losses. The two averaging functions use annotations to decide which features and windows count.</p>
   __HEAD_SKETCH__
   <details class="head-full">
     <summary>Full PyTorch implementation</summary>
-    <p>Batch unpadded windows of equal length. Supply 12 Boolean labels per base, or just 12 counts per window with <code>dense_weight=0</code>. Set <code>coverage_weight</code> (μ) explicitly. Setting either weight to zero skips its readout. At inference, <code>coverage=True</code> and <code>dense=True</code> can be requested separately.</p>
+    <p>Batch unpadded windows of equal length. Pass Boolean labels <code>[B,L,12]</code> or per-window counts <code>[B,12]</code> with <code>dense_weight=0</code>. Set <code>coverage_weight</code> explicitly. A zero auxiliary weight skips that readout during training. At inference, use <code>coverage=True</code> for coverage and <code>dense=True</code> for nucleotide scores. Each flag works on its own.</p>
     __HEAD_SOURCE__
   </details>
 </article>
@@ -122,25 +127,24 @@
 <article data-arch="base" class="arch-model base-architecture" aria-labelledby="arch-base-title">
   <h2 class="subview-heading" id="arch-base-title">Base language model</h2>
   <h3>Model design</h3>
-  <p>The <b>primary goal</b> is to give the annotation classifier enough context to recognize functional sequence at single-nucleotide resolution and enough throughput to screen whole genomes across species. The <b>secondary goal</b> is sequence completion. A hybrid model lets us ask how well the same backbone can both recognize a feature and predict its sequence.</p>
+  <p>Train the backbone for fast, bidirectional annotation across whole genomes. Sequence completion is a secondary goal for the hybrid.</p>
   <ul>
-    <li><b>Fixed inference budget.</b> Set a ceiling on screening time per million bases on the target hardware. Within that limit, tune the architecture and training data mixture to maximize average performance across the 12 functional types.</li>
-    <li><b>Fast inference.</b> Choose sequence layers and expert routing that keep bidirectional passes fast and memory use low at long context lengths.</li>
-    <li><b>Bidirectional context.</b> Pretrain on diverse DNA by predicting masked bases from both flanks. Use one token per nucleotide and roughly 131 kb of context. For screening, return one representation per base so the classifier can score windows of different lengths within that context.</li>
-    <li><b>Balanced recognition.</b> Under a fixed training compute budget, use predicted presence to sample underrepresented features more often. Use coverage estimates to check how many bases of each type the mixture supplies. Accept a modest drop in accuracy on abundant, well-annotated <code class="feature-label">cds</code> if larger gains on rarer features, such as distal <code class="feature-label">enhancer</code> regions, improve performance across the 12 types on average.</li>
-    <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, ask whether a window contains a given feature. For completion, give the hybrid a prefix and score how well it predicts the observed continuation at bases labeled with that feature.</li>
+    <li><b>Inference budget.</b> Cap the screening time per million bases on the target hardware. Tune the layers, expert routing, and training mixture within that budget, keeping memory use low on long sequences.</li>
+    <li><b>Context.</b> Pretrain on diverse DNA with one token per nucleotide and about 131 kb of context, predicting masked bases from both flanks. At inference, return one representation per base for the classifier.</li>
+    <li><b>Feature balance.</b> With fixed training compute, sample more windows with rare features and use coverage predictions to estimate how many bases of each type enter the mixture. A small drop on <code class="feature-label">cds</code> is acceptable if gains on rarer features such as distal <code class="feature-label">enhancer</code> regions raise the average across all 12 classes.</li>
+    <li><b>Paired evaluations.</b> Use the same held-out DNA for both tasks. For annotation, predict whether the window overlaps the feature. For completion, give the hybrid a prefix and score its predictions at bases labeled with that feature in the continuation.</li>
   </ul>
 
   <h3>Model implementation</h3>
-  <p>The core model uses bidirectional Mamba and a mixture of experts (MoE) for masked language modeling (MLM). The hybrid adds native sparse attention (NSA) layers and a causal language modeling (CLM) path for completion. Both models use the bidirectional path on unmasked DNA for annotation.</p>
+  <p>The Mamba core uses a mixture of experts (MoE) and trains with masked language modeling (MLM). The hybrid adds native sparse attention (NSA) and trains with both MLM and causal language modeling (CLM). For annotation, run either backbone bidirectionally on unmasked DNA.</p>
   <figure class="lm-figure">
     <figcaption><strong>Core · Bi-Mamba + MoE</strong><span>MLM only</span></figcaption>
     <div class="lm-lane">
       <div class="lm-label"><b>MLM</b><small>Masked input</small></div>
       <div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><div class="mix-pair"><b class="mix-mamba">Mamba →</b><b class="mix-mamba">Mamba ←</b></div><i>→</i><b class="mix-mean">Mean</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
-      <div class="lm-end">Repeat to depth<small>Predict masked bases</small></div>
+      <div class="lm-end">Repeat blocks<small>Predict masked bases</small></div>
     </div>
-    <div class="lm-legend"><b>Two passes, one MoE call.</b> The forward and reverse passes share weights. Align their outputs by nucleotide and take <b>meanᵢ = (forwardᵢ + reverseᵢ) / 2</b>. The MoE processes the mean before the next block.</div>
+    <div class="lm-legend">Both passes use the same Mamba weights. Align the outputs by nucleotide and pass their mean <b>(forwardᵢ + reverseᵢ) / 2</b> to the MoE.</div>
   </figure>
 
   <figure class="lm-figure">
@@ -151,18 +155,11 @@
       <div class="lm-end">Repeat the pair<small>Predict masked bases</small></div>
     </div>
     <div class="lm-lane">
-      <div class="lm-label"><b>CLM · r</b><small>Causal input</small></div>
+      <div class="lm-label"><b>CLM · r</b><small>Unmasked input</small></div>
       <div class="lm-block"><b class="mix-mamba">Mamba →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i><div class="lm-block"><b class="mix-nsa">NSA →</b><i>→</i><b class="mix-expert">MoE</b></div><i class="lm-arrow" aria-hidden="true">→</i>
       <div class="lm-end">Repeat the pair<small>Predict the next base</small></div>
     </div>
-    <div class="lm-legend"><b>One stack, two training paths.</b> For MLM, each Mamba or NSA layer uses the same weights in both directions and averages the aligned outputs before the MoE. For CLM, the same layers run forward only. Each next-base prediction sees only the preceding sequence.</div>
+    <div class="lm-legend">MLM runs each Mamba or NSA layer in both directions with shared weights and averages the aligned outputs before the MoE. CLM uses the same layers in the forward direction for next-base prediction. Set <var>r</var> to choose the fraction of CLM examples.</div>
   </figure>
 
-  <h4>Experimental directions</h4>
-  <ul>
-    <li><b>Scaling under the inference budget.</b> At each training budget, compare model sizes and token counts at equal training FLOPs (IsoFLOP). Expect to overtrain smaller, faster models by using more tokens than would be compute-optimal for their size. Include these runs when fitting scaling laws to estimate the gains from longer training at fixed screening cost.</li>
-    <li><b>Objective mix.</b> Vary the fraction r of training examples used for CLM and use the rest for MLM. Compare at equal training compute, since bidirectional examples require two passes through each sequence layer.</li>
-    <li><b>Layer mix.</b> Vary the proportion of NSA layers independently of r. Use the all-Mamba core as the screening baseline. Test whether gains from sparse attention justify its inference cost.</li>
-    <li><b>Feature balance.</b> Compare changes in annotation and completion separately for each of the 12 functional classes with usable labels. Within each task, give each feature equal weight in the summary and report <code class="feature-label">neutral</code> separately. Use development species to choose the mix, prioritizing annotation. Reserve OD species for the final comparison.</li>
-  </ul>
 </article>

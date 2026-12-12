@@ -99,36 +99,44 @@ def summarize_species(db, counts):
     contribute to the displayed denominator and carry zero reference examples.
     """
     groups = {}
+    divisions = [row[0] for row in db.execute("SELECT id FROM divisions ORDER BY sort_order,id")]
     population = defaultdict(int)
-    for taxid, assembly, dated, role in db.execute("""
-        SELECT p.ncbi_taxid,s.primary_assembly_id,s.timetree_match,h.role
-        FROM primary_species p JOIN species s USING(ncbi_taxid) LEFT JOIN holdouts h USING(ncbi_taxid)"""):
+    for taxid, assembly, dated, role, division in db.execute("""
+        SELECT p.ncbi_taxid,s.primary_assembly_id,s.timetree_match,h.role,b.division_id
+        FROM primary_species p JOIN species s USING(ncbi_taxid)
+        JOIN taxa t ON t.id=s.taxon_id JOIN branches b ON b.id=t.branch_id
+        LEFT JOIN holdouts h USING(ncbi_taxid)"""):
         group = role or ("outside" if dated else "unmapped")
-        population[group] += 1
+        population[group, division] += 1
         if assembly is not None:
-            groups[taxid] = group
+            groups[taxid] = group, division
+
+    def empty(total):
+        return {"species": 0, "total_species": total,
+                "counts": {str(w): [0, 0] for w in WIDTHS}}
+
     out = {}
     for group in ("ID", "OD", "outside", "unmapped"):
         tiers = (1, 2) if group in ("ID", "OD") else (2, 3)
         out[group] = {
-            str(k): {
-                "species": 0,
-                "total_species": population[group],
-                "counts": {str(w): [0, 0] for w in WIDTHS},
+            str(tier): {
+                **empty(sum(population[group, division] for division in divisions)),
+                "by_division": {division: empty(population[group, division]) for division in divisions},
             }
-            for k in tiers
+            for tier in tiers
         }
     for taxid, result in counts:
-        group = groups.pop(taxid, None)
-        if group is None:
+        identity = groups.pop(taxid, None)
+        if identity is None:
             raise ValueError(f"Unexpected or repeated reference species {taxid}")
-        for k, row in out[group].items():
-            windows = result["all"][int(k)]
-            row["species"] += windows[WIDTHS[0]][0] > 0
-            for w, (n, bases) in windows.items():
-                totals = row["counts"][str(w)]
-                totals[0] += n
-                totals[1] += bases
+        group, division = identity
+        for tier, total in out[group].items():
+            windows = result["all"][int(tier)]
+            for row in (total, total["by_division"][division]):
+                row["species"] += windows[WIDTHS[0]][0] > 0
+                for width, (n, bases) in windows.items():
+                    row["counts"][str(width)][0] += n
+                    row["counts"][str(width)][1] += bases
     if groups:
         raise ValueError(f"Missing window counts for {len(groups)} reference species")
     return out

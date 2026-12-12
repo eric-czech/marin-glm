@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = "matrix-controls project-index coverage splits plan evidence annotations taxonomy data sidebar reports app".split()
+SCRIPTS = "matrix-controls taxonomy-metadata project-index coverage splits plan evidence annotations taxonomy data sidebar reports app".split()
 # Keep production taxonomy, source metadata and published mappings. Replace placement
 # summaries in memory for two mammals so their exact totals can be checked by hand.
 FIXTURE = """

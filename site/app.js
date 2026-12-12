@@ -3,11 +3,12 @@
   const db = catalogueData;
   const idx=db.coverage.projectIndex;
   for(const [t,[name,display,alias,id]] of Object.entries(idx.species)){
-    idx.species[t]={name,label:display||name,alias,id:id||'taxid-'+t,key:t,clade_id:annotationRecords[t].clade_id};
+    idx.species[t]={name,label:display||name,alias,id:id||'taxid-'+t,key:t,taxon_id:annotationRecords[t].taxon_id};
   }
   annotationAtlas.index=idx;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  bindTaxonomyNotes();
   const index = rows => Object.fromEntries(rows.map(r => [r.id,r]));
   const group = (rows,key) => {const out={};for(const r of rows)(out[r[key]]??=[]).push(r);return out;};
   const sources=index(db.sources), evidence=index(db.evidence), suites=index(db.evaluations), categories=index(db.categories), populations=index(db.populations), models=index(db.models), papers=index(db.papers), metrics=index(db.metrics), projects=index(db.projects), reviews=index(db.project_reviews);
@@ -59,6 +60,7 @@
   const tasks=index(taskList);
   const sidebar=createSectionSidebar();
   const siteTitle=document.title;
+  const trainingPlan=$("training-plan-page").content;
   let state={}, matching=[];
   const coverageMatrix=createCoverageMatrix($("coverage-view"),db.coverage,tasks,populations,changes=>setState({...state,...changes}));
   const splitsExplorer=createSplitsExplorer($("other-view"),{db,esc,cite,tasks,protocols,renderReferences},next=>setState(next));
@@ -70,17 +72,21 @@
   const option=(value,label)=>{const el=document.createElement("option");el.value=value;el.textContent=label;return el;};
   for(const dim of ["application","capability","output"]){for(const r of db.categories.filter(r=>r.dimension===dim).sort((a,b)=>a.name.localeCompare(b.name))){const total=taskList.filter(t=>t._cats.includes(r.id)).length;$(dim).append(option(r.id,r.name+` (${total})`));}}
   for(const g of db.coverage.featureGroups){const optgroup=document.createElement('optgroup');optgroup.label=g.label;for(const id of g.ids){const r=categories[id];if(r)optgroup.append(option(id,r.name+` (${taskList.filter(t=>t._cats.includes(id)).length})`));}$('region').append(optgroup);}
-  const popChildren=group(db.populations,"parent_id");
-  const popOptions=(parent,prefix="")=>{
-    const children=[...(popChildren[parent]??[])].sort((a,b)=>a.name.localeCompare(b.name));
-    children.forEach((p,i)=>{
-      const root=parent===null,last=i===children.length-1;
-      $("population").append(option(p.id,prefix+(root?"":last?"└─ ":"├─ ")+p.name));
-      // Nonbreaking spaces preserve indentation in native select menus.
-      popOptions(p.id,root?"":prefix+(last?"\u00a0\u00a0\u00a0":"│\u00a0\u00a0"));
-    });
-  };
-  popOptions(null);
+  const organism=$("population"),taxonomy=annotationAtlas.taxonomy;
+  const evaluatedSpecies=new Set(db.coverage.tasks.flatMap(t=>t.mappings.filter(m=>m.evaluated&&m.speciesId).map(m=>m.speciesId)));
+  const namedTaxa=idx.taxa.filter(t=>t.ids.some(id=>evaluatedSpecies.has(id)));
+  const namedBranches=[...new Set(namedTaxa.map(t=>t.branch))];
+  organism.insertAdjacentHTML('beforeend',taxonomyOptions(idx,taxonomy,esc,namedBranches));
+  for(const t of namedTaxa.toReversed()){
+    const branch=organism.querySelector(`option[value="branch:${CSS.escape(t.branch)}"]`);
+    branch.after(option("taxon:"+t.taxon_id,"　"+t.label+" (taxon)"));
+  }
+  const sourcePopulations=document.createElement('optgroup');
+  sourcePopulations.label='Published organism and cohort names';
+  for(const p of [...db.populations].sort((a,b)=>a.name.localeCompare(b.name))){
+    sourcePopulations.append(option(p.id,p.name));
+  }
+  organism.append(sourcePopulations);
   for(const s of [...db.evaluations].sort((a,b)=>a.name.localeCompare(b.name)))$("suite").append(option(s.id,s.name));
   for(const p of [...db.projects].sort((a,b)=>a.name.localeCompare(b.name)))$("project").append(option(p.id,p.name));
   $("updated").textContent=db.metadata.find(r=>r.key==="updated")?.value??"";
@@ -101,7 +107,16 @@
       params.delete("step");
       history.replaceState(null,"","#"+params);
     }
-    state=Object.fromEntries(params);
+    for(const key of ['branch','population']){
+      const value=params.get(key);
+      if(!value||(key==='population'&&!value.startsWith('branch:')))continue;
+      const resolved=taxonomyScope(value,taxonomy);
+      if(value!==resolved){
+        params.set(key,resolved);
+        history.replaceState(null,"","#"+params);
+      }
+    }
+    state=params.size?Object.fromEntries(params):{view:"plan"};
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
     if(state.cellFeature){
@@ -124,16 +139,28 @@
     if(state.view!=="reports"||!reports.some(r=>r.id===state.report))delete state.report;
     if(!["coverage","tasks","collections"].includes(state.mode))state.mode=state.task?"tasks":"coverage";
     // Preserve saved links from before the taxonomy migration.
-    if(state.taxonDetail==='units')state.taxonDetail='clades';
-    const migrateRow=r=>r.replace(/^unit-/,'clade-').replace(/^viral-(dna|rna)$/,(_,v)=>(state.taxonDetail==='clades'?'clade-':'group-')+'viral-'+v);
+    if(['units','clades'].includes(state.taxonDetail))state.taxonDetail='taxa';
+    function migrateRow(row){
+      row=row.replace(/^(unit|clade)-/,'taxon-').replace(/^viral-(dna|rna)$/,(_,v)=>(state.taxonDetail==='taxa'?'taxon-':'group-')+'viral-'+v);
+      const taxonRow=row.match(/^(taxon|group)-(.+)$/);
+      if(taxonRow){
+        const [,prefix,id]=taxonRow;
+        return prefix+'-'+(taxonomy.redirects.taxa[id]||id);
+      }
+      const redirect=row.startsWith('branch-')?taxonomy.redirects.scopes[row.slice(7)]:undefined;
+      return redirect?.startsWith('branch:')?'branch-'+redirect.slice(7):row;
+    }
     if(state.cellRow)state.cellRow=migrateRow(state.cellRow);
+    if(state.cellRow?.startsWith('branch-')&&!idx.paths[state.cellRow.slice(7)]){
+      delete state.cellRow;delete state.cellFeature;
+    }
     if(state.expandedRows)state.expandedRows=state.expandedRows.split(',').map(migrateRow).join(',');
     if(state.cellRow?.startsWith('pool-')){delete state.cellRow;delete state.cellFeature;}
-    if(!matrixViews.some(v=>v.id===state.taxonDetail))state.taxonDetail='mixed';
-    if(state.cellRow && !state.expandedRows){
+    if(!matrixView(state.taxonDetail))state.taxonDetail=state.evalView==='derived'?'allSpecies':'mixed';
+    if(state.view==='evaluations' && state.cellRow && !state.expandedRows && state.taxonDetail!==branchLayout.id){
       const idx=db.coverage.projectIndex;
-      if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='mixed'; }
-      else if(idx.clades.some(r=>r.id===state.cellRow))state.taxonDetail='clades';
+      if(idx.rows.some(r=>r.id===state.cellRow)){ if(!idx.taxa.some(r=>r.id===state.cellRow))state.taxonDetail='mixed'; }
+      else if(idx.taxa.some(r=>r.id===state.cellRow))state.taxonDetail='taxa';
       else if(Object.values(idx.species).some(s=>s.id===state.cellRow))state.taxonDetail='allSpecies';
       else {
         const mapped=new Set(db.coverage.tasks.flatMap(t=>t.mappings.filter(m=>[m.row,m.sourceGroup].includes(state.cellRow)).map(m=>m.projectRow)));
@@ -203,9 +230,9 @@
     if(state.task&&t.id!==state.task)return false;
     if(state.q&&!state.q.toLowerCase().trim().split(/\s+/).every(word=>t._search.includes(word)))return false;
     for(const dim of ["application","capability","region","output"])if(state[dim]&&!t._cats.includes(state[dim]))return false;
-    if(state.population&&!t._pops.includes(state.population))return false;
+    if(state.population&&!state.population.includes(':')&&!t._pops.includes(state.population))return false;
     if((state.region||state.population||state.suite)&&
-       !evaluationMappings(coverageByTask[t.id],populations,db.coverage.populationGroups,state).length)return false;
+       !evaluationMappings(coverageByTask[t.id],populations,db.coverage,state).length)return false;
     if(state.suite&&!t._suites.includes(state.suite))return false;
     if(state.project&&!t._projects.includes(state.project))return false;
     return true;
@@ -213,14 +240,19 @@
   function render(){
     for(const a of document.querySelectorAll("#navigation a")){if(a.dataset.view===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
     const inEvaluations=state.view==="evaluations";
+    const inPlanning=state.view==="plan";
     const publicEvaluations=inEvaluations&&state.evalView!=="derived";
     const inDerived=inEvaluations&&!publicEvaluations;
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
     const descriptions={data:(hasReferenceRelease?'Unique':'Estimated unique')+" windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:(hasReferenceRelease?"Each cell counts species with annotations placed on their project reference. Species with only provider records or published evaluations also have rows.":"Coverage of twelve functional classes.")+" Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
     const report=reports.find(r=>r.id===state.report);
-    $("page-title").textContent=report?.title??titles[state.view];
+    const planningTitle=inPlanning?trainingPlan.firstElementChild.querySelector(":scope > h1:first-child")?.textContent:undefined;
+    $("page-title").textContent=planningTitle??report?.title??titles[state.view];
     $("page-description").textContent=report?.description??descriptions[state.view]??"";
     $("page-description").hidden=!$("page-description").textContent;
+    $("page-description").classList.toggle("planning-status",inPlanning);
+    $("updated-label").textContent=inPlanning?"Last updated":"Updated";
+    $("catalogue-footer-note").hidden=inPlanning;
     $("report-back").hidden=!report;
     $("evaluation-sections").hidden=!inEvaluations;
     for(const [id,active] of [["public-evaluations",publicEvaluations],["derived-evaluations",inDerived]]){
@@ -251,6 +283,9 @@
         params.set('view','evaluations');params.set('mode',id);params.delete('page');
         return {id,name,href:'#'+params};
       });
+    }else if(state.view==='plan'){
+      current='plan';label='Planning contents';
+      subpages=[{id:current,name:$("page-title").textContent,href:'#view=plan'}];
     }else if(state.view==='architecture'){
       current=state.archView==='base'?'base':'classifier';label='Architecture pages';
       subpages=[['classifier','Genomic annotation classifier'],['base','Base language model']].map(([id,name])=>({id,name,href:'#view=architecture&archView='+id}));
@@ -286,7 +321,7 @@
     $("active-filters").innerHTML=active.map(k=>{
       const control=controls[k]&&$(controls[k]);
       let value=k==='cellRow'?cellLabel():k==="task"?tasks[state[k]]?.name??state[k]:control?.tagName==="SELECT"?control.selectedOptions[0]?.textContent??state[k]:state[k];
-      if(k==="population")value=value.replace(/^[\s│├└─]+/,"");
+      if(k==="population")value=value.trim();
       const name=filterNames[k];
       return `<button type="button" class="secondary" data-clear-filter="${esc(k)}" aria-label="Remove ${esc(name)} filter: ${esc(value)}">${esc(name)}: ${esc(value)} ×</button>`;
     }).join(" ");
@@ -346,7 +381,7 @@
     const review=(sourceReviews[id]??[]).find(r=>r.entity_table===table),limits=(sourceLimits[id]??[]).filter(r=>r.entity_table===table);
     return (limits.length?'<h4>Source limits</h4><ul class="source-limits">'+limits.map(l=>`<li><strong>${esc(l.field.replaceAll('_',' '))} — ${esc(l.reason.replaceAll('-',' '))}.</strong> ${esc(l.detail)}${cite(l.evidence_id)}</li>`).join('')+'</ul>':'')+(review?`<details class="source-review"><summary>Source review completed ${esc(review.reviewed)}</summary><p>${esc(review.scope)}${citations(JSON.parse(review.evidence_ids_json))}</p>${review.limitations?'<p>'+esc(review.limitations)+'</p>':''}</details>`:'');
   }
-  const originNames=t=>[...new Set(evaluationMappings(coverageByTask[t.id],populations,db.coverage.populationGroups,state).filter(m=>m.population).map(m=>populations[m.population].name))];
+  const originNames=t=>[...new Set(evaluationMappings(coverageByTask[t.id],populations,db.coverage,state).filter(m=>m.population).map(m=>populations[m.population].name))];
   function sorted(items,value){const key=state.sort||'name',direction=state.dir==='desc'?-1:1;return [...items].sort((a,b)=>direction*String(value(a,key)).localeCompare(String(value(b,key)),undefined,{numeric:true})||a.id.localeCompare(b.id));}
   function column(label,key){return `<th scope="col" aria-sort="${(state.sort||'name')===key?(state.dir==='desc'?'descending':'ascending'):'none'}"><button type="button" class="sort-button" data-sort="${key}">${esc(label)}${(state.sort||'name')===key?(state.dir==='desc'?' (desc)':' (asc)'):''}</button></th>`;}
   function renderTaskTable(){
@@ -490,15 +525,13 @@
     if(state.paper)$('other-view').querySelector(`[data-paper-id="${CSS.escape(state.paper)}"]`)?.scrollIntoView({block:'nearest'});
   }
   function renderOther(){
-    if(state.view==='data'){renderData($('other-view'));return;}
+    if(state.view==='data'){renderData($('other-view'),esc);return;}
     if(state.view==='taxonomy'){renderTaxonomy($('other-view'),{db,esc,state});return;}
-    if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc});return;}
+    if(state.view==='annotations'){renderAnnotations($('other-view'),{db,esc,state});return;}
     if(state.view==="architecture"){
       const id=state.archView==='base'?'base':'classifier';
       const model=$("architecture-page").content.querySelector(`[data-arch="${id}"]`);
       $("other-view").replaceChildren(model.cloneNode(true));
-      const registry=$("other-view").querySelector('.arch-tiers');
-      if(registry)registry.innerHTML=tierDefinitions(esc);
       for(const copy of $("other-view").querySelectorAll('.copy-code'))copy.addEventListener('click',async()=>{
         const code=copy.closest('.head-code').querySelector('pre code');
         try {
@@ -512,9 +545,12 @@
       });
       return;
     }
-    if(state.view==='evaluations'){derivedEvaluations.render();return;}
+    if(state.view==='evaluations'){derivedEvaluations.render(state);return;}
     if(state.view==='plan'){
-      $("other-view").innerHTML='<ol><li>Set evaluation policy</li><li>Determine training scope</li><li>Determine architecture</li></ol>';
+      const article=trainingPlan.firstElementChild.cloneNode(true);
+      // The page header displays the document's leading title.
+      article.querySelector(":scope > h1:first-child")?.remove();
+      $("other-view").replaceChildren(article);
       return;
     }
     if(state.view==="reports"){

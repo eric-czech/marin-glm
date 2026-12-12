@@ -54,24 +54,42 @@ class SnapshotTests(unittest.TestCase):
         from site_payload import payload
 
         atlas = payload("annotation-evidence")
-        expected = Counter()
+        taxonomy = atlas["taxonomy"]
+        branches = taxonomy["branches"]
+        groups = set(taxonomy["divisions"])
+        expected, population = Counter(), Counter()
         for s in atlas["species"].values():
             p = s.get("role") or ("outside" if s["placed"] else "unmapped")
+            branch = taxonomy["taxa"][s["taxon_id"]]["branch"]
+            group = branches[branch]["division"]
+            population[p, group] += 1
             best = min(
                 (int(atlas["symbols"][i]["cat"][1:]) for items in s["features"].values() for i in items),
                 default=4,
             )
             for k in range(best, 4):
-                expected[p, k] += 1
+                expected[p, k, group] += 1
         for part, cutoffs in atlas["volumes"].items():
             self.assertEqual(set(cutoffs), {"1", "2"} if part in ("ID", "OD") else {"2", "3"})
             for k, summary in cutoffs.items():
-                self.assertEqual(summary["species"], expected[part, int(k)])
-                self.assertLessEqual(summary["measured_tokens"], summary["measured_windows"])
+                by_division = summary["by_division"]
+                self.assertEqual(set(by_division), groups)
+                self.assertEqual(summary["species"], sum(expected[part, int(k), group] for group in groups))
+                self.assertEqual(summary["total_species"], sum(population[part, group] for group in groups))
+                for group, counts in by_division.items():
+                    self.assertEqual(counts["species"], expected[part, int(k), group])
+                    self.assertEqual(counts["total_species"], population[part, group])
+                self.assertLessEqual(summary["measured_species"], summary["species"])
                 for w in WIDTHS:
                     n, b = summary["counts"][str(w)]
+                    self.assertEqual((n, b), tuple(map(sum, zip(*(g["counts"][str(w)] for g in by_division.values())))))
+                    for g in by_division.values():
+                        gn, gb = g["counts"][str(w)]
+                        self.assertTrue(0 <= gn <= gb <= w * gn)
                     self.assertTrue(summary["species"] <= n <= b <= w * n)
+                    self.assertTrue(all(x > 0 for x in summary["baseline"][str(w)]))
+                    direct_n, direct_b = summary["measured"][str(w)]
+                    self.assertTrue(summary["measured_species"] <= direct_n <= direct_b <= w * direct_n)
                     for i, y in enumerate((n, b)):
-                        self.assertLessEqual(summary["floor"][str(w)][i], y)
                         self.assertLessEqual(summary["measured"][str(w)][i], y)
                         self.assertLessEqual(y, cutoffs[max(cutoffs)]["counts"][str(w)][i])

@@ -40,7 +40,19 @@ class HeadTest(unittest.TestCase):
             out = self.head(self.H, self.e, **{branch: True})
             self.assertEqual(calls, [layer])
             close(out['joint'], screen['joint'])
-        self.assertEqual(sum(p.numel() for p in Head(1024, 64).parameters()), 4621100)
+        self.assertEqual(sum(p.numel() for p in Head(1024, 64).parameters()), 502650)
+
+    def test_pairwise_scores_require_both_features(self):
+        with torch.no_grad():
+            self.head.readout.weight.zero_()
+            self.head.readout.bias.zero_()
+            self.head.readout.bias[0] = 2
+            self.head.readout.bias[1] = -1
+            self.head.readout.bias[12] = 3  # first pair, cds and 5utr
+            self.head.readout.bias[-1] = -4  # last pair, snrna and snorna
+        scores = self.head(self.H, self.e)['scores'][0]
+        states = [0, 1, 2, 3, 7, 1024, 2048, 3072, 3075]
+        close(scores[states], torch.tensor([0., 2., -1., 4., 4., 0., 0., -4., 0.]))
 
     def test_registry_bits(self):
         self.assertEqual(self.head.states.shape, (4096, 13))

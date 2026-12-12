@@ -112,15 +112,15 @@ def _transaction(db):
 
 
 def migrate(db):
-    """Prepare a v6 staging catalog. Repeated calls on a v7 catalog are safe."""
+    """Prepare a v8 staging catalog. Repeated calls on a v9 catalog are safe."""
     with _transaction(db):
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 7:
-            # Fail here if the supplied database has a different v7 schema.
+        if version == 9:
+            # Fail here if the supplied database has a different v9 schema.
             db.execute("SELECT path, row_group FROM annotation_files LIMIT 0")
             return
-        if version != 6:
-            raise ValueError(f"Expected catalog schema 6 or 7, found {version}")
+        if version != 8:
+            raise ValueError(f"Expected catalog schema 8 or 9, found {version}")
         db.execute("ALTER TABLE species ADD COLUMN primary_assembly_id TEXT")
         db.execute("""ALTER TABLE species ADD COLUMN reference_omission_reason TEXT
                    CHECK(reference_omission_reason IS NULL OR
@@ -150,7 +150,7 @@ def migrate(db):
         db.execute(
             "CREATE INDEX annotation_files_by_species ON annotation_files(ncbi_taxid,path,row_group)"
         )
-        db.execute("PRAGMA user_version=7")
+        db.execute("PRAGMA user_version=9")
 
 
 def _metadata(version, release_date):
