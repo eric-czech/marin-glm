@@ -187,10 +187,16 @@
   .eval-plot .dim { fill: var(--muted); }
   .eval-plot .grid { stroke: #d9e4dd; stroke-width: 1; }
   .eval-plot .axis { stroke: #82998d; stroke-width: 1.1; }
-  .eval-plot .run1 { stroke: var(--regulatory); fill: none; stroke-width: 3; }
-  .eval-plot .run2 { stroke: var(--repeat); fill: none; stroke-width: 3; }
-  .eval-plot text.run1 { fill: var(--regulatory); stroke: none; font-weight: 680; }
-  .eval-plot text.run2 { fill: var(--repeat); stroke: none; font-weight: 680; }
+  .eval-plot .extrapolation-region { fill: var(--soft); }
+  .eval-plot .cutoff { stroke: #a3b7ad; }
+  .eval-plot .run1 { color: var(--regulatory); }
+  .eval-plot .run2 { color: var(--repeat); }
+  .eval-plot .curve { stroke: currentColor; fill: none; stroke-width: 2.5; }
+  .eval-plot .extrapolated { stroke-dasharray: 6 5; }
+  .eval-plot .points { fill: currentColor; stroke: white; stroke-width: 1; }
+  .eval-plot .run-label { fill: currentColor; font-weight: 680; }
+  .eval-plot .checkpoint { fill: white; stroke: currentColor; stroke-width: 1.3; }
+  .eval-plot .leader { fill: none; stroke: currentColor; stroke-width: 1; }
   .eval-notes { border-left: 1px solid var(--line); padding-left: 14px; display: grid; gap: 10px; }
   .eval-notes p { font-size: 13px; color: var(--muted); }
   .eval-notes b { color: var(--ink); }
@@ -424,25 +430,49 @@
   <section class="card evaluation" aria-labelledby="evaluation-heading">
     <div class="heading"><h2 id="evaluation-heading">Evaluation</h2><span class="small">Illustrative scaling curves</span><a href="https://eric-czech.github.io/marin-glm/#view=evaluations&amp;evalView=derived">Derived Evaluations ↗</a></div>
     <div class="eval-content">
-      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Two illustrative trajectories with a log-scaled incremental FLOPs axis that includes zero. Iteration 1 rises steeply. Iteration 2 begins at the same quality where iteration 1 ends, with its extra FLOPs reset to zero, and has a shallower slope. Higher vertical positions mean higher composite ROC AUC or lower composite perplexity.">
+      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Two illustrative trajectories on a logarithmic FLOPs axis from 10 to the 17th through 10 to the 22nd. Each has five simulated observations before 10 to the 20th FLOPs, followed by a dashed extrapolation. Iteration 2 resumes from the Iteration 1 checkpoint and rises more slowly. Higher positions indicate higher composite ROC AUC and lower composite perplexity.">
+        <rect class="extrapolation-region" x="468" y="47" width="242" height="148"/>
         <path class="grid" d="M105 47 H710 M105 84 H710 M105 121 H710 M105 158 H710 M105 195 H710"/>
-        <path class="axis" fill="none" d="M105 47 V195 H710 V47 M105 195 V200 M262 195 V200 M408 195 V200 M559 195 V200 M710 195 V200"/>
-        <text class="axis-title" x="103" y="29" text-anchor="start">Composite ROC-AUC ↑</text>
-        <text class="axis-title" x="710" y="29" text-anchor="end">Composite PPL ↓ (inverted)</text>
+        <path class="cutoff" d="M468 47 V195"/>
+        <path class="axis" fill="none" d="M105 47 V195 H710 V47 M105 195 V200 M226 195 V200 M347 195 V200 M468 195 V200 M589 195 V200 M710 195 V200"/>
+        <text class="axis-title" x="103" y="26" text-anchor="start">Composite ROC-AUC ↑</text>
+        <text class="axis-title" x="710" y="26" text-anchor="end">Composite PPL ↓ (inverted)</text>
+        <text class="dim" x="482" y="66">Extrapolation</text>
         <text class="dim" x="94" y="52" text-anchor="end">Higher</text>
         <text class="dim" x="94" y="194" text-anchor="end">Lower</text>
         <text class="dim" x="721" y="52">Lower</text>
         <text class="dim" x="721" y="194">Higher</text>
-        <path d="M105 101 H710" fill="none" stroke="#a4ab9f" stroke-dasharray="3 4"/>
-        <path class="run1" d="M105 184 L710 101"/>
-        <path class="run2" d="M105 101 L710 61"/>
-        <circle cx="710" cy="101" r="4.5" fill="#24715d"/><circle cx="105" cy="101" r="4.5" fill="#79569a"/>
-        <text class="run1" x="505" y="149">Iteration 1</text>
-        <text class="run2" x="505" y="68">Iteration 2</text>
-        <text class="dim" x="122" y="92">Resume checkpoint</text>
+        <g class="run1">
+          <path class="curve" d="M105 183 L468 129"/>
+          <path class="curve extrapolated" d="M468 129 L710 93"/>
+          <g class="points">
+            <circle cx="124" cy="181.6" r="3.6"/>
+            <circle cx="207" cy="166.2" r="3.6"/>
+            <circle cx="288" cy="157.4" r="3.6"/>
+            <circle cx="370" cy="142.2" r="3.6"/>
+            <circle cx="455" cy="132.5" r="3.6"/>
+          </g>
+          <text class="run-label" x="270" y="177">Iteration 1</text>
+        </g>
+        <g class="run2">
+          <path class="curve" d="M105 129 L468 90"/>
+          <path class="curve extrapolated" d="M468 90 L710 64"/>
+          <g class="points">
+            <circle cx="124" cy="125.4" r="3.6"/>
+            <circle cx="207" cy="119.6" r="3.6"/>
+            <circle cx="288" cy="108.1" r="3.6"/>
+            <circle cx="370" cy="102.2" r="3.6"/>
+            <circle cx="455" cy="89.9" r="3.6"/>
+          </g>
+          <path class="leader" d="M105 129 L120 96 H125"/>
+          <path class="checkpoint" d="M105 124 L110 129 L105 134 L100 129 Z"/>
+          <text class="run-label" x="130" y="79">Iteration 2</text>
+          <text class="dim" x="130" y="100">Resume checkpoint</text>
+        </g>
         <g text-anchor="middle">
-          <text x="105" y="214">0</text><text x="262" y="214">10¹⁹</text><text x="408" y="214">10²⁰</text><text x="559" y="214">10²¹</text><text x="710" y="214">10²²</text>
-          <text class="dim" x="408" y="229">Additional FLOPs per iteration · log₁₀(1 + FLOPs / 10¹⁸)</text>
+          <text x="105" y="213">10¹⁷</text><text x="226" y="213">10¹⁸</text><text x="347" y="213">10¹⁹</text>
+          <text x="468" y="213">10²⁰</text><text x="589" y="213">10²¹</text><text x="710" y="213">10²²</text>
+          <text class="axis-title" x="407.5" y="229">FLOPs</text>
         </g>
       </svg>
       <div class="eval-notes">
