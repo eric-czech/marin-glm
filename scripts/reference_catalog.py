@@ -377,7 +377,9 @@ def _source_fingerprints(db):
     for rid, digest in db.execute("""
         SELECT id,sha256 FROM releases WHERE sha256 IS NOT NULL
         UNION ALL SELECT release_id,sha256 FROM detail_assets WHERE release_id IS NOT NULL
-          AND (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%')
+          AND (path LIKE 'data/support/local/evidence/%' OR path LIKE 'data/support/local/annotations/%'
+               OR (path='data/support/local/references/source/' || sha256 || '.parquet'
+                   AND hub_url IS NOT NULL))
     """):
         known.setdefault(rid, set()).add(digest)
     return known

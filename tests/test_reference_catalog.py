@@ -721,6 +721,35 @@ class ReferenceCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "smaller than"):
                 stage_release(db, **self.spec())
 
+    def test_stage_accepts_only_the_original_immutable_reference_ledger(self):
+        source_sha = "e" * 64
+        exact_path = f"data/support/local/references/source/{source_sha}.parquet"
+        hub = (
+            "https://huggingface.co/datasets/eczech/marin-glm-annotations-private/"
+            f"resolve/{REVISION}/source/{source_sha}.parquet"
+        )
+        for owner, path, pin, succeeds in (
+            ("r3", exact_path, hub, True),
+            ("r3", exact_path, None, False),
+            ("r1", exact_path, hub, False),
+            ("r3", exact_path.replace("/source/", "/sequences/"), hub, False),
+        ):
+            with self.subTest(owner=owner, path=path, pin=pin), self.database() as db:
+                db.execute("UPDATE releases SET sha256=NULL WHERE id='r3'")
+                db.execute(
+                    """INSERT INTO detail_assets(path,release_id,sha256,bytes,access,hub_url)
+                       VALUES (?,?,?,?,?,?)""",
+                    (path, owner, source_sha, 1, "hf-private" if pin else "local", pin),
+                )
+                placements = self.spec()["placements"]
+                placements[-1] = placements[-1]._replace(source_sha256=source_sha)
+                if succeeds:
+                    stage_release(db, **self.spec(placements=placements))
+                    validate_release(db)
+                else:
+                    with self.assertRaisesRegex(ValueError, "Source fingerprint differs"):
+                        stage_release(db, **self.spec(placements=placements))
+
     def test_dispositions_and_source_counts(self):
         with self.database() as db:
             stage_release(db, **self.spec())
