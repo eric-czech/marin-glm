@@ -39,7 +39,7 @@
   * This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations
 * Demonstrate degradation beyond training data up to 10M years in divergence
   * 10M year is roughly the time between humans and gorillas (short)
-  * See [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals
+  * See [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=species-tree) for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals
   * Representative species for each clade above are chosen based on annotation availability and quality (i.e. T1 and T2 per the definitions in [Annotation Evidence Tiers](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers))
 * Summarize results from interesting technical ablations e.g.:
   * Rho-1 loss vs. token weighting schemes
@@ -62,7 +62,7 @@
   * There is a lot available this way, e.g. 131kbp windows extracted around annotations from [88 providers](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers) apparently spans roughly [10T unique tokens](https://eric-czech.github.io/marin-glm/#view=data)
 * Build an organism taxonomy by flattening subtrees within NCBI to a fixed length tree
   * This is more important in this project than most gLM projects given the focus on finding practical aggregations across tax for mix optimization and composite evals
-  * The current proposed [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) has 5 levels: Domain \-\> Division \-\> Branch \-\> Taxon \-\> Species
+  * The current proposed [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=overview) has 5 levels: Domain \-\> Division \-\> Branch \-\> Taxon \-\> Species
     * A flattened structure is necessary for usable aggregations
       * The “flattening” is largely a choice of dominant NCBI subtrees with all other paths relegated to an “Other” group for better overall balance
     * Using NCBI directly provides no good way to do this
@@ -239,7 +239,7 @@
 * Is 10M yrs too short for taxa hold-outs?
 * What are good ways to evaluate a heavily recall-optimized project like this?
 * What are better phylogenetic embeddings than TimeTree?
-  * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy)
+  * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=species-tree)
 * What are better ways to prioritize individual functional elements to find?
   * Adding more means we’re more likely to beat other models by “balanced” measures
   * This risks overweighting unimportant things

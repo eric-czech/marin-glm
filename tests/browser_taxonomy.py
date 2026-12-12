@@ -32,6 +32,21 @@ with sync_playwright() as driver:
     monocots=sum(c["branch"]=="monocots" for c in defs["taxa"].values())
     expect(page.locator(".tx-scope")).to_have_value("branch:monocots")
     expect(page.locator(".tx-group > .tx-taxon")).to_have_count(monocots)
+    expect(page.locator(".tx > section").first).to_have_attribute("class", "tx-structure")
+    structure = page.locator(".tx-structure")
+    branches = Counter(defs["taxa"][s["taxon_id"]]["branch"] for s in taxa.values())
+    divisions = Counter()
+    domains = Counter()
+    for branch, entry in defs["branches"].items():
+        divisions[entry["division"]] += branches[branch]
+    for division, entry in defs["divisions"].items():
+        domains[entry["domain"]] += divisions[division]
+    for level, counts in (("branch", branches), ("division", divisions), ("domain", domains)):
+        rows = structure.locator(f"[data-overview-{level}]").evaluate_all(f"""nodes => Object.fromEntries(
+          nodes.map(n=>[n.getAttribute('data-overview-{level}'),Number(
+            n.querySelector('.tx-structure-count').textContent.replaceAll(',',''))]))""")
+        assert rows == dict(counts), (level, rows)
+    expect(structure).to_contain_text(f"{len(taxa):,} catalog species")
     grasses = page.locator(".tx-title[data-inspect=grasses]")
     tip = page.locator("#tx-tip")
     grasses.hover()
@@ -66,7 +81,7 @@ with sync_playwright() as driver:
     page.keyboard.press("Escape")
     expect(page.locator(".tx-overview")).to_contain_text("reserved")
     expect(page.locator(".tx-legend")).to_contain_text("Reserved relative")
-    expect(page.locator("#page-description")).to_contain_text("held out of gLM pretraining")
+    expect(page.locator(".tx-tree-note")).to_contain_text("held out of gLM pretraining")
     expect(page.locator(".tx-legend")).to_contain_text("No TimeTree match")
     missing = [v for v in taxa.values() if not v["placed"]]
     outside = [v for v in taxa.values() if v["placed"] and not v.get("owner")]

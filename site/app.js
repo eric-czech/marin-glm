@@ -171,6 +171,11 @@
     // Reveal active secondary controls on shared links and history navigation.
     if(additionalFilterKeys.some(key=>state[key]&&state[key]!==previous[key]))$("more-filters").open=true;
     render();
+    if(state.view==='taxonomy'&&!taxonomyDetailKeys.some(key=>state[key])){
+      const section=taxonomySections.find(({id})=>id===state.taxonomySection);
+      if(section)sidebar.jumpTo(section.target);
+      else if(previous.view!=='taxonomy'||previous.taxonomySection)window.scrollTo(0,0);
+    }
     const reportEntry=state.view==="reports" && (state.report!=="splits"||!splitDestination(state));
     const reportChanged=state.view!==previous.view||state.report!==previous.report;
     const switchedEvaluationSection=state.view==="evaluations"&&previous.view==="evaluations"&&
@@ -189,8 +194,19 @@
     if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     sidebar.dismiss();
+    const next=new URLSearchParams(a.hash.slice(1));
+    if(state.view==='taxonomy'&&a.dataset.sectionTarget){
+      const params=new URLSearchParams(location.hash.slice(1));
+      const section=next.get('taxonomySection');
+      params.set('taxonomySection',section);
+      for(const key of taxonomyDetailKeys)params.delete(key);
+      if(location.hash.slice(1)!==params.toString())history.pushState(null,'','#'+params);
+      state.taxonomySection=section;
+      sidebar.jumpTo(a.dataset.sectionTarget);
+      return;
+    }
     const samePage=a.hasAttribute('aria-current');
-    if(!samePage)setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
+    if(!samePage)setState(Object.fromEntries(next));
     if(samePage || state.report!=='splits' || !splitDestination(state)){
       $('page-title').tabIndex=-1;
       $('page-title').focus({preventScroll:true});
@@ -244,7 +260,7 @@
     const publicEvaluations=inEvaluations&&state.evalView!=="derived";
     const inDerived=inEvaluations&&!publicEvaluations;
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={data:(hasReferenceRelease?'Unique':'Estimated unique')+" windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:(hasReferenceRelease?"Each cell counts species with annotations placed on their project reference. Species with only provider records or published evaluations also have rows.":"Coverage of twelve functional classes.")+" Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
+    const descriptions={data:(hasReferenceRelease?'Unique':'Estimated unique')+" windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",annotations:(hasReferenceRelease?"Each cell counts species with annotations placed on their project reference. Species with only provider records or published evaluations also have rows.":"Coverage of twelve functional classes.")+" Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
     const report=reports.find(r=>r.id===state.report);
     const planningTitle=inPlanning?trainingPlan.firstElementChild.querySelector(":scope > h1:first-child")?.textContent:undefined;
     $("page-title").textContent=planningTitle??report?.title??titles[state.view];
@@ -268,8 +284,11 @@
       current='volume';label='Data';
       subpages=[{id:current,name:'Windows and tokens',href:'#view=data'}];
     }else if(state.view==='taxonomy'){
-      current='tree';label='Taxonomy';
-      subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
+      current=taxonomySections.find(({id})=>id===state.taxonomySection)?.id??'overview';
+      label='Taxonomy sections';
+      subpages=taxonomySections.map(section=>({
+        ...section,href:'#view=taxonomy&taxonomySection='+section.id
+      }));
     }else if(state.view==='annotations'){
       current='coverage';label='Annotations pages';
       subpages=[{id:current,name:'Annotation coverage',href:'#view=annotations'}];

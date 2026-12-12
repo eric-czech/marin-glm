@@ -50,6 +50,39 @@ with sync_playwright() as p:
     toggle.click()
     expect(nav).to_be_visible()
 
+    visit('taxonomy&taxonomySection=species-tree')
+    overview = page.locator('#tx-structure-heading')
+    species_tree = page.locator('#tx-tree-heading')
+    assert nav.get_by_role('link').all_text_contents() == ['Overview', 'Species tree']
+    assert nav.locator('button').count() == 0
+    expect(species_tree).to_be_focused()
+    expect(current).to_have_text('Species tree')
+    page.locator('.tx-sort').select_option('Highest % reserved')
+    page.locator('.tx-scope').select_option('division:plants')
+    nav.get_by_role('link', name='Overview').click()
+    expect(overview).to_be_focused()
+    expect(current).to_have_text('Overview')
+    assert 'taxonomySection=overview' in page.url
+    assert 'branch=division%3Aplants' in page.url
+    expect(page.locator('.tx-sort')).to_have_value('Highest % reserved')
+    nav.get_by_role('link', name='Species tree').click()
+    expect(species_tree).to_be_focused()
+    expect(page.locator('.tx-scope')).to_have_value('division:plants')
+    assert 'taxonomySection=species-tree' in page.url
+    page.go_back()
+    expect(overview).to_be_focused()
+    visit('taxonomy&taxonomySection=overview')
+    expect(overview).to_be_focused()
+    expect(current).to_have_text('Overview')
+    page.set_viewport_size({'width':375,'height':760})
+    toggle.click()
+    nav.get_by_role('link', name='Species tree').click()
+    expect(species_tree).to_be_focused()
+    expect(nav).to_be_hidden()
+    expect(page.locator('#outline-location')).to_have_text('Species tree')
+    assert species_tree.bounding_box()['y'] >= toggle.bounding_box()['height']
+    page.set_viewport_size({'width':1280,'height':720})
+
     visit('annotations')
     page.locator('.at-feature').select_option('enhancer')
     evidence = nav.get_by_role('button',name='Enhancer evidence')
@@ -57,7 +90,7 @@ with sync_playwright() as p:
     expect(page.locator('.at-info h4').first).to_have_text('Enhancer evidence')
     button('ID & OD selections').click()
     assert page.locator('.at-policy').evaluate('e => e.open')
-    button('Annotation coverage').click()
+    nav.get_by_role('link',name='Annotation coverage',exact=True).click()
     expect(page.locator('.at-feature')).to_have_value('enhancer')
     visit('sources&sourceView=papers')
     button('2025').click()

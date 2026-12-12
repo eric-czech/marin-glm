@@ -1,5 +1,60 @@
 "use strict";
 
+const taxonomySections=[
+  {id:'overview',name:'Overview',target:'tx-structure-heading'},
+  {id:'species-tree',name:'Species tree',target:'tx-tree-heading'}
+];
+const taxonomyDetailKeys=['taxid','ncbi_taxid','taxon','clade','unit'];
+
+function taxonomyOverview(def,taxa,esc){
+  const branchCounts=new Map();
+  for(const taxon of taxa){
+    branchCounts.set(taxon.branch,(branchCounts.get(taxon.branch)||0)+taxon.all.length);
+  }
+  const sum=nodes=>nodes.reduce((total,node)=>total+node.count,0);
+  const childGroups=(entries,parentKey,parent,make)=>
+    Object.entries(entries).filter(([,node])=>node[parentKey]===parent).map(([id,node])=>make(id,node));
+  const divisionsIn=domain=>childGroups(def.divisions,'domain',domain,(divisionId,division)=>{
+    const branches=childGroups(def.branches,'division',divisionId,(id,branch)=>({
+      id,label:branch.label,count:branchCounts.get(id)||0
+    }));
+    return {id:divisionId,label:division.label,branches,count:sum(branches)};
+  });
+  const domains=Object.entries(def.domains).map(([id,domain])=>{
+    const divisions=divisionsIn(id);
+    return {id,label:domain.label,divisions,count:sum(divisions)};
+  });
+  const total=sum(domains);
+  const share=(count,parent)=>(parent?100*count/parent:0)+'%';
+  const count=n=>`<span class="tx-structure-count">${matrixNumber(n)}</span>`;
+  const meter=(n,parent)=>`<span class="tx-structure-meter" aria-hidden="true" style="--share:${share(n,parent)}"></span>`;
+  return `<section class="tx-structure" aria-labelledby="tx-structure-heading">
+    <div class="tx-structure-intro">
+      <div><h2 id="tx-structure-heading">Overview</h2>
+        <p>${matrixQuantity(total,'catalog species')} · Domain › Division › Branch</p></div>
+      <p>Bars show each group’s share of its parent.</p>
+    </div>
+    <div class="tx-structure-total" aria-hidden="true">
+      ${domains.map(d=>`<span data-domain="${esc(d.label)}" style="width:${share(d.count,total)}"></span>`).join('')}
+    </div>
+    <div class="tx-structure-grid">
+      ${domains.map(d=>`<section class="tx-structure-domain" data-domain="${esc(d.label)}" data-overview-domain="${esc(d.id)}">
+        <h3><span>${esc(d.label)}</span>${count(d.count)}</h3>
+        <div class="tx-structure-divisions" style="--division-count:${d.divisions.length}">
+          ${d.divisions.map(v=>`<section class="tx-structure-division" data-overview-division="${esc(v.id)}">
+            <h4><span>${esc(v.label)}</span>${count(v.count)}</h4>
+            ${meter(v.count,d.count)}
+            <ul>${v.branches.map(b=>`<li data-overview-branch="${esc(b.id)}">
+              <div><span>${esc(b.label)}</span>${count(b.count)}</div>
+              ${meter(b.count,v.count)}
+            </li>`).join('')}</ul>
+          </section>`).join('')}
+        </div>
+      </section>`).join('')}
+    </div>
+  </section>`;
+}
+
 // Taxon rows sit directly under their Division headings.
 
 function renderTaxonomy(root,{db,esc,state}) {
@@ -55,7 +110,11 @@ function renderTaxonomy(root,{db,esc,state}) {
   const linkedScope=taxonomyScope(state.branch,def);
   const linkedBranch=linkedScope.startsWith('branch:')?linkedScope.slice(7):linkedScope;
   const scopeOptions=taxonomyOptions(idx,def,esc,undefined,b=>b===linkedBranch);
-  root.innerHTML=`<section class="tx">
+  root.innerHTML=`<div class="tx">
+    ${taxonomyOverview(def,taxa,esc)}
+    <section class="tx-species-tree" aria-labelledby="tx-tree-heading">
+    <h2 id="tx-tree-heading">Species tree</h2>
+    <p class="tx-tree-note">Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations.</p>
     <div class="tx-controls">
       <div class="scope-control"><label for="tree-scope">Species included</label><select id="tree-scope" class="counted">${speciesScopes.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')}</select></div>
       <label>Taxonomy<select class="tx-scope"><option value="">All taxa</option>${scopeOptions}</select></label>
@@ -81,9 +140,10 @@ function renderTaxonomy(root,{db,esc,state}) {
       </div>
       <div class="tx-tree"></div>
     </div>
+    </section>
     <div class="tx-tip" id="tx-tip" role="tooltip" hidden></div>
     <dialog class="tx-dialog" aria-labelledby="tx-title"><form method="dialog"><button aria-label="Close">×</button></form><article></article></dialog>
-  </section>`;
+  </div>`;
   const tx=root.querySelector('.tx'),q=sel=>tx.querySelector(sel);
   const tip=q('.tx-tip'),tree=q('.tx-tree'),scopeSelect=q('.tx-scope'),sort=q('.tx-sort');
   const dialog=q('dialog'),search=q('input'),results=q('.tx-results');

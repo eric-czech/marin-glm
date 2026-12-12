@@ -675,12 +675,51 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 .scope-parts b:nth-child(3){grid-column:5;grid-row:1/3;border:0}
 .scope-control .scope-trigger{max-width:100%}
 
-#content:has(#other-view:not([hidden]) .tx){display:block}
-#content:has(#other-view:not([hidden]) .tx) #section-sidebar{display:none}
 .tx{position:relative;container-type:inline-size;--id:#087981;--od:#b55024;--rate-width:106px;--rest:#1d3171;--unmapped:#8e8e8e;--twig:#adc2b9;--chalk:#f4f7f5;font-size:13px;font-variant-numeric:tabular-nums}
 .tx button:where(:not(.scope-trigger,.scope-line)){background:none;color:inherit;border:0;padding:0;font:inherit;text-align:left}
 .tx button:hover:not(.scope-trigger,.scope-line){text-decoration:underline;text-underline-offset:3px}
 .tx small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.tx-structure{margin-bottom:24px}
+.tx-structure-intro{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:2px 20px}
+.tx :is(.tx-structure h2,.tx-species-tree h2){margin:0 0 3px;font-size:17px;line-height:1.3}
+.tx-structure-intro p,.tx-tree-note{margin:0;color:var(--muted);font-size:12px}
+.tx-structure-total{display:flex;overflow:hidden;height:5px;border-radius:4px;margin:9px 0 10px}
+.tx-structure-total span{background:var(--rail)}
+.tx-structure-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:9px}
+.tx-structure-domain{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:white}
+.tx-structure-domain:has(.tx-structure-division:nth-child(2)){grid-column:1/-1}
+.tx-structure-domain h3,.tx-structure-division h4,.tx-structure-division li>div{
+  display:flex;justify-content:space-between;align-items:baseline;gap:4px 7px}
+.tx-structure-domain h3{margin:0;padding:6px 9px;background:var(--rail-bg);color:var(--rail-ink);font-size:13px}
+.tx-structure-divisions{display:grid;grid-template-columns:repeat(var(--division-count),minmax(0,1fr))}
+.tx-structure-division{min-width:0;padding:7px 9px 9px}
+.tx-structure-division+.tx-structure-division{border-left:1px solid var(--line)}
+.tx-structure-division h4{margin:0 0 3px;font-size:12px;line-height:1.25}
+.tx-structure-division ul{list-style:none;padding:0;margin:6px 0 0}
+.tx-structure-division li{padding:3px 0;font-size:11.5px;line-height:1.25}
+.tx-structure-division li>div{margin-bottom:2px}
+.tx-structure-division li>div>span:first-child{overflow-wrap:anywhere}
+.tx-structure-count{flex:none;color:var(--muted);font-size:11px;font-weight:500}
+.tx-structure-domain h3 .tx-structure-count{color:inherit;font-weight:600}
+.tx-structure-meter{display:block;height:3px;border-radius:4px;
+  background:linear-gradient(to right,var(--rail) var(--share),var(--soft) var(--share))}
+.tx-structure-division>.tx-structure-meter{height:4px}
+.tx-structure-division li .tx-structure-meter{
+  background:linear-gradient(to right,color-mix(in srgb,var(--rail) 73%,white) var(--share),var(--soft) var(--share))}
+.tx-tree-note{margin-bottom:9px}
+@container (min-width:1060px){
+ .tx-structure-grid{grid-template-columns:minmax(0,4fr) minmax(0,1.36fr) minmax(0,1.15fr) minmax(0,1.42fr)}
+ .tx-structure-domain:has(.tx-structure-division:nth-child(2)){grid-column:auto}
+}
+@container (max-width:690px){
+ .tx-structure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tx-structure-domain:has(.tx-structure-division:nth-child(2)) .tx-structure-divisions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tx-structure-division:nth-child(2n+1){border-left:0}
+ .tx-structure-division:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@container (max-width:480px){
+ .tx-structure-grid{grid-template-columns:minmax(0,1fr)}
+}
 .tx-controls{display:grid;grid-template-columns:1.5fr 1.4fr 1fr 1.2fr;gap:10px}
 .tx-controls>*{min-width:0}
 .tx-controls :is(input,select){width:100%;font-size:13px;text-overflow:ellipsis}
@@ -1023,7 +1062,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Demonstrate degradation beyond training data up to 10M years in divergence
 <ul>
 <li>10M year is roughly the time between humans and gorillas (short)</li>
-<li>See <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a> for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals</li>
+<li>See <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=species-tree">Taxonomy</a> for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals</li>
 <li>Representative species for each clade above are chosen based on annotation availability and quality (i.e. T1 and T2 per the definitions in <a href="https://eric-czech.github.io/marin-glm/#view=sources&amp;sourceView=providers">Annotation Evidence Tiers</a>)</li>
 </ul>
 </li>
@@ -1060,7 +1099,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Build an organism taxonomy by flattening subtrees within NCBI to a fixed length tree
 <ul>
 <li>This is more important in this project than most gLM projects given the focus on finding practical aggregations across tax for mix optimization and composite evals</li>
-<li>The current proposed <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a> has 5 levels: Domain -&gt; Division -&gt; Branch -&gt; Taxon -&gt; Species
+<li>The current proposed <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=overview">Taxonomy</a> has 5 levels: Domain -&gt; Division -&gt; Branch -&gt; Taxon -&gt; Species
 <ul>
 <li>A flattened structure is necessary for usable aggregations
 <ul>
@@ -1411,7 +1450,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>What are good ways to evaluate a heavily recall-optimized project like this?</li>
 <li>What are better phylogenetic embeddings than TimeTree?
 <ul>
-<li>Match rates for 60k species is only ~35% (39k) in <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a></li>
+<li>Match rates for 60k species is only ~35% (39k) in <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=species-tree">Taxonomy</a></li>
 </ul>
 </li>
 <li>What are better ways to prioritize individual functional elements to find?
@@ -3802,6 +3841,61 @@ function renderAnnotations(root,{db,esc,state}){
 
 "use strict";
 
+const taxonomySections=[
+  {id:'overview',name:'Overview',target:'tx-structure-heading'},
+  {id:'species-tree',name:'Species tree',target:'tx-tree-heading'}
+];
+const taxonomyDetailKeys=['taxid','ncbi_taxid','taxon','clade','unit'];
+
+function taxonomyOverview(def,taxa,esc){
+  const branchCounts=new Map();
+  for(const taxon of taxa){
+    branchCounts.set(taxon.branch,(branchCounts.get(taxon.branch)||0)+taxon.all.length);
+  }
+  const sum=nodes=>nodes.reduce((total,node)=>total+node.count,0);
+  const childGroups=(entries,parentKey,parent,make)=>
+    Object.entries(entries).filter(([,node])=>node[parentKey]===parent).map(([id,node])=>make(id,node));
+  const divisionsIn=domain=>childGroups(def.divisions,'domain',domain,(divisionId,division)=>{
+    const branches=childGroups(def.branches,'division',divisionId,(id,branch)=>({
+      id,label:branch.label,count:branchCounts.get(id)||0
+    }));
+    return {id:divisionId,label:division.label,branches,count:sum(branches)};
+  });
+  const domains=Object.entries(def.domains).map(([id,domain])=>{
+    const divisions=divisionsIn(id);
+    return {id,label:domain.label,divisions,count:sum(divisions)};
+  });
+  const total=sum(domains);
+  const share=(count,parent)=>(parent?100*count/parent:0)+'%';
+  const count=n=>`<span class="tx-structure-count">${matrixNumber(n)}</span>`;
+  const meter=(n,parent)=>`<span class="tx-structure-meter" aria-hidden="true" style="--share:${share(n,parent)}"></span>`;
+  return `<section class="tx-structure" aria-labelledby="tx-structure-heading">
+    <div class="tx-structure-intro">
+      <div><h2 id="tx-structure-heading">Overview</h2>
+        <p>${matrixQuantity(total,'catalog species')} · Domain › Division › Branch</p></div>
+      <p>Bars show each group’s share of its parent.</p>
+    </div>
+    <div class="tx-structure-total" aria-hidden="true">
+      ${domains.map(d=>`<span data-domain="${esc(d.label)}" style="width:${share(d.count,total)}"></span>`).join('')}
+    </div>
+    <div class="tx-structure-grid">
+      ${domains.map(d=>`<section class="tx-structure-domain" data-domain="${esc(d.label)}" data-overview-domain="${esc(d.id)}">
+        <h3><span>${esc(d.label)}</span>${count(d.count)}</h3>
+        <div class="tx-structure-divisions" style="--division-count:${d.divisions.length}">
+          ${d.divisions.map(v=>`<section class="tx-structure-division" data-overview-division="${esc(v.id)}">
+            <h4><span>${esc(v.label)}</span>${count(v.count)}</h4>
+            ${meter(v.count,d.count)}
+            <ul>${v.branches.map(b=>`<li data-overview-branch="${esc(b.id)}">
+              <div><span>${esc(b.label)}</span>${count(b.count)}</div>
+              ${meter(b.count,v.count)}
+            </li>`).join('')}</ul>
+          </section>`).join('')}
+        </div>
+      </section>`).join('')}
+    </div>
+  </section>`;
+}
+
 // Taxon rows sit directly under their Division headings.
 
 function renderTaxonomy(root,{db,esc,state}) {
@@ -3857,7 +3951,11 @@ function renderTaxonomy(root,{db,esc,state}) {
   const linkedScope=taxonomyScope(state.branch,def);
   const linkedBranch=linkedScope.startsWith('branch:')?linkedScope.slice(7):linkedScope;
   const scopeOptions=taxonomyOptions(idx,def,esc,undefined,b=>b===linkedBranch);
-  root.innerHTML=`<section class="tx">
+  root.innerHTML=`<div class="tx">
+    ${taxonomyOverview(def,taxa,esc)}
+    <section class="tx-species-tree" aria-labelledby="tx-tree-heading">
+    <h2 id="tx-tree-heading">Species tree</h2>
+    <p class="tx-tree-note">Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations.</p>
     <div class="tx-controls">
       <div class="scope-control"><label for="tree-scope">Species included</label><select id="tree-scope" class="counted">${speciesScopes.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')}</select></div>
       <label>Taxonomy<select class="tx-scope"><option value="">All taxa</option>${scopeOptions}</select></label>
@@ -3883,9 +3981,10 @@ function renderTaxonomy(root,{db,esc,state}) {
       </div>
       <div class="tx-tree"></div>
     </div>
+    </section>
     <div class="tx-tip" id="tx-tip" role="tooltip" hidden></div>
     <dialog class="tx-dialog" aria-labelledby="tx-title"><form method="dialog"><button aria-label="Close">×</button></form><article></article></dialog>
-  </section>`;
+  </div>`;
   const tx=root.querySelector('.tx'),q=sel=>tx.querySelector(sel);
   const tip=q('.tx-tip'),tree=q('.tx-tree'),scopeSelect=q('.tx-scope'),sort=q('.tx-sort');
   const dialog=q('dialog'),search=q('input'),results=q('.tx-results');
@@ -4359,7 +4458,7 @@ function createSectionSidebar() {
   const toggle = document.getElementById('outline-toggle');
   const caption = document.getElementById('outline-location');
   const mobile = matchMedia('(max-width: 960px)');
-  let desktopOpen = true, entries = [], active, page, root, pending = false, jumpY;
+  let desktopOpen = true, entries = [], active, page, root, pending = false, jumpY, sectionLinks = [];
   try { desktopOpen = localStorage.getItem('marin-outline') !== 'closed'; } catch {}
 
   function expand(open) {
@@ -4413,7 +4512,7 @@ function createSectionSidebar() {
     jumpY = undefined;
     const line = (mobile.matches ? toggle.offsetHeight : 0) + 32;
     const bottom = window.scrollY > 0 && window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-2;
-    let current;
+    let current = sectionLinks[0];
     for (const entry of entries) {
       if (!entry.target.getClientRects().length) continue;
       const y = entry.target.getBoundingClientRect().top;
@@ -4436,6 +4535,10 @@ function createSectionSidebar() {
     el.scrollIntoView({block:'start',inline:'nearest'});
     jumpY = window.scrollY; // A short final section may not reach the top.
     select(entry);
+  }
+  function jumpTo(id) {
+    const entry = sectionLinks.find(({target}) => target.id === id);
+    if (entry) jump(entry);
   }
 
   // Include meaningful destinations on data-heavy pages without listing every row.
@@ -4507,6 +4610,7 @@ function createSectionSidebar() {
   const observer = new MutationObserver(outline);
   function render(pages,current,label,content) {
     observer.disconnect();
+    sectionLinks = [];
     rail.hidden = !pages.length;
     if(rail.hidden){
       entries = [];
@@ -4522,8 +4626,13 @@ function createSectionSidebar() {
       const link = document.createElement('a');
       link.href = item.href;
       link.textContent = item.name;
+      const target = item.target && content.querySelector('#'+item.target);
+      if (target) {
+        link.dataset.sectionTarget = item.target;
+        sectionLinks.push({button:link,target});
+      }
       if (item.id === current) {
-        link.setAttribute('aria-current','page');
+        if (!target) link.setAttribute('aria-current','page');
         page = link;
       }
       li.append(link);
@@ -4531,12 +4640,20 @@ function createSectionSidebar() {
     }
     nav.replaceChildren(list);
     dismiss();
+    if (sectionLinks.length) {
+      entries = sectionLinks;
+      active = undefined;
+      jumpY = undefined;
+      select(sectionLinks.find(({button}) => button === page) || sectionLinks[0]);
+      schedule();
+      return;
+    }
     outline();
     // These controls can redraw contents without a route change.
     if (root.querySelector('.plan')) observer.observe(root,{childList:true});
     for (const node of root.querySelectorAll('.at-info,#results')) observer.observe(node,{childList:true});
   }
-  return {render,dismiss};
+  return {render,dismiss,jumpTo};
 }
 
 "use strict";
@@ -4755,6 +4872,11 @@ function renderFunctionalElements(root) {
     // Reveal active secondary controls on shared links and history navigation.
     if(additionalFilterKeys.some(key=>state[key]&&state[key]!==previous[key]))$("more-filters").open=true;
     render();
+    if(state.view==='taxonomy'&&!taxonomyDetailKeys.some(key=>state[key])){
+      const section=taxonomySections.find(({id})=>id===state.taxonomySection);
+      if(section)sidebar.jumpTo(section.target);
+      else if(previous.view!=='taxonomy'||previous.taxonomySection)window.scrollTo(0,0);
+    }
     const reportEntry=state.view==="reports" && (state.report!=="splits"||!splitDestination(state));
     const reportChanged=state.view!==previous.view||state.report!==previous.report;
     const switchedEvaluationSection=state.view==="evaluations"&&previous.view==="evaluations"&&
@@ -4773,8 +4895,19 @@ function renderFunctionalElements(root) {
     if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     sidebar.dismiss();
+    const next=new URLSearchParams(a.hash.slice(1));
+    if(state.view==='taxonomy'&&a.dataset.sectionTarget){
+      const params=new URLSearchParams(location.hash.slice(1));
+      const section=next.get('taxonomySection');
+      params.set('taxonomySection',section);
+      for(const key of taxonomyDetailKeys)params.delete(key);
+      if(location.hash.slice(1)!==params.toString())history.pushState(null,'','#'+params);
+      state.taxonomySection=section;
+      sidebar.jumpTo(a.dataset.sectionTarget);
+      return;
+    }
     const samePage=a.hasAttribute('aria-current');
-    if(!samePage)setState(Object.fromEntries(new URLSearchParams(a.hash.slice(1))));
+    if(!samePage)setState(Object.fromEntries(next));
     if(samePage || state.report!=='splits' || !splitDestination(state)){
       $('page-title').tabIndex=-1;
       $('page-title').focus({preventScroll:true});
@@ -4828,7 +4961,7 @@ function renderFunctionalElements(root) {
     const publicEvaluations=inEvaluations&&state.evalView!=="derived";
     const inDerived=inEvaluations&&!publicEvaluations;
     const titles={data:"Data",taxonomy:"Taxonomy",annotations:"Annotations",architecture:"Architecture",reports:"Reports",evaluations:"Evaluations",sources:"Sources",plan:"Planning"};
-    const descriptions={data:(hasReferenceRelease?'Unique':'Estimated unique')+" windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",taxonomy:"Each mark is a species from Annotations. Reserved species are held out of gLM pretraining and head training to protect ID and OD evaluations. They include selected species and their close relatives.",annotations:(hasReferenceRelease?"Each cell counts species with annotations placed on their project reference. Species with only provider records or published evaluations also have rows.":"Coverage of twelve functional classes.")+" Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
+    const descriptions={data:(hasReferenceRelease?'Unique':'Estimated unique')+" windows and single-base tokens with qualifying annotations. Published evaluations are omitted. Potential training includes all species outside the reserved groups. No training dataset has been selected.",annotations:(hasReferenceRelease?"Each cell counts species with annotations placed on their project reference. Species with only provider records or published evaluations also have rows.":"Coverage of twelve functional classes.")+" Reserved species are held out of training for evaluation. T4 excludes individual annotation records from use as positive labels.",architecture:"Genomic annotation across species and the language model that supports it.",evaluations:inDerived?"Find annotations that can support evaluations on held-out species. ID species support development. OD species are reserved for final evaluation.":"Browse published tasks, coverage, and collections. Filters apply to all three views.",sources:"Annotation providers, model and benchmark papers, model specifications, and dedicated benchmark projects with documented independent use.",plan:"Work in progress"};
     const report=reports.find(r=>r.id===state.report);
     const planningTitle=inPlanning?trainingPlan.firstElementChild.querySelector(":scope > h1:first-child")?.textContent:undefined;
     $("page-title").textContent=planningTitle??report?.title??titles[state.view];
@@ -4852,8 +4985,11 @@ function renderFunctionalElements(root) {
       current='volume';label='Data';
       subpages=[{id:current,name:'Windows and tokens',href:'#view=data'}];
     }else if(state.view==='taxonomy'){
-      current='tree';label='Taxonomy';
-      subpages=[{id:current,name:'Species tree',href:'#view=taxonomy'}];
+      current=taxonomySections.find(({id})=>id===state.taxonomySection)?.id??'overview';
+      label='Taxonomy sections';
+      subpages=taxonomySections.map(section=>({
+        ...section,href:'#view=taxonomy&taxonomySection='+section.id
+      }));
     }else if(state.view==='annotations'){
       current='coverage';label='Annotations pages';
       subpages=[{id:current,name:'Annotation coverage',href:'#view=annotations'}];
