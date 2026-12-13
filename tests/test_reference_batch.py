@@ -128,14 +128,14 @@ class ReconciledInputs(unittest.TestCase):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
         self.db.executescript("""
-            CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256,provenance);
+            CREATE TABLE releases(id,ncbi_taxid,assembly_id,url,sha256,provenance,provider_id);
             CREATE TABLE detail_assets(release_id,sha256,path,hub_url);
             CREATE TABLE annotation_evidence(id,release_id,feature_id,tier_id,regions);
             INSERT INTO annotation_evidence VALUES (41,'original','cds',2,8);
         """)
         digest = "a" * 64
         self.db.execute(
-            "INSERT INTO releases VALUES('original',3,'alias','url',?,'{}')", (digest,)
+            "INSERT INTO releases VALUES('original',3,'alias','url',?,'{}','Example')", (digest,)
         )
         self.group = {
             "id": 41,
@@ -256,6 +256,50 @@ class ReconciledInputs(unittest.TestCase):
             "GCF_3.1"
         )
         with self.assertRaisesRegex(ValueError, "crosswalk"):
+            self.load()
+
+    def test_paired_toga_coordinate_source_retains_published_catalog_assembly(self):
+        published, original = "GCF_123.1", "GCA_123.2"
+        self.db.execute(
+            "UPDATE releases SET assembly_id=?,provider_id='TOGA',provenance=?",
+            (published, json.dumps({"assembly_alias": "provider-alias"})),
+        )
+        self.release.pop("provider_assembly_table")
+        self.release.update(source_assembly_alias=published, source_assembly_id=original)
+        proof = {
+            "release_id": "original",
+            "ncbi_taxid": 3,
+            "source_annotation_sha256": "a" * 64,
+            "provider_overview": {
+                "row": {"Assembly name": "provider-alias", "NCBI accession / source": published,
+                        "Species Taxonomy ID": "3"},
+                "sha256": "c" * 64,
+            },
+            "source_dictionary_sha256": "d" * 64,
+            "assemblies": {
+                own: {"paired_accession": other, "ncbi_taxid": 3,
+                      "fasta_sha256": "e" * 64, "assembly_report_sha256": "f" * 64}
+                for own, other in ((published, original), (original, published))
+            },
+        }
+        self.release["source_metadata"] = {"provider": "TOGA", "ncbi_paired_coordinate_source": proof}
+        self.group.update(eligible_parts=11)
+        self.release.update(source_eligible_parts=11)
+        self.inputs["placements"][0].update(source_parts=11, dropped={"ambiguous reverse placement": 1},
+                                             loss_file="loss")
+        summary_name = f"reconciliation/{'b' * 64}.json"
+        with patch(
+            "annotations.reference_batch._read_manifest",
+            side_effect=[{"stage_inputs": self.inputs}, {"releases": [self.release]}],
+        ):
+            batch = load_reconciled_batch(self.db, ".", "private", summary_name=summary_name)
+        self.assertEqual(batch.placements[0].loss_assembly_proof, summary_name)
+        proof["provider_overview"]["row"]["NCBI accession / source"] = original
+        with self.assertRaisesRegex(ValueError, "crosswalk"):
+            self.load()
+        proof["provider_overview"]["row"]["NCBI accession / source"] = published
+        proof["provider_overview"]["row"]["Assembly name"] = "invented-alias"
+        with self.assertRaisesRegex(ValueError, "original TOGA"):
             self.load()
 
     def test_multifile_source_requires_its_own_registered_record_ledger(self):
