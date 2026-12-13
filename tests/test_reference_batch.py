@@ -228,6 +228,7 @@ class ReconciledInputs(unittest.TestCase):
             legacy = reference(legacy_rows, "zstd")
             alternate = reference([dict(rows[0], assembly_unit="ALT_REF_LOCI_1"), rows[1]], "zstd")
             other_unit = reference([dict(rows[0], assembly_unit="Other"), rows[1]], "zstd")
+            non_nuclear = reference([dict(rows[0], assembly_unit="non-nuclear"), rows[1]], "zstd")
             a = batch._replace(references=[first])
             b = batch._replace(references=[reordered])
             c = batch._replace(references=[different])
@@ -239,6 +240,11 @@ class ReconciledInputs(unittest.TestCase):
                 older = batch._replace(references=[legacy])
                 self.assertEqual(combine_batches([older, a], **options).references, [first])
                 self.assertEqual(combine_batches([a, older], **options).references, [first])
+                complete = batch._replace(references=[non_nuclear])
+                self.assertEqual(combine_batches([older, complete], **options).references, [non_nuclear])
+                self.assertEqual(combine_batches([complete, older], **options).references, [non_nuclear])
+                with self.assertRaisesRegex(ValueError, "Conflicting"):
+                    combine_batches([a, complete], **options)
                 with self.assertRaisesRegex(ValueError, "Conflicting"):
                     combine_batches([older, batch._replace(references=[alternate])], **options)
                 with self.assertRaisesRegex(ValueError, "Conflicting"):

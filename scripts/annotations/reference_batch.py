@@ -856,12 +856,24 @@ def _equivalent_sequence_dictionary(db, root, first, second):
 
     left, left_units, left_excluded = records(first)
     right, right_units, right_excluded = records(second)
-    if left != right or left_excluded != right_excluded:
-        return None
-    if left_units is not None and right_units is not None and left_units != right_units:
+    if left != right:
         return None
     if (left_units is None) != (right_units is None):
-        return first if left_units is not None else second
+        richer, units, old_excluded, new_excluded = (
+            (first, left_units, right_excluded, left_excluded)
+            if left_units is not None
+            else (second, right_units, left_excluded, right_excluded)
+        )
+        # Legacy dictionaries can lack the unit that identifies an organelle.
+        # The release readback checks every interval against the richer dictionary.
+        if not old_excluded <= new_excluded or any(
+            (units[sequence] or "").lower() != "non-nuclear"
+            for sequence in new_excluded - old_excluded
+        ):
+            return None
+        return richer
+    if left_excluded != right_excluded or left_units != right_units:
+        return None
     return min((first, second), key=lambda row: row.sequence_manifest_sha256)
 
 
