@@ -699,6 +699,65 @@ class ReferenceCatalogTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Physical placement losses disagree"):
                             stage_release(db, **self.spec(placements=placements))
 
+    def test_paired_loss_uses_original_assembly_and_exclusive_sequence_end(self):
+        from reference_catalog import _verify_loss_files
+
+        published = "GCF_003984885.1"
+        original = "GCA_003984885.2"
+        dictionary, digest = self.write_parquet("sequences", [pa.table({
+            "sequence": ["alternate"], "length": [5],
+        })])
+        proof = self.receipt_file({"releases": [{
+            "release_id": "r3", "ncbi_taxid": 3, "source_assembly_id": original,
+            "source_assembly_alias": published, "source_url": "source", "source_sha256": DIGEST,
+            "source_metadata": {
+                "provider": "TOGA",
+                "ncbi_paired_coordinate_source": {
+                    "release_id": "r3", "ncbi_taxid": 3, "source_annotation_sha256": DIGEST,
+                    "source_dictionary": str(Path(dictionary).relative_to("data/support/local/references")),
+                    "source_dictionary_sha256": digest,
+                    "provider_overview": {"sha256": DIGEST, "row": {
+                        "Assembly name": "Original build", "NCBI accession / source": published,
+                        "Species Taxonomy ID": "3",
+                    }},
+                    "assemblies": {
+                        own: {"paired_accession": paired, "ncbi_taxid": 3,
+                              "assembly_report_sha256": DIGEST, "fasta_sha256": DIGEST}
+                        for own, paired in [(published, original), (original, published)]
+                    },
+                },
+            },
+        }]})
+        for assembly, sequence, end, error in (
+            (original, "alternate", 5, None),
+            (original, "alternate", 6, "outside paired source sequence"),
+            (original, "absent", 5, "outside paired source sequence"),
+            (published, "alternate", 5, "differs from paired source"),
+        ):
+            with self.subTest(assembly=assembly, sequence=sequence, end=end):
+                sink = pa.BufferOutputStream()
+                pq.write_table(pa.Table.from_pylist([
+                    self.row(3, "cds") | {
+                        "assembly_id": assembly, "sequence": sequence, "start": 4,
+                        "end": end, "strand": "-", "reason": "ambiguous alignment",
+                    },
+                ]), sink)
+                loss = self.detail_file("placement-detail", "parquet", sink.getvalue().to_pybytes())
+                context = {"reference_placement": {
+                    "loss_file": loss, "dropped": {"ambiguous alignment": 1},
+                    "loss_assembly_proof": str(Path(proof).relative_to("data/support/local/references")),
+                    "source_sha256": DIGEST,
+                }}
+                with self.database() as db:
+                    db.execute("INSERT INTO assemblies VALUES (3,?,?)", (published, "Published build"))
+                    db.execute("UPDATE releases SET assembly_id=? WHERE id='r3'", (published,))
+                    db.execute("UPDATE annotation_evidence SET context=? WHERE id=31", (json.dumps(context),))
+                    if error:
+                        with self.assertRaisesRegex(ValueError, error):
+                            _verify_loss_files(db, self.root.resolve())
+                    else:
+                        _verify_loss_files(db, self.root.resolve())
+
     def test_measured_loss_requires_original_fingerprint_and_matching_source_parts(
         self,
     ):

@@ -405,7 +405,24 @@ def _verify_loss_files(db, root):
             catalog_name, taxid, url, source_sha
         ):
             raise ValueError(f"Loss assembly proof differs from catalog source {rid}")
-        return accession
+        paired = r.get("source_metadata", {}).get("ncbi_paired_coordinate_source")
+        if paired is None:
+            return accession, None
+        from hub_store import catalog_path
+
+        path = catalog_path(paired["source_dictionary"])
+        digest = paired["source_dictionary_sha256"]
+        if _registered_detail(db, path, "sequences", "parquet") != digest:
+            raise ValueError(f"Paired source dictionary differs from the original release {rid}")
+        with _verified_artifact(db, root, path, digest, "sequences") as stream:
+            rows = pq.read_table(stream, columns=["sequence", "length"]).to_pylist()
+        lengths = {row["sequence"]: row["length"] for row in rows}
+        if not lengths or len(lengths) != len(rows) or any(
+            not isinstance(name, str) or not name or type(length) is not int or length <= 0
+            for name, length in lengths.items()
+        ):
+            raise ValueError(f"Invalid paired source dictionary for {rid}")
+        return accession, lengths
 
     source_keys = ["ncbi_taxid", "assembly_id", "release_id", "feature_id", "tier_id"]
     for path, rows in groupby(
@@ -423,11 +440,14 @@ def _verify_loss_files(db, root):
     ):
         aliases = {}
         expected = Counter()
+        paired_sources = {}
         for row in rows:
             taxid, assembly, rid, feature, tier = key = tuple(row[1:6])
             if row[7] is not None:
-                accession = source_names(row[7], rid, taxid, assembly, row[8], row[9])
+                accession, lengths = source_names(row[7], rid, taxid, assembly, row[8], row[9])
                 aliases[taxid, accession, rid, feature, tier] = key
+                if lengths is not None:
+                    paired_sources[taxid, rid] = accession, lengths
             for reason, count in json.loads(row[6]).items():
                 expected[(*key, reason)] += count
         physical = Counter()
@@ -467,6 +487,23 @@ def _verify_loss_files(db, root):
                     raise ValueError(
                         f"Invalid original coordinates or strand in loss detail: {path}"
                     )
+                if paired_sources:
+                    # A paired source may contain molecules absent from the
+                    # published assembly. Verify against its own dictionary.
+                    geometry = pa.Table.from_batches([batch]).select(
+                        ["ncbi_taxid", "assembly_id", "release_id", "sequence", "end"]
+                    )
+                    for row in geometry.group_by(
+                        ["ncbi_taxid", "assembly_id", "release_id", "sequence"], use_threads=False
+                    ).aggregate([("end", "max")]).to_pylist():
+                        source = paired_sources.get((row["ncbi_taxid"], row["release_id"]))
+                        if source is None:
+                            continue
+                        accession, lengths = source
+                        if row["assembly_id"] != accession:
+                            raise ValueError(f"Loss assembly differs from paired source: {path}")
+                        if row["end_max"] > lengths.get(row["sequence"], 0):
+                            raise ValueError(f"Loss interval outside paired source sequence: {path}")
                 keys = [*source_keys, "reason"]
                 counts = (
                     pa.Table.from_batches([batch])
