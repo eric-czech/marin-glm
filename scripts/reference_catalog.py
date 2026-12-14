@@ -391,7 +391,11 @@ def _verify_loss_files(db, root):
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
 
-    from annotations.reference_batch import _read_manifest, source_assembly_names
+    from annotations.reference_batch import (
+        _read_manifest,
+        rfam_coordinate_source,
+        source_assembly_names,
+    )
 
     @lru_cache(maxsize=None)
     def source_names(proof_name, rid, taxid, catalog_name, url, source_sha):
@@ -405,7 +409,10 @@ def _verify_loss_files(db, root):
             catalog_name, taxid, url, source_sha
         ):
             raise ValueError(f"Loss assembly proof differs from catalog source {rid}")
-        paired = r.get("source_metadata", {}).get("ncbi_paired_coordinate_source")
+        paired = (
+            r.get("source_metadata", {}).get("ncbi_paired_coordinate_source")
+            or rfam_coordinate_source(r)
+        )
         if paired is None:
             return accession, None
         from hub_store import catalog_path

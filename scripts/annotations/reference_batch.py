@@ -315,6 +315,44 @@ def _paired_toga_coordinate_source(release, published, source, proof):
     )
 
 
+def rfam_coordinate_source(release):
+    """Read the exact versioned molecule dictionary proved against an Rfam archive."""
+    return release.get("source_metadata", {}).get("rfam_coordinate_source")
+
+
+def _verified_rfam_coordinate_source(release, published, source, proof):
+    if not isinstance(proof, dict) or release.get("provider") != "Rfam":
+        return False
+    if (
+        not isinstance(published, str)
+        or not isinstance(source, str)
+        or not re.fullmatch(r"GCA_[0-9]+\.[0-9]+", published)
+        or not re.fullmatch(r"GCA_[0-9]+\.[0-9]+", source)
+        or source.rsplit(".", 1)[0] != published.rsplit(".", 1)[0]
+        or int(source.rsplit(".", 1)[1]) < int(published.rsplit(".", 1)[1])
+    ):
+        return False
+    if (
+        (proof.get("release_id"), proof.get("ncbi_taxid"))
+        != (release["release_id"], release["ncbi_taxid"])
+        or proof.get("archive_sha256") != release["source_sha256"]
+        or proof.get("provider_assembly") != published
+        or proof.get("verified_coordinate_assembly") != source
+        or not isinstance(proof.get("upid"), str)
+        or not re.fullmatch(r"UP[0-9]+", proof["upid"])
+    ):
+        return False
+    checksums = [proof.get(key) for key in (
+        "membership_sha256", "archive_sha256", "source_dictionary_sha256",
+        "source_dna_proof_sha256", "source_assembly_report_sha256",
+    )]
+    if not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+               for value in checksums):
+        return False
+    dictionary = proof["source_dictionary_sha256"]
+    return proof.get("source_dictionary") == f"sequences/{dictionary}.parquet"
+
+
 def source_assembly_names(release):
     """Return the catalog label and the source assembly identified by this pinned release."""
     rid = release["release_id"]
@@ -324,7 +362,11 @@ def source_assembly_names(release):
     catalog_assembly = release.get(
         "source_assembly_alias", proof.get("published_source_assembly_name", source)
     )
-    if catalog_assembly != source:
+    rfam_source = rfam_coordinate_source(release)
+    if rfam_source is not None:
+        if not _verified_rfam_coordinate_source(release, catalog_assembly, source, rfam_source):
+            raise ValueError(f"Original Rfam coordinate proof differs for {rid}")
+    elif catalog_assembly != source:
         table = release.get("provider_assembly_table") or proof.get("source_alias_crosswalk")
         paired = proof.get("ncbi_paired_coordinate_source")
         if paired is not None:
@@ -405,6 +447,14 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             raise ValueError(f"Source identity differs for {rid}")
         if release["source_sha256"] != source[3]:
             raise ValueError(f"Source identity differs for {rid}")
+        rfam_source = rfam_coordinate_source(release)
+        if rfam_source is not None:
+            original = json.loads(source[4] or "{}")
+            if source[5] != "Rfam" or original.get("genomes") != [rfam_source["upid"]]:
+                raise ValueError(f"Coordinate proof differs from original Rfam membership for {rid}")
+            path = catalog_path(rfam_source["source_dictionary"])
+            with _verified_artifact(db, root, path, rfam_source["source_dictionary_sha256"], "sequences"):
+                pass
         paired = release.get("source_metadata", {}).get("ncbi_paired_coordinate_source")
         if paired is not None:
             catalog_provenance = json.loads(source[4] or "{}")
@@ -455,7 +505,7 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
                 or ("feature_id" in group) != ("tier_id" in group)
             ):
                 raise ValueError(f"Duplicate or inconsistent evidence in {rid}")
-            if catalog_assembly != resolved_assembly:
+            if catalog_assembly != resolved_assembly or rfam_source is not None:
                 alias_evidence.add(eid)
             expected[eid] = (
                 group["accepted"],

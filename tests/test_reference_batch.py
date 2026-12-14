@@ -308,6 +308,45 @@ class ReconciledInputs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original TOGA"):
             self.load()
 
+    def test_rfam_coordinate_proof_retains_original_membership_and_assembly(self):
+        published, coordinate = "GCA_123.1", "GCA_123.2"
+        self.db.execute(
+            "UPDATE releases SET assembly_id=?, provider_id='Rfam', provenance=?",
+            (published, json.dumps({"genomes": ["UP000000001"]})),
+        )
+        self.release.pop("provider_assembly_table")
+        self.release.update(provider="Rfam", source_assembly_id=coordinate,
+                            source_assembly_alias=published)
+        proof = {
+            "release_id": "original", "ncbi_taxid": 3, "upid": "UP000000001",
+            "archive_sha256": "a" * 64, "provider_assembly": published,
+            "verified_coordinate_assembly": coordinate, "membership_sha256": "b" * 64,
+            "source_dna_proof_sha256": "c" * 64, "source_assembly_report_sha256": "d" * 64,
+            "source_dictionary_sha256": "e" * 64, "source_dictionary": f"sequences/{'e' * 64}.parquet",
+        }
+        self.release["source_metadata"] = {"rfam_coordinate_source": proof}
+        self.group.update(eligible_parts=11)
+        self.release.update(source_eligible_parts=11)
+        self.inputs["placements"][0].update(source_parts=11, dropped={"unaligned": 1}, loss_file="loss")
+        summary_name = f"reconciliation/{'f' * 64}.json"
+        with (
+            patch("annotations.reference_batch._verified_artifact", return_value=nullcontext(None)) as artifact,
+            patch("annotations.reference_batch._read_manifest",
+                  side_effect=[{"stage_inputs": self.inputs}, {"releases": [self.release]}]),
+        ):
+            batch = load_reconciled_batch(self.db, ".", "private", summary_name=summary_name)
+            self.assertEqual(batch.placements[0].loss_assembly_proof, summary_name)
+            artifact.assert_called_once_with(
+                self.db, Path.cwd(), f"data/support/local/references/{proof['source_dictionary']}", "e" * 64, "sequences"
+            )
+        proof["upid"] = "UP000000002"
+        with self.assertRaisesRegex(ValueError, "original Rfam membership"):
+            self.load()
+        proof["upid"] = "UP000000001"
+        proof["verified_coordinate_assembly"] = "GCA_124.2"
+        with self.assertRaisesRegex(ValueError, "Original Rfam coordinate proof"):
+            self.load()
+
     def test_multifile_source_requires_its_own_registered_record_ledger(self):
         self.db.execute("update releases set sha256=NULL")
         digest = self.release["source_sha256"]
