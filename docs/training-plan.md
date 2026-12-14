@@ -229,15 +229,32 @@
 
 ## Discussion
 
+* Embeddings for OpenGenome2?
+  * Rather than build on OpenGenome2, focus on making it curatable
+  * Is it even possible to get sequence provenance for it?
+  * What other corpora would embeddings be useful for, if used for heuristic screening?
 * Where do we draw the line on what is "functional"?
   * E.g. can we binarize SO terms to better define hard negatives?
     * See [Functional Genomic Elements](https://eric-czech.github.io/marin-glm/#view=reports&report=functional-genomic-elements)
-  * Exclusions include tandem repeats, pseudogenes, TEs -- what else?
-    * Again the problem is finding "not functional" DNA that is still annotated as structural in some way
+  * Where do we draw the line on "functional" re: tandem repeats, pseudogenes, TEs?
+    * More useful now would be simply deciding if keeping something like psuedogenes is a good hedge on epistemic uncertainty
+      * i.e. they're more likely to code for RNAs that we can't model or identify
+    * Is "functional" still enough if using a decomposition like "functional", "structural", "repetitive", "vestigial", "neutral"?
+      * functional: coding, transcribed and regulatory elements
+        * coding: protein-coding genes, coding exons, functional open reading frames (ORFs)
+        * noncoding transcribed: rRNA, tRNA, miRNA, siRNA, piRNA, snRNA, snoRNA, functional lncRNA
+        * transcriptional regulatory: promoters, enhancers, silencers, insulators, operators, transcription factor binding sites
+        * pos-transcriptional regulatory: 5′ and 3′ UTRs, splice sites, branch points, polyadenylation signals, riboswitches, RNA stability elements
+      * structural: centromeres, telomeres, chromatin-organizing sequences, replication origins, spacers
+      * repetitive: tandem repeats, microsatellites, minisatellites, transposons, retrotransposons
+      * vestigial: pseudogenes, fragments, remnants of endogenous viruses, decayed transposons
 * Discuss Evo 2 coverage compared to others and emulation of it
   * Do we actually believe what I’m seeing in [Evo 1 and Evo 2 Evaluation Coverage](https://eric-czech.github.io/marin-glm/#view=reports&report=evo-coverage)?
 * Is 10M yrs too short for taxa hold-outs?
 * What are good ways to evaluate a heavily recall-optimized project like this?
+  * Recall on novel gene detection is one
+  * Score whole contigs rather than samples?
+  * Check recall over loci covered by CRISPRi experiments (like ENCODE)?
 * What are better phylogenetic embeddings than TimeTree?
   * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=species-tree)
 * What are better ways to prioritize individual functional elements to find?
