@@ -1,8 +1,8 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-341d78dda1676f494b17c65ea004179531a8685269f4817438a31de70d0061fc.tsv.gz",
-    "sha256": "341d78dda1676f494b17c65ea004179531a8685269f4817438a31de70d0061fc",
+    "remote_path": "reviews/reference-choices-6da11837169fb3509aa9563ba86b97862cd6e06acee6112b42e8cea4b270a739.tsv.gz",
+    "sha256": "6da11837169fb3509aa9563ba86b97862cd6e06acee6112b42e8cea4b270a739",
     "bytes": 421647,
     "release_id": null,
     "visibility": "private"
@@ -56,6 +56,13 @@
       "manifest": "reviews/4a109de45e58f405c87131c116c6347cfc40504d135d13bcc0428c0e6188854a.json",
       "manifest_sha256": "4a109de45e58f405c87131c116c6347cfc40504d135d13bcc0428c0e6188854a",
       "basis": "NCBI retired the Dabbi assembly after identifying contamination. Its corrected chromosomes are individual sequence records without a versioned assembly accession. The available annotated Tsedey assembly has an exact GenBank FASTA and is the primary reference. Archived Dabbi annotations require separate coordinate placement."
+    },
+    {
+      "taxid": 65489,
+      "assembly_id": "GCA_000182155.3",
+      "manifest": "reviews/e910e30b9b86dbd864c86c4cf9dbb7463e66de420d0c02df3ea87599148e94e6.json",
+      "manifest_sha256": "e910e30b9b86dbd864c86c4cf9dbb7463e66de420d0c02df3ea87599148e94e6",
+      "basis": "Ensembl labels its African wild rice FASTA as GCA_000182155.2, but five original accession versions differ. All twelve provider chromosomes match the official GCA_000182155.3 FASTA. Choose that accession so annotations can retain their verified coordinates."
     }
   ]
 }
