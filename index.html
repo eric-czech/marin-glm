@@ -1427,6 +1427,13 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </ul>
 <h2>Discussion</h2>
 <ul>
+<li>Embeddings for OpenGenome2?
+<ul>
+<li>Rather than build on OpenGenome2, focus on making it curatable</li>
+<li>Is it even possible to get sequence provenance for it?</li>
+<li>What other corpora would embeddings be useful for, if used for heuristic screening?</li>
+</ul>
+</li>
 <li>Where do we draw the line on what is &quot;functional&quot;?
 <ul>
 <li>E.g. can we binarize SO terms to better define hard negatives?
@@ -1434,9 +1441,24 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>See <a href="https://eric-czech.github.io/marin-glm/#view=reports&amp;report=functional-genomic-elements">Functional Genomic Elements</a></li>
 </ul>
 </li>
-<li>Exclusions include tandem repeats, pseudogenes, TEs -- what else?
+<li>More useful now would be simply deciding if keeping something like psuedogenes is a good hedge on epistemic uncertainty
 <ul>
-<li>Again the problem is finding &quot;not functional&quot; DNA that is still annotated as structural in some way</li>
+<li>i.e. they're more likely to code for RNAs that we can't model or identify</li>
+</ul>
+</li>
+<li>Is &quot;functional&quot; still enough if using a decomposition like &quot;functional&quot;, &quot;structural&quot;, &quot;repetitive&quot;, &quot;vestigial&quot;, &quot;neutral&quot;?
+<ul>
+<li>functional: coding, transcribed and regulatory elements
+<ul>
+<li>coding: protein-coding genes, coding exons, functional open reading frames (ORFs)</li>
+<li>noncoding transcribed: rRNA, tRNA, miRNA, siRNA, piRNA, snRNA, snoRNA, functional lncRNA</li>
+<li>transcriptional regulatory: promoters, enhancers, silencers, insulators, operators, transcription factor binding sites</li>
+<li>pos-transcriptional regulatory: 5′ and 3′ UTRs, splice sites, branch points, polyadenylation signals, riboswitches, RNA stability elements</li>
+</ul>
+</li>
+<li>structural: centromeres, telomeres, chromatin-organizing sequences, replication origins, spacers</li>
+<li>repetitive: tandem repeats, microsatellites, minisatellites, transposons, retrotransposons</li>
+<li>vestigial: pseudogenes, fragments, remnants of endogenous viruses, decayed transposons</li>
 </ul>
 </li>
 </ul>
@@ -1447,7 +1469,13 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </ul>
 </li>
 <li>Is 10M yrs too short for taxa hold-outs?</li>
-<li>What are good ways to evaluate a heavily recall-optimized project like this?</li>
+<li>What are good ways to evaluate a heavily recall-optimized project like this?
+<ul>
+<li>Recall on novel gene detection is one</li>
+<li>Score whole contigs rather than samples?</li>
+<li>Check recall over loci covered by CRISPRi experiments (like ENCODE)?</li>
+</ul>
+</li>
 <li>What are better phylogenetic embeddings than TimeTree?
 <ul>
 <li>Match rates for 60k species is only ~35% (39k) in <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=species-tree">Taxonomy</a></li>
