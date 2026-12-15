@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-10e1845c49b2dea89868e0ddb63a2c560c437a476b17da79e282b609810b7ed5.tsv.gz",
-    "sha256": "10e1845c49b2dea89868e0ddb63a2c560c437a476b17da79e282b609810b7ed5",
-    "bytes": 421648,
+    "remote_path": "reviews/reference-choices-341d78dda1676f494b17c65ea004179531a8685269f4817438a31de70d0061fc.tsv.gz",
+    "sha256": "341d78dda1676f494b17c65ea004179531a8685269f4817438a31de70d0061fc",
+    "bytes": 421647,
     "release_id": null,
     "visibility": "private"
   },
@@ -49,6 +49,13 @@
       "manifest": "reviews/49f1198e92cd9bac22b1be81093d5d8554fd9d99e0b0d16aa5d03625bc157ca6.json",
       "manifest_sha256": "49f1198e92cd9bac22b1be81093d5d8554fd9d99e0b0d16aa5d03625bc157ca6",
       "basis": "The previous assembly was withdrawn at the submitter’s request. The current GenBank deposit is the only available annotated assembly and all twelve chromosomes match its official archive."
+    },
+    {
+      "taxid": 110835,
+      "assembly_id": "GCA_000970635.1",
+      "manifest": "reviews/4a109de45e58f405c87131c116c6347cfc40504d135d13bcc0428c0e6188854a.json",
+      "manifest_sha256": "4a109de45e58f405c87131c116c6347cfc40504d135d13bcc0428c0e6188854a",
+      "basis": "NCBI retired the Dabbi assembly after identifying contamination. Its corrected chromosomes are individual sequence records without a versioned assembly accession. The available annotated Tsedey assembly has an exact GenBank FASTA and is the primary reference. Archived Dabbi annotations require separate coordinate placement."
     }
   ]
 }
