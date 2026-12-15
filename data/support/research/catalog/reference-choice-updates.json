@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-e19fa88c7776d286e602f94641f143d21abc338b5e21a0026c5a99869c1382eb.tsv.gz",
-    "sha256": "e19fa88c7776d286e602f94641f143d21abc338b5e21a0026c5a99869c1382eb",
-    "bytes": 421649,
+    "remote_path": "reviews/reference-choices-10e1845c49b2dea89868e0ddb63a2c560c437a476b17da79e282b609810b7ed5.tsv.gz",
+    "sha256": "10e1845c49b2dea89868e0ddb63a2c560c437a476b17da79e282b609810b7ed5",
+    "bytes": 421648,
     "release_id": null,
     "visibility": "private"
   },
@@ -42,6 +42,13 @@
       "manifest": "reconciliation/601e5a0c757f64b5691d086add247108d4d6cf7b083f76a12ead83670e4e5f7d.json",
       "manifest_sha256": "601e5a0c757f64b5691d086add247108d4d6cf7b083f76a12ead83670e4e5f7d",
       "basis": "The original assembly’s accession and sample labels conflict with its sequencing project and INSDC contigs. The verified beetle chromosome assembly replaces it. The Carbon-A source has no beetle placements."
+    },
+    {
+      "taxid": 4111,
+      "assembly_id": "GCA_054833465.1",
+      "manifest": "reviews/49f1198e92cd9bac22b1be81093d5d8554fd9d99e0b0d16aa5d03625bc157ca6.json",
+      "manifest_sha256": "49f1198e92cd9bac22b1be81093d5d8554fd9d99e0b0d16aa5d03625bc157ca6",
+      "basis": "The previous assembly was withdrawn at the submitter’s request. The current GenBank deposit is the only available annotated assembly and all twelve chromosomes match its official archive."
     }
   ]
 }
