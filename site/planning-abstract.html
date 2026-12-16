@@ -140,15 +140,18 @@
   .regmix .process li { position: relative; padding: 7px 9px; background: var(--soft); border-radius: 4px; line-height: 1.23; }
   .regmix .process li + li::before { content: '↓'; position: absolute; left: 13px; top: -15px; color: var(--data); }
   .regmix li .small { display: block; margin-top: 3px; }
-  .model-tune { display: grid; grid-template-columns: 1fr 18px 1fr; gap: 5px; align-items: stretch; margin-top: 12px; }
-  .tune { padding: 9px; background: var(--soft); border-radius: 5px; }
-  .tune span { display: block; margin-top: 3px; }
-  .model-tune i { align-self: center; font-style: normal; text-align: center; color: var(--data); }
-  .ablate { margin: 8px 0 11px; color: var(--repeat); font-size: 13px; padding-left: 8px; border-left: 2px solid #b49dc7; }
-  .stages { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; align-items: start; gap: 3px; }
-  .stages .arrow { padding-top: 8px; color: var(--data); text-align: center; }
+  .pretrain-setup { margin: 12px 0 15px; }
+  .setup-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .model-tune { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 5px 0 0; padding: 0; }
+  .model-tune li { padding: 6px; border-radius: 4px; background: var(--soft); text-align: center; font-size: 13px; font-weight: 650; }
+  .stages { display: grid; grid-template-columns: 1fr 13px 1fr 13px 1.1fr 13px 1fr; align-items: start; gap: 4px; }
+  .stages .arrow { padding-top: 5px; color: var(--data); text-align: center; }
   .stages div { border-top: 2px solid #87a698; padding-top: 5px; }
+  .stages .distillation { border-color: #5577a6; }
   .stages small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.25; }
+  .distillation-note { margin-top: 10px; padding: 7px 9px; border-left: 2px solid #5577a6;
+    border-radius: 0 4px 4px 0; background: #edf2f6; color: var(--ink); font-size: 13px; line-height: 1.3; }
+  .distillation-note .small { display: block; margin-top: 4px; }
   .training > .small:last-child { margin-top: 9px; }
   .classifier-io { display: flex; gap: 7px; align-items: center; margin-bottom: 8px; font-size: 13px; }
   .classifier-io span { padding: 4px 7px; background: var(--soft); border-radius: 4px; white-space: nowrap; }
@@ -381,17 +384,22 @@
 
   <section class="card training" aria-labelledby="training-heading">
     <div class="heading"><h2 id="training-heading">Training</h2><a href="https://eric-czech.github.io/marin-glm/#view=architecture&amp;archView=base">Base architecture ↗</a></div>
-    <div class="model-tune">
-      <div class="tune"><h3>Hyperparameter transfer</h3><span class="small">Fit transfer heuristics from small runs.</span></div>
-      <i aria-hidden="true">→</i>
-      <div class="tune"><h3>IsoFLOP sweeps</h3><span class="small">Sweep model sizes and token counts at matched compute.</span></div>
+    <section class="pretrain-setup" aria-labelledby="pretrain-setup-heading">
+      <div class="setup-heading"><h3 id="pretrain-setup-heading">Pre-training setup</h3><span class="small" aria-hidden="true">Increasing frequency →</span></div>
+      <ol class="model-tune" aria-label="From least to most frequent">
+        <li>Hyper transfer</li>
+        <li>IsoFLOP sweeps</li>
+        <li>Ablations</li>
+      </ol>
+    </section>
+    <div class="stages" role="group" aria-label="Training stages in order">
+      <div><h3>Pre-train</h3><small>8,192 bp<br>1-bp model</small></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="distillation"><h3 aria-describedby="distillation-note">Distillation</h3><small>Match 1-bp logits</small></div><span class="arrow" aria-hidden="true">→</span>
+      <div><h3>Mid-train</h3><small>131,072 bp</small></div><span class="arrow" aria-hidden="true">→</span>
+      <div><h3>Fine-tune</h3><small>12 classes</small></div>
     </div>
-    <p class="ablate">↺ Fit scaling laws to compare ablations and revise architecture and training choices.</p>
-    <div class="stages">
-      <div><h3>Pre-train</h3><small>8,192 bp context</small></div><span class="arrow" aria-hidden="true">→</span>
-      <div><h3>Mid-train</h3><small>131,072 bp context</small></div><span class="arrow" aria-hidden="true">→</span>
-      <div><h3>Fine-tune</h3><small>Supervise the classifier on 12 feature classes</small></div>
-    </div>
+    <p class="distillation-note" id="distillation-note">Compare H-Net, 6-mer, and BPE for faster long-context inference. Reuse the pretrained backbone at its original size.
+      <span class="small">Also test smaller backbones.</span></p>
     <p class="small">Continue from the previous checkpoint in iteration 2.</p>
   </section>
 
