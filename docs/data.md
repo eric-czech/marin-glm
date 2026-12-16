@@ -16,18 +16,18 @@ its own ignored snapshot and SQLite working copy. Site builds and release edits 
 `data/project.sqlite.gz` by default. Commit that file when publishing a release.
 
 At a verified batch boundary or before pausing, run
-`uv run --with huggingface_hub python scripts/catalog_checkpoint.py save`.
+`uv run --with huggingface_hub --with httpx python scripts/catalog_checkpoint.py save`.
 This stores the current and previous checkpoints in the dedicated private
 `eczech/marin-glm-checkpoints` dataset. The command verifies both sizes and
 SHA-256 checksums against Hub metadata before compacting the checkpoint history.
 Use a single checkpoint writer. Keep permanent release assets in their existing
 datasets, where their pinned revisions remain available.
 If the Hub still reports expired large files after compaction, run
-`uv run --with huggingface_hub python scripts/catalog_checkpoint.py prune`
+`uv run --with huggingface_hub --with httpx python scripts/catalog_checkpoint.py prune`
 to remove the expired checkpoint objects from that dataset.
 
 On another host, run
-`uv run --with huggingface_hub python scripts/catalog_checkpoint.py restore`
+`uv run --with huggingface_hub --with httpx python scripts/catalog_checkpoint.py restore`
 to recover the working snapshot. Restore accepts `--previous` and an explicit
 destination for examining the previous checkpoint. It verifies the downloaded
 checksum and preserves an existing file at the destination.

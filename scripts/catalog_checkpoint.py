@@ -14,6 +14,14 @@ import project
 
 REPO = "eczech/marin-glm-checkpoints"
 MANIFEST = "checkpoints.json"
+CARD = b"""---
+viewer: false
+---
+
+# Marin gLM integration checkpoints
+
+The current and previous working database snapshots. Use checkpoints.json to locate and verify them.
+"""
 WORKING = project.DATA / "support/local/reference-integration-resume/working.sqlite.gz"
 DIRECTORY = "catalog"
 DIGEST = re.compile("[0-9a-f]{64}")
@@ -74,13 +82,13 @@ def verify(api, revision, expected):
 def dedicated_main(api):
     head = hub_assets._dataset(api, REPO, True, "main")
     refs = api.list_repo_refs(REPO, repo_type="dataset", include_pull_requests=True)
-    if [r.name for r in refs.branches] != ["main"] or refs.tags or refs.converts or refs.pull_requests:
+    if [r.name for r in refs.branches] != ["main"] or refs.tags or refs.pull_requests:
         raise ValueError("Use the dedicated checkpoint dataset with only a main branch")
     return head
 
 
 def save(api, path, previous):
-    from huggingface_hub import CommitOperationDelete
+    from huggingface_hub import CommitOperationAdd, CommitOperationDelete
 
     if api.whoami()["name"] != "eczech":
         raise ValueError("Checkpoint publishing requires the eczech account")
@@ -101,7 +109,8 @@ def save(api, path, previous):
         candidates.append(initial[0])
         sources[initial[0]["path"]] = initial[1]
     keep = candidates[:2]
-    if keep != saved:
+    needs_card = "README.md" not in hub_assets._files(api, REPO, head, ["README.md"])
+    if keep != saved or needs_card:
         obsolete = [row["path"] for row in saved if row not in keep]
         project.CACHE.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=project.CACHE) as temp:
@@ -115,6 +124,8 @@ def save(api, path, previous):
             ]
             operations.append(hub_assets._operation(manifest_asset))
             operations.extend(CommitOperationDelete(name) for name in obsolete)
+            if needs_card:
+                operations.append(CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=CARD))
             commit = api.create_commit(
                 repo_id=REPO, repo_type="dataset", revision="main", parent_commit=head,
                 operations=operations, commit_message="Save verified integration checkpoints",
@@ -127,7 +138,7 @@ def save(api, path, previous):
 
     # Only this disposable checkpoint history is compacted. Release asset pins
     # live in separate repositories and continue to resolve at their revisions.
-    if len(api.list_repo_commits(REPO, repo_type="dataset", revision=head)) > 2:
+    if len(api.list_repo_commits(REPO, repo_type="dataset", revision=head)) > 1:
         if hub_assets._dataset(api, REPO, True, "main") != head:
             raise ValueError("Checkpoint dataset changed. Retry after the other writer finishes.")
         api.super_squash_history(
