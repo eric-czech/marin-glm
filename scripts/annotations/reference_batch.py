@@ -323,13 +323,21 @@ def rfam_coordinate_source(release):
 def _verified_rfam_coordinate_source(release, published, source, proof):
     if not isinstance(proof, dict) or release.get("provider") != "Rfam":
         return False
-    if (
-        not isinstance(published, str)
-        or not isinstance(source, str)
-        or not re.fullmatch(r"GCA_[0-9]+\.[0-9]+", published)
-        or not re.fullmatch(r"GCA_[0-9]+\.[0-9]+", source)
+    if not all(isinstance(a, str) and re.fullmatch(r"GC[AF]_[0-9]+\.[0-9]+", a)
+               for a in (source, published)):
+        return False
+    shared_archive = proof.get("matching_archive_release")
+    if shared_archive is None and (
+        not published.startswith("GCA_")
         or source.rsplit(".", 1)[0] != published.rsplit(".", 1)[0]
         or int(source.rsplit(".", 1)[1]) < int(published.rsplit(".", 1)[1])
+    ):
+        return False
+    if shared_archive is not None and (
+        published == source
+        or not isinstance(shared_archive, str)
+        or shared_archive == release["release_id"]
+        or not re.fullmatch(r"[0-9a-f]{64}", proof.get("matching_records_proof_sha256", ""))
     ):
         return False
     if (
@@ -351,6 +359,40 @@ def _verified_rfam_coordinate_source(release, published, source, proof):
         return False
     dictionary = proof["source_dictionary_sha256"]
     return proof.get("source_dictionary") == f"sequences/{dictionary}.parquet"
+
+
+def _verify_rfam_archive_match(db, root, release, coordinate):
+    witness = coordinate["matching_archive_release"]
+    row = db.execute(
+        "SELECT ncbi_taxid,assembly_id,url,sha256,provenance,provider_id FROM releases WHERE id=?",
+        (witness,),
+    ).fetchone()
+    if row is None or tuple(row[:4]) != (
+        release["ncbi_taxid"], coordinate["verified_coordinate_assembly"],
+        release["source_url"], release["source_sha256"],
+    ) or row[5] != "Rfam" or coordinate["source_assembly_report_sha256"] not in (
+        json.loads(row[4] or "{}").get("inputs", {}).values()
+    ):
+        raise ValueError("Matching Rfam archive release differs from the coordinate source")
+    path = f"reconciliation/{coordinate['matching_records_proof_sha256']}.json"
+    receipt = _read_manifest(db, root, path)
+    expected = {
+        "original_archive": release["source_sha256"],
+        "original_rfam_release": release["release_id"],
+        "matching_rfam_release": witness,
+        "published_source": coordinate["provider_assembly"],
+        "coordinate_source": coordinate["verified_coordinate_assembly"],
+        "chosen_assembly": release["assembly_id"],
+        "exact_source_coordinate_records": release["source_eligible_parts"],
+        "exact_target_placements": release["accepted"],
+        "exact_placement_losses": release["source_eligible_parts"] - release["accepted"],
+    }
+    if any(receipt.get(key) != value for key, value in expected.items()) or not all(
+        isinstance(receipt.get(key), str) and re.fullmatch(r"[0-9a-f]{64}", receipt[key])
+        for key in ("same_record_multiset_sha256", "same_placement_multiset_sha256",
+                    "original_source_replay_sha256", "matching_source_replay_sha256")
+    ):
+        raise ValueError("Matching Rfam records differ from the coordinate source")
 
 
 def source_assembly_names(release):
@@ -455,6 +497,8 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             path = catalog_path(rfam_source["source_dictionary"])
             with _verified_artifact(db, root, path, rfam_source["source_dictionary_sha256"], "sequences"):
                 pass
+            if rfam_source.get("matching_archive_release") is not None:
+                _verify_rfam_archive_match(db, root, release, rfam_source)
         paired = release.get("source_metadata", {}).get("ncbi_paired_coordinate_source")
         if paired is not None:
             catalog_provenance = json.loads(source[4] or "{}")

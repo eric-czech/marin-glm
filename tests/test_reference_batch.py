@@ -347,6 +347,54 @@ class ReconciledInputs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Original Rfam coordinate proof"):
             self.load()
 
+    def test_distinct_rfam_assemblies_require_matching_records_from_same_archive(self):
+        published, coordinate = "GCA_123.1", "GCF_980.2"
+        archive, report, matching, dictionary = "a" * 64, "b" * 64, "c" * 64, "d" * 64
+        original_membership = {"genomes": ["UP000000001"]}
+        witness = {"inputs": {"https://example.org/report.txt": report}}
+        self.db.execute("UPDATE releases SET assembly_id=?, provider_id='Rfam', provenance=?",
+                        (published, json.dumps(original_membership)))
+        self.db.execute("INSERT INTO releases VALUES('witness',3,?,'url',?,?,'Rfam')",
+                        (coordinate, archive, json.dumps(witness)))
+        self.release.pop("provider_assembly_table")
+        self.release.update(provider="Rfam", source_assembly_id=coordinate,
+                            source_assembly_alias=published)
+        proof = {
+            "release_id": "original", "ncbi_taxid": 3, "upid": "UP000000001",
+            "archive_sha256": archive, "provider_assembly": published,
+            "verified_coordinate_assembly": coordinate, "membership_sha256": "e" * 64,
+            "source_dna_proof_sha256": "f" * 64, "source_assembly_report_sha256": report,
+            "source_dictionary_sha256": dictionary, "source_dictionary": f"sequences/{dictionary}.parquet",
+            "matching_archive_release": "witness", "matching_records_proof_sha256": matching,
+        }
+        self.release["source_metadata"] = {"rfam_coordinate_source": proof}
+        receipt = {
+            "original_archive": archive, "original_rfam_release": "original",
+            "matching_rfam_release": "witness", "published_source": published,
+            "coordinate_source": coordinate, "chosen_assembly": "GCF_2.1",
+            "exact_source_coordinate_records": 10, "exact_target_placements": 10,
+            "exact_placement_losses": 0, "same_record_multiset_sha256": "1" * 64,
+            "same_placement_multiset_sha256": "2" * 64,
+            "original_source_replay_sha256": "3" * 64, "matching_source_replay_sha256": "4" * 64,
+        }
+
+        def load():
+            with (
+                patch("annotations.reference_batch._verified_artifact", return_value=nullcontext(None)),
+                patch("annotations.reference_batch._read_manifest",
+                      side_effect=[{"stage_inputs": self.inputs}, {"releases": [self.release]}, receipt]),
+            ):
+                return load_reconciled_batch(self.db, ".", "private", summary_name="public")
+
+        self.assertEqual(load().placements[0].accepted, 10)
+        receipt["exact_placement_losses"] = 1
+        with self.assertRaisesRegex(ValueError, "Matching Rfam records"):
+            load()
+        receipt["exact_placement_losses"] = 0
+        self.db.execute("UPDATE releases SET sha256=? WHERE id='witness'", ("5" * 64,))
+        with self.assertRaisesRegex(ValueError, "Matching Rfam archive release"):
+            load()
+
     def test_multifile_source_requires_its_own_registered_record_ledger(self):
         self.db.execute("update releases set sha256=NULL")
         digest = self.release["source_sha256"]
