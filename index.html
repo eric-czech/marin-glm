@@ -1061,7 +1061,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Demonstrate degradation beyond training data up to 10M years in divergence
 <ul>
 <li>10M year is roughly the time between humans and gorillas (short)</li>
-<li>See <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=species-tree">Taxonomy</a> for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals</li>
+<li>See <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a> for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals</li>
 <li>Representative species for each clade above are chosen based on annotation availability and quality (i.e. T1 and T2 per the definitions in <a href="https://eric-czech.github.io/marin-glm/#view=sources&amp;sourceView=providers">Annotation Evidence Tiers</a>)</li>
 </ul>
 </li>
@@ -1098,7 +1098,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Build an organism taxonomy by flattening subtrees within NCBI to a fixed length tree
 <ul>
 <li>This is more important in this project than most gLM projects given the focus on finding practical aggregations across tax for mix optimization and composite evals</li>
-<li>The current proposed <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=overview">Taxonomy</a> has 5 levels: Domain -&gt; Division -&gt; Branch -&gt; Taxon -&gt; Species
+<li>The current proposed <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a> has 5 levels: Domain -&gt; Division -&gt; Branch -&gt; Taxon -&gt; Species
 <ul>
 <li>A flattened structure is necessary for usable aggregations
 <ul>
@@ -1121,6 +1121,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Ablation: compare to random ordering by small samples from random blocks</li>
 </ul>
 </li>
+<li>Training sequences softmasked by repeat caller</li>
 </ul>
 <h3>Evaluation</h3>
 <ul>
@@ -1142,8 +1143,9 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <ul>
 <li>Assume bi-directional, bi-mamba, MoE backbone as base case
 <ul>
-<li>Ablation: Transformer/NSA hybrid backbone; see <a href="https://eric-czech.github.io/marin-glm/#view=architecture&amp;archView=base">Base Model Architecture</a></li>
-<li>Ablation: Looping</li>
+<li>Compare: Transformer/NSA hybrid backbone; see <a href="https://eric-czech.github.io/marin-glm/#view=architecture&amp;archView=base">Base Model Architecture</a></li>
+<li>Compare: Looping w/ Mamba; see <a href="https://arxiv.org/abs/2502.07827v3">Schone 2025 MSR</a>, <a href="https://arxiv.org/abs/2605.20670">Deng 2026</a>, <a href="https://arxiv.org/abs/2607.10110">Yu 2026</a></li>
+<li>Compare: Mixed (bi-mamba + MLM) &amp; (uni-mamba + CLM) objectives (a la GPT-BERT, HPLT 3)</li>
 </ul>
 </li>
 <li>Train reference model and use for Rho-1 loss
@@ -1168,10 +1170,28 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Ablation: Random order of clustered batches</li>
 </ul>
 </li>
+<li>Pre-train at 1bp resolution, distill to other tokenizations providing 1bp logits
+<ul>
+<li>Assume N_t = teacher size, N_s = student size</li>
+<li>Assume scaling ladder starting at same model size (same arch, N_t=N_s, 1bp as ceiling)</li>
+<li>Distill to h-net at N_t=N_s</li>
+<li>Compare: 1bp, 6-mers and maybe BPE</li>
+<li>Assess degredation with decreasing N_s using winner</li>
+</ul>
+</li>
 <li>Each “engine” iteration continues the last with newly upweighted mixture components
 <ul>
 <li>I.e. no de novo training after first round; future iterations start there</li>
-<li>Candidate windows from predictions filtered by compbio, AI and gLM approaches depending on the functional element</li>
+<li>Candidate windows from predictions filtered by compbio, AI and gLM approaches depending on the functional element
+<ul>
+<li>The purpose is primarily to show that the classifier provides flop-matched curation gains over continued training with last mixture</li>
+<li>Broadly assess annotation providers by species based on divergence with predictions
+<ul>
+<li>Remove providers+species with exceptionally high perplexity in hold-outs, if any</li>
+</ul>
+</li>
+</ul>
+</li>
 <li>Consider expanding to miRNA, TERC, siRNA, tmRNA and maybe silencers in iteration 2</li>
 </ul>
 </li>
@@ -1416,6 +1436,12 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>I have a poor sense of what compute is necessary to cluster/dedupe ~3T tokens with mmseqs2</li>
 </ul>
 </li>
+<li>Not possible to get isoflop sweeps fast enough to support this many ablations
+<ul>
+<li>Mitigate with fall-back to sweeps at largest rung instead</li>
+<li>Inform by compute-optimality estimates from earlier sweeps</li>
+</ul>
+</li>
 <li>Guiding pre-training data selection by existing annotations is highly biased
 <ul>
 <li>E.g. bacterial sequences can’t be sourced in large quantities this way</li>
@@ -1477,7 +1503,7 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </li>
 <li>What are better phylogenetic embeddings than TimeTree?
 <ul>
-<li>Match rates for 60k species is only ~35% (39k) in <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy&amp;taxonomySection=species-tree">Taxonomy</a></li>
+<li>Match rates for 60k species is only ~35% (39k) in <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a></li>
 </ul>
 </li>
 <li>What are better ways to prioritize individual functional elements to find?
