@@ -8,6 +8,30 @@
 2. Edit with foreign keys enabled. `python scripts/project.py commit` validates the result, checks the base checksum and packs the snapshot. If another writer changed the base, preserve your work and reapply the changes to the new base.
 3. Run `python scripts/build.py` and commit the snapshot together with the regenerated files. Site-only edits require no database update.
 
+## Integration checkpoints
+
+Set `MARIN_CATALOG_SNAPSHOT=data/support/local/reference-integration-resume/working.sqlite.gz`
+in the integration shell before writing catalog updates. This gives the integration
+its own ignored snapshot and SQLite working copy. Site builds and release edits use
+`data/project.sqlite.gz` by default. Commit that file when publishing a release.
+
+At a verified batch boundary or before pausing, run
+`uv run --with huggingface_hub python scripts/catalog_checkpoint.py save`.
+This stores the current and previous checkpoints in the dedicated private
+`eczech/marin-glm-checkpoints` dataset. The command verifies both sizes and
+SHA-256 checksums against Hub metadata before compacting the checkpoint history.
+Use a single checkpoint writer. Keep permanent release assets in their existing
+datasets, where their pinned revisions remain available.
+If the Hub still reports expired large files after compaction, run
+`uv run --with huggingface_hub python scripts/catalog_checkpoint.py prune`
+to remove the expired checkpoint objects from that dataset.
+
+On another host, run
+`uv run --with huggingface_hub python scripts/catalog_checkpoint.py restore`
+to recover the working snapshot. Restore accepts `--previous` and an explicit
+destination for examining the previous checkpoint. It verifies the downloaded
+checksum and preserves an existing file at the destination.
+
 ## Core
 
 | Subject | Tables | Meaning |

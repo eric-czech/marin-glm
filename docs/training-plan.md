@@ -39,7 +39,7 @@
   * This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations
 * Demonstrate degradation beyond training data up to 10M years in divergence
   * 10M year is roughly the time between humans and gorillas (short)
-  * See [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=species-tree) for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals
+  * See [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals
   * Representative species for each clade above are chosen based on annotation availability and quality (i.e. T1 and T2 per the definitions in [Annotation Evidence Tiers](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers))
 * Summarize results from interesting technical ablations e.g.:
   * Rho-1 loss vs. token weighting schemes
@@ -62,7 +62,7 @@
   * There is a lot available this way, e.g. 131kbp windows extracted around annotations from [88 providers](https://eric-czech.github.io/marin-glm/#view=sources&sourceView=providers) apparently spans roughly [10T unique tokens](https://eric-czech.github.io/marin-glm/#view=data)
 * Build an organism taxonomy by flattening subtrees within NCBI to a fixed length tree
   * This is more important in this project than most gLM projects given the focus on finding practical aggregations across tax for mix optimization and composite evals
-  * The current proposed [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=overview) has 5 levels: Domain \-\> Division \-\> Branch \-\> Taxon \-\> Species
+  * The current proposed [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) has 5 levels: Domain \-\> Division \-\> Branch \-\> Taxon \-\> Species
     * A flattened structure is necessary for usable aggregations
       * The “flattening” is largely a choice of dominant NCBI subtrees with all other paths relegated to an “Other” group for better overall balance
     * Using NCBI directly provides no good way to do this
@@ -71,6 +71,7 @@
 * Training sequences clustered and deduplicated by mmseqs2
   * Cluster serialized randomly a la PoET-1 \[[1](https://arxiv.org/abs/2306.06156)\] and PoET-2 \[[2](https://arxiv.org/abs/2508.04724)\]
   * Ablation: compare to random ordering by small samples from random blocks
+* Training sequences softmasked by repeat caller
 
 ### Evaluation
 
@@ -85,8 +86,9 @@
 ### Modeling
 
 * Assume bi-directional, bi-mamba, MoE backbone as base case
-  * Ablation: Transformer/NSA hybrid backbone; see [Base Model Architecture](https://eric-czech.github.io/marin-glm/#view=architecture&archView=base)
-  * Ablation: Looping
+  * Compare: Transformer/NSA hybrid backbone; see [Base Model Architecture](https://eric-czech.github.io/marin-glm/#view=architecture&archView=base)
+  * Compare: Looping w/ Mamba; see [Schone 2025 MSR](https://arxiv.org/abs/2502.07827v3), [Deng 2026](https://arxiv.org/abs/2605.20670), [Yu 2026](https://arxiv.org/abs/2607.10110)
+  * Compare: Mixed (bi-mamba + MLM) & (uni-mamba + CLM) objectives (a la GPT-BERT, HPLT 3)
 * Train reference model and use for Rho-1 loss
   * Ablation: Ordinal (exon, intron, intergenic, repeat) weighting
     * Proxy for inclusion of mRNA sequences as DNA a la Evo 2
@@ -97,9 +99,18 @@
     * Loop2: function ordering e.g. ncRNA \-\> transcripts \-\> UTRs \-\> regulatory elements
   * Ablation: X=1 vs X=3
   * Ablation: Random order of clustered batches
+* Pre-train at 1bp resolution, distill to other tokenizations providing 1bp logits
+  * Assume N_t = teacher size, N_s = student size
+  * Assume scaling ladder starting at same model size (same arch, N_t=N_s, 1bp as ceiling)
+  * Distill to h-net at N_t=N_s
+  * Compare: 1bp, 6-mers and maybe BPE
+  * Assess degredation with decreasing N_s using winner
 * Each “engine” iteration continues the last with newly upweighted mixture components
   * I.e. no de novo training after first round; future iterations start there
   * Candidate windows from predictions filtered by compbio, AI and gLM approaches depending on the functional element
+    * The purpose is primarily to show that the classifier provides flop-matched curation gains over continued training with last mixture
+    * Broadly assess annotation providers by species based on divergence with predictions
+      * Remove providers+species with exceptionally high perplexity in hold-outs, if any
   * Consider expanding to miRNA, TERC, siRNA, tmRNA and maybe silencers in iteration 2
 
 ## Motivation
@@ -222,6 +233,9 @@
   * This is mitigated some by the fact that I’m intentionally structuring this project around “iterations” on the same model so that I can work at any reasonable budget, and try to extrapolate improvements (i.e. SAM-like “iterations” is a scaling axis)
 * Not enough CPU compute
   * I have a poor sense of what compute is necessary to cluster/dedupe \~3T tokens with mmseqs2
+* Not possible to get isoflop sweeps fast enough to support this many ablations
+  * Mitigate with fall-back to sweeps at largest rung instead
+  * Inform by compute-optimality estimates from earlier sweeps
 * Guiding pre-training data selection by existing annotations is highly biased
   * E.g. bacterial sequences can’t be sourced in large quantities this way
   * It may make sense to “import” parts of OpenGenome2, much [like HF did with Carbon](https://huggingface.co/datasets/HuggingFaceBio/carbon-pretraining-corpus#description)
@@ -255,7 +269,7 @@
   * Score whole contigs rather than samples?
   * Check recall over loci covered by CRISPRi experiments (like ENCODE)?
 * What are better phylogenetic embeddings than TimeTree?
-  * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy&taxonomySection=species-tree)
+  * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy)
 * What are better ways to prioritize individual functional elements to find?
   * Adding more means we’re more likely to beat other models by “balanced” measures
   * This risks overweighting unimportant things

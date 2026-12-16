@@ -22,8 +22,8 @@ DATA = ROOT / "data"
 CACHE = DATA / "support/cache"
 RESEARCH = DATA / "support/research"
 SITE = DATA / "support/site"
-SNAPSHOT = DATA / "project.sqlite.gz"
-WORKING = DATA / "project.sqlite"
+SNAPSHOT = ROOT / os.environ.get("MARIN_CATALOG_SNAPSHOT", "data/project.sqlite.gz")
+WORKING = SNAPSHOT.with_suffix("")
 
 
 def compact(obj):
@@ -761,6 +761,7 @@ def checkout():
         raise FileExistsError(
             "Working copy exists. Preserve or remove it before checkout."
         )
+    WORKING.parent.mkdir(parents=True, exist_ok=True)
     WORKING.write_bytes(gzip.decompress(SNAPSHOT.read_bytes()))
     WORKING.with_suffix(".sqlite.base").write_text(sha(SNAPSHOT))
 
