@@ -247,10 +247,17 @@
 
 ## Discussion
 
-* Embeddings for OpenGenome2?
-  * Rather than build on OpenGenome2, focus on making it curatable
+* OpenGenome2 contributions
+  * Develop first against this as control
+  * Publish sequence embeddings and classifications?
+    * Rather than build on OpenGenome2, focus on making it curatable
   * Is it even possible to get sequence provenance for it?
   * What other corpora would embeddings be useful for, if used for heuristic screening?
+* Safety considerations?
+  * Currently all non-viral pathogens are in scope
+* Marin DNA 2 (mdna2) is a good fit, given current scope and state of paper
+  * Marin DNA 1 "freezes" with "News" of paper?
+* Discuss orientation around annotations and implied token pools
 * Where do we draw the line on what is "functional"?
   * E.g. can we binarize SO terms to better define hard negatives?
     * See [Functional Genomic Elements](https://eric-czech.github.io/marin-glm/#view=reports&report=functional-genomic-elements)
@@ -267,13 +274,15 @@
     * vestigial: pseudogenes, fragments, remnants of endogenous viruses, decayed transposons
 * Discuss Evo 2 coverage compared to others and emulation of it
   * Do we actually believe what I’m seeing in [Evo 1 and Evo 2 Evaluation Coverage](https://eric-czech.github.io/marin-glm/#view=reports&report=evo-coverage)?
-* Is 10M yrs too short for taxa hold-outs?
+* Discuss ID/OD hold-out strategy
+  * Is 10M yrs too short for taxa hold-outs?
+  * The scope is basically "tree of life" so the goal is for as little as possible to be OOD
+* What are better phylogenetic embeddings than TimeTree?
+  * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy)
 * What are good ways to evaluate a heavily recall-optimized project like this?
   * Recall on novel gene detection is one
   * Score whole contigs rather than samples?
   * Check recall over loci covered by CRISPRi experiments (like ENCODE)?
-* What are better phylogenetic embeddings than TimeTree?
-  * Match rates for 60k species is only \~35% (39k) in [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy)
 * What are better ways to prioritize individual functional elements to find?
   * Adding more means we’re more likely to beat other models by “balanced” measures
   * This risks overweighting unimportant things

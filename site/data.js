@@ -18,7 +18,7 @@ function renderData(root,esc){
     </form>
     <div class="volume-table" aria-live="polite"></div>
     <p>Expand a row to see counts by <a href="#view=taxonomy">Division</a>. The species column counts those with evidence at the selected cutoff. For non-reserved species, a TimeTree match establishes that they fall outside the reservation radii.</p>
-    <p><b>Counting windows.</b> Divide each chromosome or contig into non-overlapping windows. Count a window once if any qualifying annotation overlaps it, across all providers and feature classes. Count one token per base, including flanking DNA. Keep short final windows at their actual length.</p>
+    <p><b>Counting windows.</b> The current estimates use only annotations for 12 modeled genomic feature classes, matching the class list in <a href="#view=architecture&amp;archView=classifier">Architecture</a>. Divide each chromosome or contig into non-overlapping windows. Count a window once if any qualifying annotation overlaps it, across all providers and feature classes. Count one token per base, including flanking DNA. Keep short final windows at their actual length.</p>
     <p><b>Estimating totals.</b> Count directly where all qualifying annotations have been checked against the primary assembly. For the rest, adjust the previous estimates using the measured change on comparable species. Few completed species required liftover, so those estimates are less certain. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#data-page">Method and limitations ↗</a></p>
     <p class="volume-note"></p>
   </section>`;

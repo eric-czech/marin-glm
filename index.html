@@ -1462,13 +1462,29 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </ul>
 <h2>Discussion</h2>
 <ul>
-<li>Embeddings for OpenGenome2?
+<li>OpenGenome2 contributions
+<ul>
+<li>Develop first against this as control</li>
+<li>Publish sequence embeddings and classifications?
 <ul>
 <li>Rather than build on OpenGenome2, focus on making it curatable</li>
+</ul>
+</li>
 <li>Is it even possible to get sequence provenance for it?</li>
 <li>What other corpora would embeddings be useful for, if used for heuristic screening?</li>
 </ul>
 </li>
+<li>Safety considerations?
+<ul>
+<li>Currently all non-viral pathogens are in scope</li>
+</ul>
+</li>
+<li>Marin DNA 2 (mdna2) is a good fit, given current scope and state of paper
+<ul>
+<li>Marin DNA 1 &quot;freezes&quot; with &quot;News&quot; of paper?</li>
+</ul>
+</li>
+<li>Discuss orientation around annotations and implied token pools</li>
 <li>Where do we draw the line on what is &quot;functional&quot;?
 <ul>
 <li>E.g. can we binarize SO terms to better define hard negatives?
@@ -1503,17 +1519,22 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>Do we actually believe what I’m seeing in <a href="https://eric-czech.github.io/marin-glm/#view=reports&amp;report=evo-coverage">Evo 1 and Evo 2 Evaluation Coverage</a>?</li>
 </ul>
 </li>
-<li>Is 10M yrs too short for taxa hold-outs?</li>
-<li>What are good ways to evaluate a heavily recall-optimized project like this?
+<li>Discuss ID/OD hold-out strategy
 <ul>
-<li>Recall on novel gene detection is one</li>
-<li>Score whole contigs rather than samples?</li>
-<li>Check recall over loci covered by CRISPRi experiments (like ENCODE)?</li>
+<li>Is 10M yrs too short for taxa hold-outs?</li>
+<li>The scope is basically &quot;tree of life&quot; so the goal is for as little as possible to be OOD</li>
 </ul>
 </li>
 <li>What are better phylogenetic embeddings than TimeTree?
 <ul>
 <li>Match rates for 60k species is only ~35% (39k) in <a href="https://eric-czech.github.io/marin-glm/#view=taxonomy">Taxonomy</a></li>
+</ul>
+</li>
+<li>What are good ways to evaluate a heavily recall-optimized project like this?
+<ul>
+<li>Recall on novel gene detection is one</li>
+<li>Score whole contigs rather than samples?</li>
+<li>Check recall over loci covered by CRISPRi experiments (like ENCODE)?</li>
 </ul>
 </li>
 <li>What are better ways to prioritize individual functional elements to find?
@@ -4385,7 +4406,7 @@ function renderData(root,esc){
     </form>
     <div class="volume-table" aria-live="polite"></div>
     <p>Expand a row to see counts by <a href="#view=taxonomy">Division</a>. The species column counts those with evidence at the selected cutoff. For non-reserved species, a TimeTree match establishes that they fall outside the reservation radii.</p>
-    <p><b>Counting windows.</b> Divide each chromosome or contig into non-overlapping windows. Count a window once if any qualifying annotation overlaps it, across all providers and feature classes. Count one token per base, including flanking DNA. Keep short final windows at their actual length.</p>
+    <p><b>Counting windows.</b> The current estimates use only annotations for 12 modeled genomic feature classes, matching the class list in <a href="#view=architecture&amp;archView=classifier">Architecture</a>. Divide each chromosome or contig into non-overlapping windows. Count a window once if any qualifying annotation overlaps it, across all providers and feature classes. Count one token per base, including flanking DNA. Keep short final windows at their actual length.</p>
     <p><b>Estimating totals.</b> Count directly where all qualifying annotations have been checked against the primary assembly. For the rest, adjust the previous estimates using the measured change on comparable species. Few completed species required liftover, so those estimates are less certain. <a href="https://github.com/eric-czech/marin-glm/blob/main/docs/data.md#data-page">Method and limitations ↗</a></p>
     <p class="volume-note"></p>
   </section>`;
