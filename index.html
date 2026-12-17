@@ -1059,6 +1059,11 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 <li>This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations</li>
 </ul>
 </li>
+<li>Demonstrate scaling on OpenGenome2 vs a balanced datasets
+<ul>
+<li>OG2 at Evo 2 mix weights would be a good control for crafting a dataset better matching a balanced eval</li>
+</ul>
+</li>
 <li>Demonstrate degradation beyond training data up to 10M years in divergence
 <ul>
 <li>10M year is roughly the time between humans and gorillas (short)</li>
@@ -1114,6 +1119,11 @@ tbody th:is(.matrix-group,.matrix-organism)[data-lineage-tag]{
 </li>
 </ul>
 </li>
+</ul>
+</li>
+<li>Materialize a control dataset from OpenGenome2 for scaling ladder development
+<ul>
+<li>Build base models, isoflop experiments, data pipeline, etc. templates against this while developing the optimized dataset</li>
 </ul>
 </li>
 <li>Training sequences clustered and deduplicated by mmseqs2
