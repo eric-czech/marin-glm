@@ -37,6 +37,8 @@
   * This is effectively a “map” of pre-training data worth generating across the tree of life, but in an unmaterialized form
   * This anchor costs \~1% of what it costs to generate an opinionated dataset from it
   * This makes it much more amenable to research than a giant dataset like OpenGenome2 with poor (or maybe completely absent?) record-level provenance and no annotations
+* Demonstrate scaling on OpenGenome2 vs a balanced datasets
+  * OG2 at Evo 2 mix weights would be a good control for crafting a dataset better matching a balanced eval
 * Demonstrate degradation beyond training data up to 10M years in divergence
   * 10M year is roughly the time between humans and gorillas (short)
   * See [Taxonomy](https://eric-czech.github.io/marin-glm/#view=taxonomy) for how species within taxa could be assigned to ID and OD splits such that plenty is left for training, development evals and final evals
@@ -68,6 +70,8 @@
     * Using NCBI directly provides no good way to do this
       * Here is a comparison of NCBI to the proposed taxonomy for Mammals: [ncbi-and-marin-mammal-taxonomy.png](https://gist.githubusercontent.com/eric-czech/80def12cedb6584b8b994f5d5451922b/raw/ncbi-and-marin-mammal-taxonomy.png)
       * Similarly, this shows what it would look like to pick two levels within NCBI to model mammals: [mammal-taxonomy-rollups.md](https://gist.github.com/eric-czech/007bbad16f322dd8ebaae8ad6461011e)
+* Materialize a control dataset from OpenGenome2 for scaling ladder development
+  * Build base models, isoflop experiments, data pipeline, etc. templates against this while developing the optimized dataset
 * Training sequences clustered and deduplicated by mmseqs2
   * Cluster serialized randomly a la PoET-1 \[[1](https://arxiv.org/abs/2306.06156)\] and PoET-2 \[[2](https://arxiv.org/abs/2508.04724)\]
   * Ablation: compare to random ordering by small samples from random blocks
