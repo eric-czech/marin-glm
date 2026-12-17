@@ -1,7 +1,6 @@
 "use strict";
 
-// Pages remain ordinary hash links. In-page jumps preserve the current form,
-// table and disclosure state, including selections that are not in the URL.
+// In-page links record the destination without re-rendering the current view.
 function createSectionSidebar() {
   const rail = document.getElementById('section-sidebar');
   const nav = document.getElementById('section-navigation');
@@ -9,6 +8,7 @@ function createSectionSidebar() {
   const caption = document.getElementById('outline-location');
   const mobile = matchMedia('(max-width: 960px)');
   let desktopOpen = true, entries = [], active, page, root, pending = false, jumpY, sectionLinks = [];
+  let view, destinations = new Map();
   try { desktopOpen = localStorage.getItem('marin-outline') !== 'closed'; } catch {}
 
   function expand(open) {
@@ -18,7 +18,7 @@ function createSectionSidebar() {
     toggle.title = name;
     nav.hidden = !open;
     rail.classList.toggle('expanded', open);
-    if (open) reveal(active?.button || page);
+    if (open) reveal(active?.link || page);
   }
   function resetLayout() { expand(!mobile.matches && desktopOpen); }
   mobile.addEventListener('change', resetLayout);
@@ -42,19 +42,19 @@ function createSectionSidebar() {
   });
 
   // Scroll only the outline pane when a new heading becomes active.
-  function reveal(button) {
-    if (!button || nav.hidden) return;
-    const box = button.getBoundingClientRect(), frame = nav.getBoundingClientRect();
+  function reveal(link) {
+    if (!link || nav.hidden) return;
+    const box = link.getBoundingClientRect(), frame = nav.getBoundingClientRect();
     if (box.top < frame.top) nav.scrollTop += box.top - frame.top;
     else if (box.bottom > frame.bottom) nav.scrollTop += box.bottom - frame.bottom;
   }
   function select(entry) {
     if (entry === active) return;
-    active?.button.removeAttribute('aria-current');
+    active?.link.removeAttribute('aria-current');
     active = entry;
-    active?.button.setAttribute('aria-current','location');
-    caption.textContent = entry?.button.textContent || page.textContent;
-    reveal(entry?.button || page);
+    active?.link.setAttribute('aria-current','location');
+    caption.textContent = entry?.link.textContent || page.textContent;
+    reveal(entry?.link || page);
   }
   function track() {
     pending = false;
@@ -87,9 +87,39 @@ function createSectionSidebar() {
     select(entry);
   }
   function jumpTo(id) {
-    const entry = sectionLinks.find(({target}) => target.id === id);
-    if (entry) jump(entry);
+    let entry = destinations.get(id) || sectionLinks.find(({target}) => target.id === id);
+    if (!entry) return false;
+    if (!entry.link) {
+      for (let details = entry.target.closest('details'); details; details = details.parentElement.closest('details')) {
+        details.open = true;
+      }
+      outline();
+      entry = destinations.get(id);
+    }
+    if (!entry?.link) return false;
+    jump(entry);
+    return true;
   }
+
+  function sectionHref(entry) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (!params.has('view')) params.set('view', view);
+    const context = entry.target.closest('[data-outline-params]')?.dataset.outlineParams;
+    for (const [key,value] of new URLSearchParams(context)) params.set(key,value);
+    params.set('section',entry.id);
+    return '#'+params;
+  }
+  // Some matrix controls update URL parameters without rebuilding the outline.
+  for (const event of ['pointerdown','focusin','contextmenu','click']) nav.addEventListener(event,e=>{
+    const link = e.target.closest('a[data-outline-section]');
+    if (!link) return;
+    const entry = destinations.get(link.dataset.outlineSection);
+    link.href = sectionHref(entry);
+    if (event !== 'click' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (link.hash !== location.hash) history.pushState(null,'',link.hash);
+    jump(entry);
+  });
 
   // Include meaningful destinations on data-heavy pages without listing every row.
   const landmarks = {
@@ -111,9 +141,10 @@ function createSectionSidebar() {
   function outline() {
     const list = document.createElement('ul');
     list.className = 'outline-items';
+    const selectedId = active?.id;
     entries = [];
+    destinations = new Map();
     active = undefined;
-    jumpY = undefined;
     caption.textContent = page.textContent;
     let group, catalogue;
     // Keep the Architecture outline at section level, including the full code example.
@@ -122,7 +153,7 @@ function createSectionSidebar() {
     const headings = model ? model.querySelectorAll(':scope > h3') :
       trainingPlan ? trainingPlan.querySelectorAll(':scope > h2') : root.querySelectorAll(selector);
     for (const target of headings) {
-      if (target.closest('[hidden],dialog,[data-outline-hidden]') || !target.getClientRects().length ||
+      if (target.closest('[hidden],dialog,[data-outline-hidden]') ||
           target.matches('.at-title h2,.at-info h3,.at-info summary')) continue;
       const rule = Object.keys(landmarks).find(key=>target.matches(key));
       let label = target.dataset.outline || landmarks[rule];
@@ -132,15 +163,22 @@ function createSectionSidebar() {
         label = title.textContent.trim();
       }
       if (!label || label === page.textContent) continue;
+      const slug = target.id || label.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+      const baseId = slug || 'section';
+      let id = baseId;
+      for (let i = 2; destinations.has(id); i++) id = baseId+'-'+i;
+      const entry = {id,target};
+      destinations.set(id,entry);
+      if (!target.getClientRects().length) continue;
       const nested = target.matches('h4,[data-outline],.at-info summary,.record-detail > details > summary');
       const li = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      const entry = {button,target};
+      const link = document.createElement('a');
+      link.dataset.outlineSection = id;
+      link.href = sectionHref(entry);
+      link.textContent = label;
+      entry.link = link;
       entries.push(entry);
-      button.addEventListener('click',()=>jump(entry));
-      li.append(button);
+      li.append(link);
       if (target.matches('.catalogue-table-wrap')) catalogue = li;
       if (target.hasAttribute('data-outline')) group = catalogue;
       if (nested && group) {
@@ -154,13 +192,19 @@ function createSectionSidebar() {
     }
     nav.querySelector('.outline-items')?.remove();
     if (entries.length) page.after(list);
-    reveal(page);
+    const retained = destinations.get(selectedId);
+    if (retained?.link) select(retained);
+    else { jumpY = undefined; reveal(page); }
     schedule();
   }
   const observer = new MutationObserver(outline);
-  function render(pages,current,label,content) {
+  function render(pages,current,label,content,currentView) {
     observer.disconnect();
     sectionLinks = [];
+    destinations = new Map();
+    active = undefined;
+    jumpY = undefined;
+    view = currentView;
     rail.hidden = !pages.length;
     if(rail.hidden){
       entries = [];
@@ -179,7 +223,7 @@ function createSectionSidebar() {
       const target = item.target && content.querySelector('#'+item.target);
       if (target) {
         link.dataset.sectionTarget = item.target;
-        sectionLinks.push({button:link,target});
+        sectionLinks.push({link,target});
       }
       if (item.id === current) {
         if (!target) link.setAttribute('aria-current','page');
@@ -192,9 +236,7 @@ function createSectionSidebar() {
     dismiss();
     if (sectionLinks.length) {
       entries = sectionLinks;
-      active = undefined;
-      jumpY = undefined;
-      select(sectionLinks.find(({button}) => button === page) || sectionLinks[0]);
+      select(sectionLinks.find(({link}) => link === page) || sectionLinks[0]);
       schedule();
       return;
     }

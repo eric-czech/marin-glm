@@ -12,12 +12,11 @@
 #section-navigation[hidden] {display:none}
 #section-navigation ul {list-style:none;margin:0;padding:0}
 #section-navigation ul ul {margin:3px 0 6px 10px;border-left:1px solid var(--line)}
-#section-navigation a,#section-navigation button {display:block;font:inherit;line-height:1.35;color:var(--muted);border:0;border-radius:3px;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;text-decoration:none;width:100%;min-height:0}
-#section-navigation a {font-weight:600;padding:8px}
-#section-navigation button {font-size:13px;padding:6px 9px;margin-left:-1px;border-radius:0 3px 3px 0;border-left:2px solid transparent}
-#section-navigation :is(a,button):hover {background:var(--soft);color:var(--ink)}
+#section-navigation a {display:block;font:inherit;line-height:1.35;color:var(--muted);border:0;border-radius:3px;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;text-decoration:none;width:100%;min-height:0;font-weight:600;padding:8px}
+#section-navigation .outline-items a {font-size:13px;font-weight:400;padding:6px 9px;margin-left:-1px;border-radius:0 3px 3px 0;border-left:2px solid transparent}
+#section-navigation a:hover {background:var(--soft);color:var(--ink)}
 #section-navigation a[aria-current] {color:var(--accent);background:#e2efe6}
-#section-navigation button[aria-current] {color:var(--accent);background:#edf4ee;border-left-color:var(--accent)}
+#section-navigation .outline-items a[aria-current] {background:#edf4ee;border-left-color:var(--accent)}
 #section-sidebar :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
 #section-body :is([tabindex],summary) {scroll-margin-top:14px}
 @media(max-width:960px){
@@ -29,7 +28,7 @@
  #outline-toggle[aria-expanded]::after {content:"";margin-left:auto;width:7px;height:7px;flex-shrink:0;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-right:4px}
  #outline-toggle[aria-expanded=true]::after {transform:rotate(225deg)}
  #section-navigation {position:absolute;left:0;right:0;top:100%;margin:0;max-height:55dvh;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 18px #20382b1c}
- #section-navigation a,#section-navigation button {padding-block:10px}
+ #section-navigation a,#section-navigation .outline-items a {padding-block:10px}
  html {scroll-padding-top:50px}
 }
 @media print {#section-sidebar{display:none}#content{display:block}}

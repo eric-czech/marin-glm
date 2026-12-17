@@ -117,6 +117,8 @@
       }
     }
     state=params.size?Object.fromEntries(params):{view:"plan"};
+    // Section links affect scroll position independently of view state.
+    delete state.section;
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
     if(state.cellFeature){
@@ -187,11 +189,17 @@
       }
       window.scrollTo(0,0);
     }
+    if(params.has('section'))sidebar.jumpTo(params.get('section'));
   }
   function setState(next){const params=new URLSearchParams(Object.entries(next).filter(([,v])=>v));const hash=params.toString();if(location.hash.slice(1)!==hash)history.pushState(null,"","#"+hash);readState();}
+  function jumpToPageTitle(){
+    $('page-title').tabIndex=-1;
+    $('page-title').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
   $('section-navigation').addEventListener('click',e=>{
     const a=e.target.closest('a');
-    if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     sidebar.dismiss();
     const next=new URLSearchParams(a.hash.slice(1));
@@ -199,18 +207,23 @@
       const params=new URLSearchParams(location.hash.slice(1));
       const section=next.get('taxonomySection');
       params.set('taxonomySection',section);
+      params.delete('section');
       for(const key of taxonomyDetailKeys)params.delete(key);
       if(location.hash.slice(1)!==params.toString())history.pushState(null,'','#'+params);
       state.taxonomySection=section;
       sidebar.jumpTo(a.dataset.sectionTarget);
       return;
     }
-    const samePage=a.hasAttribute('aria-current');
-    if(!samePage)setState(Object.fromEntries(next));
-    if(samePage || state.report!=='splits' || !splitDestination(state)){
-      $('page-title').tabIndex=-1;
-      $('page-title').focus({preventScroll:true});
-      window.scrollTo(0,0);
+    if(a.hasAttribute('aria-current')){
+      const params=new URLSearchParams(location.hash.slice(1));
+      if(params.has('section')){
+        params.delete('section');
+        history.pushState(null,'',params.size?'#'+params:location.pathname+location.search);
+      }
+      jumpToPageTitle();
+    }else{
+      setState(Object.fromEntries(next));
+      if(state.report!=='splits'||!splitDestination(state))jumpToPageTitle();
     }
   });
   document.querySelector('.skip').addEventListener('click',e=>{
@@ -227,7 +240,24 @@
   function changePage(page){setState({...state,page:String(Math.max(1,page))});$('table-tools').scrollIntoView({block:'start'});}
   $("previous-page").addEventListener("click",()=>changePage(Number(state.page||1)-1));
   $("next-page").addEventListener("click",()=>changePage(Number(state.page||1)+1));
-  window.addEventListener("hashchange",readState);
+  window.addEventListener('hashchange',e=>{
+    const before=new URLSearchParams(new URL(e.oldURL).hash.slice(1));
+    const after=new URLSearchParams(location.hash.slice(1));
+    const section=after.get('section');
+    if(before.get('section')!==section){
+      for(const params of [before,after]){
+        params.delete('section');
+        if(!params.size)params.set('view','plan');
+        params.sort();
+      }
+      if(before.toString()===after.toString()){
+        if(section)sidebar.jumpTo(section);
+        else jumpToPageTitle();
+        return;
+      }
+    }
+    readState();
+  });
   document.addEventListener("click",e=>{const button=e.target.closest("button[data-task],button[data-suite]");if(button?.dataset.task)setState({view:"evaluations",task:button.dataset.task,mode:"tasks"});if(button?.dataset.suite)setState({...state,view:"evaluations",evalView:"",suite:button.dataset.suite,mode:"tasks",task:"",page:"",open:""});});
   document.addEventListener("click",e=>{const button=e.target.closest("button[data-clear-filter]");if(button){const next={...state,page:"",cellRow:"",cellFeature:"",open:""};delete next[button.dataset.clearFilter];setState(next);}});
   $("results").addEventListener("click",e=>{
@@ -299,7 +329,7 @@
       current=state.mode;label='Public evaluation views';
       subpages=[['coverage','Coverage'],['tasks','Tasks'],['collections','Collections']].map(([id,name])=>{
         const params=new URLSearchParams(location.hash.slice(1));
-        params.set('view','evaluations');params.set('mode',id);params.delete('page');
+        params.set('view','evaluations');params.set('mode',id);params.delete('page');params.delete('section');
         return {id,name,href:'#'+params};
       });
     }else if(state.view==='plan'){
@@ -327,7 +357,7 @@
       coverageMatrix.close();
       renderOther();
     }
-    sidebar.render(subpages,current,label,$(publicEvaluations?"eval-view":"other-view"));
+    sidebar.render(subpages,current,label,$(publicEvaluations?"eval-view":"other-view"),state.view);
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);

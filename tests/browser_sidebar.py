@@ -17,11 +17,28 @@ with sync_playwright() as p:
         expect(page.locator('#navigation [aria-current=page]')).to_have_attribute(
             'data-view', route.split('&')[0])
 
-    def button(label):
-        return nav.get_by_role('button', name=label, exact=True)
+    outline = nav.locator('.outline-items')
+
+    def section_link(label):
+        return outline.get_by_role('link', name=label, exact=True)
+
+    page.goto(url)
+    implementation = section_link('Implementation')
+    expect(implementation).to_have_attribute('href', '#view=plan&section=implementation')
+    implementation.click()
+    expect(page).to_have_url(url + '#view=plan&section=implementation')
+    expect(page.get_by_role('heading', name='Implementation', exact=True)).to_be_focused()
+    section_link('Discussion').click()
+    expect(page).to_have_url(url + '#view=plan&section=discussion')
+    page.go_back()
+    expect(current).to_have_text('Implementation')
+    page.go_forward()
+    expect(current).to_have_text('Discussion')
+    page.reload()
+    expect(page.get_by_role('heading', name='Discussion', exact=True)).to_be_focused()
 
     visit('architecture&archView=classifier')
-    assert nav.locator('button').all_text_contents() == [
+    assert outline.get_by_role('link').all_text_contents() == [
         'Model design', 'Model implementation', 'Model code']
     assert page.locator('.head-architecture .arch-brief').count() == 0
     expect(page.get_by_text('Phylogenetic influence.', exact=True)).to_be_visible()
@@ -34,9 +51,10 @@ with sync_playwright() as p:
     expect(full.locator('pre')).to_be_visible()
     expect(full.locator('.py-keyword').first).to_have_text('from')
     full.locator('summary').click()
-    button('Model code').click()
+    section_link('Model code').click()
     expect(current).to_have_text('Model code')
-    button('Model design').focus()
+    assert 'archView=classifier&section=model-code' in page.url
+    section_link('Model design').focus()
     page.keyboard.press('Enter')
     expect(current).to_have_text('Model design')
     assert page.evaluate('document.activeElement.textContent') == 'Model design'
@@ -54,7 +72,7 @@ with sync_playwright() as p:
     overview = page.locator('#tx-structure-heading')
     species_tree = page.locator('#tx-tree-heading')
     assert nav.get_by_role('link').all_text_contents() == ['Overview', 'Species tree']
-    assert nav.locator('button').count() == 0
+    assert outline.count() == 0
     expect(species_tree).to_be_focused()
     expect(current).to_have_text('Species tree')
     page.locator('.tx-sort').select_option('Highest % reserved')
@@ -85,27 +103,38 @@ with sync_playwright() as p:
 
     visit('annotations')
     page.locator('.at-feature').select_option('enhancer')
-    evidence = nav.get_by_role('button',name='Enhancer evidence')
+    evidence = section_link('Enhancer evidence')
     evidence.click()
+    assert 'element=enhancer' in page.url and 'section=annotation-feature-evidence' in page.url
     expect(page.locator('.at-info h4').first).to_have_text('Enhancer evidence')
-    button('ID & OD selections').click()
+    page.reload()
+    expect(page.locator('#annotation-feature-evidence')).to_be_focused()
+    expect(page.locator('.at-feature')).to_have_value('enhancer')
+    section_link('ID & OD selections').click()
     assert page.locator('.at-policy').evaluate('e => e.open')
     nav.get_by_role('link',name='Annotation coverage',exact=True).click()
     expect(page.locator('.at-feature')).to_have_value('enhancer')
     visit('sources&sourceView=papers')
-    button('2025').click()
+    section_link('2025').click()
     expect(current).to_have_text('2025')
+    assert 'sourceView=papers&section=2025' in page.url
     visit('evaluations&evalView=derived')
-    button('Planned published evaluations and protocols').click()
+    section_link('Planned published evaluations and protocols').click()
+    assert page.locator('.policy-selection-details').evaluate('e => e.open')
+    page.reload()
     assert page.locator('.policy-selection-details').evaluate('e => e.open')
     visit('reports&report=splits&splitSection=contamination')
-    button('Genomic span overlap').click()
+    section_link('Genomic span overlap').click()
     expect(current).to_have_text('Genomic span overlap')
+    assert 'splitSection=contamination&section=' in page.url
+    visit('reports&report=functional-genomic-elements&section=fge-inventory')
+    expect(page.locator('#fge-inventory')).to_be_focused()
+    expect(current).to_have_text('Functional element inventory')
     visit('evaluations')
     page.locator('#search').fill('mouse')
     nav.get_by_role('link',name='Tasks').click()
     expect(page.locator('#search')).to_have_value('mouse')
-    expect(button('Coverage matrix')).to_have_count(0)
+    expect(section_link('Coverage matrix')).to_have_count(0)
 
     visit('architecture&archView=classifier')
     page.set_viewport_size({'width': 375, 'height': 760})
@@ -115,7 +144,7 @@ with sync_playwright() as p:
     expect(toggle).to_be_focused()
     expect(nav).to_be_hidden()
     toggle.click()
-    button('Model code').click()
+    section_link('Model code').click()
     expect(nav).to_be_hidden()
     expect(page.locator('#outline-location')).to_have_text('Model code')
     assert page.evaluate('document.activeElement.getBoundingClientRect().top') >= toggle.bounding_box()['height']
@@ -123,7 +152,7 @@ with sync_playwright() as p:
     nav.get_by_role('link',name='Base language model').click()
     expect(page.locator('.base-architecture')).to_be_visible()
     expect(nav).to_be_hidden()
-    assert nav.locator('button').all_text_contents() == ['Model design', 'Model implementation']
+    assert outline.locator('a').all_text_contents() == ['Model design', 'Model implementation']
     assert page.locator('.base-architecture details, .base-architecture pre').count() == 0
     expect(page.locator('.base-architecture .lm-figure')).to_have_count(2)
     for width in (320,375,961,1001,1200):

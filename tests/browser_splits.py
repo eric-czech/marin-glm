@@ -16,7 +16,7 @@ with sync_playwright() as p:
     assert page.locator('#page-title').inner_text()=='Reports'
     assert page.locator('#navigation [aria-current=page]').inner_text()=='Reports'
     assert page.locator('.report-list a').all_text_contents()==[
-        'Evo 1 and Evo 2 Evaluation Coverage','Genomic Benchmark Split Strategies']
+        'Functional Genomic Elements','Evo 1 and Evo 2 Evaluation Coverage','Genomic Benchmark Split Strategies']
     page.get_by_role('link',name='Evo 1 and Evo 2 Evaluation Coverage',exact=True).last.click()
     frame=page.frame_locator('iframe.report-matrix')
     frame.locator('#matrix tbody tr').first.wait_for()
@@ -34,8 +34,8 @@ with sync_playwright() as p:
     assert page.locator('#page-title').bounding_box()['y']>=0
     assert page.locator('[data-split-page="contamination"]').is_hidden()
     nav=page.locator('#section-navigation')
-    assert nav.get_by_role('button').all_text_contents()==['Partition construction','Overlap and model selection']
-    assert nav.get_by_role('link').all_text_contents()==[
+    assert nav.locator('.outline-items').get_by_role('link').all_text_contents()==['Partition construction','Overlap and model selection']
+    assert nav.locator(':scope > ul > li > a').all_text_contents()==[
         'Splitting strategies','Partition overlap','Release-level checks']
     assert page.locator('#split-strategy-chromosomes h3').is_visible()
     # The former top-level route still opens the report.

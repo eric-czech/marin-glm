@@ -106,8 +106,8 @@ with sync_playwright() as driver:
     if headings:
         if page.locator("#outline-toggle").get_attribute("aria-expanded") == "false":
             page.locator("#outline-toggle").click()
-        expect(page.locator(".outline-items button")).to_have_text(headings)
-        page.locator(".outline-items button").last.click()
+        expect(page.locator(".outline-items a")).to_have_text(headings)
+        page.locator(".outline-items a").last.click()
         expect(article.locator(":scope > h2").last).to_be_focused()
     expect(page.locator("footer")).to_have_text(
         "Last updated " + page.locator("#updated").inner_text(), use_inner_text=True)

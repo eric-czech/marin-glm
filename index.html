@@ -517,12 +517,11 @@ code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.
 #section-navigation[hidden] {display:none}
 #section-navigation ul {list-style:none;margin:0;padding:0}
 #section-navigation ul ul {margin:3px 0 6px 10px;border-left:1px solid var(--line)}
-#section-navigation a,#section-navigation button {display:block;font:inherit;line-height:1.35;color:var(--muted);border:0;border-radius:3px;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;text-decoration:none;width:100%;min-height:0}
-#section-navigation a {font-weight:600;padding:8px}
-#section-navigation button {font-size:13px;padding:6px 9px;margin-left:-1px;border-radius:0 3px 3px 0;border-left:2px solid transparent}
-#section-navigation :is(a,button):hover {background:var(--soft);color:var(--ink)}
+#section-navigation a {display:block;font:inherit;line-height:1.35;color:var(--muted);border:0;border-radius:3px;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;text-decoration:none;width:100%;min-height:0;font-weight:600;padding:8px}
+#section-navigation .outline-items a {font-size:13px;font-weight:400;padding:6px 9px;margin-left:-1px;border-radius:0 3px 3px 0;border-left:2px solid transparent}
+#section-navigation a:hover {background:var(--soft);color:var(--ink)}
 #section-navigation a[aria-current] {color:var(--accent);background:#e2efe6}
-#section-navigation button[aria-current] {color:var(--accent);background:#edf4ee;border-left-color:var(--accent)}
+#section-navigation .outline-items a[aria-current] {background:#edf4ee;border-left-color:var(--accent)}
 #section-sidebar :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
 #section-body :is([tabindex],summary) {scroll-margin-top:14px}
 @media(max-width:960px){
@@ -534,7 +533,7 @@ code.feature-label {background:#e8e9eb;color:#263339;border-radius:4px;padding:.
  #outline-toggle[aria-expanded]::after {content:"";margin-left:auto;width:7px;height:7px;flex-shrink:0;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-right:4px}
  #outline-toggle[aria-expanded=true]::after {transform:rotate(225deg)}
  #section-navigation {position:absolute;left:0;right:0;top:100%;margin:0;max-height:55dvh;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 18px #20382b1c}
- #section-navigation a,#section-navigation button {padding-block:10px}
+ #section-navigation a,#section-navigation .outline-items a {padding-block:10px}
  html {scroll-padding-top:50px}
 }
 @media print {#section-sidebar{display:none}#content{display:block}}
@@ -3745,7 +3744,7 @@ function renderAnnotations(root,{db,esc,state}){
       }).join('')}</tbody>`;
     bindMatrixPaths(table,$('.project-trail'),view===branchLayout.id?'Point to a row for its lineage.':undefined);
     $('.at-caption').textContent=`${num(ids.length)} species shown · Tint shows the fraction of species counted in the row. A dash means no matching label.`;
-    if(!ids.length){request++;info.textContent='No matching species. Change the filter or reset.';return;}
+    if(!ids.length){request++;delete info.dataset.outlineParams;info.textContent='No matching species. Change the filter or reset.';return;}
     if(!shown.some(r=>r.ids.includes(t)))t=shown[0].ids[0];
     const row=shown.find(r=>r.id===current&&r.ids.includes(t))||shown.find(r=>r.ids.includes(t));
     choices=row.ids;current=row.id;
@@ -3762,6 +3761,7 @@ function renderAnnotations(root,{db,esc,state}){
     const group=rows.find(row=>row.id===current);
     const taxonomy=`#view=taxonomy&taxid=${t}&subset=${speciesScope}`;
     const permalink=withRowLayout(new URLSearchParams({view:'annotations',species:t,element:f,subset:speciesScope}),layout.value,'mixed');
+    info.dataset.outlineParams=permalink.toString();
     info.innerHTML=`<div class="source-detail">
       <section class="group-sources"><h3>${esc(group?.label||name(t))} · ${className(f)}</h3>
         ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> species with T1–3 evidence · ${num(totals.T4)} with T4 records.</p>
@@ -3777,7 +3777,7 @@ function renderAnnotations(root,{db,esc,state}){
       ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
       <small>${d.reason?esc(d.reason):'Taxon selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
-      <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
+      <h4 id="annotation-feature-evidence">${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
       <div class="at-evidence" aria-live="polite">Loading provider records…</div>
       <small>Window counts use one reference at a time. Releases can overlap. Transfers are shown when documented.</small>
       </section></div>`;
@@ -4459,8 +4459,7 @@ function renderData(root,esc){
 
 "use strict";
 
-// Pages remain ordinary hash links. In-page jumps preserve the current form,
-// table and disclosure state, including selections that are not in the URL.
+// In-page links record the destination without re-rendering the current view.
 function createSectionSidebar() {
   const rail = document.getElementById('section-sidebar');
   const nav = document.getElementById('section-navigation');
@@ -4468,6 +4467,7 @@ function createSectionSidebar() {
   const caption = document.getElementById('outline-location');
   const mobile = matchMedia('(max-width: 960px)');
   let desktopOpen = true, entries = [], active, page, root, pending = false, jumpY, sectionLinks = [];
+  let view, destinations = new Map();
   try { desktopOpen = localStorage.getItem('marin-outline') !== 'closed'; } catch {}
 
   function expand(open) {
@@ -4477,7 +4477,7 @@ function createSectionSidebar() {
     toggle.title = name;
     nav.hidden = !open;
     rail.classList.toggle('expanded', open);
-    if (open) reveal(active?.button || page);
+    if (open) reveal(active?.link || page);
   }
   function resetLayout() { expand(!mobile.matches && desktopOpen); }
   mobile.addEventListener('change', resetLayout);
@@ -4501,19 +4501,19 @@ function createSectionSidebar() {
   });
 
   // Scroll only the outline pane when a new heading becomes active.
-  function reveal(button) {
-    if (!button || nav.hidden) return;
-    const box = button.getBoundingClientRect(), frame = nav.getBoundingClientRect();
+  function reveal(link) {
+    if (!link || nav.hidden) return;
+    const box = link.getBoundingClientRect(), frame = nav.getBoundingClientRect();
     if (box.top < frame.top) nav.scrollTop += box.top - frame.top;
     else if (box.bottom > frame.bottom) nav.scrollTop += box.bottom - frame.bottom;
   }
   function select(entry) {
     if (entry === active) return;
-    active?.button.removeAttribute('aria-current');
+    active?.link.removeAttribute('aria-current');
     active = entry;
-    active?.button.setAttribute('aria-current','location');
-    caption.textContent = entry?.button.textContent || page.textContent;
-    reveal(entry?.button || page);
+    active?.link.setAttribute('aria-current','location');
+    caption.textContent = entry?.link.textContent || page.textContent;
+    reveal(entry?.link || page);
   }
   function track() {
     pending = false;
@@ -4546,9 +4546,39 @@ function createSectionSidebar() {
     select(entry);
   }
   function jumpTo(id) {
-    const entry = sectionLinks.find(({target}) => target.id === id);
-    if (entry) jump(entry);
+    let entry = destinations.get(id) || sectionLinks.find(({target}) => target.id === id);
+    if (!entry) return false;
+    if (!entry.link) {
+      for (let details = entry.target.closest('details'); details; details = details.parentElement.closest('details')) {
+        details.open = true;
+      }
+      outline();
+      entry = destinations.get(id);
+    }
+    if (!entry?.link) return false;
+    jump(entry);
+    return true;
   }
+
+  function sectionHref(entry) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (!params.has('view')) params.set('view', view);
+    const context = entry.target.closest('[data-outline-params]')?.dataset.outlineParams;
+    for (const [key,value] of new URLSearchParams(context)) params.set(key,value);
+    params.set('section',entry.id);
+    return '#'+params;
+  }
+  // Some matrix controls update URL parameters without rebuilding the outline.
+  for (const event of ['pointerdown','focusin','contextmenu','click']) nav.addEventListener(event,e=>{
+    const link = e.target.closest('a[data-outline-section]');
+    if (!link) return;
+    const entry = destinations.get(link.dataset.outlineSection);
+    link.href = sectionHref(entry);
+    if (event !== 'click' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (link.hash !== location.hash) history.pushState(null,'',link.hash);
+    jump(entry);
+  });
 
   // Include meaningful destinations on data-heavy pages without listing every row.
   const landmarks = {
@@ -4570,9 +4600,10 @@ function createSectionSidebar() {
   function outline() {
     const list = document.createElement('ul');
     list.className = 'outline-items';
+    const selectedId = active?.id;
     entries = [];
+    destinations = new Map();
     active = undefined;
-    jumpY = undefined;
     caption.textContent = page.textContent;
     let group, catalogue;
     // Keep the Architecture outline at section level, including the full code example.
@@ -4581,7 +4612,7 @@ function createSectionSidebar() {
     const headings = model ? model.querySelectorAll(':scope > h3') :
       trainingPlan ? trainingPlan.querySelectorAll(':scope > h2') : root.querySelectorAll(selector);
     for (const target of headings) {
-      if (target.closest('[hidden],dialog,[data-outline-hidden]') || !target.getClientRects().length ||
+      if (target.closest('[hidden],dialog,[data-outline-hidden]') ||
           target.matches('.at-title h2,.at-info h3,.at-info summary')) continue;
       const rule = Object.keys(landmarks).find(key=>target.matches(key));
       let label = target.dataset.outline || landmarks[rule];
@@ -4591,15 +4622,22 @@ function createSectionSidebar() {
         label = title.textContent.trim();
       }
       if (!label || label === page.textContent) continue;
+      const slug = target.id || label.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+      const baseId = slug || 'section';
+      let id = baseId;
+      for (let i = 2; destinations.has(id); i++) id = baseId+'-'+i;
+      const entry = {id,target};
+      destinations.set(id,entry);
+      if (!target.getClientRects().length) continue;
       const nested = target.matches('h4,[data-outline],.at-info summary,.record-detail > details > summary');
       const li = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      const entry = {button,target};
+      const link = document.createElement('a');
+      link.dataset.outlineSection = id;
+      link.href = sectionHref(entry);
+      link.textContent = label;
+      entry.link = link;
       entries.push(entry);
-      button.addEventListener('click',()=>jump(entry));
-      li.append(button);
+      li.append(link);
       if (target.matches('.catalogue-table-wrap')) catalogue = li;
       if (target.hasAttribute('data-outline')) group = catalogue;
       if (nested && group) {
@@ -4613,13 +4651,19 @@ function createSectionSidebar() {
     }
     nav.querySelector('.outline-items')?.remove();
     if (entries.length) page.after(list);
-    reveal(page);
+    const retained = destinations.get(selectedId);
+    if (retained?.link) select(retained);
+    else { jumpY = undefined; reveal(page); }
     schedule();
   }
   const observer = new MutationObserver(outline);
-  function render(pages,current,label,content) {
+  function render(pages,current,label,content,currentView) {
     observer.disconnect();
     sectionLinks = [];
+    destinations = new Map();
+    active = undefined;
+    jumpY = undefined;
+    view = currentView;
     rail.hidden = !pages.length;
     if(rail.hidden){
       entries = [];
@@ -4638,7 +4682,7 @@ function createSectionSidebar() {
       const target = item.target && content.querySelector('#'+item.target);
       if (target) {
         link.dataset.sectionTarget = item.target;
-        sectionLinks.push({button:link,target});
+        sectionLinks.push({link,target});
       }
       if (item.id === current) {
         if (!target) link.setAttribute('aria-current','page');
@@ -4651,9 +4695,7 @@ function createSectionSidebar() {
     dismiss();
     if (sectionLinks.length) {
       entries = sectionLinks;
-      active = undefined;
-      jumpY = undefined;
-      select(sectionLinks.find(({button}) => button === page) || sectionLinks[0]);
+      select(sectionLinks.find(({link}) => link === page) || sectionLinks[0]);
       schedule();
       return;
     }
@@ -4827,6 +4869,8 @@ function renderFunctionalElements(root) {
       }
     }
     state=params.size?Object.fromEntries(params):{view:"plan"};
+    // Section links affect scroll position independently of view state.
+    delete state.section;
     if(state.sort==="evo"){delete state.sort;delete state.dir;}
     if(state.task==="deepd-annotation-human")state={view:"evaluations",mode:"tasks",suite:"deepd-evals",q:"human routing probe"};
     if(state.cellFeature){
@@ -4897,11 +4941,17 @@ function renderFunctionalElements(root) {
       }
       window.scrollTo(0,0);
     }
+    if(params.has('section'))sidebar.jumpTo(params.get('section'));
   }
   function setState(next){const params=new URLSearchParams(Object.entries(next).filter(([,v])=>v));const hash=params.toString();if(location.hash.slice(1)!==hash)history.pushState(null,"","#"+hash);readState();}
+  function jumpToPageTitle(){
+    $('page-title').tabIndex=-1;
+    $('page-title').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
   $('section-navigation').addEventListener('click',e=>{
     const a=e.target.closest('a');
-    if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     sidebar.dismiss();
     const next=new URLSearchParams(a.hash.slice(1));
@@ -4909,18 +4959,23 @@ function renderFunctionalElements(root) {
       const params=new URLSearchParams(location.hash.slice(1));
       const section=next.get('taxonomySection');
       params.set('taxonomySection',section);
+      params.delete('section');
       for(const key of taxonomyDetailKeys)params.delete(key);
       if(location.hash.slice(1)!==params.toString())history.pushState(null,'','#'+params);
       state.taxonomySection=section;
       sidebar.jumpTo(a.dataset.sectionTarget);
       return;
     }
-    const samePage=a.hasAttribute('aria-current');
-    if(!samePage)setState(Object.fromEntries(next));
-    if(samePage || state.report!=='splits' || !splitDestination(state)){
-      $('page-title').tabIndex=-1;
-      $('page-title').focus({preventScroll:true});
-      window.scrollTo(0,0);
+    if(a.hasAttribute('aria-current')){
+      const params=new URLSearchParams(location.hash.slice(1));
+      if(params.has('section')){
+        params.delete('section');
+        history.pushState(null,'',params.size?'#'+params:location.pathname+location.search);
+      }
+      jumpToPageTitle();
+    }else{
+      setState(Object.fromEntries(next));
+      if(state.report!=='splits'||!splitDestination(state))jumpToPageTitle();
     }
   });
   document.querySelector('.skip').addEventListener('click',e=>{
@@ -4937,7 +4992,24 @@ function renderFunctionalElements(root) {
   function changePage(page){setState({...state,page:String(Math.max(1,page))});$('table-tools').scrollIntoView({block:'start'});}
   $("previous-page").addEventListener("click",()=>changePage(Number(state.page||1)-1));
   $("next-page").addEventListener("click",()=>changePage(Number(state.page||1)+1));
-  window.addEventListener("hashchange",readState);
+  window.addEventListener('hashchange',e=>{
+    const before=new URLSearchParams(new URL(e.oldURL).hash.slice(1));
+    const after=new URLSearchParams(location.hash.slice(1));
+    const section=after.get('section');
+    if(before.get('section')!==section){
+      for(const params of [before,after]){
+        params.delete('section');
+        if(!params.size)params.set('view','plan');
+        params.sort();
+      }
+      if(before.toString()===after.toString()){
+        if(section)sidebar.jumpTo(section);
+        else jumpToPageTitle();
+        return;
+      }
+    }
+    readState();
+  });
   document.addEventListener("click",e=>{const button=e.target.closest("button[data-task],button[data-suite]");if(button?.dataset.task)setState({view:"evaluations",task:button.dataset.task,mode:"tasks"});if(button?.dataset.suite)setState({...state,view:"evaluations",evalView:"",suite:button.dataset.suite,mode:"tasks",task:"",page:"",open:""});});
   document.addEventListener("click",e=>{const button=e.target.closest("button[data-clear-filter]");if(button){const next={...state,page:"",cellRow:"",cellFeature:"",open:""};delete next[button.dataset.clearFilter];setState(next);}});
   $("results").addEventListener("click",e=>{
@@ -5009,7 +5081,7 @@ function renderFunctionalElements(root) {
       current=state.mode;label='Public evaluation views';
       subpages=[['coverage','Coverage'],['tasks','Tasks'],['collections','Collections']].map(([id,name])=>{
         const params=new URLSearchParams(location.hash.slice(1));
-        params.set('view','evaluations');params.set('mode',id);params.delete('page');
+        params.set('view','evaluations');params.set('mode',id);params.delete('page');params.delete('section');
         return {id,name,href:'#'+params};
       });
     }else if(state.view==='plan'){
@@ -5037,7 +5109,7 @@ function renderFunctionalElements(root) {
       coverageMatrix.close();
       renderOther();
     }
-    sidebar.render(subpages,current,label,$(publicEvaluations?"eval-view":"other-view"));
+    sidebar.render(subpages,current,label,$(publicEvaluations?"eval-view":"other-view"),state.view);
   }
   function renderEvaluations(){
     const active=[...filterKeys,"task","cellRow"].filter(k=>state[k]);

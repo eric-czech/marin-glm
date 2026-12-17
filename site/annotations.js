@@ -239,7 +239,7 @@ function renderAnnotations(root,{db,esc,state}){
       }).join('')}</tbody>`;
     bindMatrixPaths(table,$('.project-trail'),view===branchLayout.id?'Point to a row for its lineage.':undefined);
     $('.at-caption').textContent=`${num(ids.length)} species shown · Tint shows the fraction of species counted in the row. A dash means no matching label.`;
-    if(!ids.length){request++;info.textContent='No matching species. Change the filter or reset.';return;}
+    if(!ids.length){request++;delete info.dataset.outlineParams;info.textContent='No matching species. Change the filter or reset.';return;}
     if(!shown.some(r=>r.ids.includes(t)))t=shown[0].ids[0];
     const row=shown.find(r=>r.id===current&&r.ids.includes(t))||shown.find(r=>r.ids.includes(t));
     choices=row.ids;current=row.id;
@@ -256,6 +256,7 @@ function renderAnnotations(root,{db,esc,state}){
     const group=rows.find(row=>row.id===current);
     const taxonomy=`#view=taxonomy&taxid=${t}&subset=${speciesScope}`;
     const permalink=withRowLayout(new URLSearchParams({view:'annotations',species:t,element:f,subset:speciesScope}),layout.value,'mixed');
+    info.dataset.outlineParams=permalink.toString();
     info.innerHTML=`<div class="source-detail">
       <section class="group-sources"><h3>${esc(group?.label||name(t))} · ${className(f)}</h3>
         ${totals?`<p><b>${num(totals.T123)} of ${num(choices.length)}</b> species with T1–3 evidence · ${num(totals.T4)} with T4 records.</p>
@@ -271,7 +272,7 @@ function renderAnnotations(root,{db,esc,state}){
       ${s.selected?`<div class="at-pair">Nearest dated, annotated species not reserved · ${jump(s.nearest)}${date(ages?.[t])}
         <small>${s.similar?'Similar distance to':'Distance differs from'} the ${records[s.peer].role} comparison · ${jump(s.peer)}${date(ages?.[s.peer])}</small></div>`:''}
       <small>${d.reason?esc(d.reason):'Taxon selections · ID '+jump(d.ID)+' · OD '+jump(d.OD)}</small>
-      <h4>${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
+      <h4 id="annotation-feature-evidence">${className(f)} evidence</h4><small>${esc(classById[f].definition)}</small>
       <div class="at-evidence" aria-live="polite">Loading provider records…</div>
       <small>Window counts use one reference at a time. Releases can overlap. Transfers are shown when documented.</small>
       </section></div>`;
