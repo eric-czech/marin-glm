@@ -15,10 +15,27 @@ import pyarrow.parquet as pq
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from reference_catalog import PrimaryAssembly
 from annotations.reference_batch import (
+    _check_independent_projection,
     _placements,
     combine_batches,
     load_reconciled_batch,
 )
+
+
+class IndependentProjection(unittest.TestCase):
+    def test_same_counts_cannot_replace_an_independently_verified_file(self):
+        release = {
+            "release_id": "original", "accepted": 3, "source_eligible_parts": 5,
+            "independent_coordinate_checks": {
+                "release_id": "original", "accepted": 3, "eligible": 5, "lost": 2,
+                "artifacts": {"intervals.parquet": "accepted", "loss.parquet": "omitted"},
+            },
+        }
+        _check_independent_projection(release, {"accepted"}, {"omitted"})
+        for accepted, omitted in [({"changed"}, {"omitted"}), ({"accepted"}, {"changed"})]:
+            with self.subTest(accepted=accepted, omitted=omitted):
+                with self.assertRaisesRegex(ValueError, "readback differs from the staged files"):
+                    _check_independent_projection(release, accepted, omitted)
 
 
 class NativePlacements(unittest.TestCase):

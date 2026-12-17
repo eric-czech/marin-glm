@@ -442,6 +442,25 @@ def source_assembly_names(release):
     return catalog_assembly, source
 
 
+def _check_independent_projection(release, files, losses):
+    """Bind a row-level placement readback to the files selected for publication."""
+    check = release.get("independent_coordinate_checks")
+    if check is None:
+        return
+    rid = release["release_id"]
+    accepted, eligible = release["accepted"], release["source_eligible_parts"]
+    if not isinstance(check, dict) or (
+        check.get("release_id"), check.get("accepted"), check.get("eligible"), check.get("lost")
+    ) != (rid, accepted, eligible, eligible - accepted):
+        raise ValueError(f"Independent placement census differs for {rid}")
+    artifacts = check.get("artifacts", {})
+    if not isinstance(artifacts, dict) or (
+        accepted and artifacts.get("intervals.parquet") not in files
+        or losses and losses != {artifacts.get("loss.parquet")}
+    ):
+        raise ValueError(f"Independent placement readback differs from the staged files for {rid}")
+
+
 def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None):
     """Match the staged rows to the producer's pinned counts and original catalog releases."""
     root = Path(project_root).resolve()
@@ -450,6 +469,10 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
     refs = [PrimaryAssembly(**row) for row in stage["references"]]
     files = [AnnotationFile(**row) for row in stage["files"]]
     placements = [Placement(**row) for row in stage["placements"]]
+    placed_by_evidence = {p.evidence_id: p for p in placements}
+    digest_by_target = {}
+    for file in files:
+        digest_by_target.setdefault((file.ncbi_taxid, file.assembly_id), set()).add(file.sha256)
     expected = {}
     summary_sha = manifest.get("public_summary_sha256")
     if summary_sha:
@@ -564,6 +587,9 @@ def load_reconciled_batch(db, project_root, manifest_name, *, summary_name=None)
             or accepted != release["accepted"]
         ):
             raise ValueError(f"Incomplete source accounting for {rid}")
+        losses = {Path(p.loss_file).stem for group in release["evidence"]
+                  if (p := placed_by_evidence.get(group["id"])) and p.loss_file}
+        _check_independent_projection(release, digest_by_target.get((taxid, release["assembly_id"]), ()), losses)
         target_rows[taxid, release["assembly_id"]] += accepted
     if len(placements) != len(expected):
         raise ValueError("Reconciliation and staging have different evidence counts")
