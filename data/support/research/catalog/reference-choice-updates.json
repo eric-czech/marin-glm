@@ -1,9 +1,9 @@
 {
   "baseline": "31c0c5c6b33bbaffcc2cc57bf910eeefa6f2b52dc048284050f32537423b541a",
   "derived_choice": {
-    "remote_path": "reviews/reference-choices-e19fa88c7776d286e602f94641f143d21abc338b5e21a0026c5a99869c1382eb.tsv.gz",
-    "sha256": "e19fa88c7776d286e602f94641f143d21abc338b5e21a0026c5a99869c1382eb",
-    "bytes": 421649,
+    "remote_path": "reviews/reference-choices-6da11837169fb3509aa9563ba86b97862cd6e06acee6112b42e8cea4b270a739.tsv.gz",
+    "sha256": "6da11837169fb3509aa9563ba86b97862cd6e06acee6112b42e8cea4b270a739",
+    "bytes": 421647,
     "release_id": null,
     "visibility": "private"
   },
@@ -42,6 +42,27 @@
       "manifest": "reconciliation/601e5a0c757f64b5691d086add247108d4d6cf7b083f76a12ead83670e4e5f7d.json",
       "manifest_sha256": "601e5a0c757f64b5691d086add247108d4d6cf7b083f76a12ead83670e4e5f7d",
       "basis": "The original assembly’s accession and sample labels conflict with its sequencing project and INSDC contigs. The verified beetle chromosome assembly replaces it. The Carbon-A source has no beetle placements."
+    },
+    {
+      "taxid": 4111,
+      "assembly_id": "GCA_054833465.1",
+      "manifest": "reviews/49f1198e92cd9bac22b1be81093d5d8554fd9d99e0b0d16aa5d03625bc157ca6.json",
+      "manifest_sha256": "49f1198e92cd9bac22b1be81093d5d8554fd9d99e0b0d16aa5d03625bc157ca6",
+      "basis": "The previous assembly was withdrawn at the submitter’s request. The current GenBank deposit is the only available annotated assembly and all twelve chromosomes match its official archive."
+    },
+    {
+      "taxid": 110835,
+      "assembly_id": "GCA_000970635.1",
+      "manifest": "reviews/4a109de45e58f405c87131c116c6347cfc40504d135d13bcc0428c0e6188854a.json",
+      "manifest_sha256": "4a109de45e58f405c87131c116c6347cfc40504d135d13bcc0428c0e6188854a",
+      "basis": "NCBI retired the Dabbi assembly after identifying contamination. Its corrected chromosomes are individual sequence records without a versioned assembly accession. The available annotated Tsedey assembly has an exact GenBank FASTA and is the primary reference. Archived Dabbi annotations require separate coordinate placement."
+    },
+    {
+      "taxid": 65489,
+      "assembly_id": "GCA_000182155.3",
+      "manifest": "reviews/e910e30b9b86dbd864c86c4cf9dbb7463e66de420d0c02df3ea87599148e94e6.json",
+      "manifest_sha256": "e910e30b9b86dbd864c86c4cf9dbb7463e66de420d0c02df3ea87599148e94e6",
+      "basis": "Ensembl labels its African wild rice FASTA as GCA_000182155.2, but five original accession versions differ. All twelve provider chromosomes match the official GCA_000182155.3 FASTA. Choose that accession so annotations can retain their verified coordinates."
     }
   ]
 }
