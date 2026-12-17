@@ -194,10 +194,13 @@
   .eval-plot .cutoff { stroke: #a3b7ad; }
   .eval-plot .run1 { color: var(--regulatory); }
   .eval-plot .run2 { color: var(--repeat); }
+  .eval-plot .control { color: #627580; }
   .eval-plot .curve { stroke: currentColor; fill: none; stroke-width: 2.5; }
+  .eval-plot .control .curve { stroke-width: 1.8; }
   .eval-plot .extrapolated { stroke-dasharray: 6 5; }
   .eval-plot .points { fill: currentColor; stroke: white; stroke-width: 1; }
   .eval-plot .run-label { fill: currentColor; font-weight: 680; }
+  .eval-plot .control .run-label { font-size: 12px; font-weight: 500; }
   .eval-plot .checkpoint { fill: white; stroke: currentColor; stroke-width: 1.3; }
   .eval-plot .leader { fill: none; stroke: currentColor; stroke-width: 1; }
   .eval-notes { border-left: 1px solid var(--line); padding-left: 14px; display: grid; gap: 10px; }
@@ -438,7 +441,7 @@
   <section class="card evaluation" aria-labelledby="evaluation-heading">
     <div class="heading"><h2 id="evaluation-heading">Evaluation</h2><span class="small">Illustrative scaling curves</span><a href="https://eric-czech.github.io/marin-glm/#view=evaluations&amp;evalView=derived">Derived Evaluations ↗</a></div>
     <div class="eval-content">
-      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Two illustrative trajectories on a logarithmic FLOPs axis from 10 to the 17th through 10 to the 22nd. Each has five simulated observations before 10 to the 20th FLOPs, followed by a dashed extrapolation. Iteration 2 starts at the quality projected for Iteration 1 at 10 to the 22nd FLOPs. Its own FLOPs are counted separately and its gains are much smaller. Higher positions indicate higher composite ROC AUC and lower composite perplexity.">
+      <svg class="eval-plot" viewBox="0 0 824 230" role="img" aria-label="Three illustrative trajectories on a logarithmic FLOPs axis from 10 to the 17th through 10 to the 22nd. The OpenGenome2 control runs alongside Iteration 1 to compare training datasets at matched FLOPs. Each curve has five simulated observations before 10 to the 20th FLOPs, followed by a dashed extrapolation. Iteration 2 starts at the quality projected for Iteration 1 at 10 to the 22nd FLOPs. Its own FLOPs are counted separately and its gains are much smaller. Higher positions indicate higher composite ROC AUC and lower composite perplexity.">
         <rect class="extrapolation-region" x="468" y="47" width="242" height="148"/>
         <path class="grid" d="M105 47 H710 M105 84 H710 M105 121 H710 M105 158 H710 M105 195 H710"/>
         <path class="cutoff" d="M468 47 V195"/>
@@ -451,6 +454,18 @@
         <text class="dim" x="721" y="52">Lower</text>
         <text class="dim" x="721" y="194">Higher</text>
         <path class="grid" stroke-dasharray="2 3" d="M105 93 H710"/>
+        <g class="control">
+          <path class="curve" d="M105 192 L468 157"/>
+          <path class="curve extrapolated" d="M468 157 L710 133.7"/>
+          <g class="points">
+            <circle cx="124" cy="189.6" r="3.2"/>
+            <circle cx="207" cy="183.5" r="3.2"/>
+            <circle cx="288" cy="173.2" r="3.2"/>
+            <circle cx="370" cy="167.6" r="3.2"/>
+            <circle cx="455" cy="157.4" r="3.2"/>
+          </g>
+          <text class="run-label" x="300" y="186">OpenGenome2 control</text>
+        </g>
         <g class="run1">
           <path class="curve" d="M105 183 L468 129"/>
           <path class="curve extrapolated" d="M468 129 L710 93"/>
@@ -462,7 +477,7 @@
             <circle cx="370" cy="142.2" r="3.6"/>
             <circle cx="455" cy="132.5" r="3.6"/>
           </g>
-          <text class="run-label" x="270" y="177">Iteration 1</text>
+          <text class="run-label" x="270" y="140">Iteration 1</text>
         </g>
         <g class="run2">
           <path class="curve" d="M105 93 L468 81"/>
