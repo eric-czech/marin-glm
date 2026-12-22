@@ -397,7 +397,7 @@
     </section>
     <div class="stages" role="group" aria-label="Training stages in order">
       <div><h3>Pre-train</h3><small>8,192 bp<br>1-bp model</small></div><span class="arrow" aria-hidden="true">→</span>
-      <div class="distillation"><h3 aria-describedby="distillation-note">Distillation</h3><small>Match 1-bp logits</small></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="distillation"><h3 aria-describedby="distillation-note">Retrofitting</h3><small>Self-distill on 1-bp predictions</small></div><span class="arrow" aria-hidden="true">→</span>
       <div><h3>Mid-train</h3><small>131,072 bp</small></div><span class="arrow" aria-hidden="true">→</span>
       <div><h3>Fine-tune</h3><small>12 classes</small></div>
     </div>
